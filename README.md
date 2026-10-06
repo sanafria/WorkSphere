@@ -70,14 +70,24 @@ JWT_SECRET=your_secret_key
 JWT_EXPIRES_IN=8h
 ```
 
-### Run
+### Run the Server
 
 ```bash
+cd server
 npm run dev
 ```
 
-Open `client/login.html` in a browser.  
-Default admin: `admin@uni.com` / `admin123`
+### Access in Browser (Localhost)
+
+Once the server is running, you can access the app at:
+
+- **Web App (Login Page):** [http://localhost:5000](http://localhost:5000) (or `http://localhost:5000/login.html`)
+- **API Health Check:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
+
+*(Alternative: You can also use VS Code Live Server on `client/login.html` or open `client/login.html` directly in your browser).*
+
+#### Default Credentials:
+- **Admin:** `admin@uni.com` / `admin123`
 
 ---
 

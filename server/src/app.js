@@ -6,6 +6,8 @@
 const express = require('express');
 const cors = require('cors');
 
+const path = require('path');
+
 const app = express();
 
 // ==========================================
@@ -23,6 +25,14 @@ app.use(express.json());
 
 // Parse URL-encoded request bodies
 app.use(express.urlencoded({ extended: true }));
+
+// Serve static frontend files from client/
+app.use(express.static(path.join(__dirname, '../../client')));
+
+// Redirect root URL directly to login page
+app.get('/', (req, res) => {
+  res.redirect('/login.html');
+});
 
 // ==========================================
 // Health Check Route
