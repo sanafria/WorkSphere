@@ -1,0 +1,270 @@
+/**
+ * University Academic Automation System - Client API & Auth Helper
+ * Automatically handles JWT token attachment, local storage persistence,
+ * API requests, and role-based redirect/guard helpers.
+ */
+
+const API_BASE_URL = window.API_BASE_URL || 'http://localhost:5000/api';
+
+// Primary LocalStorage keys
+const TOKEN_KEY = 'token';
+const ROLE_KEY = 'role';
+const USER_KEY = 'user';
+const LEGACY_TOKEN_KEY = 'uaas_auth_token';
+const LEGACY_USER_KEY = 'uaas_user_data';
+
+// ==============================================================================
+// Authentication & LocalStorage Session Management
+// ==============================================================================
+
+/**
+ * Retrieve JWT token from localStorage
+ * @returns {string|null}
+ */
+function getToken() {
+  return localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
+}
+
+/**
+ * Retrieve user role from localStorage
+ * @returns {string|null}
+ */
+function getRole() {
+  const role = localStorage.getItem(ROLE_KEY);
+  if (role) return role;
+  const user = getUser();
+  return user ? user.role : null;
+}
+
+/**
+ * Retrieve user profile object from localStorage
+ * @returns {object|null}
+ */
+function getUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY) || localStorage.getItem(LEGACY_USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Store authenticated session details
+ * @param {string} token
+ * @param {string} role
+ * @param {object} user
+ */
+function setSession(token, role, user = null) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(LEGACY_TOKEN_KEY, token);
+  }
+  if (role) {
+    localStorage.setItem(ROLE_KEY, role);
+  }
+  if (user) {
+    const userObj = typeof user === 'object' ? user : { role };
+    localStorage.setItem(USER_KEY, JSON.stringify(userObj));
+    localStorage.setItem(LEGACY_USER_KEY, JSON.stringify(userObj));
+  } else if (role) {
+    localStorage.setItem(USER_KEY, JSON.stringify({ role }));
+  }
+}
+
+/**
+ * Clear authentication session and logout
+ * @param {string} redirectUrl
+ */
+function logout(redirectUrl = null) {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(ROLE_KEY);
+  localStorage.removeItem(USER_KEY);
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
+  localStorage.removeItem(LEGACY_USER_KEY);
+
+  // Compute login destination
+  const isSubdir = window.location.pathname.includes('/admin/') || 
+                   window.location.pathname.includes('/faculty/') || 
+                   window.location.pathname.includes('/student/');
+  const target = redirectUrl || (isSubdir ? '../login.html' : 'login.html');
+  window.location.href = target;
+}
+
+/**
+ * Determine dashboard redirect URL based on user role
+ * @param {string} role
+ * @returns {string}
+ */
+function getRoleDashboardUrl(role) {
+  const normalized = (role || '').trim().toLowerCase();
+  
+  // Detect if app is hosted under /client/ or root
+  const inClientPath = window.location.pathname.includes('/client/');
+  const basePath = inClientPath ? '/client' : '';
+
+  switch (normalized) {
+    case 'admin':
+      return `${basePath}/admin/dashboard.html`;
+    case 'faculty':
+    case 'hod':
+      return `${basePath}/faculty/dashboard.html`;
+    case 'student':
+      return `${basePath}/student/dashboard.html`;
+    default:
+      return `${basePath}/login.html`;
+  }
+}
+
+// ==============================================================================
+// Auto-attaching Fetch Helper
+// ==============================================================================
+
+/**
+ * Fetch helper that automatically attaches the JWT from localStorage
+ * @param {string} endpoint - API path (e.g. '/auth/login' or 'http://...')
+ * @param {object} options - Fetch options (method, headers, body, isFormData, etc.)
+ * @returns {Promise<any>}
+ */
+async function apiFetch(endpoint, options = {}) {
+  const {
+    method = 'GET',
+    body = null,
+    headers = {},
+    isFormData = false,
+    ...customOptions
+  } = options;
+
+  // Resolve full URL
+  const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
+
+  // Build headers with auto-attached JWT
+  const requestHeaders = { ...headers };
+  const token = getToken();
+
+  if (token && !requestHeaders['Authorization']) {
+    requestHeaders['Authorization'] = `Bearer ${token}`;
+  }
+
+  if (!isFormData && body && typeof body === 'object' && !(body instanceof FormData)) {
+    if (!requestHeaders['Content-Type']) {
+      requestHeaders['Content-Type'] = 'application/json';
+    }
+  }
+
+  const config = {
+    method,
+    headers: requestHeaders,
+    ...customOptions
+  };
+
+  if (body) {
+    config.body = (isFormData || typeof body === 'string') ? body : JSON.stringify(body);
+  }
+
+  try {
+    const response = await fetch(url, config);
+
+    // Auto-logout on 401 Unauthorized (unless requesting login itself)
+    if (response.status === 401 && !endpoint.includes('/auth/login')) {
+      console.warn('Authentication token expired or unauthorized. Logging out...');
+      logout();
+      return;
+    }
+
+    let responseData;
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      responseData = await response.json();
+    } else {
+      responseData = await response.text();
+    }
+
+    if (!response.ok) {
+      const errorMsg = (responseData && responseData.message) 
+        ? responseData.message 
+        : `Request failed with status ${response.status}`;
+      const err = new Error(errorMsg);
+      err.status = response.status;
+      err.data = responseData;
+      throw err;
+    }
+
+    return responseData;
+  } catch (error) {
+    console.error(`[API ERROR] ${method} ${endpoint}:`, error.message);
+    throw error;
+  }
+}
+
+// Alias apiRequest to apiFetch for backward compatibility
+const apiRequest = apiFetch;
+
+// ==============================================================================
+// Authentication API Calls
+// ==============================================================================
+
+/**
+ * Call POST /api/auth/login
+ * @param {string} email
+ * @param {string} password
+ * @returns {Promise<object>}
+ */
+async function loginUser(email, password) {
+  return await apiFetch('/auth/login', {
+    method: 'POST',
+    body: { email, password }
+  });
+}
+
+/**
+ * Call POST /api/auth/register (Admin-only)
+ * @param {object} userData - { name, email, password, role, roll_number, department, semester }
+ * @returns {Promise<object>}
+ */
+async function registerUser(userData) {
+  return await apiFetch('/auth/register', {
+    method: 'POST',
+    body: userData
+  });
+}
+
+// ==============================================================================
+// Client-side Page Guard
+// ==============================================================================
+
+/**
+ * Guard page access based on allowed roles
+ * @param {Array<string>|string} allowedRoles
+ */
+function requireAuth(allowedRoles = []) {
+  const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
+  const token = getToken();
+  const currentRole = getRole();
+
+  if (!token) {
+    logout();
+    return null;
+  }
+
+  if (roles.length > 0 && (!currentRole || !roles.includes(currentRole))) {
+    alert(`Access denied. Your role '${currentRole}' is not authorized to access this page.`);
+    window.location.href = getRoleDashboardUrl(currentRole);
+    return null;
+  }
+
+  return { token, role: currentRole, user: getUser() };
+}
+
+// Expose utilities on window object for browser scripts
+window.apiFetch = apiFetch;
+window.apiRequest = apiRequest;
+window.getToken = getToken;
+window.getRole = getRole;
+window.getUser = getUser;
+window.setSession = setSession;
+window.logout = logout;
+window.getRoleDashboardUrl = getRoleDashboardUrl;
+window.loginUser = loginUser;
+window.registerUser = registerUser;
+window.requireAuth = requireAuth;

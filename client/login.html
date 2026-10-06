@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Academic Automation System - Login</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="d-inline-flex p-3 rounded-circle bg-plum-velvet text-white mb-3 shadow">
+          <i class="bi bi-mortarboard-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold mb-1 text-dark">Academic Automation Portal</h4>
+        <p class="text-muted small mb-0">Unified University Records & Attendance System</p>
+      </div>
+
+      <div class="auth-body">
+        <!-- Notification / Error Alert Container -->
+        <div id="alertPlaceholder"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label small fw-semibold">University Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+              <input 
+                type="email" 
+                class="form-control" 
+                id="email" 
+                placeholder="admin@uni.com" 
+                required 
+                autocomplete="email"
+              >
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="password" class="form-label small fw-semibold mb-0">Password</label>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+              <input 
+                type="password" 
+                class="form-control" 
+                id="password" 
+                placeholder="••••••••" 
+                required 
+                autocomplete="current-password"
+              >
+              <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" title="Toggle password visibility">
+                <i class="bi bi-eye" id="toggleIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="d-grid mt-4">
+            <button type="submit" class="btn btn-primary py-2 fw-semibold shadow-sm" id="loginBtn">
+              <span id="btnSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+              <span id="btnText"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Quick Demo Credentials helper -->
+        <div class="mt-4 pt-3 border-top">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold">Default Admin Access:</span>
+            <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none text-terra-coral fw-semibold small" id="fillAdminBtn">
+              Auto-fill credentials
+            </button>
+          </div>
+          <div class="p-2 rounded small border text-muted" style="background-color: rgba(246, 223, 159, 0.25); border-color: rgba(226, 195, 170, 0.6) !important;">
+            <code class="text-cacao-bean fw-bold">admin@uni.com</code> &bull; <code class="text-cacao-bean fw-bold">admin123</code>
+          </div>
+        </div>
+
+        <!-- Color Palette Accent Indicator Bar -->
+        <div class="mt-4 pt-2 border-top d-flex justify-content-center align-items-center gap-1" title="App Theme Palette">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#B2C5B2;" title="Sage Dream"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#D38A73;" title="Terra Coral"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#6B435E;" title="Plum Velvet"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#9BB2DF;" title="Periwinkle Mist"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#92CCD2;" title="Aqua Air"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#A4AB66;" title="Olive Moss"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#F6DF9F;" title="Buttercream"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#E2C3AA;" title="Sand Dune"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#563A2E;" title="Cacao Bean"></span>
+          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#741B28;" title="Deep Burgundy"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="js/api.js"></script>
+
+  <script>
+    // Elements
+    const loginForm = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const btnText = document.getElementById('btnText');
+    const alertBox = document.getElementById('alertPlaceholder');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const fillAdminBtn = document.getElementById('fillAdminBtn');
+
+    // Toggle Password Visibility
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+
+    // Auto-fill default admin credentials
+    fillAdminBtn.addEventListener('click', () => {
+      emailInput.value = 'admin@uni.com';
+      passwordInput.value = 'admin123';
+      showAlert('Admin credentials filled. Click "Sign In to Portal".', 'info');
+    });
+
+    // Alert display helper
+    function showAlert(message, type = 'danger') {
+      const iconMap = {
+        danger: 'bi-exclamation-triangle-fill',
+        success: 'bi-check-circle-fill',
+        info: 'bi-info-circle-fill'
+      };
+      const icon = iconMap[type] || 'bi-info-circle';
+      alertBox.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show small d-flex align-items-center" role="alert">
+          <i class="bi ${icon} me-2 fs-6"></i>
+          <div>${message}</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      `;
+    }
+
+    // Handle Login Form Submit
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.innerHTML = '';
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        showAlert('Please enter both email and password.', 'danger');
+        return;
+      }
+
+      // Set Loading State
+      loginBtn.disabled = true;
+      btnSpinner.classList.remove('d-none');
+      btnText.textContent = ' Signing in...';
+
+      try {
+        // Call POST /api/auth/login using apiFetch helper
+        const data = await apiFetch('/auth/login', {
+          method: 'POST',
+          body: { email, password }
+        });
+
+        if (!data || !data.token) {
+          throw new Error(data && data.message ? data.message : 'Authentication failed. No token received.');
+        }
+
+        const role = data.role || (data.user && data.user.role);
+
+        // Store JWT and role in localStorage
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', role);
+        if (typeof setSession === 'function') {
+          setSession(data.token, role, data.user);
+        }
+
+        showAlert(`Login successful! Redirecting as <strong>${role.toUpperCase()}</strong>...`, 'success');
+
+        // Redirect based on role:
+        // - admin -> /admin/dashboard.html
+        // - faculty -> /faculty/dashboard.html
+        // - hod -> /faculty/dashboard.html
+        // - student -> /student/dashboard.html
+        let redirectTarget = '/admin/dashboard.html';
+        const normalizedRole = (role || '').toLowerCase();
+
+        if (normalizedRole === 'admin') {
+          redirectTarget = '/admin/dashboard.html';
+        } else if (normalizedRole === 'faculty' || normalizedRole === 'hod') {
+          redirectTarget = '/faculty/dashboard.html';
+        } else if (normalizedRole === 'student') {
+          redirectTarget = '/student/dashboard.html';
+        }
+
+        // Check if hosted under /client/ directory
+        if (window.location.pathname.includes('/client/')) {
+          redirectTarget = '/client' + redirectTarget;
+        }
+
+        setTimeout(() => {
+          window.location.href = redirectTarget;
+        }, 800);
+
+      } catch (err) {
+        console.error('Login error:', err);
+        showAlert(err.message || 'Unable to connect to authentication service. Check server status.', 'danger');
+        loginBtn.disabled = false;
+        btnSpinner.classList.add('d-none');
+        btnText.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal';
+      }
+    });
+  </script>
+</body>
+</html>

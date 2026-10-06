@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty & Mentor Dashboard - University Academic Automation</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <a href="dashboard.html" class="sidebar-brand">
+        <i class="bi bi-person-video3 text-info"></i>
+        <span>Faculty Portal</span>
+      </a>
+
+      <ul class="sidebar-nav">
+        <li>
+          <a href="#" class="nav-link active">
+            <i class="bi bi-speedometer2"></i>
+            <span>Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-calendar-check"></i>
+            <span>Attendance Entry</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-pencil-square"></i>
+            <span>CIE / CTA Marks Entry</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-people"></i>
+            <span>My Mentees</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-heart-pulse"></i>
+            <span>Medical Concessions</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-table"></i>
+            <span>Class Timetable</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
+          <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Navbar -->
+      <header class="top-navbar">
+        <div class="d-flex align-items-center">
+          <h5 class="mb-0 fw-bold">Faculty & Mentor Dashboard</h5>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+            <i class="bi bi-person-badge me-1"></i> Faculty / Mentor
+          </span>
+          <span class="text-muted small" id="facultyUserGreeting">faculty@university.edu</span>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <section class="content-body">
+        <!-- Overview Stat Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="card p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small fw-semibold">Assigned Courses</div>
+                  <h3 class="fw-bold mb-0 mt-1">3</h3>
+                </div>
+                <div class="stat-card-icon bg-primary-subtle text-primary">
+                  <i class="bi bi-journal-code"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small fw-semibold">Assigned Mentees</div>
+                  <h3 class="fw-bold mb-0 mt-1">22</h3>
+                </div>
+                <div class="stat-card-icon bg-info-subtle text-info">
+                  <i class="bi bi-people-fill"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small fw-semibold">Attendance Shortage Mentees</div>
+                  <h3 class="fw-bold text-danger mb-0 mt-1">3</h3>
+                </div>
+                <div class="stat-card-icon bg-danger-subtle text-danger">
+                  <i class="bi bi-person-exclamation"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small fw-semibold">Pending Medical Approvals</div>
+                  <h3 class="fw-bold text-warning mb-0 mt-1">2</h3>
+                </div>
+                <div class="stat-card-icon bg-warning-subtle text-warning">
+                  <i class="bi bi-file-medical"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance & Marks Entry Interface Scaffold -->
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="card">
+              <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="bi bi-check2-square text-primary me-2"></i>Quick Attendance Entry</span>
+                <span class="badge bg-secondary-subtle text-secondary">Today: <span id="currentDatePlaceholder">Automated</span></span>
+              </div>
+              <div class="card-body">
+                <div class="row g-2 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Select Course</label>
+                    <select class="form-select form-select-sm">
+                      <option>CS501 - Database Management Systems</option>
+                      <option>CS502 - Operating Systems</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Select Date</label>
+                    <input type="date" class="form-control form-control-sm" value="2026-10-06">
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Roll No</th>
+                        <th>Student Name</th>
+                        <th class="text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>23CS0101</code></td>
+                        <td>Aarav Sharma</td>
+                        <td class="text-center">
+                          <div class="btn-group btn-group-sm" role="group">
+                            <input type="radio" class="btn-check" name="att_1" id="p_1" checked>
+                            <label class="btn btn-outline-success" for="p_1">P</label>
+                            <input type="radio" class="btn-check" name="att_1" id="a_1">
+                            <label class="btn btn-outline-danger" for="a_1">A</label>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>23CS0102</code></td>
+                        <td>Bhavna Patel</td>
+                        <td class="text-center">
+                          <div class="btn-group btn-group-sm" role="group">
+                            <input type="radio" class="btn-check" name="att_2" id="p_2" checked>
+                            <label class="btn btn-outline-success" for="p_2">P</label>
+                            <input type="radio" class="btn-check" name="att_2" id="a_2">
+                            <label class="btn btn-outline-danger" for="a_2">A</label>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <button class="btn btn-primary btn-sm" disabled>
+                  <i class="bi bi-save me-1"></i> Submit Attendance (Scaffold)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="card">
+              <div class="card-header bg-white py-3 fw-bold">
+                <i class="bi bi-clock-history text-secondary me-2"></i>Medical Attendance Concessions
+              </div>
+              <div class="card-body">
+                <p class="text-muted small mb-3">Review student medical certificates and forward with faculty recommendation to HOD.</p>
+                <div class="border rounded p-3 mb-2 bg-light">
+                  <div class="d-flex justify-content-between mb-1">
+                    <strong class="small">Rohan Verma (23CS0114)</strong>
+                    <span class="badge bg-warning-subtle text-warning">Pending HOD</span>
+                  </div>
+                  <p class="text-muted text-xs mb-1">Medical leave request: 3 Days (28 Sep - 30 Sep)</p>
+                  <div class="d-flex gap-2 mt-2">
+                    <button class="btn btn-outline-primary btn-sm py-0 px-2 text-xs">View Document</button>
+                    <button class="btn btn-success btn-sm py-0 px-2 text-xs" disabled>Recommend</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+</body>
+</html>
