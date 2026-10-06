@@ -230,30 +230,65 @@ async function registerUser(userData) {
 }
 
 // ==============================================================================
-// Client-side Page Guard
+// Student Management API Calls
 // ==============================================================================
 
 /**
- * Guard page access based on allowed roles
- * @param {Array<string>|string} allowedRoles
+ * Call POST /api/students (Admin creates a single student)
+ * @param {object} studentData - { name, email, roll_number, department, semester, password, mentor_id }
+ * @returns {Promise<object>}
  */
-function requireAuth(allowedRoles = []) {
-  const roles = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
-  const token = getToken();
-  const currentRole = getRole();
+async function createStudent(studentData) {
+  return await apiFetch('/students', {
+    method: 'POST',
+    body: studentData
+  });
+}
 
-  if (!token) {
-    logout();
-    return null;
+/**
+ * Call POST /api/students/bulk (Admin uploads CSV or Excel)
+ * @param {FormData|File} fileOrFormData
+ * @returns {Promise<object>}
+ */
+async function bulkUploadStudents(fileOrFormData) {
+  let formData;
+  if (fileOrFormData instanceof FormData) {
+    formData = fileOrFormData;
+  } else {
+    formData = new FormData();
+    formData.append('file', fileOrFormData);
   }
 
-  if (roles.length > 0 && (!currentRole || !roles.includes(currentRole))) {
-    alert(`Access denied. Your role '${currentRole}' is not authorized to access this page.`);
-    window.location.href = getRoleDashboardUrl(currentRole);
-    return null;
-  }
+  return await apiFetch('/students/bulk', {
+    method: 'POST',
+    body: formData,
+    isFormData: true
+  });
+}
 
-  return { token, role: currentRole, user: getUser() };
+/**
+ * Call GET /api/students (Admin, Faculty, HOD)
+ * @param {object} filters - { department, semester, search }
+ * @returns {Promise<object>}
+ */
+async function getStudents(filters = {}) {
+  const queryParams = new URLSearchParams();
+  if (filters.department) queryParams.append('department', filters.department);
+  if (filters.semester) queryParams.append('semester', filters.semester);
+  if (filters.search) queryParams.append('search', filters.search);
+
+  const queryString = queryParams.toString();
+  const endpoint = queryString ? `/students?${queryString}` : '/students';
+  return await apiFetch(endpoint, { method: 'GET' });
+}
+
+/**
+ * Call GET /api/students/:id
+ * @param {string|number} id
+ * @returns {Promise<object>}
+ */
+async function getStudentById(id) {
+  return await apiFetch(`/students/${id}`, { method: 'GET' });
 }
 
 // Expose utilities on window object for browser scripts
@@ -267,4 +302,8 @@ window.logout = logout;
 window.getRoleDashboardUrl = getRoleDashboardUrl;
 window.loginUser = loginUser;
 window.registerUser = registerUser;
+window.createStudent = createStudent;
+window.bulkUploadStudents = bulkUploadStudents;
+window.getStudents = getStudents;
+window.getStudentById = getStudentById;
 window.requireAuth = requireAuth;

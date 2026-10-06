@@ -53,7 +53,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', require('./routes/auth.routes'));
 
 // 2. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
-// app.use('/api/students', require('./routes/student.routes'));
+app.use('/api/students', require('./routes/student.routes'));
 
 // 3. Attendance Tracking & Concession Approval Routes
 // app.use('/api/attendance', require('./routes/attendance.routes'));
