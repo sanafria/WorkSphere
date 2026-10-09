@@ -291,6 +291,38 @@ async function getStudentById(id) {
   return await apiFetch(`/students/${id}`, { method: 'GET' });
 }
 
+// ==============================================================================
+// Auth Guard Helper
+// ==============================================================================
+
+/**
+ * Redirect to login if no valid token is present.
+ * Call at the top of every protected page.
+ * @param {string[]} allowedRoles - Optional array of roles allowed on this page
+ */
+function requireAuth(allowedRoles = []) {
+  const token = getToken();
+  const role = getRole();
+
+  const isSubdir = window.location.pathname.includes('/admin/') ||
+                   window.location.pathname.includes('/faculty/') ||
+                   window.location.pathname.includes('/student/');
+  const loginUrl = isSubdir ? '../login.html' : 'login.html';
+
+  if (!token) {
+    window.location.href = loginUrl;
+    return false;
+  }
+
+  if (allowedRoles.length > 0 && !allowedRoles.includes(role)) {
+    // Wrong role — redirect to their correct dashboard
+    window.location.href = getRoleDashboardUrl(role);
+    return false;
+  }
+
+  return true;
+}
+
 // Expose utilities on window object for browser scripts
 window.apiFetch = apiFetch;
 window.apiRequest = apiRequest;

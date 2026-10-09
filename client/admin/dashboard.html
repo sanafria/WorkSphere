@@ -200,5 +200,16 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
+  <script>
+    // Guard: redirect to login if not admin
+    requireAuth(['admin']);
+
+    // Populate greeting with logged-in user info
+    const user = getUser();
+    if (user) {
+      const greeting = document.getElementById('adminUserGreeting');
+      if (greeting) greeting.textContent = user.email || user.name || 'Administrator';
+    }
+  </script>
 </body>
 </html>

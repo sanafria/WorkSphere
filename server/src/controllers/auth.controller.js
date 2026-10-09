@@ -8,7 +8,6 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 
 const SALT_ROUNDS = 10;
-const JWT_EXPIRES_IN = '8h';
 
 /**
  * POST /api/auth/login
@@ -63,7 +62,7 @@ const login = async (req, res, next) => {
       name: user.name
     };
 
-    const token = jwt.sign(payload, secret, { expiresIn: JWT_EXPIRES_IN });
+    const token = jwt.sign(payload, secret, { expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
 
     return res.status(200).json({
       success: true,
