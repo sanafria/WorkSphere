@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - University Academic Automation</title>
+  <title>WorkSphere - HOD / Administrator Dashboard</title>
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -12,54 +12,96 @@
 </head>
 <body>
   <div class="app-layout">
-    <!-- Sidebar Navigation -->
+    <!-- Sidebar Navigation per Design Specification Fig 8.2 -->
     <aside class="sidebar">
       <a href="dashboard.html" class="sidebar-brand">
-        <i class="bi bi-shield-lock-fill text-warning"></i>
-        <span>Admin Portal</span>
+        <div class="d-inline-flex p-2 rounded-circle bg-plum-velvet text-white me-2">
+          <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <span>WorkSphere</span>
       </a>
+
+      <div class="px-3 py-2 text-muted small text-uppercase fw-semibold" style="letter-spacing:0.05em; font-size:0.7rem;">
+        HOD / Admin Portal
+      </div>
 
       <ul class="sidebar-nav">
         <li>
-          <a href="#" class="nav-link active">
+          <a href="dashboard.html" class="nav-link active">
             <i class="bi bi-speedometer2"></i>
-            <span>Overview</span>
-          </a>
-        </li>
-        <li>
-          <a href="students.html" class="nav-link">
-            <i class="bi bi-file-earmark-spreadsheet"></i>
-            <span>Bulk Student Onboarding</span>
+            <span>Dashboard</span>
           </a>
         </li>
         <li>
           <a href="students.html" class="nav-link">
             <i class="bi bi-people"></i>
-            <span>Student & Faculty Records</span>
+            <span>Students & Faculty</span>
+          </a>
+        </li>
+        <li>
+          <a href="students.html#bulk" class="nav-link">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            <span>Bulk Import</span>
           </a>
         </li>
         <li>
           <a href="#" class="nav-link">
-            <i class="bi bi-journal-bookmark"></i>
-            <span>Courses & Curricula</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-person-badge"></i>
-            <span>Mentor Allocations</span>
+            <i class="bi bi-sliders"></i>
+            <span>Subjects & Config</span>
           </a>
         </li>
         <li>
           <a href="#" class="nav-link">
             <i class="bi bi-exclamation-triangle"></i>
-            <span>Detention & Eligibility</span>
+            <span>Eligibility / Detention</span>
           </a>
         </li>
         <li>
           <a href="#" class="nav-link">
-            <i class="bi bi-printer"></i>
-            <span>PDF Academic Reports</span>
+            <i class="bi bi-heart-pulse"></i>
+            <span>Concession Review</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-person-badge"></i>
+            <span>Mentor Allocation</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-calendar3"></i>
+            <span>Timetable</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-check2-square"></i>
+            <span>Tasks</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-journal-text"></i>
+            <span>Minutes of Meeting</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-megaphone"></i>
+            <span>Announcements</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-file-earmark-bar-graph"></i>
+            <span>Reports</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link">
+            <i class="bi bi-clock-history"></i>
+            <span>Audit Trail</span>
           </a>
         </li>
       </ul>
@@ -76,120 +118,252 @@
       <!-- Top Navbar -->
       <header class="top-navbar">
         <div class="d-flex align-items-center">
-          <h5 class="mb-0 fw-bold">Academic Administration Dashboard</h5>
+          <div>
+            <h5 class="mb-0 fw-bold">HOD / Administrator Dashboard</h5>
+            <div class="text-muted small">Dept. of Information Science & Engineering, SDMCET</div>
+          </div>
         </div>
         <div class="d-flex align-items-center gap-3">
-          <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
-            <i class="bi bi-person-fill-gear me-1"></i> Administrator
+          <span class="badge bg-plum-velvet text-white px-3 py-2 shadow-sm">
+            <i class="bi bi-shield-lock me-1"></i> Dr. Rajashekarappa (HOD / Admin)
           </span>
-          <span class="text-muted small" id="adminUserGreeting">admin@university.edu</span>
+          <span class="badge bg-light text-dark border"><i class="bi bi-circle-fill text-success me-1" style="font-size:0.5rem;"></i> Active Session</span>
         </div>
       </header>
 
-      <!-- Content Body -->
+      <!-- Content Body matching Fig 8.2 -->
       <section class="content-body">
-        <!-- Overview Stat Cards -->
+        <!-- 4 Top KPI Stat Cards -->
         <div class="row g-3 mb-4">
           <div class="col-md-3">
-            <div class="card p-3">
+            <div class="card p-3 shadow-sm border-start border-4 border-warning">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <div class="text-muted small fw-semibold">Total Students</div>
-                  <h3 class="fw-bold mb-0 mt-1">1,240</h3>
+                  <div class="text-muted small fw-semibold">Pending Concessions</div>
+                  <h2 class="fw-bold mb-0 mt-1 text-warning">6</h2>
+                </div>
+                <div class="stat-card-icon bg-warning-subtle text-warning">
+                  <i class="bi bi-file-medical"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card p-3 shadow-sm border-start border-4 border-primary">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-muted small fw-semibold">Tasks by Status</div>
+                  <h2 class="fw-bold mb-0 mt-1 text-primary">14</h2>
                 </div>
                 <div class="stat-card-icon bg-primary-subtle text-primary">
-                  <i class="bi bi-mortarboard"></i>
+                  <i class="bi bi-list-task"></i>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="col-md-3">
-            <div class="card p-3">
+            <div class="card p-3 shadow-sm border-start border-4 border-danger">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <div class="text-muted small fw-semibold">Faculty / Mentors</div>
-                  <h3 class="fw-bold mb-0 mt-1">48</h3>
-                </div>
-                <div class="stat-card-icon bg-success-subtle text-success">
-                  <i class="bi bi-person-video3"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3">
-            <div class="card p-3">
-              <div class="d-flex justify-content-between align-items-center">
-                <div>
-                  <div class="text-muted small fw-semibold">Attendance Detention Risk</div>
-                  <h3 class="fw-bold text-danger mb-0 mt-1">14</h3>
+                  <div class="text-muted small fw-semibold">Overdue Tasks</div>
+                  <h2 class="fw-bold mb-0 mt-1 text-danger">3</h2>
                 </div>
                 <div class="stat-card-icon bg-danger-subtle text-danger">
-                  <i class="bi bi-exclamation-octagon"></i>
+                  <i class="bi bi-hourglass-bottom"></i>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="col-md-3">
-            <div class="card p-3">
+            <div class="card p-3 shadow-sm border-start border-4 border-burgundy" style="border-left-color: #741B28 !important;">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <div class="text-muted small fw-semibold">Active Courses</div>
-                  <h3 class="fw-bold mb-0 mt-1">36</h3>
+                  <div class="text-muted small fw-semibold">Detained Students</div>
+                  <h2 class="fw-bold mb-0 mt-1" style="color: #741B28;">11</h2>
                 </div>
-                <div class="stat-card-icon bg-info-subtle text-info">
-                  <i class="bi bi-journals"></i>
+                <div class="stat-card-icon bg-danger-subtle text-danger">
+                  <i class="bi bi-person-x"></i>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Quick Actions & Onboarding Preview -->
-        <div class="row g-4">
+        <!-- Middle Section: Tasks by Status & Recent Announcements -->
+        <div class="row g-4 mb-4">
+          <!-- Tasks by Status -->
           <div class="col-lg-6">
-            <div class="card h-100">
-              <div class="card-header bg-white py-3 fw-bold border-bottom">
-                <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Bulk Student Onboarding (.csv / .xlsx)
+            <div class="card h-100 shadow-sm">
+              <div class="card-header bg-white py-3 fw-bold border-bottom d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-kanban me-2 text-primary"></i>Department Tasks by Status</span>
+                <span class="badge bg-light text-dark border">Total 28</span>
               </div>
               <div class="card-body">
-                <p class="text-muted small">Upload institutional batch sheets to automatically register students, allocate mentors, and seed course enrollments without manual paperwork.</p>
-                <div class="border border-dashed rounded p-4 text-center bg-light mb-3">
-                  <i class="bi bi-file-earmark-excel fs-1 text-success mb-2 d-block"></i>
-                  <span class="d-block small text-muted mb-2">Upload institutional CSV or Excel spreadsheets to onboard cohorts instantly.</span>
-                  <a href="students.html" class="btn btn-sm btn-primary">
-                    <i class="bi bi-box-arrow-up-right me-1"></i> Open Student Onboarding Hub
-                  </a>
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Assigned</span>
+                    <span class="text-muted">5 tasks</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-secondary" role="progressbar" style="width: 25%"></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>In Progress</span>
+                    <span class="text-info">4 tasks</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: 20%"></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Submitted / Under Review</span>
+                    <span class="text-primary">3 tasks</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 15%"></div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Correction Required</span>
+                    <span class="text-warning">2 tasks</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-warning" role="progressbar" style="width: 10%"></div>
+                  </div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Completed</span>
+                    <span class="text-success">14 tasks</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 50%"></div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
+          <!-- Recent Announcements -->
           <div class="col-lg-6">
-            <div class="card h-100">
-              <div class="card-header bg-white py-3 fw-bold border-bottom">
-                <i class="bi bi-file-earmark-pdf text-danger me-2"></i>Academic PDF Report Generator
+            <div class="card h-100 shadow-sm">
+              <div class="card-header bg-white py-3 fw-bold border-bottom d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-megaphone me-2 text-warning"></i>Recent Announcements</span>
+                <button class="btn btn-sm btn-outline-primary py-0" style="font-size:0.75rem;">+ Publish</button>
               </div>
-              <div class="card-body">
-                <p class="text-muted small">Generate automated, printable consolidated PDF paperwork for exam cells and department boards.</p>
-                <div class="d-flex flex-column gap-2">
-                  <button class="btn btn-outline-secondary btn-sm text-start py-2 d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-list-check me-2"></i>Consolidated CIE & CTA Marks Sheet</span>
-                    <i class="bi bi-download"></i>
-                  </button>
-                  <button class="btn btn-outline-secondary btn-sm text-start py-2 d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-person-x me-2"></i>Detention & Low Attendance Notice List (&lt;75%)</span>
-                    <i class="bi bi-download"></i>
-                  </button>
-                  <button class="btn btn-outline-secondary btn-sm text-start py-2 d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-person-lines-fill me-2"></i>Mentor-Mentee Academic Progress Summary</span>
-                    <i class="bi bi-download"></i>
-                  </button>
+              <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <h6 class="fw-bold mb-1">IA-1 Schedule Released</h6>
+                      <span class="badge bg-secondary-subtle text-secondary small">Sem 5</span>
+                    </div>
+                    <p class="text-muted small mb-1">IA-1 tests will start from 20-10-2026. Timetable attached.</p>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>15-10-2026 • Published to Sem 5 Students</small>
+                  </div>
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <h6 class="fw-bold mb-1">Faculty Meeting - 25 Oct</h6>
+                      <span class="badge bg-info-subtle text-info small">All Faculty</span>
+                    </div>
+                    <p class="text-muted small mb-1">Monthly review meeting in Seminar Hall at 3:00 PM.</p>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>18-10-2026 • Published to Faculty</small>
+                  </div>
+                  <div class="list-group-item p-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <h6 class="fw-bold mb-1">Mentor Allocation Completed</h6>
+                      <span class="badge bg-secondary-subtle text-secondary small">Sem 5</span>
+                    </div>
+                    <p class="text-muted small mb-1">Mentors assigned for 5th semester students. Check student portal.</p>
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>14-10-2026 • Published to Sem 5</small>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Bottom Section: Pending Medical Concession Requests (Fig 8.2) -->
+        <div class="card shadow-sm">
+          <div class="card-header bg-white py-3 fw-bold border-bottom d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-file-earmark-medical me-2 text-danger"></i>Pending Medical Concession Requests</span>
+            <span class="badge bg-warning text-dark">6 Awaiting HOD Action</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr class="small text-muted">
+                  <th>USN</th>
+                  <th>Student Name</th>
+                  <th>Subject</th>
+                  <th>Absence Period</th>
+                  <th>Medical Certificate</th>
+                  <th>Status</th>
+                  <th class="text-end">Decision Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>2SD24IS041</code></td>
+                  <td><strong>Sana Mulla</strong></td>
+                  <td><span class="badge bg-light text-dark border">18CS51 - CNS</span></td>
+                  <td>12-10-2026 to 15-10-2026</td>
+                  <td>
+                    <a href="#" class="btn btn-sm btn-outline-danger py-0" style="font-size:0.75rem;">
+                      <i class="bi bi-file-pdf me-1"></i>cert_sana.pdf (1.2 MB)
+                    </a>
+                  </td>
+                  <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending HOD</span></td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:0.8rem;"><i class="bi bi-check-lg"></i> Approve</button>
+                    <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.8rem;"><i class="bi bi-x-lg"></i> Reject</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>2SD24IS047</code></td>
+                  <td><strong>Shrushti Ilkal</strong></td>
+                  <td><span class="badge bg-light text-dark border">18CS52 - DBMS</span></td>
+                  <td>14-10-2026 to 16-10-2026</td>
+                  <td>
+                    <a href="#" class="btn btn-sm btn-outline-danger py-0" style="font-size:0.75rem;">
+                      <i class="bi bi-file-pdf me-1"></i>med_cert_shrushti.pdf (2.4 MB)
+                    </a>
+                  </td>
+                  <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending HOD</span></td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:0.8rem;"><i class="bi bi-check-lg"></i> Approve</button>
+                    <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.8rem;"><i class="bi bi-x-lg"></i> Reject</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>2SD24IS046</code></td>
+                  <td><strong>Shriya S Daddikar</strong></td>
+                  <td><span class="badge bg-light text-dark border">18CS53 - ATC</span></td>
+                  <td>08-10-2026 to 10-10-2026</td>
+                  <td>
+                    <a href="#" class="btn btn-sm btn-outline-danger py-0" style="font-size:0.75rem;">
+                      <i class="bi bi-file-pdf me-1"></i>hospital_slip.pdf (980 KB)
+                    </a>
+                  </td>
+                  <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending HOD</span></td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:0.8rem;"><i class="bi bi-check-lg"></i> Approve</button>
+                    <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.8rem;"><i class="bi bi-x-lg"></i> Reject</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
