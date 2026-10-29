@@ -13,12 +13,13 @@
 <body>
   <div class="auth-wrapper">
     <div class="auth-card">
-      <div class="auth-header">
-        <div class="d-inline-flex p-3 rounded-circle bg-plum-velvet text-white mb-3 shadow">
+      <div class="auth-header text-center">
+        <div class="d-inline-flex p-3 rounded-circle text-white mb-3 shadow" style="background: linear-gradient(135deg, #6B435E 0%, #741B28 100%);">
           <i class="bi bi-mortarboard-fill fs-2"></i>
         </div>
-        <h4 class="fw-bold mb-1 text-dark">Academic Automation Portal</h4>
-        <p class="text-muted small mb-0">Unified University Records & Attendance System</p>
+        <h3 class="fw-bold mb-1 text-dark">WorkSphere</h3>
+        <p class="text-secondary small fw-medium mb-1">A Digital Platform for Departmental Workflow Management</p>
+        <span class="badge bg-light text-dark border px-2 py-1 small">Dept. of Information Science & Engineering • SDMCET</span>
       </div>
 
       <div class="auth-body">
@@ -27,18 +28,19 @@
 
         <form id="loginForm" novalidate>
           <div class="mb-3">
-            <label for="email" class="form-label small fw-semibold">University Email</label>
+            <label for="email" class="form-label small fw-semibold">User ID or College Email</label>
             <div class="input-group">
-              <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+              <span class="input-group-text bg-light"><i class="bi bi-person-badge text-muted"></i></span>
               <input 
-                type="email" 
+                type="text" 
                 class="form-control" 
                 id="email" 
-                placeholder="admin@uni.com" 
+                placeholder="HOD-ISE / Faculty ID / Student USN" 
                 required 
-                autocomplete="email"
+                autocomplete="username"
               >
             </div>
+            <div class="form-text text-muted" style="font-size: 0.78rem;">e.g., admin@uni.com, faculty@uni.com, 2SD24IS041</div>
           </div>
 
           <div class="mb-3">
@@ -64,21 +66,30 @@
           <div class="d-grid mt-4">
             <button type="submit" class="btn btn-primary py-2 fw-semibold shadow-sm" id="loginBtn">
               <span id="btnSpinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
-              <span id="btnText"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal</span>
+              <span id="btnText"><i class="bi bi-box-arrow-in-right me-1"></i> Sign In to WorkSphere</span>
             </button>
           </div>
         </form>
 
-        <!-- Quick Demo Credentials helper -->
+        <!-- Quick 1-Click Role Logins for seamless demo -->
         <div class="mt-4 pt-3 border-top">
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="text-muted small fw-semibold">Default Admin Access:</span>
-            <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none text-terra-coral fw-semibold small" id="fillAdminBtn">
-              Auto-fill credentials
-            </button>
+            <span class="text-muted small fw-semibold">Quick Demo Logins:</span>
+            <span class="badge bg-secondary-subtle text-secondary small">Click to autofill</span>
           </div>
-          <div class="p-2 rounded small border text-muted" style="background-color: rgba(246, 223, 159, 0.25); border-color: rgba(226, 195, 170, 0.6) !important;">
-            <code class="text-cacao-bean fw-bold">admin@uni.com</code> &bull; <code class="text-cacao-bean fw-bold">admin123</code>
+          <div class="d-flex flex-column gap-1">
+            <button type="button" class="btn btn-sm btn-outline-dark d-flex justify-content-between align-items-center py-1 text-start" id="fillAdminBtn">
+              <span><i class="bi bi-shield-lock-fill text-warning me-1"></i> <strong>HOD / Admin</strong></span>
+              <small class="text-muted">admin@uni.com</small>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-dark d-flex justify-content-between align-items-center py-1 text-start" id="fillFacultyBtn">
+              <span><i class="bi bi-person-video3 text-info me-1"></i> <strong>Faculty Member</strong></span>
+              <small class="text-muted">faculty@uni.com</small>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-dark d-flex justify-content-between align-items-center py-1 text-start" id="fillStudentBtn">
+              <span><i class="bi bi-mortarboard-fill text-success me-1"></i> <strong>Student</strong></span>
+              <small class="text-muted">student@uni.com</small>
+            </button>
           </div>
         </div>
 
@@ -124,12 +135,30 @@
       toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
 
-    // Auto-fill default admin credentials
+    // Auto-fill default credentials
     fillAdminBtn.addEventListener('click', () => {
       emailInput.value = 'admin@uni.com';
       passwordInput.value = 'admin123';
-      showAlert('Admin credentials filled. Click "Sign In to Portal".', 'info');
+      showAlert('HOD / Admin credentials filled. Click "Sign In to WorkSphere".', 'info');
     });
+
+    const fillFacultyBtn = document.getElementById('fillFacultyBtn');
+    if (fillFacultyBtn) {
+      fillFacultyBtn.addEventListener('click', () => {
+        emailInput.value = 'faculty@uni.com';
+        passwordInput.value = 'faculty123';
+        showAlert('Faculty credentials filled. Click "Sign In to WorkSphere".', 'info');
+      });
+    }
+
+    const fillStudentBtn = document.getElementById('fillStudentBtn');
+    if (fillStudentBtn) {
+      fillStudentBtn.addEventListener('click', () => {
+        emailInput.value = 'student@uni.com';
+        passwordInput.value = 'student123';
+        showAlert('Student credentials filled. Click "Sign In to WorkSphere".', 'info');
+      });
+    }
 
     // Alert display helper
     function showAlert(message, type = 'danger') {
