@@ -292,6 +292,29 @@ async function getStudentById(id) {
 }
 
 // ==============================================================================
+// Faculty & Student Overview API Calls (Person 3 - Phase 2)
+// ==============================================================================
+
+/**
+ * Call GET /api/faculty/me/overview
+ * Returns KPIs, tasks, mentees, concessions, documents, notifications.
+ * @returns {Promise<object>}
+ */
+async function getFacultyOverview() {
+  return await apiFetch('/faculty/me/overview', { method: 'GET' });
+}
+
+/**
+ * Call GET /api/student/me/overview
+ * Returns own KPIs, attendance, marks, concessions, announcements.
+ * SEC-05: Identity scoped to JWT on server.
+ * @returns {Promise<object>}
+ */
+async function getStudentOverview() {
+  return await apiFetch('/student/me/overview', { method: 'GET' });
+}
+
+// ==============================================================================
 // Auth Guard Helper
 // ==============================================================================
 
@@ -338,4 +361,6 @@ window.createStudent = createStudent;
 window.bulkUploadStudents = bulkUploadStudents;
 window.getStudents = getStudents;
 window.getStudentById = getStudentById;
+window.getFacultyOverview = getFacultyOverview;
+window.getStudentOverview = getStudentOverview;
 window.requireAuth = requireAuth;
