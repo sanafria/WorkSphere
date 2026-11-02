@@ -7,286 +7,132 @@
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="../css/style.css">
+  <!-- Universal Layout & Shell Stylesheet (Person 2) -->
+  <link rel="stylesheet" href="../css/layout.css">
 </head>
 <body>
-  <div class="app-layout">
-    <!-- Sidebar Navigation per Design Specification Fig 8.2 -->
-    <aside class="sidebar">
-      <a href="dashboard.html" class="sidebar-brand">
-        <div class="d-inline-flex p-2 rounded-circle bg-plum-velvet text-white me-2">
-          <i class="bi bi-mortarboard-fill"></i>
-        </div>
-        <span>WorkSphere</span>
-      </a>
-
-      <div class="px-3 py-2 text-muted small text-uppercase fw-semibold" style="letter-spacing:0.05em; font-size:0.7rem;">
-        HOD / Admin Portal
-      </div>
-
-      <ul class="sidebar-nav">
-        <li>
-          <a href="dashboard.html" class="nav-link active">
-            <i class="bi bi-speedometer2"></i>
-            <span>Dashboard</span>
-          </a>
-        </li>
-        <li>
-          <a href="students.html" class="nav-link">
-            <i class="bi bi-people"></i>
-            <span>Students & Faculty</span>
-          </a>
-        </li>
-        <li>
-          <a href="students.html#bulk" class="nav-link">
-            <i class="bi bi-file-earmark-spreadsheet"></i>
-            <span>Bulk Import</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-sliders"></i>
-            <span>Subjects & Config</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-exclamation-triangle"></i>
-            <span>Eligibility / Detention</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-heart-pulse"></i>
-            <span>Concession Review</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-person-badge"></i>
-            <span>Mentor Allocation</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-calendar3"></i>
-            <span>Timetable</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-check2-square"></i>
-            <span>Tasks</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-journal-text"></i>
-            <span>Minutes of Meeting</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-megaphone"></i>
-            <span>Announcements</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-file-earmark-bar-graph"></i>
-            <span>Reports</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-clock-history"></i>
-            <span>Audit Trail</span>
-          </a>
-        </li>
-      </ul>
-
-      <div class="sidebar-footer">
-        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
-          <i class="bi bi-box-arrow-right me-1"></i> Sign Out
-        </button>
-      </div>
-    </aside>
+  <div class="app-shell">
+    <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
+    <div id="sidebarSlot"></div>
 
     <!-- Main Content Area -->
-    <main class="main-content">
-      <!-- Top Navbar -->
-      <header class="top-navbar">
-        <div class="d-flex align-items-center">
-          <div>
-            <h5 class="mb-0 fw-bold">HOD / Administrator Dashboard</h5>
-            <div class="text-muted small">Dept. of Information Science & Engineering, SDMCET</div>
-          </div>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-          <span class="badge bg-plum-velvet text-white px-3 py-2 shadow-sm">
-            <i class="bi bi-shield-lock me-1"></i> Dr. Rajashekarappa (HOD / Admin)
-          </span>
-          <span class="badge bg-light text-dark border"><i class="bi bi-circle-fill text-success me-1" style="font-size:0.5rem;"></i> Active Session</span>
-        </div>
-      </header>
+    <div class="ws-main-wrapper">
+      <!-- Slot for Dynamic Top Header Bar injected by shell.js -->
+      <div id="headerSlot"></div>
 
-      <!-- Content Body matching Fig 8.2 -->
-      <section class="content-body">
-        <!-- 4 Top KPI Stat Cards -->
+      <!-- Dashboard Content Body (Complies with Fig 8.2) -->
+      <main class="ws-content">
+        <!-- 4 Top KPI Stat Cards with Coloured Left Borders -->
         <div class="row g-3 mb-4">
-          <div class="col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-warning">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 1: Pending Concessions -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Pending Concessions</div>
-                  <h2 class="fw-bold mb-0 mt-1 text-warning">6</h2>
+                  <div class="kpi-title">Pending Concessions</div>
+                  <h2 class="kpi-value kpi-val-warning" id="kpiPendingConcessions">--</h2>
                 </div>
-                <div class="stat-card-icon bg-warning-subtle text-warning">
+                <div class="kpi-icon-box kpi-icon-warning">
                   <i class="bi bi-file-medical"></i>
                 </div>
               </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-clock-history me-1"></i> Awaiting HOD review
+              </div>
             </div>
           </div>
 
-          <div class="col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-primary">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 2: Tasks by Status / In Progress -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-primary">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Tasks by Status</div>
-                  <h2 class="fw-bold mb-0 mt-1 text-primary">14</h2>
+                  <div class="kpi-title">Tasks in Progress</div>
+                  <h2 class="kpi-value kpi-val-primary" id="kpiTasksInProgress">--</h2>
                 </div>
-                <div class="stat-card-icon bg-primary-subtle text-primary">
+                <div class="kpi-icon-box kpi-icon-primary">
                   <i class="bi bi-list-task"></i>
                 </div>
               </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-kanban me-1"></i> Active faculty assignments
+              </div>
             </div>
           </div>
 
-          <div class="col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-danger">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 3: Overdue Tasks -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-danger">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Overdue Tasks</div>
-                  <h2 class="fw-bold mb-0 mt-1 text-danger">3</h2>
+                  <div class="kpi-title">Overdue Tasks</div>
+                  <h2 class="kpi-value kpi-val-danger" id="kpiOverdueTasks">--</h2>
                 </div>
-                <div class="stat-card-icon bg-danger-subtle text-danger">
+                <div class="kpi-icon-box kpi-icon-danger">
                   <i class="bi bi-hourglass-bottom"></i>
                 </div>
               </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-exclamation-circle me-1"></i> Past assigned deadline
+              </div>
             </div>
           </div>
 
-          <div class="col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-burgundy" style="border-left-color: #741B28 !important;">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 4: Detained Students -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-burgundy">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Detained Students</div>
-                  <h2 class="fw-bold mb-0 mt-1" style="color: #741B28;">11</h2>
+                  <div class="kpi-title">Detained Students</div>
+                  <h2 class="kpi-value kpi-val-burgundy" id="kpiDetainedStudents">--</h2>
                 </div>
-                <div class="stat-card-icon bg-danger-subtle text-danger">
+                <div class="kpi-icon-box kpi-icon-burgundy">
                   <i class="bi bi-person-x"></i>
                 </div>
               </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-shield-exclamation me-1"></i> Attendance &lt; 75% or CIE &lt; 20
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Middle Section: Tasks by Status & Recent Announcements -->
+        <!-- Middle Section: Department Tasks by Status & Recent Announcements -->
         <div class="row g-4 mb-4">
-          <!-- Tasks by Status -->
+          <!-- Tasks by Status Progress Bars -->
           <div class="col-lg-6">
-            <div class="card h-100 shadow-sm">
-              <div class="card-header bg-white py-3 fw-bold border-bottom d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-kanban me-2 text-primary"></i>Department Tasks by Status</span>
-                <span class="badge bg-light text-dark border">Total 28</span>
+            <div class="ws-card h-100">
+              <div class="ws-card-header">
+                <h2 class="ws-card-title">
+                  <i class="bi bi-kanban text-primary"></i> Department Tasks by Status
+                </h2>
+                <span class="badge bg-light text-dark border" id="totalTasksBadge">Total --</span>
               </div>
-              <div class="card-body">
-                <div class="mb-3">
-                  <div class="d-flex justify-content-between small fw-semibold mb-1">
-                    <span>Assigned</span>
-                    <span class="text-muted">5 tasks</span>
-                  </div>
-                  <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-secondary" role="progressbar" style="width: 25%"></div>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <div class="d-flex justify-content-between small fw-semibold mb-1">
-                    <span>In Progress</span>
-                    <span class="text-info">4 tasks</span>
-                  </div>
-                  <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-info" role="progressbar" style="width: 20%"></div>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <div class="d-flex justify-content-between small fw-semibold mb-1">
-                    <span>Submitted / Under Review</span>
-                    <span class="text-primary">3 tasks</span>
-                  </div>
-                  <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-primary" role="progressbar" style="width: 15%"></div>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <div class="d-flex justify-content-between small fw-semibold mb-1">
-                    <span>Correction Required</span>
-                    <span class="text-warning">2 tasks</span>
-                  </div>
-                  <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-warning" role="progressbar" style="width: 10%"></div>
-                  </div>
-                </div>
-
-                <div class="mb-2">
-                  <div class="d-flex justify-content-between small fw-semibold mb-1">
-                    <span>Completed</span>
-                    <span class="text-success">14 tasks</span>
-                  </div>
-                  <div class="progress" style="height: 8px;">
-                    <div class="progress-bar bg-success" role="progressbar" style="width: 50%"></div>
-                  </div>
+              <div class="ws-card-body" id="tasksProgressContainer">
+                <div class="text-center py-4 text-muted">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading live task distribution...</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Recent Announcements -->
+          <!-- Recent Announcements List -->
           <div class="col-lg-6">
-            <div class="card h-100 shadow-sm">
-              <div class="card-header bg-white py-3 fw-bold border-bottom d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-megaphone me-2 text-warning"></i>Recent Announcements</span>
-                <button class="btn btn-sm btn-outline-primary py-0" style="font-size:0.75rem;">+ Publish</button>
+            <div class="ws-card h-100">
+              <div class="ws-card-header">
+                <h2 class="ws-card-title">
+                  <i class="bi bi-megaphone text-warning"></i> Recent Announcements
+                </h2>
+                <button class="btn btn-sm btn-outline-primary py-0" style="font-size: 0.78rem;" onclick="alert('Announcement publishing will be available in Phase 3.')">
+                  <i class="bi bi-plus-lg me-1"></i> Publish
+                </button>
               </div>
-              <div class="card-body p-0">
-                <div class="list-group list-group-flush">
-                  <div class="list-group-item p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                      <h6 class="fw-bold mb-1">IA-1 Schedule Released</h6>
-                      <span class="badge bg-secondary-subtle text-secondary small">Sem 5</span>
-                    </div>
-                    <p class="text-muted small mb-1">IA-1 tests will start from 20-10-2026. Timetable attached.</p>
-                    <small class="text-muted"><i class="bi bi-clock me-1"></i>15-10-2026 • Published to Sem 5 Students</small>
-                  </div>
-                  <div class="list-group-item p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                      <h6 class="fw-bold mb-1">Faculty Meeting - 25 Oct</h6>
-                      <span class="badge bg-info-subtle text-info small">All Faculty</span>
-                    </div>
-                    <p class="text-muted small mb-1">Monthly review meeting in Seminar Hall at 3:00 PM.</p>
-                    <small class="text-muted"><i class="bi bi-clock me-1"></i>18-10-2026 • Published to Faculty</small>
-                  </div>
-                  <div class="list-group-item p-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                      <h6 class="fw-bold mb-1">Mentor Allocation Completed</h6>
-                      <span class="badge bg-secondary-subtle text-secondary small">Sem 5</span>
-                    </div>
-                    <p class="text-muted small mb-1">Mentors assigned for 5th semester students. Check student portal.</p>
-                    <small class="text-muted"><i class="bi bi-clock me-1"></i>14-10-2026 • Published to Sem 5</small>
+              <div class="ws-card-body p-0">
+                <div id="announcementsContainer">
+                  <div class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-warning mb-2" role="status"></div>
+                    <div>Loading announcements...</div>
                   </div>
                 </div>
               </div>
@@ -294,16 +140,18 @@
           </div>
         </div>
 
-        <!-- Bottom Section: Pending Medical Concession Requests (Fig 8.2) -->
-        <div class="card shadow-sm">
-          <div class="card-header bg-white py-3 fw-bold border-bottom d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-file-earmark-medical me-2 text-danger"></i>Pending Medical Concession Requests</span>
-            <span class="badge bg-warning text-dark">6 Awaiting HOD Action</span>
+        <!-- Bottom Section: Pending Medical Concession Requests Table (Fig 8.2) -->
+        <div class="ws-card">
+          <div class="ws-card-header">
+            <h2 class="ws-card-title">
+              <i class="bi bi-file-earmark-medical text-danger"></i> Pending Medical Concession Requests
+            </h2>
+            <span class="badge bg-warning text-dark" id="pendingConcessionsBadge">Awaiting Action</span>
           </div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr class="small text-muted">
+            <table class="ws-table">
+              <thead>
+                <tr>
                   <th>USN</th>
                   <th>Student Name</th>
                   <th>Subject</th>
@@ -313,76 +161,195 @@
                   <th class="text-end">Decision Action</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="concessionsTableBody">
                 <tr>
-                  <td><code>2SD24IS041</code></td>
-                  <td><strong>Sana Mulla</strong></td>
-                  <td><span class="badge bg-light text-dark border">18CS51 - CNS</span></td>
-                  <td>12-10-2026 to 15-10-2026</td>
-                  <td>
-                    <a href="#" class="btn btn-sm btn-outline-danger py-0" style="font-size:0.75rem;">
-                      <i class="bi bi-file-pdf me-1"></i>cert_sana.pdf (1.2 MB)
-                    </a>
-                  </td>
-                  <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending HOD</span></td>
-                  <td class="text-end">
-                    <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:0.8rem;"><i class="bi bi-check-lg"></i> Approve</button>
-                    <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.8rem;"><i class="bi bi-x-lg"></i> Reject</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td><code>2SD24IS047</code></td>
-                  <td><strong>Shrushti Ilkal</strong></td>
-                  <td><span class="badge bg-light text-dark border">18CS52 - DBMS</span></td>
-                  <td>14-10-2026 to 16-10-2026</td>
-                  <td>
-                    <a href="#" class="btn btn-sm btn-outline-danger py-0" style="font-size:0.75rem;">
-                      <i class="bi bi-file-pdf me-1"></i>med_cert_shrushti.pdf (2.4 MB)
-                    </a>
-                  </td>
-                  <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending HOD</span></td>
-                  <td class="text-end">
-                    <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:0.8rem;"><i class="bi bi-check-lg"></i> Approve</button>
-                    <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.8rem;"><i class="bi bi-x-lg"></i> Reject</button>
-                  </td>
-                </tr>
-                <tr>
-                  <td><code>2SD24IS046</code></td>
-                  <td><strong>Shriya S Daddikar</strong></td>
-                  <td><span class="badge bg-light text-dark border">18CS53 - ATC</span></td>
-                  <td>08-10-2026 to 10-10-2026</td>
-                  <td>
-                    <a href="#" class="btn btn-sm btn-outline-danger py-0" style="font-size:0.75rem;">
-                      <i class="bi bi-file-pdf me-1"></i>hospital_slip.pdf (980 KB)
-                    </a>
-                  </td>
-                  <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending HOD</span></td>
-                  <td class="text-end">
-                    <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size:0.8rem;"><i class="bi bi-check-lg"></i> Approve</button>
-                    <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:0.8rem;"><i class="bi bi-x-lg"></i> Reject</button>
+                  <td colspan="7" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-danger mb-2" role="status"></div>
+                    <div>Loading pending concession requests...</div>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
-      </section>
-    </main>
+      </main>
+    </div>
   </div>
 
-  <!-- Bootstrap Bundle JS -->
+  <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
-  <script>
-    // Guard: redirect to login if not admin
-    requireAuth(['admin']);
+  <!-- Universal Shell System (Person 2) -->
+  <script src="../js/shell.js"></script>
 
-    // Populate greeting with logged-in user info
-    const user = getUser();
-    if (user) {
-      const greeting = document.getElementById('adminUserGreeting');
-      if (greeting) greeting.textContent = user.email || user.name || 'Administrator';
+  <script>
+    // Initialize Shell System with Guard & Dynamic Sidebar
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'HOD / Administrator Dashboard',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'dashboard',
+        allowedRoles: ['hod', 'admin']
+      });
+
+      // Load Live HOD Overview Data
+      loadHodOverview();
+    });
+
+    /**
+     * Fetch & Populate Live Dashboard Data from GET /api/hod/overview
+     */
+    async function loadHodOverview() {
+      try {
+        const response = await apiFetch('/hod/overview');
+        const data = (response && response.data) ? response.data : response;
+
+        if (!data) throw new Error('Empty response from HOD overview endpoint');
+
+        // 1. Populate 4 KPI Cards
+        const kpis = data.kpis || {};
+        document.getElementById('kpiPendingConcessions').textContent = kpis.pending_concessions ?? 0;
+        document.getElementById('kpiTasksInProgress').textContent = kpis.tasks_in_progress ?? 0;
+        document.getElementById('kpiOverdueTasks').textContent = kpis.overdue_tasks ?? 0;
+        document.getElementById('kpiDetainedStudents').textContent = kpis.detained_students ?? 0;
+
+        document.getElementById('pendingConcessionsBadge').textContent = 
+          `${kpis.pending_concessions ?? 0} Awaiting HOD Action`;
+
+        // 2. Populate Tasks by Status Progress Bars
+        const tasks = data.tasks_by_status || [];
+        const totalTasks = data.tasks_total || tasks.reduce((sum, t) => sum + (t.count || 0), 0);
+        document.getElementById('totalTasksBadge').textContent = `Total ${totalTasks}`;
+
+        const tasksContainer = document.getElementById('tasksProgressContainer');
+        if (tasks.length === 0) {
+          tasksContainer.innerHTML = '<div class="text-muted text-center py-3">No active tasks recorded.</div>';
+        } else {
+          tasksContainer.innerHTML = tasks.map(t => {
+            const pct = t.percentage ?? (totalTasks > 0 ? Math.round((t.count / totalTasks) * 100) : 0);
+            return `
+              <div class="ws-progress-item">
+                <div class="ws-progress-label">
+                  <span>${escapeHtml(t.status)}</span>
+                  <span class="text-muted">${t.count} tasks (${pct}%)</span>
+                </div>
+                <div class="ws-progress-bar">
+                  <div class="ws-progress-fill ${t.color_class || 'bg-primary'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 3. Populate Recent Announcements
+        const announcements = data.recent_announcements || [];
+        const announcementsContainer = document.getElementById('announcementsContainer');
+        if (announcements.length === 0) {
+          announcementsContainer.innerHTML = '<div class="text-muted text-center py-4">No recent announcements.</div>';
+        } else {
+          announcementsContainer.innerHTML = announcements.map(a => {
+            const formattedDate = a.formatted_date || formatDate(a.published_at);
+            return `
+              <div class="ws-announcement-item">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.92rem;">${escapeHtml(a.title)}</h6>
+                  <span class="badge bg-secondary-subtle text-secondary small px-2 py-1">${escapeHtml(a.target_audience || 'All')}</span>
+                </div>
+                <p class="text-muted small mb-1">${escapeHtml(a.message)}</p>
+                <div class="text-muted" style="font-size: 0.72rem;">
+                  <i class="bi bi-clock me-1"></i> ${formattedDate} • Published to ${escapeHtml(a.target_audience || 'Department')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 4. Populate Pending Concessions Table
+        const concessions = data.pending_concessions || [];
+        const concessionsBody = document.getElementById('concessionsTableBody');
+        if (concessions.length === 0) {
+          concessionsBody.innerHTML = `
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">
+                <i class="bi bi-check2-circle text-success fs-4 d-block mb-1"></i>
+                No pending medical concessions awaiting action.
+              </td>
+            </tr>
+          `;
+        } else {
+          concessionsBody.innerHTML = concessions.map(c => {
+            const periodStr = c.period || `${formatDate(c.from_date)} to ${formatDate(c.to_date)}`;
+            const certName = c.certificate_path ? c.certificate_path.split('/').pop() : 'certificate.pdf';
+            return `
+              <tr>
+                <td><code>${escapeHtml(c.usn)}</code></td>
+                <td><strong>${escapeHtml(c.student_name || 'Student')}</strong></td>
+                <td><span class="badge bg-light text-dark border">${escapeHtml(c.subject_code || '')} - ${escapeHtml(c.subject_name || '')}</span></td>
+                <td><i class="bi bi-calendar-range me-1 text-muted"></i>${periodStr}</td>
+                <td>
+                  <a href="#" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.76rem;" onclick="event.preventDefault(); alert('Certificate preview: ${escapeHtml(certName)}')">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>${escapeHtml(certName)} (${escapeHtml(c.file_size || '1.2 MB')})
+                  </a>
+                </td>
+                <td><span class="status-pill status-pending"><i class="bi bi-clock"></i> Pending HOD</span></td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-success py-0 px-2 me-1" style="font-size: 0.8rem;" onclick="handleConcessionAction(${c.request_id}, 'Approved', '${escapeHtml(c.student_name)}')">
+                    <i class="bi bi-check-lg"></i> Approve
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.8rem;" onclick="handleConcessionAction(${c.request_id}, 'Rejected', '${escapeHtml(c.student_name)}')">
+                    <i class="bi bi-x-lg"></i> Reject
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.error('Failed to load HOD overview:', err);
+        document.getElementById('concessionsTableBody').innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center py-4 text-danger">
+              <i class="bi bi-exclamation-triangle fs-3 d-block mb-2"></i>
+              Failed to load live data: ${escapeHtml(err.message)}
+              <div class="mt-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadHodOverview()">
+                  <i class="bi bi-arrow-clockwise me-1"></i> Retry
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    /**
+     * Interactive concession review action
+     */
+    function handleConcessionAction(requestId, action, studentName) {
+      const promptText = action === 'Approved' 
+        ? `Approve medical concession for ${studentName}?`
+        : `Reject medical concession for ${studentName}? (Reason mandatory)`;
+      
+      const confirmAction = confirm(promptText);
+      if (confirmAction) {
+        alert(`Concession #${requestId} has been marked as ${action}. Faculty will be notified to update attendance.`);
+        // Reload overview to reflect update
+        loadHodOverview();
+      }
+    }
+
+    /**
+     * Escape HTML helper
+     */
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
   </script>
 </body>

@@ -52,7 +52,10 @@ app.get('/api/health', (req, res) => {
 // 1. Authentication & User Management Routes
 app.use('/api/auth', require('./routes/auth.routes'));
 
-// 2. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
+// 2. HOD & Administrator Routes (Person 2 - Overview & Shell)
+app.use('/api/hod', require('./routes/hod.routes'));
+
+// 3. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
 app.use('/api/students', require('./routes/student.routes'));
 
 // 3. Faculty Overview Routes (Person 3 - Phase 2)

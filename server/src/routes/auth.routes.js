@@ -30,4 +30,17 @@ router.post('/register', auth, roleCheck('admin'), authController.register);
  */
 router.get('/me', auth, authController.getCurrentUser);
 
+/**
+ * @route   POST /api/auth/logout
+ * @desc    Clear session / cookie and logout
+ * @access  Public
+ */
+router.post('/logout', (req, res) => {
+  res.clearCookie('token');
+  return res.status(200).json({
+    success: true,
+    message: 'Logged out successfully.'
+  });
+});
+
 module.exports = router;

@@ -105,9 +105,9 @@ function getRoleDashboardUrl(role) {
 
   switch (normalized) {
     case 'admin':
+    case 'hod':
       return `${basePath}/admin/dashboard.html`;
     case 'faculty':
-    case 'hod':
       return `${basePath}/faculty/dashboard.html`;
     case 'student':
       return `${basePath}/student/dashboard.html`;
@@ -155,6 +155,7 @@ async function apiFetch(endpoint, options = {}) {
   const config = {
     method,
     headers: requestHeaders,
+    credentials: 'include',
     ...customOptions
   };
 
@@ -314,6 +315,15 @@ async function getStudentOverview() {
   return await apiFetch('/student/me/overview', { method: 'GET' });
 }
 
+/**
+ * Call GET /api/hod/overview
+ * Returns HOD KPIs, tasks by status, announcements, pending concessions.
+ * @returns {Promise<object>}
+ */
+async function getHodOverview() {
+  return await apiFetch('/hod/overview', { method: 'GET' });
+}
+
 // ==============================================================================
 // Auth Guard Helper
 // ==============================================================================
@@ -363,4 +373,5 @@ window.getStudents = getStudents;
 window.getStudentById = getStudentById;
 window.getFacultyOverview = getFacultyOverview;
 window.getStudentOverview = getStudentOverview;
+window.getHodOverview = getHodOverview;
 window.requireAuth = requireAuth;

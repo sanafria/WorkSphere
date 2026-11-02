@@ -225,9 +225,9 @@
         let redirectTarget = '/admin/dashboard.html';
         const normalizedRole = (role || '').toLowerCase();
 
-        if (normalizedRole === 'admin') {
+        if (normalizedRole === 'admin' || normalizedRole === 'hod') {
           redirectTarget = '/admin/dashboard.html';
-        } else if (normalizedRole === 'faculty' || normalizedRole === 'hod') {
+        } else if (normalizedRole === 'faculty') {
           redirectTarget = '/faculty/dashboard.html';
         } else if (normalizedRole === 'student') {
           redirectTarget = '/student/dashboard.html';

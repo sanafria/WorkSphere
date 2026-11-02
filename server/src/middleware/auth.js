@@ -32,7 +32,7 @@ const auth = (req, res, next) => {
     req.user = decoded;
     next();
   } catch (error) {
-    return res.status(401).json({
+    return res.status(403).json({
       success: false,
       message: 'Invalid or expired token.',
       error: error.message
