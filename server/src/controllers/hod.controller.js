@@ -64,14 +64,14 @@ const FALLBACK_DATA = {
   pending_concessions: [
     {
       request_id: 1,
-      usn: '2SD24IS041',
-      student_name: 'Sana Mulla',
+      usn: '2SD24IS046',
+      student_name: 'Shriya Daddikar',
       subject_code: '18CS51',
       subject_name: 'CNS',
       from_date: '2026-10-12',
       to_date: '2026-10-15',
       period: '12-10-2026 to 15-10-2026',
-      certificate_path: 'cert_sana.pdf',
+      certificate_path: 'cert_shriya.pdf',
       file_size: '1.2 MB',
       status: 'Pending'
     },

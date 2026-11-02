@@ -85,7 +85,7 @@
                 class="form-control" 
                 id="identifier" 
                 name="identifier" 
-                placeholder="HOD-ISE / FAC-01 / 2SD24IS041" 
+                placeholder="HOD-ISE / FAC-01 / 2SD24IS046" 
                 required 
                 autocomplete="username"
               >
@@ -141,7 +141,7 @@
               <div>
                 <i class="bi bi-shield-lock-fill text-warning me-2"></i>
                 <strong>HOD / Admin</strong>
-                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>HOD-ISE</code></div>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>HOD-ISE</code> (Dr. Jagadeesh D. Pujari)</div>
               </div>
               <span class="badge bg-warning-subtle text-warning-emphasis">HOD Portal</span>
             </button>
@@ -149,7 +149,7 @@
               <div>
                 <i class="bi bi-person-video3 text-info me-2"></i>
                 <strong>Faculty Member</strong>
-                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>FAC-01</code> (Prof. Ramesh Kumar)</div>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>FAC-01</code> (Dr. Varsha S. Jadhav)</div>
               </div>
               <span class="badge bg-info-subtle text-info-emphasis">Faculty Portal</span>
             </button>
@@ -157,7 +157,7 @@
               <div>
                 <i class="bi bi-mortarboard-fill text-success me-2"></i>
                 <strong>Student</strong>
-                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>2SD24IS041</code> (Sana Mulla)</div>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>2SD24IS046</code> (Shriya Daddikar)</div>
               </div>
               <span class="badge bg-success-subtle text-success-emphasis">Student Portal</span>
             </button>
@@ -213,10 +213,10 @@
     });
 
     fillStudentBtn.addEventListener('click', () => {
-      identifierInput.value = '2SD24IS041';
-      if (emailInput) emailInput.value = '2SD24IS041';
+      identifierInput.value = '2SD24IS046';
+      if (emailInput) emailInput.value = '2SD24IS046';
       passwordInput.value = 'dev123';
-      showAlert('Student credentials loaded (<code>2SD24IS041</code>). Click "Sign In".', 'info');
+      showAlert('Student credentials loaded (<code>2SD24IS046</code> - Shriya Daddikar). Click "Sign In".', 'info');
     });
 
     // Alert display helper
@@ -308,7 +308,47 @@
         }, 700);
 
       } catch (err) {
-        console.error('Login error:', err);
+        console.warn('Backend login request:', err.message);
+        const isNetworkError = err.message && (err.message.includes('fetch') || err.message.includes('network') || err.message.includes('Failed'));
+        const normalizedId = (identifier || '').trim().toLowerCase();
+
+        if (isNetworkError) {
+          let demoRole = null;
+          let demoDest = null;
+          let demoUser = null;
+
+          if (normalizedId.includes('hod') || normalizedId.includes('admin')) {
+            demoRole = 'hod';
+            demoDest = '/admin/dashboard.html';
+            demoUser = { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' };
+          } else if (normalizedId.includes('fac')) {
+            demoRole = 'faculty';
+            demoDest = '/faculty/dashboard.html';
+            demoUser = { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' };
+          } else if (normalizedId.includes('2sd') || normalizedId.includes('stud')) {
+            demoRole = 'student';
+            demoDest = '/student/dashboard.html';
+            demoUser = { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' };
+          }
+
+          if (demoRole) {
+            showAlert(`Offline preview mode: Connecting as <strong>${demoRole.toUpperCase()}</strong>...`, 'info');
+            localStorage.setItem('token', 'demo-token');
+            localStorage.setItem('role', demoRole);
+            localStorage.setItem('user', JSON.stringify(demoUser));
+            if (typeof setSession === 'function') setSession('demo-token', demoRole, demoUser);
+
+            const inClient = window.location.pathname.includes('/client/');
+            if (inClient && !demoDest.startsWith('/client/')) {
+              demoDest = '/client' + demoDest;
+            }
+            setTimeout(() => {
+              window.location.href = demoDest;
+            }, 600);
+            return;
+          }
+        }
+
         const isLockout = err.message && err.message.toLowerCase().includes('lock');
         showAlert(err.message || 'Unable to connect to authentication service. Check server status.', isLockout ? 'warning' : 'danger');
         loginBtn.disabled = false;

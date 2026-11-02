@@ -28,7 +28,7 @@ const fallbackUsers = [
   {
     user_id: 1,
     identifier: 'HOD-ISE',
-    name: 'Dr. Anand R',
+    name: 'Dr. Jagadeesh D. Pujari',
     email: 'hod@sdmcet.ac.in',
     password_hash: DEV123_HASH,
     role: 'hod',
@@ -40,7 +40,7 @@ const fallbackUsers = [
   {
     user_id: 2,
     identifier: 'FAC-01',
-    name: 'Prof. Ramesh Kumar',
+    name: 'Dr. Varsha S. Jadhav',
     email: 'faculty@sdmcet.ac.in',
     password_hash: DEV123_HASH,
     role: 'faculty',
@@ -51,8 +51,8 @@ const fallbackUsers = [
   },
   {
     user_id: 3,
-    identifier: '2SD24IS041',
-    name: 'Sana Mulla',
+    identifier: '2SD24IS046',
+    name: 'Shriya Daddikar',
     email: 'student@sdmcet.ac.in',
     password_hash: DEV123_HASH,
     role: 'student',

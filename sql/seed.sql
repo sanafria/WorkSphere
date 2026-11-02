@@ -4,7 +4,7 @@
 -- Passwords:
 --   Admin account ('admin'): 'admin123'
 --     bcrypt: $2b$10$D1rsXO24lf3n6t1StvvlU.oyrriuz0rUNYaWIcb2sgVTmvwaXkE/i
---   Demo accounts ('HOD-ISE', 'FAC-01', '2SD24IS041'): 'dev123'
+--   Demo accounts ('HOD-ISE', 'FAC-01', '2SD24IS046'): 'dev123'
 --     bcrypt: $2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G
 -- ==============================================================================
 
@@ -12,9 +12,9 @@
 INSERT INTO users (user_id, identifier, name, email, password_hash, role, is_active, failed_attempts, locked_until)
 VALUES
     (1, 'admin', 'System Administrator', 'admin@uni.com', '$2b$10$D1rsXO24lf3n6t1StvvlU.oyrriuz0rUNYaWIcb2sgVTmvwaXkE/i', 'admin', TRUE, 0, NULL),
-    (2, 'HOD-ISE', 'Dr. Anand R', 'hod@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'hod', TRUE, 0, NULL),
-    (3, 'FAC-01', 'Prof. Ramesh Kumar', 'faculty@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'faculty', TRUE, 0, NULL),
-    (4, '2SD24IS041', 'Sana Mulla', 'student@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
+    (2, 'HOD-ISE', 'Dr. Jagadeesh D. Pujari', 'hod@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'hod', TRUE, 0, NULL),
+    (3, 'FAC-01', 'Dr. Varsha S. Jadhav', 'faculty@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'faculty', TRUE, 0, NULL),
+    (4, '2SD24IS046', 'Shriya Daddikar', 'student@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
     (5, 'FAC-02', 'Dr. K. Sharma', 'sharma@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'faculty', TRUE, 0, NULL),
     (6, 'FAC-03', 'Prof. Priya Patil', 'priya@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'faculty', TRUE, 0, NULL),
     -- Students 2SD24IS001 through 2SD24IS015
@@ -29,7 +29,7 @@ VALUES
     (15, '2SD24IS009', 'Irfan Sheikh', 'irfan@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
     (16, '2SD24IS010', 'Jyothi Bhat', 'jyothi@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
     (17, '2SD24IS011', 'Kiran Kumar', 'kiran@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
-    (18, '2SD24IS046', 'Shriya S Daddikar', 'shriya@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
+    (18, '2SD24IS012', 'Manish Hegde', 'shriya@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
     (19, '2SD24IS047', 'Shrushti Ilkal', 'shrushti@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL)
 ON CONFLICT (identifier) DO UPDATE
 SET password_hash = EXCLUDED.password_hash,
@@ -43,7 +43,7 @@ SELECT setval('users_user_id_seq', (SELECT MAX(user_id) FROM users));
 -- 2. FACULTY
 INSERT INTO faculty (faculty_id, user_id, name, email, mentee_capacity, status)
 VALUES
-    ('FAC-01', 3, 'Prof. Ramesh Kumar', 'faculty@sdmcet.ac.in', 15, 'Active'),
+    ('FAC-01', 3, 'Dr. Varsha S. Jadhav', 'faculty@sdmcet.ac.in', 15, 'Active'),
     ('FAC-02', 5, 'Dr. K. Sharma', 'sharma@sdmcet.ac.in', 15, 'Active'),
     ('FAC-03', 6, 'Prof. Priya Patil', 'priya@sdmcet.ac.in', 15, 'Active')
 ON CONFLICT (faculty_id) DO UPDATE
@@ -52,7 +52,7 @@ SET mentee_capacity = EXCLUDED.mentee_capacity, status = EXCLUDED.status;
 -- 3. STUDENTS (Exactly 12 mentees for FAC-01 to match Fig 8.3)
 INSERT INTO students (usn, student_id, roll_number, user_id, name, semester, section, email, mentor_id, status)
 VALUES
-    ('2SD24IS041', 1, '2SD24IS041', 4, 'Sana Mulla', 5, 'A', 'student@sdmcet.ac.in', 'FAC-01', 'Active'),
+    ('2SD24IS046', 1, '2SD24IS046', 4, 'Shriya Daddikar', 5, 'A', 'student@sdmcet.ac.in', 'FAC-01', 'Active'),
     ('2SD24IS001', 2, '2SD24IS001', 7, 'Aditya Verma', 5, 'A', 'aditya@sdmcet.ac.in', 'FAC-01', 'Active'),
     ('2SD24IS002', 3, '2SD24IS002', 8, 'Bhavana Reddy', 5, 'A', 'bhavana@sdmcet.ac.in', 'FAC-01', 'Active'),
     ('2SD24IS003', 4, '2SD24IS003', 9, 'Chetan Desai', 5, 'A', 'chetan@sdmcet.ac.in', 'FAC-01', 'Active'),
@@ -93,12 +93,12 @@ VALUES
 ON CONFLICT (config_key) DO UPDATE
 SET config_value = EXCLUDED.config_value;
 
--- 6. ATTENDANCE (Student Sana Mulla 2SD24IS041: 114/140 = 81.4% ~ 82%)
+-- 6. ATTENDANCE (Student Shriya Daddikar 2SD24IS046: 114/140 = 81.4% ~ 82%)
 INSERT INTO attendance (usn, subject_id, classes_held, classes_attended, concession_added)
 VALUES
-    ('2SD24IS041', 1, 50, 44, 0), -- 88%
-    ('2SD24IS041', 2, 40, 34, 0), -- 85%
-    ('2SD24IS041', 3, 50, 36, 0), -- 72% (< 75% -> Detained for attendance)
+    ('2SD24IS046', 1, 50, 44, 0), -- 88%
+    ('2SD24IS046', 2, 40, 34, 0), -- 85%
+    ('2SD24IS046', 3, 50, 36, 0), -- 72% (< 75% -> Detained for attendance)
     -- Filler attendance for other students
     ('2SD24IS001', 1, 50, 34, 0),
     ('2SD24IS002', 2, 40, 35, 0),
@@ -116,12 +116,12 @@ SET classes_held = EXCLUDED.classes_held,
     classes_attended = EXCLUDED.classes_attended,
     concession_added = EXCLUDED.concession_added;
 
--- 7. CIE MARKS (Student Sana Mulla: average CIE = (40 + 42 + 32) / 3 = 38 / 50 per Fig 8.4)
+-- 7. CIE MARKS (Student Shriya Daddikar: average CIE = (40 + 42 + 32) / 3 = 38 / 50 per Fig 8.4)
 INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie)
 VALUES
-    ('2SD24IS041', 1, 42.00, 38.00, 40.00, 16.00, 40.00),
-    ('2SD24IS041', 2, 44.00, 40.00, 42.00, 17.00, 42.00),
-    ('2SD24IS041', 3, 32.00, 30.00, 34.00, 13.00, 32.00),
+    ('2SD24IS046', 1, 42.00, 38.00, 40.00, 16.00, 40.00),
+    ('2SD24IS046', 2, 44.00, 40.00, 42.00, 17.00, 42.00),
+    ('2SD24IS046', 3, 32.00, 30.00, 34.00, 13.00, 32.00),
     -- Filler marks
     ('2SD24IS001', 1, 30.00, 28.00, 32.00, 12.00, 30.00),
     ('2SD24IS002', 2, 18.00, 16.00, 17.00, 8.00, 17.50), -- Detained CIE (< 20)
@@ -140,9 +140,9 @@ SET calculated_cie = EXCLUDED.calculated_cie;
 -- 8. ELIGIBILITY (Exactly 11 distinct detained students to match Fig 8.2)
 INSERT INTO eligibility (usn, subject_id, attendance_percentage, cie_marks, status)
 VALUES
-    ('2SD24IS041', 1, 88.00, 40.00, 'Eligible'),
-    ('2SD24IS041', 2, 85.00, 42.00, 'Eligible'),
-    ('2SD24IS041', 3, 72.00, 32.00, 'Detained (Attendance)'), -- 1st Detained
+    ('2SD24IS046', 1, 88.00, 40.00, 'Eligible'),
+    ('2SD24IS046', 2, 85.00, 42.00, 'Eligible'),
+    ('2SD24IS046', 3, 72.00, 32.00, 'Detained (Attendance)'), -- 1st Detained
     ('2SD24IS001', 1, 68.00, 30.00, 'Detained (Attendance)'), -- 2nd Detained
     ('2SD24IS002', 2, 87.50, 17.50, 'Detained (CIE)'),        -- 3rd Detained
     ('2SD24IS003', 1, 64.00, 15.00, 'Detained (Both)'),       -- 4th Detained
@@ -159,11 +159,11 @@ SET status = EXCLUDED.status,
     attendance_percentage = EXCLUDED.attendance_percentage,
     cie_marks = EXCLUDED.cie_marks;
 
--- 9. MEDICAL CONCESSIONS (6 Pending for HOD, 2 Approved for FAC-01, 1 Pending for Student 2SD24IS041)
+-- 9. MEDICAL CONCESSIONS (6 Pending for HOD, 2 Approved for FAC-01, 1 Pending for Student 2SD24IS046)
 INSERT INTO concession_requests (request_id, usn, subject_id, from_date, to_date, reason, certificate_path, status, classes_to_add)
 VALUES
     -- 6 Pending (HOD Fig 8.2: 6 pending concessions; Student Fig 8.4: 1 pending concession)
-    (1, '2SD24IS041', 1, '2026-10-12', '2026-10-15', 'Severe viral infection and fever', 'cert_sana.pdf', 'Pending', 0),
+    (1, '2SD24IS046', 1, '2026-10-12', '2026-10-15', 'Severe viral infection and fever', 'cert_shriya.pdf', 'Pending', 0),
     (2, '2SD24IS047', 2, '2026-10-14', '2026-10-16', 'Typhoid treatment and recovery', 'cert_shrushti.pdf', 'Pending', 0),
     (3, '2SD24IS046', 3, '2026-10-08', '2026-10-10', 'Inpatient hospital observation', 'hospital_slip.pdf', 'Pending', 0),
     (4, '2SD24IS001', 1, '2026-10-05', '2026-10-08', 'Orthopedic injury requiring bed rest', 'cert_aditya.pdf', 'Pending', 0),
@@ -249,7 +249,7 @@ SELECT setval('announcements_announcement_id_seq', (SELECT MAX(announcement_id) 
 INSERT INTO notifications (notification_id, user_id, event, message, is_read)
 VALUES
     (1, 3, 'TASK_ASSIGNED', 'You have been assigned task: Accreditation Criteria 4 Compilation', FALSE),
-    (2, 3, 'CONCESSION_REVIEW', 'Medical concession for Sana Mulla (CNS) approved by HOD', FALSE),
+    (2, 3, 'CONCESSION_REVIEW', 'Medical concession for Shriya Daddikar (CNS) approved by HOD', FALSE),
     (3, 3, 'CONCESSION_REVIEW', 'Medical concession for Rahul Patil (CNS) approved by HOD', FALSE),
     (4, 3, 'MEETING_ALERT', 'Departmental monthly review meeting scheduled for 25 Oct', FALSE),
     (5, 3, 'ANNOUNCEMENT', 'IA-1 Schedule Released by HOD', FALSE),

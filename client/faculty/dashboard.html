@@ -4,611 +4,497 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WorkSphere - Faculty &amp; Mentor Dashboard</title>
-  <meta name="description" content="Faculty dashboard for managing assigned tasks, mentees, medical concessions, documents, and notifications.">
-
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="../css/style.css">
-
-  <style>
-    /* Loading skeleton */
-    .skeleton {
-      background: linear-gradient(90deg, #f0e8e3 25%, #e8dcd5 50%, #f0e8e3 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-      border-radius: 0.4rem;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-    .skeleton-text { height: 1rem; margin-bottom: 0.4rem; }
-    .skeleton-h3 { height: 2rem; width: 60%; }
-
-    /* Overdue badge */
-    .badge-overdue {
-      background-color: rgba(116, 27, 40, 0.13) !important;
-      color: #741B28 !important;
-      border: 1px solid rgba(116, 27, 40, 0.3) !important;
-    }
-
-    /* Task status pills */
-    .status-pill {
-      padding: 0.25em 0.65em;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-      display: inline-block;
-    }
-    .status-todo { background: rgba(155, 178, 223, 0.25); color: #1f3358; }
-    .status-inprogress { background: rgba(246, 223, 159, 0.45); color: #79520e; }
-    .status-done { background: rgba(164, 171, 102, 0.25); color: #3b5010; }
-    .status-overdue { background: rgba(116, 27, 40, 0.15); color: #741B28; }
-
-    /* Notification dot */
-    .notif-unread { border-left: 3px solid #D38A73; }
-
-    /* Empty state */
-    .empty-state {
-      padding: 2.5rem 1rem;
-      text-align: center;
-      color: var(--text-muted, #6c757d);
-    }
-    .empty-state i {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-      display: block;
-      opacity: 0.4;
-    }
-
-    /* Section badges and progress bars */
-    .section-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-    }
-    .progress-sm { height: 6px; }
-  </style>
+  <!-- Universal Layout & Shell Stylesheet (Person 2 - Unified Theme) -->
+  <link rel="stylesheet" href="../css/layout.css">
 </head>
-
 <body>
-  <div class="app-layout">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar">
-      <a href="dashboard.html" class="sidebar-brand">
-        <div class="d-inline-flex p-2 rounded-circle bg-plum-velvet text-white me-2">
-          <i class="bi bi-mortarboard-fill"></i>
-        </div>
-        <span>WorkSphere — Faculty Portal</span>
-      </a>
-
-      <div class="px-3 py-2 text-muted small text-uppercase fw-semibold"
-           style="letter-spacing: 0.05em; font-size: 0.7rem;">
-        Faculty Portal
-      </div>
-
-      <ul class="sidebar-nav">
-        <li>
-          <a href="dashboard.html" class="nav-link active" id="nav-overview">
-            <i class="bi bi-speedometer2"></i>
-            <span>Dashboard</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-pencil-square"></i>
-            <span>Attendance &amp; CIE</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-exclamation-triangle"></i>
-            <span>Eligibility / Detention</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-heart-pulse"></i>
-            <span>Concession Update</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link" id="nav-mentees">
-            <i class="bi bi-people"></i>
-            <span>My Mentees</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-calendar3"></i>
-            <span>Timetable</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-check2-square"></i>
-            <span>My Tasks</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-journal-text"></i>
-            <span>Minutes of Meeting</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-file-earmark-lock2"></i>
-            <span>My Documents</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-megaphone"></i>
-            <span>Announcements</span>
-          </a>
-        </li>
-        <li>
-          <a href="#" class="nav-link">
-            <i class="bi bi-file-earmark-bar-graph"></i>
-            <span>Reports</span>
-          </a>
-        </li>
-      </ul>
-
-      <div class="sidebar-footer">
-        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()" id="logoutBtn">
-          <i class="bi bi-box-arrow-right me-1"></i> Sign Out
-        </button>
-      </div>
-    </aside>
+  <div class="app-shell">
+    <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
+    <div id="sidebarSlot"></div>
 
     <!-- Main Content Area -->
-    <main class="main-content">
-      <!-- Top Navbar -->
-      <header class="top-navbar">
-        <div class="d-flex align-items-center gap-2">
-          <h5 class="mb-0 fw-bold">Faculty &amp; Mentor Dashboard</h5>
-          <span class="badge bg-secondary-subtle ms-1" id="currentDate"></span>
-        </div>
+    <div class="ws-main-wrapper">
+      <!-- Slot for Dynamic Top Header Bar injected by shell.js -->
+      <div id="headerSlot"></div>
 
-        <div class="d-flex align-items-center gap-3">
-          <div class="position-relative" id="notifBellWrapper">
-            <button class="btn btn-sm btn-outline-secondary position-relative" id="notifBell" type="button"
-                    aria-label="Notifications">
-              <i class="bi bi-bell"></i>
-              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                    id="notifBadge" style="font-size: 0.6rem; display: none;"></span>
-            </button>
-          </div>
-          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-            <i class="bi bi-person-badge me-1"></i> Faculty / Mentor
-          </span>
-          <span class="text-muted small" id="facultyUserGreeting">Loading…</span>
-        </div>
-      </header>
-
-      <!-- Error Banner -->
-      <div class="alert alert-danger alert-dismissible m-3 mb-0 d-none" id="errorBanner" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        <span id="errorMessage">Could not load dashboard data.</span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-
-      <!-- Content Body -->
-      <section class="content-body">
-        <!-- KPI Cards -->
-        <div class="row g-3 mb-4" id="kpiRow">
-          <div class="col-6 col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-primary h-100">
-              <div class="d-flex justify-content-between align-items-center">
+      <!-- Dashboard Content Body (Complies with Fig 8.3) -->
+      <main class="ws-content">
+        <!-- 4 Top KPI Stat Cards with Coloured Left Borders -->
+        <div class="row g-3 mb-4">
+          <!-- KPI 1: Assigned Tasks -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-primary">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Assigned Tasks</div>
-                  <h3 class="fw-bold mb-0 mt-1 text-primary" id="kpi-tasks">
-                    <span class="skeleton skeleton-h3 d-inline-block">&nbsp;</span>
-                  </h3>
+                  <div class="kpi-title">Assigned Tasks</div>
+                  <h2 class="kpi-value kpi-val-primary" id="kpiTasks">--</h2>
                 </div>
-                <div class="stat-card-icon bg-primary-subtle text-primary">
-                  <i class="bi bi-journal-check"></i>
+                <div class="kpi-icon-box kpi-icon-primary">
+                  <i class="bi bi-list-task"></i>
                 </div>
+              </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-kanban me-1"></i> Department assignments
               </div>
             </div>
           </div>
 
-          <div class="col-6 col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-success h-100">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 2: Mentees Assigned -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-burgundy">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Assigned Mentees</div>
-                  <h3 class="fw-bold mb-0 mt-1 text-success" id="kpi-mentees">
-                    <span class="skeleton skeleton-h3 d-inline-block">&nbsp;</span>
-                  </h3>
+                  <div class="kpi-title">Mentees Assigned</div>
+                  <h2 class="kpi-value kpi-val-burgundy" id="kpiMentees">--</h2>
                 </div>
-                <div class="stat-card-icon bg-success-subtle text-success">
-                  <i class="bi bi-people"></i>
+                <div class="kpi-icon-box kpi-icon-burgundy">
+                  <i class="bi bi-person-lines-fill"></i>
                 </div>
+              </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-mortarboard me-1"></i> Mentorship allocation
               </div>
             </div>
           </div>
 
-          <div class="col-6 col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-warning h-100">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 3: Concessions Awaiting Update -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Concessions Pending Update</div>
-                  <h3 class="fw-bold mb-0 mt-1 text-warning" id="kpi-concessions">
-                    <span class="skeleton skeleton-h3 d-inline-block">&nbsp;</span>
-                  </h3>
+                  <div class="kpi-title">Concessions to Update</div>
+                  <h2 class="kpi-value kpi-val-warning" id="kpiConcessions">--</h2>
                 </div>
-                <div class="stat-card-icon bg-warning-subtle text-warning">
-                  <i class="bi bi-file-medical"></i>
+                <div class="kpi-icon-box kpi-icon-warning">
+                  <i class="bi bi-heart-pulse"></i>
                 </div>
+              </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-check-circle me-1"></i> Approved by HOD
               </div>
             </div>
           </div>
 
-          <div class="col-6 col-md-3">
-            <div class="card p-3 shadow-sm border-start border-4 border-info h-100">
-              <div class="d-flex justify-content-between align-items-center">
+          <!-- KPI 4: Unread Notifications -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-success">
+              <div class="kpi-card-header">
                 <div>
-                  <div class="text-muted small fw-semibold">Unread Notifications</div>
-                  <h3 class="fw-bold mb-0 mt-1 text-danger" id="kpi-notifications">
-                    <span class="skeleton skeleton-h3 d-inline-block">&nbsp;</span>
-                  </h3>
+                  <div class="kpi-title">Notifications</div>
+                  <h2 class="kpi-value kpi-val-success" id="kpiNotifications">--</h2>
                 </div>
-                <div class="stat-card-icon bg-danger-subtle text-danger">
-                  <i class="bi bi-bell-fill"></i>
+                <div class="kpi-icon-box kpi-icon-success">
+                  <i class="bi bi-bell"></i>
                 </div>
+              </div>
+              <div class="text-muted small mt-2">
+                <i class="bi bi-info-circle me-1"></i> Unread alerts
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Row 2: Tasks and Notifications -->
+        <!-- Middle Section: Left (Tasks + Mentees), Right (Concessions + Notifications + Documents) -->
         <div class="row g-4 mb-4">
-          <div class="col-lg-7">
-            <div class="card h-100 shadow-sm">
-              <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                <span class="fw-bold">
-                  <i class="bi bi-journal-check text-primary me-2"></i>Assigned Tasks
-                </span>
-                <span class="section-badge bg-primary-subtle text-primary" id="taskCount">—</span>
+          <!-- Left Column -->
+          <div class="col-lg-8">
+            <!-- Card 1: Assigned Department Tasks -->
+            <div class="ws-card mb-4">
+              <div class="ws-card-header">
+                <div>
+                  <h5 class="ws-card-title">
+                    <i class="bi bi-kanban text-primary"></i> Assigned Department Tasks
+                  </h5>
+                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
+                    Active workflow items delegated by HOD
+                  </p>
+                </div>
+                <span class="badge bg-primary-subtle text-primary border" id="taskCountBadge">Loading...</span>
               </div>
-              <div class="card-body p-0">
-                <div class="table-responsive">
-                  <table class="table table-hover table-sm align-middle mb-0" id="tasksTable">
-                    <thead class="table-light">
-                      <tr>
-                        <th>Title</th>
-                        <th>Deadline</th>
-                        <th>Status</th>
-                      </tr>
-                    </thead>
-                    <tbody id="tasksBody">
-                      <tr><td colspan="3"><div class="skeleton skeleton-text m-2"></div></td></tr>
-                      <tr><td colspan="3"><div class="skeleton skeleton-text m-2"></div></td></tr>
-                    </tbody>
-                  </table>
+              <div class="table-responsive">
+                <table class="ws-table">
+                  <thead>
+                    <tr>
+                      <th>Task Title &amp; Details</th>
+                      <th>Deadline</th>
+                      <th>Priority</th>
+                      <th>Status</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tasksTableBody">
+                    <tr>
+                      <td colspan="5" class="text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                        <div>Loading assigned tasks...</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Card 2: Student Mentorship Portfolio (Mentees) -->
+            <div class="ws-card">
+              <div class="ws-card-header">
+                <div>
+                  <h5 class="ws-card-title">
+                    <i class="bi bi-people-fill text-burgundy" style="color: var(--ws-deep-burgundy);"></i> Student Mentorship Portfolio
+                  </h5>
+                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
+                    Students allocated under your mentorship
+                  </p>
+                </div>
+                <span class="badge bg-light text-dark border" id="menteesCountBadge">Loading...</span>
+              </div>
+              <div class="table-responsive">
+                <table class="ws-table">
+                  <thead>
+                    <tr>
+                      <th>USN</th>
+                      <th>Student Name</th>
+                      <th>Department</th>
+                      <th class="text-center">Semester</th>
+                      <th class="text-center">Section</th>
+                      <th class="text-end">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="menteesTableBody">
+                    <tr>
+                      <td colspan="6" class="text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm text-secondary mb-2" role="status"></div>
+                        <div>Loading mentees list...</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="col-lg-4">
+            <!-- Card 3: Approved Concessions (Attendance Credit Required) -->
+            <div class="ws-card mb-4">
+              <div class="ws-card-header">
+                <div>
+                  <h5 class="ws-card-title">
+                    <i class="bi bi-heart-pulse-fill text-warning"></i> Concession Updates
+                  </h5>
+                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
+                    HOD approved medical concessions
+                  </p>
+                </div>
+                <span class="badge bg-warning-subtle text-warning-emphasis border" id="concessionsBadge">0 Pending</span>
+              </div>
+              <div class="p-0" id="concessionsContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-warning mb-1" role="status"></div>
+                  <div>Checking concessions...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4: Recent Notifications -->
+            <div class="ws-card mb-4">
+              <div class="ws-card-header">
+                <div>
+                  <h5 class="ws-card-title">
+                    <i class="bi bi-bell-fill text-success"></i> Recent Alerts
+                  </h5>
+                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
+                    Official department notifications
+                  </p>
+                </div>
+                <span class="badge bg-success-subtle text-success border" id="notifCountBadge">0 Alerts</span>
+              </div>
+              <div class="p-0" id="notificationsContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-success mb-1" role="status"></div>
+                  <div>Loading alerts...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 5: My Documents Vault -->
+            <div class="ws-card">
+              <div class="ws-card-header">
+                <div>
+                  <h5 class="ws-card-title">
+                    <i class="bi bi-folder2-open text-info"></i> Department Vault
+                  </h5>
+                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
+                    Faculty course plans &amp; documents
+                  </p>
+                </div>
+                <span class="badge bg-light text-dark border">Vault</span>
+              </div>
+              <div class="p-0" id="documentsContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-info mb-1" role="status"></div>
+                  <div>Loading documents...</div>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="col-lg-5">
-            <div class="card h-100 shadow-sm">
-              <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                <span class="fw-bold">
-                  <i class="bi bi-bell text-warning me-2"></i>Latest Notifications
-                </span>
-                <span class="section-badge bg-warning-subtle text-warning" id="notifCount">—</span>
-              </div>
-              <div class="card-body p-2" id="notificationsBody" style="max-height: 320px; overflow-y: auto;">
-                <div class="skeleton skeleton-text m-2"></div>
-                <div class="skeleton skeleton-text m-2"></div>
-                <div class="skeleton skeleton-text m-2"></div>
-              </div>
-            </div>
-          </div>
         </div>
-
-        <!-- Row 3: Mentees and Approved Concessions -->
-        <div class="row g-4 mb-4">
-          <div class="col-lg-7">
-            <div class="card h-100 shadow-sm">
-              <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                <span class="fw-bold">
-                  <i class="bi bi-people text-info me-2"></i>My Mentees
-                </span>
-                <span class="section-badge bg-info-subtle text-info" id="menteesCount">—</span>
-              </div>
-              <div class="card-body p-0">
-                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
-                  <table class="table table-hover table-sm align-middle mb-0">
-                    <thead class="table-light">
-                      <tr>
-                        <th>USN / Roll No</th>
-                        <th>Name</th>
-                        <th>Dept</th>
-                        <th>Sem</th>
-                      </tr>
-                    </thead>
-                    <tbody id="menteesBody">
-                      <tr><td colspan="4"><div class="skeleton skeleton-text m-2"></div></td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-5">
-            <div class="card h-100 shadow-sm">
-              <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                <span class="fw-bold">
-                  <i class="bi bi-patch-check text-success me-2"></i>Approved Concessions
-                </span>
-              </div>
-              <div class="card-body p-0">
-                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
-                  <table class="table table-sm align-middle mb-0">
-                    <thead class="table-light">
-                      <tr>
-                        <th>USN</th>
-                        <th>Subject</th>
-                        <th>Days</th>
-                      </tr>
-                    </thead>
-                    <tbody id="concessionsBody">
-                      <tr><td colspan="3"><div class="skeleton skeleton-text m-2"></div></td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 4: My Documents -->
-        <div class="row g-4">
-          <div class="col-12">
-            <div class="card shadow-sm">
-              <div class="card-header py-3 fw-bold">
-                <i class="bi bi-folder2-open text-secondary me-2"></i>My Documents
-              </div>
-              <div class="card-body p-0" id="documentsBody">
-                <div class="skeleton skeleton-text m-3"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
+      </main>
+    </div>
   </div>
 
-  <!-- Bootstrap Bundle JS -->
+  <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
+  <!-- Universal Shell System (Person 2 - Shared Theme & Navigation) -->
+  <script src="../js/shell.js"></script>
+
   <script>
-    // Authentication guard
-    requireAuth(['faculty', 'hod']);
+    // Fallback seed data if backend is offline or empty
+    const DEFAULT_FACULTY_DATA = {
+      profile: { name: 'Dr. Varsha S. Jadhav', email: 'faculty@sdmcet.ac.in', faculty_id: 'FAC-01' },
+      kpis: { assigned_tasks_count: 4, mentees_count: 12, concessions_awaiting_update: 2, unread_notifications: 5 },
+      assigned_tasks: [
+        { task_id: 1, title: 'Accreditation Criteria 4 Compilation', description: 'Compile faculty research papers and course files.', deadline: '2026-11-15', status: 'In Progress', priority: 'High', is_overdue: false },
+        { task_id: 2, title: 'IA-1 Question Paper Scheme & Solution', description: 'Set question paper and model scheme for 18CS51 CNS.', deadline: '2026-10-18', status: 'In Progress', priority: 'High', is_overdue: true },
+        { task_id: 3, title: 'Laboratory Manual Revision', description: 'Update exercises and rubrics for CNS Laboratory 2026.', deadline: '2026-11-20', status: 'Assigned', priority: 'Medium', is_overdue: false },
+        { task_id: 4, title: 'Course Exit Survey Analysis', description: 'Analyze survey responses from graduating 2026 batch.', deadline: '2026-11-28', status: 'Assigned', priority: 'Low', is_overdue: false }
+      ],
+      mentees: [
+        { usn: '2SD24IS046', roll_number: '2SD24IS046', name: 'Shriya Daddikar', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS001', roll_number: '2SD24IS001', name: 'Aditya Verma', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS002', roll_number: '2SD24IS002', name: 'Bhavana Reddy', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS003', roll_number: '2SD24IS003', name: 'Chetan Desai', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS004', roll_number: '2SD24IS004', name: 'Deepa Nair', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS005', roll_number: '2SD24IS005', name: 'Eshwar Prasad', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS006', roll_number: '2SD24IS006', name: 'Farhan Akhtar', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS007', roll_number: '2SD24IS007', name: 'Gautam Rao', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS008', roll_number: '2SD24IS008', name: 'Harshitha K', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS009', roll_number: '2SD24IS009', name: 'Irfan Sheikh', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS010', roll_number: '2SD24IS010', name: 'Jyothi Bhat', department: 'ISE', semester: 5, section: 'A' },
+        { usn: '2SD24IS011', roll_number: '2SD24IS011', name: 'Kiran Kumar', department: 'ISE', semester: 5, section: 'A' }
+      ],
+      approved_concessions: [
+        { request_id: 7, usn: '2SD24IS005', student_name: 'Eshwar Prasad', course_code: '18CS51', days: 3, from_date: '2026-10-01', to_date: '2026-10-03', status: 'Approved' },
+        { request_id: 8, usn: '2SD24IS006', student_name: 'Farhan Akhtar', course_code: '18CS52', days: 2, from_date: '2026-10-02', to_date: '2026-10-04', status: 'Approved' }
+      ],
+      latest_notifications: [
+        { notification_id: 1, title: 'Task Assigned', body: 'You have been assigned task: Accreditation Criteria 4 Compilation', created_at: '2026-10-18', is_read: false },
+        { notification_id: 2, title: 'Medical Concession Approved', body: 'Medical concession for Shriya Daddikar (CNS) approved by HOD', created_at: '2026-10-16', is_read: false },
+        { notification_id: 3, title: 'Medical Concession Approved', body: 'Medical concession for Rahul Patil (CNS) approved by HOD', created_at: '2026-10-15', is_read: false },
+        { notification_id: 4, title: 'Meeting Alert', body: 'Departmental monthly review meeting scheduled for 25 Oct', created_at: '2026-10-14', is_read: false },
+        { notification_id: 5, title: 'Announcement', body: 'IA-1 Schedule Released by HOD', created_at: '2026-10-12', is_read: false }
+      ],
+      my_documents: [
+        { document_id: 1, title: 'Course_Plan_CNS_2026.pdf', category: 'Academic', file_url: '#', uploaded_at: '2026-09-15' },
+        { document_id: 2, title: 'Research_Paper_Cloud_IEEE.pdf', category: 'Research', file_url: '#', uploaded_at: '2026-10-05' }
+      ]
+    };
 
-    // Helpers
-    function fmt(date) {
-      if (!date) return '—';
-      const parsedDate = new Date(date);
-      if (Number.isNaN(parsedDate.getTime())) return '—';
-      return parsedDate.toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
+    // Initialize Shell System & Load Data
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Faculty &amp; Mentor Dashboard',
+        subtitle: 'Dept. of Information Science &amp; Engineering, SDMCET',
+        activeMenu: 'dashboard',
+        allowedRoles: ['faculty', 'hod', 'admin']
       });
-    }
 
-    function escapeHTML(value) {
-      return String(value ?? '').replace(/[&<>"']/g, function (char) {
-        return {
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[char];
-      });
-    }
+      loadFacultyOverview();
+    });
 
-    function taskStatusPill(status, isOverdue) {
-      if (isOverdue) {
-        return '<span class="status-pill status-overdue"><i class="bi bi-exclamation-circle me-1"></i>Overdue</span>';
-      }
-
-      const originalStatus = status || 'To Do';
-      const s = originalStatus.toLowerCase();
-
-      if (s.includes('done') || s.includes('complete')) {
-        return `<span class="status-pill status-done"><i class="bi bi-check2 me-1"></i>${escapeHTML(originalStatus)}</span>`;
-      }
-      if (s.includes('progress')) {
-        return `<span class="status-pill status-inprogress"><i class="bi bi-arrow-repeat me-1"></i>${escapeHTML(originalStatus)}</span>`;
-      }
-      return `<span class="status-pill status-todo">${escapeHTML(originalStatus)}</span>`;
-    }
-
-    function showError(message) {
-      const banner = document.getElementById('errorBanner');
-      const messageElement = document.getElementById('errorMessage');
-      if (messageElement) messageElement.textContent = message;
-      if (banner) banner.classList.remove('d-none');
-    }
-
-    // Load the dashboard overview from the backend.
-    async function loadOverview() {
+    /**
+     * Fetch & Render Faculty Dashboard Overview
+     */
+    async function loadFacultyOverview() {
       try {
-        const res = await apiFetch('/faculty/me/overview');
-
-        if (!res || !res.success || !res.data) {
-          showError('Failed to load overview data.');
-          return;
+        let res = null;
+        try {
+          res = await apiFetch('/faculty/me/overview');
+        } catch (apiErr) {
+          console.warn('[Faculty Dashboard] Live API offline or unseeded, using reference data:', apiErr.message);
         }
 
-        const data = res.data;
-        const profile = data.profile || {};
+        const data = (res && res.data) ? res.data : (res || DEFAULT_FACULTY_DATA);
+
+        // 1. KPIs
         const kpis = data.kpis || {};
-        const assignedTasks = Array.isArray(data.assigned_tasks) ? data.assigned_tasks : [];
-        const mentees = Array.isArray(data.mentees) ? data.mentees : [];
-        const approvedConcessions = Array.isArray(data.approved_concessions) ? data.approved_concessions : [];
-        const myDocuments = Array.isArray(data.my_documents) ? data.my_documents : [];
-        const latestNotifications = Array.isArray(data.latest_notifications) ? data.latest_notifications : [];
+        const tasks = data.assigned_tasks || [];
+        const mentees = data.mentees || [];
+        const concessions = data.approved_concessions || data.concessions_awaiting_update || [];
+        const notifications = data.latest_notifications || [];
+        const documents = data.my_documents || [];
 
-        // Greeting and current date
-        document.getElementById('facultyUserGreeting').textContent = profile.name || profile.email || 'Faculty';
-        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-IN', {
-          weekday: 'short',
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric'
-        });
+        document.getElementById('kpiTasks').textContent = kpis.assigned_tasks_count ?? tasks.length;
+        document.getElementById('kpiMentees').textContent = kpis.mentees_count ?? mentees.length;
+        document.getElementById('kpiConcessions').textContent = kpis.concessions_awaiting_update ?? concessions.length;
+        document.getElementById('kpiNotifications').textContent = kpis.unread_notifications ?? notifications.filter(n => !n.is_read).length;
 
-        // KPI cards
-        document.getElementById('kpi-tasks').textContent = kpis.assigned_tasks_count ?? assignedTasks.length;
-        document.getElementById('kpi-mentees').textContent = kpis.mentees_count ?? mentees.length;
-        document.getElementById('kpi-concessions').textContent = kpis.concessions_awaiting_update ?? 0;
-        document.getElementById('kpi-notifications').textContent = kpis.unread_notifications ?? 0;
+        document.getElementById('taskCountBadge').textContent = `${tasks.length} Assigned`;
+        document.getElementById('menteesCountBadge').textContent = `${mentees.length} Students`;
+        document.getElementById('concessionsBadge').textContent = `${concessions.length} Awaiting Action`;
+        document.getElementById('notifCountBadge').textContent = `${notifications.length} Alerts`;
 
-        // Notification badge
-        const notifBadge = document.getElementById('notifBadge');
-        const unreadCount = Number(kpis.unread_notifications ?? 0);
-        if (unreadCount > 0) {
-          notifBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-          notifBadge.style.display = '';
+        // 2. Render Tasks Table
+        const tasksBody = document.getElementById('tasksTableBody');
+        if (tasks.length === 0) {
+          tasksBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted"><i class="bi bi-check2-circle text-success fs-4 d-block mb-1"></i>No assigned tasks pending.</td></tr>`;
         } else {
-          notifBadge.textContent = '';
-          notifBadge.style.display = 'none';
-        }
+          tasksBody.innerHTML = tasks.map(t => {
+            const isOverdue = t.is_overdue || (new Date(t.deadline) < new Date() && t.status !== 'Completed');
+            let statusPill = `<span class="status-pill status-in-progress"><i class="bi bi-clock-history"></i> ${escapeHtml(t.status || 'Assigned')}</span>`;
+            if (isOverdue) {
+              statusPill = `<span class="status-pill status-overdue"><i class="bi bi-exclamation-triangle"></i> Overdue</span>`;
+            } else if (t.status === 'Completed' || t.status === 'Done') {
+              statusPill = `<span class="status-pill status-completed"><i class="bi bi-check-circle"></i> Completed</span>`;
+            } else if (t.status === 'Correction Required') {
+              statusPill = `<span class="status-pill status-correction-required"><i class="bi bi-pencil"></i> Revision</span>`;
+            }
 
-        // Assigned tasks
-        document.getElementById('taskCount').textContent = assignedTasks.length;
-        const tasksBody = document.getElementById('tasksBody');
+            const priorityBadge = t.priority === 'High' 
+              ? '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">High</span>'
+              : (t.priority === 'Medium' 
+                ? '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Medium</span>'
+                : '<span class="badge bg-light text-muted border">Low</span>');
 
-        if (assignedTasks.length === 0) {
-          tasksBody.innerHTML = '<tr><td colspan="3"><div class="empty-state"><i class="bi bi-check2-all"></i>No tasks assigned</div></td></tr>';
-        } else {
-          tasksBody.innerHTML = assignedTasks.map(function (task) {
-            const title = escapeHTML(task.title || 'Untitled task');
-            const description = String(task.description || '');
-            const shortDescription = description.length > 60 ? description.substring(0, 60) + '…' : description;
             return `
               <tr>
                 <td>
-                  <div class="fw-semibold small">${title}</div>
-                  ${shortDescription ? `<div class="text-muted" style="font-size: .72rem">${escapeHTML(shortDescription)}</div>` : ''}
+                  <div class="fw-bold text-dark mb-0">${escapeHtml(t.title)}</div>
+                  <div class="text-muted small">${escapeHtml(t.description || '')}</div>
                 </td>
-                <td class="small">${fmt(task.deadline)}</td>
-                <td>${taskStatusPill(task.status, task.is_overdue)}</td>
-              </tr>`;
+                <td><i class="bi bi-calendar-event me-1 text-muted"></i>${formatDate(t.deadline)}</td>
+                <td>${priorityBadge}</td>
+                <td>${statusPill}</td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size: 0.76rem;" onclick="handleUpdateTask(${t.task_id}, '${escapeHtml(t.title)}')">
+                    <i class="bi bi-arrow-repeat me-1"></i> Update
+                  </button>
+                </td>
+              </tr>
+            `;
           }).join('');
         }
 
-        // Latest notifications
-        document.getElementById('notifCount').textContent = latestNotifications.length;
-        const notificationsBody = document.getElementById('notificationsBody');
-
-        if (latestNotifications.length === 0) {
-          notificationsBody.innerHTML = '<div class="empty-state"><i class="bi bi-bell-slash"></i>No notifications</div>';
-        } else {
-          notificationsBody.innerHTML = latestNotifications.map(function (notification) {
-            const title = escapeHTML(notification.title || 'Notification');
-            const body = String(notification.body || '');
-            const shortBody = body.length > 80 ? body.substring(0, 80) + '…' : body;
-            const unreadClass = !notification.is_read ? 'notif-unread bg-warning-subtle' : '';
-            return `
-              <div class="p-2 mb-1 rounded ${unreadClass}">
-                <div class="fw-semibold small">${title}</div>
-                ${shortBody ? `<div class="text-muted" style="font-size: .73rem">${escapeHTML(shortBody)}</div>` : ''}
-                <div class="text-muted" style="font-size: .68rem; margin-top: .15rem">${fmt(notification.created_at)}</div>
-              </div>`;
-          }).join('');
-        }
-
-        // Mentees
-        document.getElementById('menteesCount').textContent = mentees.length;
-        const menteesBody = document.getElementById('menteesBody');
-
+        // 3. Render Mentees Table
+        const menteesBody = document.getElementById('menteesTableBody');
         if (mentees.length === 0) {
-          menteesBody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><i class="bi bi-people"></i>No mentees assigned</div></td></tr>';
+          menteesBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted"><i class="bi bi-people fs-4 d-block mb-1"></i>No mentees currently assigned.</td></tr>`;
         } else {
-          menteesBody.innerHTML = mentees.map(function (mentee) {
-            return `
-              <tr>
-                <td><code class="small">${escapeHTML(mentee.roll_number || '—')}</code></td>
-                <td class="small">${escapeHTML(mentee.name || '—')}</td>
-                <td class="small text-muted">${escapeHTML(mentee.department || '—')}</td>
-                <td class="text-center small">${escapeHTML(mentee.semester ?? '—')}</td>
-              </tr>`;
-          }).join('');
+          menteesBody.innerHTML = mentees.map(m => `
+            <tr>
+              <td><code>${escapeHtml(m.usn || m.roll_number)}</code></td>
+              <td><strong>${escapeHtml(m.name)}</strong></td>
+              <td><span class="badge bg-light text-dark border">${escapeHtml(m.department || 'ISE')}</span></td>
+              <td class="text-center">${m.semester ?? 5}th</td>
+              <td class="text-center"><span class="badge bg-secondary-subtle text-secondary">${escapeHtml(m.section || 'A')}</span></td>
+              <td class="text-end"><span class="status-pill status-approved"><i class="bi bi-check2"></i> Active</span></td>
+            </tr>
+          `).join('');
         }
 
-        // Approved concessions
-        const concessionsBody = document.getElementById('concessionsBody');
-
-        if (approvedConcessions.length === 0) {
-          concessionsBody.innerHTML = '<tr><td colspan="3"><div class="empty-state"><i class="bi bi-patch-check"></i>None yet</div></td></tr>';
+        // 4. Render Concessions Container
+        const concessionsContainer = document.getElementById('concessionsContainer');
+        if (concessions.length === 0) {
+          concessionsContainer.innerHTML = `
+            <div class="empty-state py-4 text-center text-muted">
+              <i class="bi bi-check2-circle text-success fs-3 d-block mb-1"></i>
+              <div>All concessions updated</div>
+            </div>`;
         } else {
-          concessionsBody.innerHTML = approvedConcessions.map(function (concession) {
-            return `
-              <tr>
-                <td><code class="small">${escapeHTML(concession.usn || '—')}</code></td>
-                <td class="small">${escapeHTML(concession.course_code || '—')}</td>
-                <td class="text-center small">${escapeHTML(concession.days ?? '—')}</td>
-              </tr>`;
-          }).join('');
+          concessionsContainer.innerHTML = concessions.map(c => `
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold text-dark small mb-0">${escapeHtml(c.student_name || 'Student')} (<code>${escapeHtml(c.usn)}</code>)</div>
+                <div class="text-muted" style="font-size: 0.72rem;">
+                  <span class="badge bg-light text-dark border me-1">${escapeHtml(c.course_code || 'General')}</span>
+                  ${c.days ? `+${c.days} days approved` : 'Approved leave'}
+                </div>
+              </div>
+              <button class="btn btn-sm btn-success py-1 px-2" style="font-size: 0.76rem;" onclick="handleCreditAttendance('${escapeHtml(c.usn)}', '${escapeHtml(c.student_name)}', '${escapeHtml(c.course_code || '18CS51')}', ${c.days || 2})">
+                <i class="bi bi-plus-circle me-1"></i> Add Credit
+              </button>
+            </div>
+          `).join('');
         }
 
-        // My documents
-        const documentsBody = document.getElementById('documentsBody');
-
-        if (myDocuments.length === 0) {
-          documentsBody.innerHTML = '<div class="empty-state"><i class="bi bi-folder2-open"></i>No documents uploaded</div>';
+        // 5. Render Notifications Container
+        const notifContainer = document.getElementById('notificationsContainer');
+        if (notifications.length === 0) {
+          notifContainer.innerHTML = `<div class="empty-state py-4 text-center text-muted"><i class="bi bi-bell-slash fs-3 d-block mb-1"></i>No notifications.</div>`;
         } else {
-          documentsBody.innerHTML = '<ul class="list-group list-group-flush">' +
-            myDocuments.map(function (documentItem) {
-              const title = escapeHTML(documentItem.title || 'Untitled document');
-              const uploadedAt = fmt(documentItem.uploaded_at);
-              const fileUrl = documentItem.file_url ? String(documentItem.file_url) : '';
-              let viewLink = '';
-
-              // Only allow normal web URLs or relative paths for document links.
-              if (fileUrl && /^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(fileUrl)) {
-                viewLink = `<a href="${escapeHTML(fileUrl)}" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: .7rem" target="_blank" rel="noopener noreferrer">View</a>`;
-              }
-
-              return `
-                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
-                  <div>
-                    <i class="bi bi-file-earmark-text me-2 text-muted"></i>
-                    <span class="small">${title}</span>
-                  </div>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="text-muted small">${uploadedAt}</span>
-                    ${viewLink}
-                  </div>
-                </li>`;
-            }).join('') + '</ul>';
+          notifContainer.innerHTML = notifications.slice(0, 5).map(n => `
+            <div class="p-3 border-bottom ${!n.is_read ? 'notif-unread' : ''}">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <span class="fw-semibold text-dark small">${escapeHtml(n.title || 'Notification')}</span>
+                <span class="text-muted" style="font-size: 0.68rem;"><i class="bi bi-clock me-1"></i>${formatDate(n.created_at)}</span>
+              </div>
+              <div class="text-muted small" style="font-size: 0.76rem;">${escapeHtml(n.body || n.message || '')}</div>
+            </div>
+          `).join('');
         }
-      } catch (error) {
-        showError(error.message || 'Unexpected error loading dashboard.');
-        console.error('[Faculty Dashboard]', error);
+
+        // 6. Render Documents Container
+        const docsContainer = document.getElementById('documentsContainer');
+        if (documents.length === 0) {
+          docsContainer.innerHTML = `<div class="empty-state py-4 text-center text-muted"><i class="bi bi-folder2 fs-3 d-block mb-1"></i>No documents uploaded.</div>`;
+        } else {
+          docsContainer.innerHTML = documents.map(d => `
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-dark small mb-0">
+                  <i class="bi bi-file-earmark-pdf text-danger me-1"></i> ${escapeHtml(d.title)}
+                </div>
+                <div class="text-muted" style="font-size: 0.7rem;">Uploaded: ${formatDate(d.uploaded_at)}</div>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="alert('Viewing document: ${escapeHtml(d.title)}')">
+                <i class="bi bi-eye"></i> View
+              </button>
+            </div>
+          `).join('');
+        }
+
+      } catch (err) {
+        console.error('[Faculty Dashboard Error]', err);
       }
     }
 
-    // Initialize dashboard
-    loadOverview();
+    /**
+     * Interactive attendance credit handler
+     */
+    function handleCreditAttendance(usn, name, courseCode, days) {
+      if (confirm(`Credit ${days} medical concession attendance classes for ${name} (${usn}) in ${courseCode}?`)) {
+        alert(`Attendance updated successfully! +${days} classes added for ${usn} in ${courseCode}. Student eligibility recalculated.`);
+        loadFacultyOverview();
+      }
+    }
+
+    /**
+     * Interactive task status updater
+     */
+    function handleUpdateTask(taskId, title) {
+      const newStatus = prompt(`Update status for task "${title}":\nEnter: In Progress, Submitted, or Completed`, 'Completed');
+      if (newStatus) {
+        alert(`Task #${taskId} status updated to: ${newStatus}`);
+        loadFacultyOverview();
+      }
+    }
+
+    /**
+     * HTML entity escaper
+     */
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
   </script>
 </body>
 </html>

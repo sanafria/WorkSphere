@@ -32,7 +32,7 @@ async function runSeed() {
     console.log('Demo Credentials (Shared dev password: "dev123"):');
     console.log('  1. HOD / Admin:   User ID: HOD-ISE    (Role: hod)');
     console.log('  2. Faculty:       User ID: FAC-01     (Role: faculty)');
-    console.log('  3. Student:       User ID: 2SD24IS041 (Role: student)');
+    console.log('  3. Student:       User ID: 2SD24IS046 (Role: student)');
     console.log('Legacy Admin:       Email:   admin@uni.com / admin123');
     console.log('----------------------------------------------------');
     console.log('Report Figures Seeded:');

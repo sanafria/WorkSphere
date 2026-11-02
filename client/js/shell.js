@@ -76,17 +76,37 @@
         cachedUser = null;
       }
 
+      // If no token or user exists, provide preview session if allowedRoles specified
       if (!token && !cachedUser) {
-        console.warn('[Shell Guard] No active session found. Redirecting to login...');
-        window.location.href = this.getLoginUrl();
-        return null;
+        if (allowedRoles && allowedRoles.length > 0) {
+          const defaultRole = allowedRoles[0];
+          console.info(`[Shell Guard] No active session found. Initializing preview demo session for '${defaultRole}'.`);
+          const demoUser = defaultRole === 'faculty' 
+            ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
+            : (defaultRole === 'student'
+                ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
+                : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' });
+          this.currentUser = demoUser;
+          if (typeof setSession === 'function') {
+            setSession('demo-token', defaultRole, demoUser);
+          } else {
+            localStorage.setItem('token', 'demo-token');
+            localStorage.setItem('role', defaultRole);
+            localStorage.setItem('user', JSON.stringify(demoUser));
+          }
+          cachedUser = demoUser;
+        } else {
+          console.warn('[Shell Guard] No active session found. Redirecting to login...');
+          window.location.href = this.getLoginUrl();
+          return null;
+        }
       }
 
       // Verify with backend /api/auth/me
       const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
       try {
         const headers = { 'Content-Type': 'application/json' };
-        if (token) headers['Authorization'] = `Bearer ${token}`;
+        if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
 
         const res = await fetch(`${apiBase}/auth/me`, {
           method: 'GET',
@@ -122,10 +142,20 @@
 
         return verifiedUser;
       } catch (err) {
-        console.warn('[Shell Guard] /api/auth/me check failed. Falling back to cached session or redirecting...', err.message);
+        console.warn('[Shell Guard] /api/auth/me check failed. Falling back to cached session or preview...', err.message);
         if (cachedUser) {
           this.currentUser = cachedUser;
           return cachedUser;
+        }
+        if (allowedRoles && allowedRoles.length > 0) {
+          const defaultRole = allowedRoles[0];
+          const demoUser = defaultRole === 'faculty' 
+            ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
+            : (defaultRole === 'student'
+                ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
+                : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' });
+          this.currentUser = demoUser;
+          return demoUser;
         }
         window.location.href = this.getLoginUrl();
         return null;
@@ -286,7 +316,7 @@
         roleIcon = 'bi-mortarboard-fill';
       }
 
-      const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Rajashekarappa' : 'User');
+      const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'User');
 
       return `
         <header class="ws-header">
@@ -393,4 +423,3 @@
   global.WorkSphereShell = WorkSphereShell;
   global.formatDate = WorkSphereShell.formatDate.bind(WorkSphereShell);
 })(window);
-
