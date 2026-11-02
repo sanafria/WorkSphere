@@ -1,0 +1,325 @@
+-- ==============================================================================
+-- WorkSphere: University Academic Automation System - PostgreSQL Database Schema
+-- 18-Table Full Relational DDL with FR-AUTH-08 Account Lockout Columns
+-- ==============================================================================
+
+-- Drop existing tables to ensure clean initialization (reverse dependency order)
+DROP TABLE IF EXISTS audit_log CASCADE;
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS announcements CASCADE;
+DROP TABLE IF EXISTS timetable_entries CASCADE;
+DROP TABLE IF EXISTS documents CASCADE;
+DROP TABLE IF EXISTS task_submissions CASCADE;
+DROP TABLE IF EXISTS action_items CASCADE;
+DROP TABLE IF EXISTS tasks CASCADE;
+DROP TABLE IF EXISTS meetings CASCADE;
+DROP TABLE IF EXISTS concession_requests CASCADE;
+DROP TABLE IF EXISTS eligibility CASCADE;
+DROP TABLE IF EXISTS cie_marks CASCADE;
+DROP TABLE IF EXISTS attendance CASCADE;
+DROP TABLE IF EXISTS config_parameters CASCADE;
+DROP TABLE IF EXISTS subjects CASCADE;
+DROP TABLE IF EXISTS students CASCADE;
+DROP TABLE IF EXISTS faculty CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+-- ==============================================================================
+-- 1. USERS TABLE (FR-AUTH-01 to FR-AUTH-08)
+-- Stores credentials and user profile info for all platform personas.
+-- Roles: 'hod', 'faculty', 'student', 'admin'
+-- Lockout tracking: failed_attempts, locked_until (FR-AUTH-08)
+-- ==============================================================================
+CREATE TABLE users (
+    user_id SERIAL PRIMARY KEY,
+    identifier VARCHAR(50) UNIQUE NOT NULL, -- User ID (e.g., 'HOD-ISE', 'FAC-01', '2SD24IS041')
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('hod', 'faculty', 'student', 'admin')),
+    is_active BOOLEAN DEFAULT TRUE,
+    failed_attempts INT DEFAULT 0,
+    locked_until TIMESTAMPTZ,
+    last_activity TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 2. FACULTY PROFILES TABLE
+-- Profile metadata for departmental faculty members.
+-- ==============================================================================
+CREATE TABLE faculty (
+    faculty_id VARCHAR(50) PRIMARY KEY,
+    user_id INT UNIQUE NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    department VARCHAR(100) DEFAULT 'Information Science and Engineering',
+    mentee_capacity INT DEFAULT 15 CHECK (mentee_capacity > 0),
+    status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive'))
+);
+
+-- ==============================================================================
+-- 3. STUDENT PROFILES TABLE
+-- Extended academic profile for enrolled students.
+-- ==============================================================================
+CREATE TABLE students (
+    usn VARCHAR(50) PRIMARY KEY,
+    student_id SERIAL UNIQUE,
+    roll_number VARCHAR(50),
+    user_id INT UNIQUE NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    department VARCHAR(100) DEFAULT 'Information Science and Engineering',
+    semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
+    section CHAR(1) NOT NULL DEFAULT 'A',
+    email VARCHAR(255) UNIQUE NOT NULL,
+    mentor_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
+    status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Detained', 'Inactive'))
+);
+
+-- ==============================================================================
+-- 4. SUBJECTS TABLE
+-- Departmental subject catalog mapped to assigned instructors.
+-- ==============================================================================
+CREATE TABLE subjects (
+    subject_id SERIAL PRIMARY KEY,
+    code VARCHAR(20) NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
+    section CHAR(1) NOT NULL,
+    assigned_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
+    UNIQUE(code, semester, section)
+);
+
+-- ==============================================================================
+-- 5. SYSTEM CONFIGURATION TABLE
+-- Global academic parameters (e.g., minimum attendance %, minimum CIE).
+-- ==============================================================================
+CREATE TABLE config_parameters (
+    config_key VARCHAR(50) PRIMARY KEY,
+    config_value NUMERIC(6, 2) NOT NULL,
+    description TEXT
+);
+
+-- ==============================================================================
+-- 6. ATTENDANCE TABLE
+-- Aggregate attendance counters per student per enrolled subject.
+-- ==============================================================================
+CREATE TABLE attendance (
+    attendance_id SERIAL PRIMARY KEY,
+    usn VARCHAR(50) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+    subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    classes_held INT DEFAULT 0 CHECK (classes_held >= 0),
+    classes_attended INT DEFAULT 0 CHECK (classes_attended >= 0),
+    concession_added INT DEFAULT 0 CHECK (concession_added >= 0),
+    CONSTRAINT chk_attendance_count CHECK (classes_attended + concession_added <= classes_held),
+    UNIQUE(usn, subject_id)
+);
+
+-- ==============================================================================
+-- 7. CIE MARKS TABLE
+-- Internal assessment scores (IA1, IA2, IA3, CTA) and calculated CIE (0-50).
+-- ==============================================================================
+CREATE TABLE cie_marks (
+    mark_id SERIAL PRIMARY KEY,
+    usn VARCHAR(50) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+    subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    ia1 NUMERIC(5, 2) DEFAULT 0 CHECK (ia1 BETWEEN 0 AND 50),
+    ia2 NUMERIC(5, 2) DEFAULT 0 CHECK (ia2 BETWEEN 0 AND 50),
+    ia3 NUMERIC(5, 2) DEFAULT 0 CHECK (ia3 BETWEEN 0 AND 50),
+    cta NUMERIC(5, 2) DEFAULT 0 CHECK (cta BETWEEN 0 AND 20),
+    calculated_cie NUMERIC(5, 2) DEFAULT 0 CHECK (calculated_cie BETWEEN 0 AND 50),
+    UNIQUE(usn, subject_id)
+);
+
+-- ==============================================================================
+-- 8. ELIGIBILITY REGISTER TABLE
+-- Real-time semester academic standing per student per subject.
+-- ==============================================================================
+CREATE TABLE eligibility (
+    eligibility_id SERIAL PRIMARY KEY,
+    usn VARCHAR(50) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+    subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    attendance_percentage NUMERIC(5, 2) NOT NULL DEFAULT 0,
+    cie_marks NUMERIC(5, 2) NOT NULL DEFAULT 0,
+    status VARCHAR(30) NOT NULL CHECK (
+        status IN ('Eligible', 'Detained (CIE)', 'Detained (Attendance)', 'Detained (Both)')
+    ),
+    last_evaluated TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(usn, subject_id)
+);
+
+-- ==============================================================================
+-- 9. MEDICAL CONCESSIONS TABLE
+-- Student medical leave requests with certificate PDF and approval state.
+-- ==============================================================================
+CREATE TABLE concession_requests (
+    request_id SERIAL PRIMARY KEY,
+    usn VARCHAR(50) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+    subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    from_date DATE NOT NULL,
+    to_date DATE NOT NULL,
+    reason TEXT NOT NULL,
+    certificate_path VARCHAR(255) NOT NULL,
+    status VARCHAR(25) DEFAULT 'Pending' CHECK (
+        status IN ('Pending', 'Approved', 'Rejected', 'Attendance Updated')
+    ),
+    decision_reason TEXT,
+    classes_to_add INT DEFAULT 0 CHECK (classes_to_add >= 0),
+    reviewed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_concession_dates CHECK (to_date >= from_date)
+);
+
+-- ==============================================================================
+-- 10. MEETINGS (MoM) TABLE
+-- Official departmental meeting minutes and agendas.
+-- ==============================================================================
+CREATE TABLE meetings (
+    meeting_id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    meeting_date DATE NOT NULL,
+    venue VARCHAR(100) NOT NULL,
+    attendees TEXT NOT NULL,
+    agenda TEXT NOT NULL,
+    minutes TEXT NOT NULL,
+    decisions TEXT,
+    created_by INT REFERENCES users(user_id),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 11. DEPARTMENTAL TASKS TABLE
+-- Tasks delegated by HOD to faculty members across 6 workflow states.
+-- ==============================================================================
+CREATE TABLE tasks (
+    task_id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    description TEXT,
+    assigned_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id),
+    assigned_to INT REFERENCES users(user_id),
+    priority VARCHAR(10) NOT NULL CHECK (priority IN ('High', 'Medium', 'Low')),
+    deadline DATE NOT NULL,
+    status VARCHAR(25) DEFAULT 'Assigned' CHECK (
+        status IN ('Assigned', 'In Progress', 'Submitted', 'Under Review', 'Correction Required', 'Approved', 'Completed')
+    ),
+    action_item_id INT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 12. MoM ACTION ITEMS TABLE
+-- Granular actionable items extracted from meetings.
+-- ==============================================================================
+CREATE TABLE action_items (
+    action_item_id SERIAL PRIMARY KEY,
+    meeting_id INT NOT NULL REFERENCES meetings(meeting_id) ON DELETE CASCADE,
+    description TEXT NOT NULL,
+    responsible_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id),
+    deadline DATE NOT NULL,
+    converted_to_task BOOLEAN DEFAULT FALSE,
+    linked_task_id INT REFERENCES tasks(task_id)
+);
+
+-- ==============================================================================
+-- 13. TASK SUBMISSIONS TABLE
+-- Submission records and reviewer remarks for assigned tasks.
+-- ==============================================================================
+CREATE TABLE task_submissions (
+    submission_id SERIAL PRIMARY KEY,
+    task_id INT NOT NULL REFERENCES tasks(task_id) ON DELETE CASCADE,
+    remarks TEXT,
+    attachment_path VARCHAR(255),
+    reviewer_comment TEXT,
+    decision VARCHAR(25) CHECK (decision IN ('Approved', 'Correction Required')),
+    submitted_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 14. FACULTY PRIVATE DOCUMENTS TABLE
+-- Private document vault for faculty members (up to 10 MB per document).
+-- ==============================================================================
+CREATE TABLE documents (
+    document_id SERIAL PRIMARY KEY,
+    faculty_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    user_id INT REFERENCES users(user_id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    file_path VARCHAR(255) NOT NULL,
+    file_size_bytes INT NOT NULL CHECK (file_size_bytes <= 10485760),
+    upload_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 15. TIMETABLE ENTRIES TABLE
+-- Weekly class schedule slots with automated conflict detection.
+-- ==============================================================================
+CREATE TABLE timetable_entries (
+    entry_id SERIAL PRIMARY KEY,
+    semester INT NOT NULL,
+    section CHAR(1) NOT NULL,
+    day_of_week VARCHAR(15) NOT NULL CHECK (day_of_week IN ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')),
+    time_slot VARCHAR(30) NOT NULL,
+    subject_id INT NOT NULL REFERENCES subjects(subject_id),
+    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id),
+    room_number VARCHAR(20),
+    UNIQUE(day_of_week, time_slot, faculty_id),
+    UNIQUE(day_of_week, time_slot, semester, section)
+);
+
+-- ==============================================================================
+-- 16. ANNOUNCEMENTS TABLE
+-- Departmental notices broadcast by HOD.
+-- ==============================================================================
+CREATE TABLE announcements (
+    announcement_id SERIAL PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    message TEXT NOT NULL,
+    target_audience VARCHAR(50) NOT NULL,
+    published_by INT REFERENCES users(user_id),
+    published_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 17. NOTIFICATIONS TABLE
+-- Real-time alerts for system events dispatched to target users.
+-- ==============================================================================
+CREATE TABLE notifications (
+    notification_id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    event VARCHAR(50) NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 18. IMMUTABLE AUDIT TRAIL TABLE
+-- Append-only log recording critical administrative operations.
+-- ==============================================================================
+CREATE TABLE audit_log (
+    audit_id SERIAL PRIMARY KEY,
+    user_identifier VARCHAR(50) NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    affected_record VARCHAR(100) NOT NULL,
+    previous_value JSONB,
+    new_value JSONB,
+    timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- INDEXES FOR PERFORMANCE OPTIMIZATION
+-- ==============================================================================
+CREATE INDEX idx_users_identifier ON users(identifier);
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_students_mentor ON students(mentor_id);
+CREATE INDEX idx_attendance_usn_sub ON attendance(usn, subject_id);
+CREATE INDEX idx_cie_usn_sub ON cie_marks(usn, subject_id);
+CREATE INDEX idx_eligibility_usn_sub ON eligibility(usn, subject_id);
+CREATE INDEX idx_eligibility_status ON eligibility(status);
+CREATE INDEX idx_concessions_status ON concession_requests(status);
+CREATE INDEX idx_tasks_faculty ON tasks(assigned_faculty_id);
+CREATE INDEX idx_tasks_status ON tasks(status);
+CREATE INDEX idx_notifications_user_unread ON notifications(user_id, is_read);
+CREATE INDEX idx_announcements_published ON announcements(published_at DESC);
+

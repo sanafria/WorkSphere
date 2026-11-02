@@ -1,0 +1,343 @@
+/**
+ * Authentication Service (Person 1)
+ * Handles:
+ * 1. User lookup by User ID (users.identifier) or Email
+ * 2. Active-account verification (is_active)
+ * 3. 15-minute account lockout after 5 consecutive failed attempts (FR-AUTH-08)
+ * 4. Password validation with bcrypt compare
+ * 5. JWT token generation with 30-minute expiry
+ * 6. Role-based redirect target calculation
+ * 7. In-memory demo fallback store when PostgreSQL is offline
+ */
+
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const db = require('../config/db');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'worksphere_jwt_secret_dev_key_2026_sdmcet';
+const JWT_EXPIRES_IN = '30m'; // 30-minute session expiry per agreement
+const LOCKOUT_MINUTES = 15;
+const MAX_FAILED_ATTEMPTS = 5;
+
+// Shared dev password hash for 'dev123' (and admin123)
+const DEV123_HASH = '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G';
+const ADMIN123_HASH = '$2b$10$D1rsXO24lf3n6t1StvvlU.oyrriuz0rUNYaWIcb2sgVTmvwaXkE/i';
+
+// In-memory demo fallback store
+const fallbackUsers = [
+  {
+    user_id: 1,
+    identifier: 'HOD-ISE',
+    name: 'Dr. Anand R',
+    email: 'hod@sdmcet.ac.in',
+    password_hash: DEV123_HASH,
+    role: 'hod',
+    is_active: true,
+    failed_attempts: 0,
+    locked_until: null,
+    last_activity: new Date()
+  },
+  {
+    user_id: 2,
+    identifier: 'FAC-01',
+    name: 'Prof. Ramesh Kumar',
+    email: 'faculty@sdmcet.ac.in',
+    password_hash: DEV123_HASH,
+    role: 'faculty',
+    is_active: true,
+    failed_attempts: 0,
+    locked_until: null,
+    last_activity: new Date()
+  },
+  {
+    user_id: 3,
+    identifier: '2SD24IS041',
+    name: 'Sana Mulla',
+    email: 'student@sdmcet.ac.in',
+    password_hash: DEV123_HASH,
+    role: 'student',
+    is_active: true,
+    failed_attempts: 0,
+    locked_until: null,
+    last_activity: new Date()
+  },
+  {
+    user_id: 4,
+    identifier: 'admin',
+    name: 'System Administrator',
+    email: 'admin@uni.com',
+    password_hash: ADMIN123_HASH,
+    role: 'admin',
+    is_active: true,
+    failed_attempts: 0,
+    locked_until: null,
+    last_activity: new Date()
+  }
+];
+
+/**
+ * Determine redirect destination based on role
+ * @param {string} role
+ * @returns {string}
+ */
+const getRedirectTarget = (role) => {
+  const normalized = (role || '').trim().toLowerCase();
+  if (normalized === 'hod' || normalized === 'admin') {
+    return '/admin/dashboard.html';
+  } else if (normalized === 'faculty') {
+    return '/faculty/dashboard.html';
+  } else if (normalized === 'student') {
+    return '/student/dashboard.html';
+  }
+  return '/login.html';
+};
+
+/**
+ * Find user by Identifier (User ID) or Email
+ * @param {string} loginIdentifier
+ * @returns {Promise<object|null>}
+ */
+const findUserByIdentifier = async (loginIdentifier) => {
+  const trimmed = (loginIdentifier || '').trim();
+  if (!trimmed) return null;
+
+  try {
+    const queryText = `
+      SELECT user_id, identifier, name, email, password_hash, role, is_active, failed_attempts, locked_until
+      FROM users
+      WHERE LOWER(identifier) = LOWER($1) OR LOWER(email) = LOWER($1)
+      LIMIT 1;
+    `;
+    const res = await db.query(queryText, [trimmed]);
+    if (res.rows && res.rows.length > 0) {
+      return res.rows[0];
+    }
+  } catch (err) {
+    // Database offline or query failed: use fallback store
+  }
+
+  // Lookup in fallback store
+  const found = fallbackUsers.find(
+    u => u.identifier.toLowerCase() === trimmed.toLowerCase() ||
+         u.email.toLowerCase() === trimmed.toLowerCase()
+  );
+  return found || null;
+};
+
+/**
+ * Find user by user_id
+ * @param {number} userId
+ * @returns {Promise<object|null>}
+ */
+const findUserById = async (userId) => {
+  try {
+    const queryText = `
+      SELECT user_id, identifier, name, email, role, is_active, last_activity
+      FROM users
+      WHERE user_id = $1
+      LIMIT 1;
+    `;
+    const res = await db.query(queryText, [userId]);
+    if (res.rows && res.rows.length > 0) {
+      return res.rows[0];
+    }
+  } catch (err) {}
+
+  const found = fallbackUsers.find(u => u.user_id === Number(userId));
+  return found || null;
+};
+
+/**
+ * Record a failed login attempt and lock if attempts >= 5
+ * @param {number} userId
+ * @param {number} newAttempts
+ * @param {Date|null} lockedUntil
+ */
+const recordFailedAttempt = async (userId, newAttempts, lockedUntil) => {
+  try {
+    const queryText = `
+      UPDATE users
+      SET failed_attempts = $1, locked_until = $2, updated_at = CURRENT_TIMESTAMP
+      WHERE user_id = $3;
+    `;
+    await db.query(queryText, [newAttempts, lockedUntil, userId]);
+  } catch (err) {}
+
+  // Update fallback store as well
+  const u = fallbackUsers.find(x => x.user_id === userId);
+  if (u) {
+    u.failed_attempts = newAttempts;
+    u.locked_until = lockedUntil;
+  }
+};
+
+/**
+ * Reset failed attempts and clear lockout after successful login
+ * @param {number} userId
+ */
+const resetFailedAttempts = async (userId) => {
+  try {
+    const queryText = `
+      UPDATE users
+      SET failed_attempts = 0, locked_until = NULL, last_activity = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+      WHERE user_id = $1;
+    `;
+    await db.query(queryText, [userId]);
+  } catch (err) {}
+
+  const u = fallbackUsers.find(x => x.user_id === userId);
+  if (u) {
+    u.failed_attempts = 0;
+    u.locked_until = null;
+    u.last_activity = new Date();
+  }
+};
+
+/**
+ * Generate a JWT token for the authenticated user
+ * 30-minute expiry per agreement
+ * @param {object} user
+ * @returns {string}
+ */
+const generateToken = (user) => {
+  const payload = {
+    user_id: user.user_id,
+    identifier: user.identifier,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    lastActivity: Date.now()
+  };
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+};
+
+/**
+ * Authenticate user credentials
+ * Enforces:
+ * - Active account check
+ * - 15-minute account lockout after 5 consecutive failed attempts (FR-AUTH-08)
+ * - Password verification with bcrypt
+ * @param {string} loginIdentifier - User ID (users.identifier) or Email
+ * @param {string} password - Clear text password
+ * @returns {Promise<object>} Auth result object
+ */
+const login = async (loginIdentifier, password) => {
+  if (!loginIdentifier || !password) {
+    return {
+      success: false,
+      status: 400,
+      message: 'Please provide both User ID and password.'
+    };
+  }
+
+  const user = await findUserByIdentifier(loginIdentifier);
+  if (!user) {
+    return {
+      success: false,
+      status: 401,
+      message: 'Invalid User ID or password.'
+    };
+  }
+
+  // Active-account check
+  if (user.is_active === false) {
+    return {
+      success: false,
+      status: 403,
+      message: 'Account is deactivated. Please contact your department administrator.'
+    };
+  }
+
+  const now = new Date();
+
+  // Check existing lockout (FR-AUTH-08)
+  if (user.locked_until) {
+    const lockTime = new Date(user.locked_until);
+    if (lockTime > now) {
+      const remainingMinutes = Math.ceil((lockTime.getTime() - now.getTime()) / (60 * 1000));
+      return {
+        success: false,
+        status: 423, // 423 Locked
+        isLocked: true,
+        remainingMinutes,
+        message: `Account is locked due to ${MAX_FAILED_ATTEMPTS} failed attempts. Please try again in ${remainingMinutes} minute(s).`
+      };
+    } else {
+      // Lockout period has elapsed; reset failed attempts
+      await resetFailedAttempts(user.user_id);
+      user.failed_attempts = 0;
+      user.locked_until = null;
+    }
+  }
+
+  // Verify password with bcrypt
+  const isMatch = await bcrypt.compare(password, user.password_hash);
+
+  if (!isMatch) {
+    const currentAttempts = (user.failed_attempts || 0) + 1;
+
+    if (currentAttempts >= MAX_FAILED_ATTEMPTS) {
+      // Lock account for 15 minutes
+      const lockUntil = new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000);
+      await recordFailedAttempt(user.user_id, currentAttempts, lockUntil);
+      return {
+        success: false,
+        status: 423,
+        isLocked: true,
+        remainingMinutes: LOCKOUT_MINUTES,
+        message: `Account has been locked for 15 minutes after ${MAX_FAILED_ATTEMPTS} failed attempts.`
+      };
+    } else {
+      await recordFailedAttempt(user.user_id, currentAttempts, null);
+      const remaining = MAX_FAILED_ATTEMPTS - currentAttempts;
+      return {
+        success: false,
+        status: 401,
+        attempts: currentAttempts,
+        remaining,
+        message: `Invalid password. Attempt ${currentAttempts} of ${MAX_FAILED_ATTEMPTS}. Account locks for 15 minutes after ${MAX_FAILED_ATTEMPTS} failed attempts.`
+      };
+    }
+  }
+
+  // Password is valid - reset lockout counters
+  await resetFailedAttempts(user.user_id);
+
+  // Issue 30-minute JWT token
+  const token = generateToken(user);
+  const redirectTarget = getRedirectTarget(user.role);
+
+  return {
+    success: true,
+    status: 200,
+    message: 'Login successful.',
+    token,
+    role: user.role,
+    name: user.name,
+    redirectTarget,
+    user: {
+      user_id: user.user_id,
+      identifier: user.identifier,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      redirectTarget
+    }
+  };
+};
+
+module.exports = {
+  login,
+  findUserByIdentifier,
+  findUserById,
+  resetFailedAttempts,
+  recordFailedAttempt,
+  generateToken,
+  getRedirectTarget,
+  fallbackUsers,
+  JWT_SECRET,
+  JWT_EXPIRES_IN,
+  MAX_FAILED_ATTEMPTS,
+  LOCKOUT_MINUTES
+};
+

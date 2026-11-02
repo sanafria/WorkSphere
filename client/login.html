@@ -3,19 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>University Academic Automation System - Login</title>
+  <title>WorkSphere - Academic Portal Login</title>
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 10% 20%, #0f172a 0%, #1e293b 90%);
+      padding: 1.5rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .auth-header {
+      padding: 2rem 2rem 1.25rem;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .auth-body {
+      padding: 1.75rem 2rem 2rem;
+    }
+    .lockout-notice {
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      color: #92400e;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .quick-btn {
+      font-size: 0.8rem;
+      border: 1px solid #e2e8f0;
+      transition: all 0.15s ease;
+    }
+    .quick-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+  </style>
 </head>
 <body>
   <div class="auth-wrapper">
     <div class="auth-card">
       <div class="auth-header text-center">
-        <div class="d-inline-flex p-3 rounded-circle text-white mb-3 shadow" style="background: linear-gradient(135deg, #6B435E 0%, #741B28 100%);">
-          <i class="bi bi-mortarboard-fill fs-2"></i>
+        <div class="d-inline-flex p-3 rounded-circle text-white mb-3 shadow" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+          <i class="bi bi-mortarboard-fill fs-2 text-info"></i>
         </div>
         <h3 class="fw-bold mb-1 text-dark">WorkSphere</h3>
         <p class="text-secondary small fw-medium mb-1">A Digital Platform for Departmental Workflow Management</p>
@@ -28,19 +77,22 @@
 
         <form id="loginForm" novalidate>
           <div class="mb-3">
-            <label for="email" class="form-label small fw-semibold">User ID or College Email</label>
+            <label for="identifier" class="form-label small fw-semibold">User ID</label>
             <div class="input-group">
               <span class="input-group-text bg-light"><i class="bi bi-person-badge text-muted"></i></span>
               <input 
                 type="text" 
                 class="form-control" 
-                id="email" 
-                placeholder="HOD-ISE / Faculty ID / Student USN" 
+                id="identifier" 
+                name="identifier" 
+                placeholder="HOD-ISE / FAC-01 / 2SD24IS041" 
                 required 
                 autocomplete="username"
               >
+              <!-- Hidden email alias for backward compatibility -->
+              <input type="hidden" id="email" name="email">
             </div>
-            <div class="form-text text-muted" style="font-size: 0.78rem;">e.g., admin@uni.com, faculty@uni.com, 2SD24IS041</div>
+            <div class="form-text text-muted" style="font-size: 0.75rem;">Login by User ID per IEEE SRS (or registered college email).</div>
           </div>
 
           <div class="mb-3">
@@ -53,6 +105,7 @@
                 type="password" 
                 class="form-control" 
                 id="password" 
+                name="password"
                 placeholder="••••••••" 
                 required 
                 autocomplete="current-password"
@@ -61,6 +114,12 @@
                 <i class="bi bi-eye" id="toggleIcon"></i>
               </button>
             </div>
+          </div>
+
+          <!-- Account Lockout Policy Notice (FR-AUTH-08) -->
+          <div class="lockout-notice mb-3">
+            <i class="bi bi-shield-lock-fill text-warning fs-6"></i>
+            <span><strong>Security Notice:</strong> Account locks for 15 minutes after 5 failed attempts.</span>
           </div>
 
           <div class="d-grid mt-4">
@@ -75,36 +134,34 @@
         <div class="mt-4 pt-3 border-top">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="text-muted small fw-semibold">Quick Demo Logins:</span>
-            <span class="badge bg-secondary-subtle text-secondary small">Click to autofill</span>
+            <span class="badge bg-primary-subtle text-primary border small">Dev password: <code>dev123</code></span>
           </div>
-          <div class="d-flex flex-column gap-1">
-            <button type="button" class="btn btn-sm btn-outline-dark d-flex justify-content-between align-items-center py-1 text-start" id="fillAdminBtn">
-              <span><i class="bi bi-shield-lock-fill text-warning me-1"></i> <strong>HOD / Admin</strong></span>
-              <small class="text-muted">admin@uni.com</small>
+          <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn btn-light quick-btn d-flex justify-content-between align-items-center py-2 px-3 text-start" id="fillHodBtn">
+              <div>
+                <i class="bi bi-shield-lock-fill text-warning me-2"></i>
+                <strong>HOD / Admin</strong>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>HOD-ISE</code></div>
+              </div>
+              <span class="badge bg-warning-subtle text-warning-emphasis">HOD Portal</span>
             </button>
-            <button type="button" class="btn btn-sm btn-outline-dark d-flex justify-content-between align-items-center py-1 text-start" id="fillFacultyBtn">
-              <span><i class="bi bi-person-video3 text-info me-1"></i> <strong>Faculty Member</strong></span>
-              <small class="text-muted">faculty@uni.com</small>
+            <button type="button" class="btn btn-light quick-btn d-flex justify-content-between align-items-center py-2 px-3 text-start" id="fillFacultyBtn">
+              <div>
+                <i class="bi bi-person-video3 text-info me-2"></i>
+                <strong>Faculty Member</strong>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>FAC-01</code> (Prof. Ramesh Kumar)</div>
+              </div>
+              <span class="badge bg-info-subtle text-info-emphasis">Faculty Portal</span>
             </button>
-            <button type="button" class="btn btn-sm btn-outline-dark d-flex justify-content-between align-items-center py-1 text-start" id="fillStudentBtn">
-              <span><i class="bi bi-mortarboard-fill text-success me-1"></i> <strong>Student</strong></span>
-              <small class="text-muted">student@uni.com</small>
+            <button type="button" class="btn btn-light quick-btn d-flex justify-content-between align-items-center py-2 px-3 text-start" id="fillStudentBtn">
+              <div>
+                <i class="bi bi-mortarboard-fill text-success me-2"></i>
+                <strong>Student</strong>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>2SD24IS041</code> (Sana Mulla)</div>
+              </div>
+              <span class="badge bg-success-subtle text-success-emphasis">Student Portal</span>
             </button>
           </div>
-        </div>
-
-        <!-- Color Palette Accent Indicator Bar -->
-        <div class="mt-4 pt-2 border-top d-flex justify-content-center align-items-center gap-1" title="App Theme Palette">
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#B2C5B2;" title="Sage Dream"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#D38A73;" title="Terra Coral"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#6B435E;" title="Plum Velvet"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#9BB2DF;" title="Periwinkle Mist"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#92CCD2;" title="Aqua Air"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#A4AB66;" title="Olive Moss"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#F6DF9F;" title="Buttercream"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#E2C3AA;" title="Sand Dune"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#563A2E;" title="Cacao Bean"></span>
-          <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#741B28;" title="Deep Burgundy"></span>
         </div>
       </div>
     </div>
@@ -118,6 +175,7 @@
   <script>
     // Elements
     const loginForm = document.getElementById('loginForm');
+    const identifierInput = document.getElementById('identifier');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const loginBtn = document.getElementById('loginBtn');
@@ -126,7 +184,11 @@
     const alertBox = document.getElementById('alertPlaceholder');
     const togglePasswordBtn = document.getElementById('togglePasswordBtn');
     const toggleIcon = document.getElementById('toggleIcon');
-    const fillAdminBtn = document.getElementById('fillAdminBtn');
+
+    // Quick demo login autofill buttons
+    const fillHodBtn = document.getElementById('fillHodBtn');
+    const fillFacultyBtn = document.getElementById('fillFacultyBtn');
+    const fillStudentBtn = document.getElementById('fillStudentBtn');
 
     // Toggle Password Visibility
     togglePasswordBtn.addEventListener('click', () => {
@@ -135,37 +197,35 @@
       toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
 
-    // Auto-fill default credentials
-    fillAdminBtn.addEventListener('click', () => {
-      emailInput.value = 'admin@uni.com';
-      passwordInput.value = 'admin123';
-      showAlert('HOD / Admin credentials filled. Click "Sign In to WorkSphere".', 'info');
+    // Autofill handlers (Shared dev password: dev123)
+    fillHodBtn.addEventListener('click', () => {
+      identifierInput.value = 'HOD-ISE';
+      if (emailInput) emailInput.value = 'HOD-ISE';
+      passwordInput.value = 'dev123';
+      showAlert('HOD credentials loaded (<code>HOD-ISE</code>). Click "Sign In".', 'info');
     });
 
-    const fillFacultyBtn = document.getElementById('fillFacultyBtn');
-    if (fillFacultyBtn) {
-      fillFacultyBtn.addEventListener('click', () => {
-        emailInput.value = 'faculty@uni.com';
-        passwordInput.value = 'faculty123';
-        showAlert('Faculty credentials filled. Click "Sign In to WorkSphere".', 'info');
-      });
-    }
+    fillFacultyBtn.addEventListener('click', () => {
+      identifierInput.value = 'FAC-01';
+      if (emailInput) emailInput.value = 'FAC-01';
+      passwordInput.value = 'dev123';
+      showAlert('Faculty credentials loaded (<code>FAC-01</code>). Click "Sign In".', 'info');
+    });
 
-    const fillStudentBtn = document.getElementById('fillStudentBtn');
-    if (fillStudentBtn) {
-      fillStudentBtn.addEventListener('click', () => {
-        emailInput.value = 'student@uni.com';
-        passwordInput.value = 'student123';
-        showAlert('Student credentials filled. Click "Sign In to WorkSphere".', 'info');
-      });
-    }
+    fillStudentBtn.addEventListener('click', () => {
+      identifierInput.value = '2SD24IS041';
+      if (emailInput) emailInput.value = '2SD24IS041';
+      passwordInput.value = 'dev123';
+      showAlert('Student credentials loaded (<code>2SD24IS041</code>). Click "Sign In".', 'info');
+    });
 
     // Alert display helper
     function showAlert(message, type = 'danger') {
       const iconMap = {
         danger: 'bi-exclamation-triangle-fill',
         success: 'bi-check-circle-fill',
-        info: 'bi-info-circle-fill'
+        info: 'bi-info-circle-fill',
+        warning: 'bi-shield-exclamation'
       };
       const icon = iconMap[type] || 'bi-info-circle';
       alertBox.innerHTML = `
@@ -182,11 +242,11 @@
       e.preventDefault();
       alertBox.innerHTML = '';
 
-      const email = emailInput.value.trim();
+      const identifier = identifierInput.value.trim() || (emailInput ? emailInput.value.trim() : '');
       const password = passwordInput.value;
 
-      if (!email || !password) {
-        showAlert('Please enter both email and password.', 'danger');
+      if (!identifier || !password) {
+        showAlert('Please enter both User ID and password.', 'danger');
         return;
       }
 
@@ -196,58 +256,64 @@
       btnText.textContent = ' Signing in...';
 
       try {
-        // Call POST /api/auth/login using apiFetch helper
-        const data = await apiFetch('/auth/login', {
+        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+        const loginUrl = `${apiBase.replace(/\/api$/, '')}/api/auth/login`;
+
+        const res = await fetch(loginUrl, {
           method: 'POST',
-          body: { email, password }
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include', // Ensures httpOnly cookie is accepted
+          body: JSON.stringify({ identifier, password, email: identifier })
         });
 
-        if (!data || !data.token) {
-          throw new Error(data && data.message ? data.message : 'Authentication failed. No token received.');
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Authentication failed. Please check credentials.');
         }
 
         const role = data.role || (data.user && data.user.role);
+        const redirectTarget = data.redirectTarget || (data.user && data.user.redirectTarget);
 
-        // Store JWT and role in localStorage
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('role', role);
-        if (typeof setSession === 'function') {
-          setSession(data.token, role, data.user);
+        // Store JWT and role in localStorage for frontend components
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('role', role);
+          if (typeof setSession === 'function') {
+            setSession(data.token, role, data.user);
+          }
         }
 
         showAlert(`Login successful! Redirecting as <strong>${role.toUpperCase()}</strong>...`, 'success');
 
-        // Redirect based on role:
-        // - admin -> /admin/dashboard.html
-        // - faculty -> /faculty/dashboard.html
-        // - hod -> /faculty/dashboard.html
-        // - student -> /student/dashboard.html
-        let redirectTarget = '/admin/dashboard.html';
-        const normalizedRole = (role || '').toLowerCase();
-
-        if (normalizedRole === 'admin' || normalizedRole === 'hod') {
-          redirectTarget = '/admin/dashboard.html';
-        } else if (normalizedRole === 'faculty') {
-          redirectTarget = '/faculty/dashboard.html';
-        } else if (normalizedRole === 'student') {
-          redirectTarget = '/student/dashboard.html';
+        // Role-based destination routing:
+        // HOD / Admin: /admin/dashboard.html
+        // Faculty:     /faculty/dashboard.html
+        // Student:     /student/dashboard.html
+        let dest = redirectTarget;
+        if (!dest) {
+          if (role === 'admin' || role === 'hod') dest = '/admin/dashboard.html';
+          else if (role === 'faculty') dest = '/faculty/dashboard.html';
+          else if (role === 'student') dest = '/student/dashboard.html';
+          else dest = '/admin/dashboard.html';
         }
 
-        // Check if hosted under /client/ directory
-        if (window.location.pathname.includes('/client/')) {
-          redirectTarget = '/client' + redirectTarget;
+        const inClient = window.location.pathname.includes('/client/');
+        if (inClient && !dest.startsWith('/client/')) {
+          dest = '/client' + dest;
         }
 
         setTimeout(() => {
-          window.location.href = redirectTarget;
-        }, 800);
+          window.location.href = dest;
+        }, 700);
 
       } catch (err) {
         console.error('Login error:', err);
-        showAlert(err.message || 'Unable to connect to authentication service. Check server status.', 'danger');
+        const isLockout = err.message && err.message.toLowerCase().includes('lock');
+        showAlert(err.message || 'Unable to connect to authentication service. Check server status.', isLockout ? 'warning' : 'danger');
         loginBtn.disabled = false;
         btnSpinner.classList.add('d-none');
-        btnText.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal';
+        btnText.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In to WorkSphere';
       }
     });
   </script>

@@ -1,46 +1,39 @@
 /**
- * Authentication Routes
+ * Authentication Routes (Person 1)
  * Mount point: /api/auth
  */
 
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
-const auth = require('../middleware/auth');
-const roleCheck = require('../middleware/roleCheck');
+const { requireAuth, requireRole } = require('../middleware/auth');
 
 /**
  * @route   POST /api/auth/login
- * @desc    Authenticate user & return JWT token (valid for 8h)
+ * @desc    Authenticate user by User ID or Email & issue 30-min JWT in httpOnly cookie
  * @access  Public
  */
 router.post('/login', authController.login);
 
 /**
- * @route   POST /api/auth/register
- * @desc    Create a new user with bcrypt-hashed password
- * @access  Private (Admin only)
+ * @route   POST /api/auth/logout
+ * @desc    Clear session httpOnly cookie and logout
+ * @access  Public
  */
-router.post('/register', auth, roleCheck('admin'), authController.register);
+router.post('/logout', authController.logout);
 
 /**
  * @route   GET /api/auth/me
- * @desc    Get currently authenticated user's profile
- * @access  Private
+ * @desc    Get currently authenticated user's role, name, and redirectTarget
+ * @access  Private (Authenticated users)
  */
-router.get('/me', auth, authController.getCurrentUser);
+router.get('/me', requireAuth, authController.getCurrentUser);
 
 /**
- * @route   POST /api/auth/logout
- * @desc    Clear session / cookie and logout
- * @access  Public
+ * @route   POST /api/auth/register
+ * @desc    Create a new user with bcrypt-hashed password
+ * @access  Private (Admin / HOD only)
  */
-router.post('/logout', (req, res) => {
-  res.clearCookie('token');
-  return res.status(200).json({
-    success: true,
-    message: 'Logged out successfully.'
-  });
-});
+router.post('/register', requireAuth, requireRole('admin', 'hod'), authController.register);
 
 module.exports = router;

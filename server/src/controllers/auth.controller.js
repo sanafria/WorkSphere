@@ -1,81 +1,125 @@
 /**
- * Authentication Controller
- * Handles user login and admin-only registration.
+ * Authentication Controller (Person 1)
+ * Handles:
+ * - POST /api/auth/login (Login by User ID / email, lockout guard, httpOnly cookie)
+ * - POST /api/auth/logout (Clears httpOnly cookie & session)
+ * - GET  /api/auth/me (Returns user profile, role, name, redirectTarget)
+ * - POST /api/auth/register (Admin user creation)
  */
 
+const authService = require('../services/auth.service');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const db = require('../config/db');
-
-const SALT_ROUNDS = 10;
 
 /**
  * POST /api/auth/login
- * Public endpoint to authenticate user and issue JWT.
- * Payload includes user_id and role; token expires in 8h.
+ * Public endpoint to authenticate user by User ID or Email.
+ * Sets 30-minute httpOnly cookie and returns token + role + redirectTarget.
  */
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const loginIdentifier = req.body.identifier || req.body.email || req.body.userId || req.body.user_id;
+    const { password } = req.body;
 
-    if (!email || !password) {
+    if (!loginIdentifier || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide both email and password.'
+        message: 'Please provide both User ID and password.'
       });
     }
 
-    const trimmedEmail = email.trim().toLowerCase();
+    const result = await authService.login(loginIdentifier, password);
 
-    // Query user by email
-    const queryText = `
-      SELECT user_id, name, email, password_hash, role
-      FROM users
-      WHERE LOWER(email) = $1
-    `;
-    const result = await db.query(queryText, [trimmedEmail]);
-
-    if (result.rows.length === 0) {
-      return res.status(401).json({
+    if (!result.success) {
+      return res.status(result.status || 401).json({
         success: false,
-        message: 'Invalid email or password.'
+        message: result.message,
+        isLocked: !!result.isLocked,
+        remainingMinutes: result.remainingMinutes || undefined,
+        attempts: result.attempts || undefined
       });
     }
 
-    const user = result.rows[0];
-
-    // Verify password hash
-    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
-    if (!isPasswordValid) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password.'
-      });
-    }
-
-    // Generate JWT token (expires in 8 hours)
-    const secret = process.env.JWT_SECRET || 'fallback_secret_for_development';
-    const payload = {
-      user_id: user.user_id,
-      role: user.role,
-      email: user.email,
-      name: user.name
-    };
-
-    const token = jwt.sign(payload, secret, { expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
+    // Set JWT in an httpOnly cookie with 30-minute expiry
+    res.cookie('token', result.token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 30 * 60 * 1000, // 30 minutes
+      path: '/'
+    });
 
     return res.status(200).json({
       success: true,
       message: 'Login successful.',
-      token,
+      token: result.token,
+      role: result.role,
+      name: result.name,
+      redirectTarget: result.redirectTarget,
+      user_id: result.user.user_id,
+      user: result.user
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /api/auth/logout
+ * Clears JWT session cookie and invalidates client session.
+ */
+const logout = (req, res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/'
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: 'Logged out successfully.'
+  });
+};
+
+/**
+ * GET /api/auth/me
+ * Protected endpoint returning role, name, user details, and redirect target.
+ */
+const getCurrentUser = async (req, res, next) => {
+  try {
+    if (!req.user || !req.user.user_id) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authenticated.'
+      });
+    }
+
+    const user = await authService.findUserById(req.user.user_id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User profile not found.'
+      });
+    }
+
+    const redirectTarget = authService.getRedirectTarget(user.role);
+
+    const userPayload = {
       user_id: user.user_id,
+      identifier: user.identifier || req.user.identifier || '',
+      name: user.name,
+      email: user.email,
       role: user.role,
-      user: {
-        user_id: user.user_id,
-        name: user.name,
-        email: user.email,
-        role: user.role
-      }
+      redirectTarget
+    };
+
+    return res.status(200).json({
+      success: true,
+      role: user.role,
+      name: user.name,
+      redirectTarget,
+      user: userPayload
     });
   } catch (error) {
     next(error);
@@ -84,13 +128,12 @@ const login = async (req, res, next) => {
 
 /**
  * POST /api/auth/register
- * Admin-only endpoint to create a new user with bcrypt-hashed password.
+ * Admin-only endpoint to create a new user.
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, roll_number, department, semester, mentor_id } = req.body;
+    const { identifier, name, email, password, role, roll_number, department, semester } = req.body;
 
-    // Validate required fields
     if (!name || !email || !password || !role) {
       return res.status(400).json({
         success: false,
@@ -114,95 +157,28 @@ const register = async (req, res, next) => {
       });
     }
 
-    const trimmedEmail = email.trim().toLowerCase();
+    const userIdentifier = (identifier || email.split('@')[0]).trim();
+    const passwordHash = await bcrypt.hash(password, 10);
 
-    // Check if user already exists
-    const existingCheck = await db.query(
-      'SELECT user_id FROM users WHERE LOWER(email) = $1',
-      [trimmedEmail]
-    );
-
-    if (existingCheck.rows.length > 0) {
-      return res.status(409).json({
-        success: false,
-        message: 'A user with this email address already exists.'
-      });
-    }
-
-    // Hash password with bcrypt
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-
-    // Insert new user
-    const insertUserQuery = `
-      INSERT INTO users (name, email, password_hash, role)
-      VALUES ($1, $2, $3, $4)
-      RETURNING user_id, name, email, role, created_at
+    const insertQuery = `
+      INSERT INTO users (identifier, name, email, password_hash, role)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING user_id, identifier, name, email, role, created_at;
     `;
-    const userResult = await db.query(insertUserQuery, [
+    const result = await db.query(insertQuery, [
+      userIdentifier,
       name.trim(),
-      trimmedEmail,
+      email.trim().toLowerCase(),
       passwordHash,
       normalizedRole
     ]);
 
-    const newUser = userResult.rows[0];
-
-    // If role is student and additional profile information is provided, create student profile
-    let studentProfile = null;
-    if (normalizedRole === 'student' && roll_number && department && semester) {
-      const insertStudentQuery = `
-        INSERT INTO students (user_id, roll_number, department, semester, mentor_id)
-        VALUES ($1, $2, $3, $4, $5)
-        RETURNING student_id, roll_number, department, semester, mentor_id
-      `;
-      const studentResult = await db.query(insertStudentQuery, [
-        newUser.user_id,
-        roll_number.trim(),
-        department.trim(),
-        parseInt(semester, 10),
-        mentor_id || null
-      ]);
-      studentProfile = studentResult.rows[0];
-    }
+    const newUser = result.rows[0];
 
     return res.status(201).json({
       success: true,
       message: 'User registered successfully.',
-      user: {
-        ...newUser,
-        student_profile: studentProfile
-      }
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-/**
- * GET /api/auth/me
- * Protected endpoint to get authenticated user's profile.
- */
-const getCurrentUser = async (req, res, next) => {
-  try {
-    const userQuery = `
-      SELECT u.user_id, u.name, u.email, u.role, u.created_at,
-             s.student_id, s.roll_number, s.department, s.semester, s.mentor_id
-      FROM users u
-      LEFT JOIN students s ON u.user_id = s.user_id
-      WHERE u.user_id = $1
-    `;
-    const result = await db.query(userQuery, [req.user.user_id]);
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found.'
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      user: result.rows[0]
+      user: newUser
     });
   } catch (error) {
     next(error);
@@ -211,6 +187,7 @@ const getCurrentUser = async (req, res, next) => {
 
 module.exports = {
   login,
-  register,
-  getCurrentUser
+  logout,
+  getCurrentUser,
+  register
 };

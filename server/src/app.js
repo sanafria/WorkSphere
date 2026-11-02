@@ -5,7 +5,6 @@
 
 const express = require('express');
 const cors = require('cors');
-
 const path = require('path');
 
 const app = express();
@@ -25,6 +24,21 @@ app.use(express.json());
 
 // Parse URL-encoded request bodies
 app.use(express.urlencoded({ extended: true }));
+
+// Parse cookies from Cookie header (JWT in httpOnly cookie support)
+app.use((req, res, next) => {
+  req.cookies = req.cookies || {};
+  const cookieHeader = req.headers.cookie;
+  if (cookieHeader) {
+    cookieHeader.split(';').forEach(c => {
+      const parts = c.split('=');
+      if (parts.length >= 2) {
+        req.cookies[parts[0].trim()] = decodeURIComponent(parts.slice(1).join('=').trim());
+      }
+    });
+  }
+  next();
+});
 
 // Serve static frontend files from client/
 app.use(express.static(path.join(__dirname, '../../client')));
@@ -46,10 +60,10 @@ app.get('/api/health', (req, res) => {
 });
 
 // ==========================================
-// Route Placeholders (To be implemented incrementally)
+// Route Mount Points
 // ==========================================
 
-// 1. Authentication & User Management Routes
+// 1. Authentication & User Management Routes (Person 1)
 app.use('/api/auth', require('./routes/auth.routes'));
 
 // 2. HOD & Administrator Routes (Person 2 - Overview & Shell)
@@ -58,24 +72,11 @@ app.use('/api/hod', require('./routes/hod.routes'));
 // 3. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
 app.use('/api/students', require('./routes/student.routes'));
 
-// 3. Faculty Overview Routes (Person 3 - Phase 2)
+// 4. Faculty Overview Routes (Person 3 - Phase 2)
 app.use('/api/faculty', require('./routes/faculty.routes'));
 
-// 4. Student Self-Service Overview Routes (Person 3 - Phase 2, SEC-05)
+// 5. Student Self-Service Overview Routes (Person 3 - Phase 2, SEC-05)
 app.use('/api/student', require('./routes/studentOverview.routes'));
-
-// 3. Attendance Tracking & Concession Approval Routes
-// app.use('/api/attendance', require('./routes/attendance.routes'));
-
-// 4. CIE Marks & CTA Calculation Routes
-// app.use('/api/marks', require('./routes/marks.routes'));
-
-// 5. Course & Enrollment Routes
-// app.use('/api/courses', require('./routes/course.routes'));
-
-// 6. Report Generation Routes (PDF & Analytics)
-// app.use('/api/reports', require('./routes/report.routes'));
-
 
 // ==========================================
 // 404 Not Found Handler
