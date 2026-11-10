@@ -22,86 +22,15 @@ function formatDateDDMMYYYY(d) {
  */
 const FALLBACK_DATA = {
   kpis: {
-    pending_concessions: 6,
-    tasks_in_progress: 4,
-    overdue_tasks: 3,
-    detained_students: 11
+    pending_concessions: 0,
+    tasks_in_progress: 0,
+    overdue_tasks: 0,
+    detained_students: 0
   },
-  tasks_by_status: [
-    { status: 'Assigned', count: 5, percentage: 18, color_class: 'bg-secondary' },
-    { status: 'In Progress', count: 4, percentage: 14, color_class: 'bg-info' },
-    { status: 'Submitted / Under Review', count: 3, percentage: 11, color_class: 'bg-primary' },
-    { status: 'Correction Required', count: 2, percentage: 7, color_class: 'bg-warning' },
-    { status: 'Completed', count: 14, percentage: 50, color_class: 'bg-success' }
-  ],
-  tasks_total: 28,
-  recent_announcements: [
-    {
-      announcement_id: 1,
-      title: 'IA-1 Schedule Released',
-      message: 'IA-1 tests will start from 20-10-2026. Timetable attached.',
-      target_audience: 'Sem 5',
-      published_at: '2026-10-15',
-      formatted_date: '15-10-2026'
-    },
-    {
-      announcement_id: 2,
-      title: 'Faculty Meeting - 25 Oct',
-      message: 'Monthly review meeting in Seminar Hall at 3:00 PM.',
-      target_audience: 'All Faculty',
-      published_at: '2026-10-18',
-      formatted_date: '18-10-2026'
-    },
-    {
-      announcement_id: 3,
-      title: 'Mentor Allocation Completed',
-      message: 'Mentors assigned for 5th semester students. Check student portal.',
-      target_audience: 'Sem 5',
-      published_at: '2026-10-14',
-      formatted_date: '14-10-2026'
-    }
-  ],
-  pending_concessions: [
-    {
-      request_id: 1,
-      usn: '2SD24IS046',
-      student_name: 'Shriya Daddikar',
-      subject_code: '18CS51',
-      subject_name: 'CNS',
-      from_date: '2026-10-12',
-      to_date: '2026-10-15',
-      period: '12-10-2026 to 15-10-2026',
-      certificate_path: 'cert_shriya.pdf',
-      file_size: '1.2 MB',
-      status: 'Pending'
-    },
-    {
-      request_id: 2,
-      usn: '2SD24IS047',
-      student_name: 'Shrushti Ilkal',
-      subject_code: '18CS52',
-      subject_name: 'DBMS',
-      from_date: '2026-10-14',
-      to_date: '2026-10-16',
-      period: '14-10-2026 to 16-10-2026',
-      certificate_path: 'med_cert_shrushti.pdf',
-      file_size: '2.4 MB',
-      status: 'Pending'
-    },
-    {
-      request_id: 3,
-      usn: '2SD24IS046',
-      student_name: 'Shriya S Daddikar',
-      subject_code: '18CS53',
-      subject_name: 'ATC',
-      from_date: '2026-10-08',
-      to_date: '2026-10-10',
-      period: '08-10-2026 to 10-10-2026',
-      certificate_path: 'hospital_slip.pdf',
-      file_size: '980 KB',
-      status: 'Pending'
-    }
-  ]
+  tasks_by_status: [],
+  tasks_total: 0,
+  recent_announcements: [],
+  pending_concessions: []
 };
 
 /**

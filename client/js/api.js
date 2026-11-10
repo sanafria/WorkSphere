@@ -121,19 +121,40 @@ function getRoleDashboardUrl(role) {
 // ==============================================================================
 
 /**
- * Fetch helper that automatically attaches the JWT from localStorage
+ * Fetch helper that automatically attaches the JWT from localStorage.
+ * Supports both signatures:
+ *   apiFetch(endpoint, optionsObject)
+ *   apiFetch(endpoint, methodString, bodyData, extraOptions)
+ *
  * @param {string} endpoint - API path (e.g. '/auth/login' or 'http://...')
- * @param {object} options - Fetch options (method, headers, body, isFormData, etc.)
+ * @param {object|string} options - Fetch options object OR HTTP method string
+ * @param {any} [maybeBody] - Request payload if 2nd param is a method string
+ * @param {object} [maybeExtra] - Extra fetch options
  * @returns {Promise<any>}
  */
-async function apiFetch(endpoint, options = {}) {
-  const {
-    method = 'GET',
-    body = null,
-    headers = {},
-    isFormData = false,
-    ...customOptions
-  } = options;
+async function apiFetch(endpoint, options = {}, maybeBody = null, maybeExtra = {}) {
+  let method = 'GET';
+  let body = null;
+  let headers = {};
+  let isFormData = false;
+  let customOptions = {};
+
+  if (typeof options === 'string') {
+    // Called as: apiFetch(endpoint, 'POST', body, extraOptions)
+    method = options.toUpperCase();
+    body = maybeBody;
+    customOptions = maybeExtra || {};
+    headers = customOptions.headers || {};
+    isFormData = !!customOptions.isFormData;
+  } else if (options && typeof options === 'object') {
+    // Called as: apiFetch(endpoint, { method: 'POST', body: {...}, ... })
+    method = (options.method || 'GET').toUpperCase();
+    body = options.body !== undefined ? options.body : (maybeBody !== null ? maybeBody : null);
+    headers = options.headers || {};
+    isFormData = !!options.isFormData;
+    const { method: _m, body: _b, headers: _h, isFormData: _f, ...rest } = options;
+    customOptions = rest;
+  }
 
   // Resolve full URL
   const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
@@ -198,8 +219,21 @@ async function apiFetch(endpoint, options = {}) {
   }
 }
 
-// Alias apiRequest to apiFetch for backward compatibility
-const apiRequest = apiFetch;
+/**
+ * Universal API request wrapper supporting both styles:
+ *   apiRequest('/api/endpoint')
+ *   apiRequest('/api/endpoint', 'POST', payload)
+ *   apiRequest('/api/endpoint', { method: 'POST', body: payload })
+ */
+async function apiRequest(endpoint, methodOrOptions = 'GET', body = null, extraOptions = {}) {
+  if (typeof methodOrOptions === 'string') {
+    return await apiFetch(endpoint, methodOrOptions, body, extraOptions);
+  }
+  if (methodOrOptions && typeof methodOrOptions === 'object') {
+    return await apiFetch(endpoint, methodOrOptions);
+  }
+  return await apiFetch(endpoint, { method: 'GET' });
+}
 
 // ==============================================================================
 // Authentication API Calls
@@ -375,3 +409,14 @@ window.getFacultyOverview = getFacultyOverview;
 window.getStudentOverview = getStudentOverview;
 window.getHodOverview = getHodOverview;
 window.requireAuth = requireAuth;
+window.showToast = function(type, msg, title, duration) {
+  if (window.WorkSphereShell && typeof window.WorkSphereShell.showToast === 'function') {
+    return window.WorkSphereShell.showToast(type, msg, title, duration);
+  }
+};
+window.showConfirm = function(opts) {
+  if (window.WorkSphereShell && typeof window.WorkSphereShell.showConfirm === 'function') {
+    return window.WorkSphereShell.showConfirm(opts);
+  }
+  return Promise.resolve(window.confirm(typeof opts === 'string' ? opts : (opts.message || 'Confirm?')));
+};

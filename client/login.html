@@ -137,10 +137,18 @@
             <span class="badge bg-primary-subtle text-primary border small">Dev password: <code>dev123</code></span>
           </div>
           <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn btn-light quick-btn d-flex justify-content-between align-items-center py-2 px-3 text-start" id="fillAdminBtn">
+              <div>
+                <i class="bi bi-gear-fill text-danger me-2"></i>
+                <strong>Department Office (Clerk)</strong>
+                <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>admin</code> (ISE Office Clerk)</div>
+              </div>
+              <span class="badge bg-danger-subtle text-danger-emphasis">Office Portal</span>
+            </button>
             <button type="button" class="btn btn-light quick-btn d-flex justify-content-between align-items-center py-2 px-3 text-start" id="fillHodBtn">
               <div>
                 <i class="bi bi-shield-lock-fill text-warning me-2"></i>
-                <strong>HOD / Admin</strong>
+                <strong>HOD</strong>
                 <div class="text-muted small" style="font-size: 0.72rem;">User ID: <code>HOD-ISE</code> (Dr. Jagadeesh D. Pujari)</div>
               </div>
               <span class="badge bg-warning-subtle text-warning-emphasis">HOD Portal</span>
@@ -186,6 +194,7 @@
     const toggleIcon = document.getElementById('toggleIcon');
 
     // Quick demo login autofill buttons
+    const fillAdminBtn = document.getElementById('fillAdminBtn');
     const fillHodBtn = document.getElementById('fillHodBtn');
     const fillFacultyBtn = document.getElementById('fillFacultyBtn');
     const fillStudentBtn = document.getElementById('fillStudentBtn');
@@ -198,6 +207,15 @@
     });
 
     // Autofill handlers (Shared dev password: dev123)
+    if (fillAdminBtn) {
+      fillAdminBtn.addEventListener('click', () => {
+        identifierInput.value = 'admin';
+        if (emailInput) emailInput.value = 'admin@sdmcet.ac.in';
+        passwordInput.value = 'admin123';
+        showAlert('Admin credentials loaded (User ID: <code>admin</code>, Password: <code>admin123</code>). Click "Sign In".', 'info');
+      });
+    }
+
     fillHodBtn.addEventListener('click', () => {
       identifierInput.value = 'HOD-ISE';
       if (emailInput) emailInput.value = 'HOD-ISE';
@@ -292,10 +310,11 @@
         // Student:     /student/dashboard.html
         let dest = redirectTarget;
         if (!dest) {
-          if (role === 'admin' || role === 'hod') dest = '/admin/dashboard.html';
+          if (role === 'admin') dest = '/admin/dashboard.html';
+          else if (role === 'hod') dest = '/hod/dashboard.html';
           else if (role === 'faculty') dest = '/faculty/dashboard.html';
           else if (role === 'student') dest = '/student/dashboard.html';
-          else dest = '/admin/dashboard.html';
+          else dest = '/login.html';
         }
 
         const inClient = window.location.pathname.includes('/client/');
@@ -317,9 +336,13 @@
           let demoDest = null;
           let demoUser = null;
 
-          if (normalizedId.includes('hod') || normalizedId.includes('admin')) {
-            demoRole = 'hod';
+          if (normalizedId.includes('admin')) {
+            demoRole = 'admin';
             demoDest = '/admin/dashboard.html';
+            demoUser = { role: 'admin', name: 'System Administrator', identifier: 'ADM-01', email: 'admin@sdmcet.ac.in' };
+          } else if (normalizedId.includes('hod')) {
+            demoRole = 'hod';
+            demoDest = '/hod/dashboard.html';
             demoUser = { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' };
           } else if (normalizedId.includes('fac')) {
             demoRole = 'faculty';

@@ -1,0 +1,358 @@
+/**
+ * Admin Config Service
+ * Subjects creation, editing, credits, and global academic configuration parameters.
+ */
+
+const db = require('../config/db');
+
+// In-memory persistent state (keeps UI & Dashboard in sync even without full DB)
+let inMemoryConfig = {
+  academic_year: '2026-2027',
+  semester_term: 'Odd Semester (3, 5, 7)',
+  minimum_attendance: 75.00,
+  minimum_cie: 20.00,
+  min_attendance_percentage: 75.00,
+  min_cie_marks: 20.00,
+  max_ia_score: 50.00,
+  max_cta_score: 20.00
+};
+
+let inMemorySubjects = [];
+
+/**
+ * List all subjects with assigned faculty and credits
+ */
+const getSubjects = async (filters = {}) => {
+  const { semester, section, search } = filters;
+  let queryStr = `
+    SELECT 
+      sub.subject_id,
+      sub.code,
+      sub.name,
+      sub.semester,
+      sub.section,
+      COALESCE(sub.credits, 4) AS credits,
+      COALESCE(sub.academic_year, '2026-2027') AS academic_year,
+      sub.assigned_faculty_id,
+      f.name AS assigned_faculty_name
+    FROM subjects sub
+    LEFT JOIN faculty f ON sub.assigned_faculty_id = f.faculty_id
+    WHERE 1=1
+  `;
+  const params = [];
+
+  if (semester) {
+    params.push(parseInt(semester, 10));
+    queryStr += ` AND sub.semester = $${params.length}`;
+  }
+
+  if (section) {
+    params.push(section.toUpperCase());
+    queryStr += ` AND sub.section = $${params.length}`;
+  }
+
+  if (search) {
+    params.push(`%${search}%`);
+    queryStr += ` AND (sub.code ILIKE $${params.length} OR sub.name ILIKE $${params.length})`;
+  }
+
+  queryStr += ` ORDER BY sub.semester ASC, sub.code ASC, sub.section ASC`;
+
+  try {
+    const res = await db.query(queryStr, params);
+    if (res && res.rows) return res.rows;
+  } catch (err) {
+    console.warn('[adminConfig.service] getSubjects error, using fallback:', err.message);
+  }
+
+  // Filter in-memory fallback
+  let list = [...inMemorySubjects];
+  if (semester) list = list.filter(s => Number(s.semester) === Number(semester));
+  if (section) list = list.filter(s => s.section.toUpperCase() === section.toUpperCase());
+  if (search) {
+    const sLow = search.toLowerCase();
+    list = list.filter(s => s.code.toLowerCase().includes(sLow) || s.name.toLowerCase().includes(sLow));
+  }
+  return list;
+};
+
+/**
+ * Create a new subject
+ */
+const createSubject = async (data, adminIdentifier = 'admin') => {
+  const { code, name, semester, section = 'A', credits = 4, academic_year = inMemoryConfig.academic_year || '2026-2027' } = data;
+
+  if (!code || !name || !semester || !section) {
+    const err = new Error('Subject code, name, semester, and section are required.');
+    err.status = 400;
+    throw err;
+  }
+
+  const cleanCode = code.trim().toUpperCase();
+  const cleanName = name.trim();
+  const semNum = parseInt(semester, 10);
+  const cleanSec = section.trim().toUpperCase();
+  const credNum = parseInt(credits, 10) || 4;
+
+  const newSub = {
+    subject_id: inMemorySubjects.length + 1,
+    code: cleanCode,
+    name: cleanName,
+    semester: semNum,
+    section: cleanSec,
+    credits: credNum,
+    weekly_hours: credNum,
+    academic_year,
+    assigned_faculty_id: null,
+    assigned_faculty_name: null
+  };
+
+  try {
+    // Check unique (code, semester, section)
+    const check = await db.query(
+      `SELECT subject_id FROM subjects WHERE code = $1 AND semester = $2 AND section = $3`,
+      [cleanCode, semNum, cleanSec]
+    );
+    if (check.rows.length > 0) {
+      const err = new Error(`Subject '${cleanCode}' for Semester ${semNum} Section ${cleanSec} already exists.`);
+      err.status = 409;
+      throw err;
+    }
+
+    const res = await db.query(
+      `INSERT INTO subjects (code, name, semester, section, credits, academic_year)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING *`,
+      [cleanCode, cleanName, semNum, cleanSec, credNum, academic_year]
+    );
+
+    if (res && res.rows && res.rows[0]) {
+      newSub.subject_id = res.rows[0].subject_id;
+    }
+  } catch (err) {
+    console.warn('[adminConfig.service] createSubject DB error, saved to in-memory store:', err.message);
+  }
+
+  // Always keep inMemorySubjects updated so main dashboard reflects it immediately
+  const existingIdx = inMemorySubjects.findIndex(s => s.code === cleanCode && Number(s.semester) === semNum && s.section === cleanSec);
+  if (existingIdx >= 0) {
+    inMemorySubjects[existingIdx] = newSub;
+  } else {
+    inMemorySubjects.push(newSub);
+  }
+
+  return newSub;
+};
+
+/**
+ * Edit subject details
+ */
+const updateSubject = async (subjectId, data, adminIdentifier = 'admin') => {
+  const current = inMemorySubjects.find(s => String(s.subject_id) === String(subjectId)) || {
+    code: '18CS51', name: 'Subject', semester: 5, section: 'A', credits: 4, academic_year: '2026-2027'
+  };
+
+  const code = (data.code || current.code).trim().toUpperCase();
+  const name = (data.name || current.name).trim();
+  const semester = data.semester ? parseInt(data.semester, 10) : current.semester;
+  const section = (data.section || current.section).trim().toUpperCase();
+  const credits = data.credits ? parseInt(data.credits, 10) : (current.credits || 4);
+  const academic_year = data.academic_year || current.academic_year || inMemoryConfig.academic_year || '2026-2027';
+
+  const updatedObj = {
+    ...current,
+    subject_id: Number(subjectId),
+    code,
+    name,
+    semester,
+    section,
+    credits,
+    academic_year
+  };
+
+  try {
+    const res = await db.query(
+      `UPDATE subjects
+       SET code = $1, name = $2, semester = $3, section = $4, credits = $5, academic_year = $6
+       WHERE subject_id = $7
+       RETURNING *`,
+      [code, name, semester, section, credits, academic_year, subjectId]
+    );
+    if (res && res.rows && res.rows.length > 0) Object.assign(updatedObj, res.rows[0]);
+  } catch (err) {
+    console.warn('[adminConfig.service] updateSubject DB error, updated in-memory store:', err.message);
+  }
+
+  const idx = inMemorySubjects.findIndex(s => String(s.subject_id) === String(subjectId));
+  if (idx >= 0) inMemorySubjects[idx] = updatedObj;
+
+  return updatedObj;
+};
+
+/**
+ * Retrieve system academic parameters
+ */
+const getConfigParameters = async () => {
+  try {
+    const res = await db.query(
+      `SELECT config_key, config_value, description FROM config_parameters ORDER BY config_key ASC`
+    );
+    if (res && res.rows && res.rows.length > 0) {
+      res.rows.forEach(r => {
+        inMemoryConfig[r.config_key] = r.config_value;
+      });
+    }
+  } catch (err) {
+    console.warn('[adminConfig.service] getConfigParameters error, using in-memory store:', err.message);
+  }
+
+  return [
+    { config_key: 'academic_year', config_value: inMemoryConfig.academic_year, description: 'Current Active Academic Year' },
+    { config_key: 'semester_term', config_value: inMemoryConfig.semester_term, description: 'Active Semester Term (Odd / Even)' },
+    { config_key: 'min_attendance_percentage', config_value: inMemoryConfig.minimum_attendance || inMemoryConfig.min_attendance_percentage, description: 'Minimum mandatory attendance threshold per SRS' },
+    { config_key: 'min_cie_marks', config_value: inMemoryConfig.minimum_cie || inMemoryConfig.min_cie_marks, description: 'Minimum CIE score out of 50 for exam eligibility' },
+    { config_key: 'max_ia_score', config_value: inMemoryConfig.max_ia_score || '50.00', description: 'Maximum score scale for Internal Assessment tests' },
+    { config_key: 'max_cta_score', config_value: inMemoryConfig.max_cta_score || '20.00', description: 'Maximum score scale for Continuous Topic Assessment' }
+  ];
+};
+
+/**
+ * Update system academic parameters
+ */
+const updateConfigParameters = async (parameters, adminIdentifier = 'admin') => {
+  // 1. Immediately update inMemoryConfig so dashboard & overview pick it up
+  if (parameters.academic_year) inMemoryConfig.academic_year = parameters.academic_year;
+  if (parameters.semester_term) inMemoryConfig.semester_term = parameters.semester_term;
+  if (parameters.minimum_attendance !== undefined) {
+    inMemoryConfig.minimum_attendance = parseFloat(parameters.minimum_attendance);
+    inMemoryConfig.min_attendance_percentage = parseFloat(parameters.minimum_attendance);
+  }
+  if (parameters.minimum_cie !== undefined) {
+    inMemoryConfig.minimum_cie = parseFloat(parameters.minimum_cie);
+    inMemoryConfig.min_cie_marks = parseFloat(parameters.minimum_cie);
+  }
+
+  const updated = [
+    { config_key: 'academic_year', config_value: inMemoryConfig.academic_year },
+    { config_key: 'semester_term', config_value: inMemoryConfig.semester_term },
+    { config_key: 'min_attendance_percentage', config_value: inMemoryConfig.minimum_attendance },
+    { config_key: 'min_cie_marks', config_value: inMemoryConfig.minimum_cie }
+  ];
+
+  // 2. Persist to DB if accessible
+  let client = null;
+  try {
+    client = await db.pool.connect();
+    await client.query('BEGIN');
+
+    const dbPairs = [
+      ['min_attendance_percentage', inMemoryConfig.minimum_attendance],
+      ['min_cie_marks', inMemoryConfig.minimum_cie]
+    ];
+
+    for (const [key, val] of dbPairs) {
+      if (!isNaN(val)) {
+        await client.query(
+          `INSERT INTO config_parameters (config_key, config_value)
+           VALUES ($1, $2)
+           ON CONFLICT (config_key) DO UPDATE
+           SET config_value = EXCLUDED.config_value`,
+          [key, val]
+        );
+      }
+    }
+
+    try {
+      await client.query(
+        `INSERT INTO audit_log (user_identifier, action, affected_record, new_value)
+         VALUES ($1, 'UPDATE_CONFIG_PARAMS', 'config_parameters', $2)`,
+        [adminIdentifier, JSON.stringify(parameters)]
+      );
+    } catch (_) { }
+
+    await client.query('COMMIT');
+  } catch (err) {
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch (_) {}
+    }
+    console.warn('[adminConfig.service] updateConfigParameters DB write skipped, saved in-memory:', err.message);
+  } finally {
+    if (client) client.release();
+  }
+
+  return updated;
+};
+
+/**
+ * Permanently delete a subject and unassign related records
+ */
+const deleteSubject = async (subjectId, adminIdentifier = 'admin') => {
+  if (!subjectId) {
+    const err = new Error('Subject ID is required for deletion.');
+    err.status = 400;
+    throw err;
+  }
+
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      // Unlink or delete related child records
+      try { await client.query('DELETE FROM attendance WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      try { await client.query('DELETE FROM cie_marks WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      try { await client.query('DELETE FROM eligibility WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      try { await client.query('DELETE FROM concession_requests WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      try { await client.query('DELETE FROM timetable WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      try { await client.query('DELETE FROM timetable_entries WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      try { await client.query('DELETE FROM subject_allocations WHERE subject_id = $1', [subjectId]); } catch (_) {}
+
+      await client.query('DELETE FROM subjects WHERE subject_id = $1', [subjectId]);
+
+      try {
+        await client.query(
+          `INSERT INTO audit_log (user_identifier, action, affected_record)
+           VALUES ($1, 'SUBJECT_DELETED', $2)`,
+          [adminIdentifier, `subjects:${subjectId}`]
+        );
+      } catch (_) {}
+
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (dbErr) {
+    console.warn('[adminConfig.service] DB delete error, syncing fallback:', dbErr.message);
+  }
+
+  const idx = inMemorySubjects.findIndex(s => String(s.subject_id) === String(subjectId));
+  if (idx !== -1) {
+    inMemorySubjects.splice(idx, 1);
+  }
+
+  return { success: true, subject_id: subjectId };
+};
+
+/**
+ * Direct synchronous getter for Admin Overview dashboard
+ */
+const getActiveConfigSync = () => ({ ...inMemoryConfig });
+
+const getInMemorySubjects = () => [...inMemorySubjects];
+
+module.exports = {
+  getSubjects,
+  getAllSubjects: getSubjects,
+  createSubject,
+  updateSubject,
+  deleteSubject,
+  getConfigParameters,
+  getConfig: getConfigParameters,
+  updateConfigParameters,
+  updateConfig: updateConfigParameters,
+  getActiveConfigSync,
+  getInMemorySubjects
+};

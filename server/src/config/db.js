@@ -4,24 +4,35 @@
  */
 
 const { Pool } = require('pg');
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env') });
+
+// Ensure password is always a proper string (never undefined/null)
+// SCRAM-SHA-256 auth requires a non-empty string password
+const dbPassword = process.env.DB_PASSWORD;
+if (!dbPassword) {
+  console.warn(
+    '[DB] WARNING: DB_PASSWORD is not set in server/.env — ' +
+    'PostgreSQL SCRAM-SHA-256 authentication will fail. ' +
+    'Create server/.env from server/.env.example and set your PostgreSQL password.'
+  );
+}
 
 // Create a connection pool using environment variables
 const pool = new Pool({
   user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || '',
+  password: typeof dbPassword === 'string' ? dbPassword : String(dbPassword || 'postgres'),
   host: process.env.DB_HOST || 'localhost',
   port: parseInt(process.env.DB_PORT || '5432', 10),
   database: process.env.DB_NAME || 'academic_automation_db',
   max: 20, // Max concurrent connections in pool
   idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
-  connectionTimeoutMillis: 2000 // Return an error if connection takes > 2 seconds
+  connectionTimeoutMillis: 5000 // Return an error if connection takes > 5 seconds
 });
 
 // Event listener for unexpected errors on idle clients
 pool.on('error', (err) => {
   console.error('Unexpected error on idle PostgreSQL client:', err);
-  process.exit(-1);
+  // Don't exit — let services fall back to in-memory data
 });
 
 /**

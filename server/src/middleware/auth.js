@@ -124,10 +124,8 @@ const requireRole = (...allowedRoles) => {
 
     const userRole = String(req.user.role).toLowerCase();
 
-    // Verify role permissions (allowing 'admin' for 'hod' operations interchangeably)
-    const hasRole = roles.includes(userRole) ||
-      (roles.includes('hod') && userRole === 'admin') ||
-      (roles.includes('admin') && userRole === 'hod');
+    // Verify role permissions strictly (Admin and HOD have distinct separate permissions)
+    const hasRole = roles.includes(userRole);
 
     if (!hasRole) {
       if (res && typeof res.status === 'function') {

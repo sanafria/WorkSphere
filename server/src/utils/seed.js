@@ -1,7 +1,7 @@
 /**
- * Database Seed Utility (Person 1)
- * Seeds default HOD, faculty, student demo accounts and report target figures
- * Matching Figures 8.2, 8.3, 8.4 of the design report.
+ * Database Seed Utility (Clean Setup)
+ * Seeds 1 starter account per role (Admin, HOD, Faculty, Student)
+ * with zero mock records so you can populate real institutional data.
  */
 
 require('dotenv').config();
@@ -11,7 +11,7 @@ const db = require('../config/db');
 
 async function runSeed() {
   console.log('====================================================');
-  console.log(' Starting WorkSphere Database Seeding (Phase 1 Demo)');
+  console.log(' Starting WorkSphere Database Seeding (Clean Slate) ');
   console.log('====================================================');
   try {
     let seedSqlPath = path.resolve(__dirname, '../../db/seed.sql');
@@ -28,17 +28,16 @@ async function runSeed() {
 
     await db.query(sql);
 
-    console.log('\n[SUCCESS] Database seeded successfully with demo figures!');
-    console.log('Demo Credentials (Shared dev password: "dev123"):');
-    console.log('  1. HOD / Admin:   User ID: HOD-ISE    (Role: hod)');
-    console.log('  2. Faculty:       User ID: FAC-01     (Role: faculty)');
-    console.log('  3. Student:       User ID: 2SD24IS046 (Role: student)');
-    console.log('Legacy Admin:       Email:   admin@uni.com / admin123');
+    console.log('\n[SUCCESS] Database initialized with clean starter role accounts!');
+    console.log('Starter Login Credentials:');
+    console.log('  1. Admin:   User ID: admin        | Password: admin123 (Role: admin)');
+    console.log('  2. HOD:     User ID: HOD-ISE      | Password: dev123   (Role: hod)');
+    console.log('  3. Faculty: User ID: FAC-01       | Password: dev123   (Role: faculty)');
+    console.log('  4. Student: User ID: 2SD24IS001   | Password: dev123   (Role: student)');
     console.log('----------------------------------------------------');
-    console.log('Report Figures Seeded:');
-    console.log('  HOD (Fig 8.2):     6 pending concessions, 4 in progress, 3 overdue, 11 detained, 3 announcements');
-    console.log('  Faculty (Fig 8.3): 4 assigned tasks, 12 mentees, 2 approved concessions, 2 docs, 5 unread notifs');
-    console.log('  Student (Fig 8.4): ~82% attendance, CIE 38/50, 3 subjects, 1 pending concession');
+    console.log('All mock attendance, marks, tasks, concessions, and');
+    console.log('meetings have been removed. You can now log in as each');
+    console.log('role and add your actual departmental data.');
     console.log('====================================================\n');
   } catch (error) {
     console.error('\n[ERROR] Seeding error:', error.message);

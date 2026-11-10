@@ -1,0 +1,90 @@
+/**
+ * Admin Student Management Controller
+ * Handles:
+ * - GET /api/admin/students
+ * - GET /api/admin/students/:usn
+ * - POST /api/admin/students
+ * - PUT /api/admin/students/:usn
+ * - PATCH /api/admin/students/:usn/status
+ */
+
+const adminStudentService = require('../services/adminStudent.service');
+
+const getAllStudents = async (req, res, next) => {
+  try {
+    const { semester, year, section, academic_year, search, status } = req.query;
+    const data = await adminStudentService.getAllStudents({ semester, year, section, academic_year, search, status });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStudentByUsn = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const student = await adminStudentService.getStudentByUsn(usn);
+    if (!student) {
+      return res.status(404).json({ success: false, message: `Student with USN ${usn} not found` });
+    }
+    return res.status(200).json({ success: true, data: student });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createStudent = async (req, res, next) => {
+  try {
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const student = await adminStudentService.createStudent(req.body, adminUser);
+    return res.status(201).json({ success: true, message: 'Student created successfully', data: student });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateStudent = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const updated = await adminStudentService.updateStudent(usn, req.body, adminUser);
+    return res.status(200).json({ success: true, message: 'Student updated successfully', data: updated });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateStudentStatus = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const { status } = req.body;
+    if (!status) {
+      return res.status(400).json({ success: false, message: 'Status is required' });
+    }
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminStudentService.updateStudentStatus(usn, status, adminUser);
+    return res.status(200).json({ success: true, message: `Student status set to ${status}`, data: result });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteStudent = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    await adminStudentService.deleteStudent(usn, adminUser);
+    return res.status(200).json({ success: true, message: `Student ${usn} deleted successfully` });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
+module.exports = {
+  getAllStudents,
+  getStudentByUsn,
+  createStudent,
+  updateStudent,
+  updateStudentStatus,
+  deleteStudent
+};

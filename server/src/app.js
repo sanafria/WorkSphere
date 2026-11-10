@@ -66,16 +66,19 @@ app.get('/api/health', (req, res) => {
 // 1. Authentication & User Management Routes (Person 1)
 app.use('/api/auth', require('./routes/auth.routes'));
 
-// 2. HOD & Administrator Routes (Person 2 - Overview & Shell)
+// 2. Admin System-Level Management Routes
+app.use('/api/admin', require('./routes/admin.routes'));
+
+// 3. HOD Department-Level Academic & Workflow Routes
 app.use('/api/hod', require('./routes/hod.routes'));
 
-// 3. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
+// 4. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
 app.use('/api/students', require('./routes/student.routes'));
 
-// 4. Faculty Overview Routes (Person 3 - Phase 2)
+// 5. Faculty Overview Routes (Person 3 - Phase 2)
 app.use('/api/faculty', require('./routes/faculty.routes'));
 
-// 5. Student Self-Service Overview Routes (Person 3 - Phase 2, SEC-05)
+// 6. Student Self-Service Overview Routes (Person 3 - Phase 2, SEC-05)
 app.use('/api/student', require('./routes/studentOverview.routes'));
 
 // ==========================================

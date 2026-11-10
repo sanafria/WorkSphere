@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Faculty Management</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Action Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">Faculty Management</h4>
+            <div class="text-muted small">Manage faculty credentials, departmental postings, designations, and account statuses.</div>
+          </div>
+          <div class="d-flex gap-2 mt-2 mt-sm-0">
+            <a href="bulk-import.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk CSV Import</a>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addFacultyModal">
+              <i class="bi bi-plus-circle me-1"></i> Add Faculty
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Card -->
+        <div class="ws-card mb-4">
+          <div class="ws-card-body p-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" id="searchInput" class="form-control" placeholder="Search by name, email, or designation...">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <input type="text" class="form-control form-control-sm bg-light text-muted" value="Dept: Information Science & Engg" readonly>
+              </div>
+              <div class="col-md-2">
+                <select id="filterStatus" class="form-select form-select-sm">
+                  <option value="">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm w-100" id="resetBtn">Reset</button>
+                <button class="btn btn-primary btn-sm w-100" id="applyBtn">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Faculty Table Card -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center">
+            <h6 class="ws-card-title mb-0"><i class="bi bi-person-video3 me-2 text-primary"></i>Faculty Members (<span id="facultyCount">0</span>)</h6>
+          </div>
+          <div class="ws-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Faculty Name</th>
+                    <th>Email Address</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th class="text-center">Experience</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="facultyTableBody">
+                  <tr><td colspan="7" class="text-center py-4 text-muted">Loading faculty members...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Faculty Modal -->
+  <div class="modal fade" id="addFacultyModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="addFacultyForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2 text-primary"></i>Add New Faculty</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Faculty ID / Code *</label>
+                <input type="text" name="faculty_id" id="newFacultyId" class="form-control" placeholder="e.g. FAC-04">
+                <div class="form-text small" style="font-size: 0.72rem;">Optional - auto-assigned if empty</div>
+              </div>
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Faculty Name *</label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Dr. Varsha S. Jadhav" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email Address *</label>
+                <input type="email" name="email" class="form-control" placeholder="faculty@sdmcet.ac.in" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone Number</label>
+                <input type="tel" name="phone" class="form-control" placeholder="9876543210">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Department</label>
+              <input type="text" name="department" class="form-control bg-light" value="Information Science & Engineering" readonly>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Designation *</label>
+                <input type="text" name="designation" class="form-control" placeholder="e.g. Associate Professor" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Qualification</label>
+                <input type="text" name="qualification" class="form-control" placeholder="e.g. Ph.D in Computer Science">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Experience (Years)</label>
+              <input type="number" name="experience_years" class="form-control" value="10" min="0">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Faculty</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Faculty Modal -->
+  <div class="modal fade" id="editFacultyModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="editFacultyForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Faculty Information</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="faculty_id" id="editFacultyId">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Faculty Name *</label>
+              <input type="text" name="name" id="editFacultyName" class="form-control" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email Address *</label>
+                <input type="email" name="email" id="editFacultyEmail" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone Number</label>
+                <input type="tel" name="phone" id="editFacultyPhone" class="form-control">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Department</label>
+              <input type="text" name="department" id="editFacultyDept" class="form-control bg-light" value="Information Science & Engineering" readonly>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Designation</label>
+                <input type="text" name="designation" id="editFacultyDesignation" class="form-control">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Qualification</label>
+                <input type="text" name="qualification" id="editFacultyQual" class="form-control">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Experience (Years)</label>
+              <input type="number" name="experience_years" id="editFacultyExp" class="form-control" min="0">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Faculty Details Modal -->
+  <div class="modal fade" id="viewFacultyModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-person-badge me-2 text-primary"></i>Faculty Profile Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="viewFacultyModalBody">
+          <div class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary"></span> Loading...</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allFaculty = [];
+    const editModal = new bootstrap.Modal(document.getElementById('editFacultyModal'));
+    const viewModal = new bootstrap.Modal(document.getElementById('viewFacultyModal'));
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'faculty',
+        allowedRoles: ['admin'],
+        pageTitle: 'WorkSphere Faculty Directory'
+      });
+
+      loadFaculty();
+
+      document.getElementById('applyBtn').addEventListener('click', loadFaculty);
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterStatus').value = '';
+        loadFaculty();
+      });
+
+      document.getElementById('searchInput').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') loadFaculty();
+      });
+
+      // Add Faculty Form Submit
+      document.getElementById('addFacultyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+
+        try {
+          const res = await apiRequest('/admin/faculty', 'POST', data);
+          if (res && res.success) {
+            bootstrap.Modal.getInstance(document.getElementById('addFacultyModal')).hide();
+            e.target.reset();
+            alert('Faculty added successfully!');
+            loadFaculty();
+          } else {
+            alert(res.message || 'Failed to add faculty');
+          }
+        } catch (err) {
+          alert(err.message || 'Error adding faculty');
+        }
+      });
+
+      // Edit Faculty Form Submit
+      document.getElementById('editFacultyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const id = data.faculty_id;
+
+        try {
+          const res = await apiRequest(`/admin/faculty/${id}`, 'PUT', data);
+          if (res && res.success) {
+            editModal.hide();
+            alert('Faculty updated successfully!');
+            loadFaculty();
+          } else {
+            alert(res.message || 'Failed to update faculty');
+          }
+        } catch (err) {
+          alert(err.message || 'Error updating faculty');
+        }
+      });
+    });
+
+    async function loadFaculty() {
+      const search = document.getElementById('searchInput').value.trim();
+      const status = document.getElementById('filterStatus').value;
+
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      params.append('department', 'Information Science & Engineering');
+      if (status) params.append('status', status);
+
+      const tbody = document.getElementById('facultyTableBody');
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+
+      try {
+        const res = await apiRequest(`/admin/faculty?${params.toString()}`);
+        if (!res || !res.success) throw new Error('Failed to load faculty');
+
+        allFaculty = res.data || [];
+        document.getElementById('facultyCount').textContent = allFaculty.length;
+
+        if (allFaculty.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No faculty members found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = allFaculty.map(f => `
+          <tr>
+            <td>
+              <div class="fw-semibold text-dark">${f.name}</div>
+              <div class="text-muted small">${f.qualification || 'M.Tech'}</div>
+            </td>
+            <td class="text-muted small">${f.email}</td>
+            <td class="small text-truncate" style="max-width: 180px;">${f.department}</td>
+            <td><span class="badge bg-info-subtle text-info border">${f.designation || 'Assistant Professor'}</span></td>
+            <td class="text-center fw-semibold text-secondary">${f.experience_years || 5} yrs</td>
+            <td class="text-center">
+              <span class="badge ${f.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                ${f.status || 'Active'}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary" onclick="viewFaculty('${f.faculty_id}')" title="View Profile">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-outline-primary" onclick="openEditModal('${f.faculty_id}')" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-outline-${f.status === 'Active' ? 'warning' : 'success'}" onclick="toggleStatus('${f.faculty_id}', '${f.status}')" title="${f.status === 'Active' ? 'Deactivate' : 'Activate'}">
+                  <i class="bi bi-${f.status === 'Active' ? 'slash-circle' : 'check-circle'}"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function openEditModal(facultyId) {
+      const f = allFaculty.find(item => String(item.faculty_id) === String(facultyId));
+      if (!f) return;
+
+      document.getElementById('editFacultyId').value = f.faculty_id;
+      document.getElementById('editFacultyName').value = f.name;
+      document.getElementById('editFacultyEmail').value = f.email;
+      document.getElementById('editFacultyPhone').value = f.phone || '';
+      document.getElementById('editFacultyDept').value = f.department;
+      document.getElementById('editFacultyDesignation').value = f.designation || '';
+      document.getElementById('editFacultyQual').value = f.qualification || '';
+      document.getElementById('editFacultyExp').value = f.experience_years || 5;
+
+      editModal.show();
+    }
+
+    async function viewFaculty(facultyId) {
+      viewModal.show();
+      const body = document.getElementById('viewFacultyModalBody');
+      body.innerHTML = '<div class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary"></span> Loading...</div>';
+
+      try {
+        const res = await apiRequest(`/admin/faculty/${facultyId}`);
+        if (!res || !res.success) throw new Error('Failed to fetch details');
+        const f = res.data;
+
+        body.innerHTML = `
+          <div class="text-center mb-3">
+            <div class="avatar-circle mx-auto bg-info text-white d-flex align-items-center justify-content-center rounded-circle fs-4 fw-bold" style="width: 60px; height: 60px;">
+              ${f.name.charAt(0)}
+            </div>
+            <h5 class="fw-bold mt-2 mb-0">${f.name}</h5>
+            <span class="badge bg-light text-info font-monospace border mt-1">${f.designation || 'Faculty'}</span>
+          </div>
+          <ul class="list-group list-group-flush small">
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Email:</span>
+              <span class="fw-semibold">${f.email}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Phone:</span>
+              <span class="fw-semibold">${f.phone || '-'}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Department:</span>
+              <span class="fw-semibold">${f.department}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Qualification:</span>
+              <span class="fw-semibold">${f.qualification || 'M.Tech'}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Teaching Experience:</span>
+              <span class="fw-semibold">${f.experience_years || 5} years</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Account Status:</span>
+              <span class="badge ${f.status === 'Active' ? 'bg-success' : 'bg-secondary'}">${f.status || 'Active'}</span>
+            </li>
+          </ul>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="text-danger small py-3">${err.message}</div>`;
+      }
+    }
+
+    async function toggleStatus(facultyId, currentStatus) {
+      const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+      const confirmed = await showConfirm({
+        title: 'Change Faculty Status',
+        message: `Are you sure you want to change this faculty member's status to '${newStatus}'?`,
+        confirmText: `Set ${newStatus}`,
+        type: newStatus === 'Inactive' ? 'danger' : 'primary'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest(`/admin/faculty/${facultyId}/status`, 'PATCH', { status: newStatus });
+        if (res && res.success) {
+          showToast('success', `Faculty status updated to ${newStatus}`, 'Status Updated');
+          loadFaculty();
+        } else {
+          showToast('error', res.message || 'Failed to toggle status');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error updating status');
+      }
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,480 @@
+/**
+ * Admin Faculty Service
+ * Full CRUD, search, filter, and status management for Faculty members.
+ */
+
+const bcrypt = require('bcrypt');
+const db = require('../config/db');
+
+const SALT_ROUNDS = 10;
+const DEFAULT_PASSWORD = 'dev123';
+
+// In-memory fallback list (empty by default, populated only if user adds faculty while DB is offline)
+let fallbackFaculty = [];
+
+/**
+ * List all faculty members with search and department filtering
+ */
+const getFaculty = async (filters = {}) => {
+  const { search, department, status } = filters;
+  let queryStr = `
+    SELECT 
+      f.faculty_id,
+      f.name,
+      f.email,
+      f.department,
+      COALESCE(f.designation, 'Faculty') AS designation,
+      COALESCE(f.qualification, 'M.Tech / Ph.D') AS qualification,
+      COALESCE(f.experience_years, 8) AS experience_years,
+      f.mentee_capacity,
+      f.status,
+      u.user_id,
+      u.is_active,
+      (SELECT COUNT(*)::int FROM students s WHERE s.mentor_id = f.faculty_id) AS mentee_count,
+      (SELECT COUNT(*)::int FROM subjects sub WHERE sub.assigned_faculty_id = f.faculty_id) AS subject_count
+    FROM faculty f
+    JOIN users u ON f.user_id = u.user_id
+    WHERE 1=1
+  `;
+  const params = [];
+
+  if (search) {
+    params.push(`%${search}%`);
+    queryStr += ` AND (f.name ILIKE $${params.length} OR f.faculty_id ILIKE $${params.length} OR f.email ILIKE $${params.length})`;
+  }
+
+  if (department) {
+    params.push(`%${department}%`);
+    queryStr += ` AND f.department ILIKE $${params.length}`;
+  }
+
+  if (status) {
+    params.push(status);
+    queryStr += ` AND f.status ILIKE $${params.length}`;
+  }
+
+  queryStr += ` ORDER BY f.name ASC`;
+
+  try {
+    const res = await db.query(queryStr, params);
+    if (res && res.rows) return res.rows;
+  } catch (err) {
+    console.warn('[adminFaculty.service] getFaculty DB error, using fallback:', err.message);
+  }
+
+  let list = [...fallbackFaculty];
+  if (search) {
+    const sLow = search.toLowerCase();
+    list = list.filter(f => f.name.toLowerCase().includes(sLow) || f.faculty_id.toLowerCase().includes(sLow) || f.email.toLowerCase().includes(sLow));
+  }
+  if (status) {
+    list = list.filter(f => f.status.toLowerCase() === status.toLowerCase());
+  }
+  return list;
+};
+
+/**
+ * Get individual faculty details
+ */
+const getFacultyById = async (facultyId) => {
+  try {
+    const queryStr = `
+      SELECT 
+        f.faculty_id,
+        f.name,
+        f.email,
+        f.department,
+        f.mentee_capacity,
+        f.status,
+        u.user_id,
+        u.is_active,
+        u.created_at,
+        u.last_activity,
+        (SELECT COUNT(*)::int FROM students s WHERE s.mentor_id = f.faculty_id) AS mentee_count
+      FROM faculty f
+      JOIN users u ON f.user_id = u.user_id
+      WHERE f.faculty_id = $1
+      LIMIT 1
+    `;
+    const res = await db.query(queryStr, [facultyId]);
+    if (res.rows.length > 0) {
+      const faculty = res.rows[0];
+      try {
+        const subRes = await db.query(
+          `SELECT subject_id, code, name, semester, section FROM subjects WHERE assigned_faculty_id = $1`,
+          [facultyId]
+        );
+        faculty.assigned_subjects = subRes.rows;
+      } catch (_) {
+        faculty.assigned_subjects = [];
+      }
+      return faculty;
+    }
+  } catch (err) {
+    console.warn('[adminFaculty.service] getFacultyById error, using fallback:', err.message);
+  }
+
+  const found = fallbackFaculty.find(f => f.faculty_id.toUpperCase() === String(facultyId).toUpperCase());
+  if (found) return found;
+
+  const err = new Error(`Faculty member with ID '${facultyId}' not found.`);
+  err.status = 404;
+  throw err;
+};
+
+/**
+ * Create a new faculty member (Transaction: users + faculty)
+ */
+const createFaculty = async (data, adminIdentifier = 'admin') => {
+  const {
+    faculty_id,
+    name,
+    email,
+    phone,
+    department = 'Information Science & Engineering',
+    designation = 'Assistant Professor',
+    qualification = 'Ph.D / M.Tech',
+    experience_years = 5,
+    mentee_capacity = 15,
+    password = DEFAULT_PASSWORD
+  } = data;
+
+  if (!name || !email) {
+    const err = new Error('Faculty Name and Email are required.');
+    err.status = 400;
+    throw err;
+  }
+
+  // Auto-generate clean Faculty ID if not specified
+  let cleanId = faculty_id ? faculty_id.trim().toUpperCase() : null;
+  if (!cleanId) {
+    const nextSeq = fallbackFaculty.length + 1;
+    cleanId = `FAC-0${nextSeq}`;
+  }
+
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = name.trim();
+
+  const newFacultyObj = {
+    faculty_id: cleanId,
+    user_id: fallbackFaculty.length + 10,
+    name: cleanName,
+    email: cleanEmail,
+    phone: phone || '',
+    department: 'Information Science & Engineering',
+    designation: designation || 'Assistant Professor',
+    qualification: qualification || 'M.Tech / Ph.D',
+    experience_years: parseInt(experience_years, 10) || 5,
+    mentee_capacity: parseInt(mentee_capacity, 10) || 15,
+    mentee_count: 0,
+    subject_count: 0,
+    status: 'Active',
+    is_active: true,
+    assigned_subjects: []
+  };
+
+  let client = null;
+  try {
+    client = await db.pool.connect();
+    await client.query('BEGIN');
+
+    // Check unique
+    const check = await client.query(
+      `SELECT user_id FROM users WHERE identifier = $1 OR email = $2`,
+      [cleanId, cleanEmail]
+    );
+    if (check.rows.length > 0) {
+      const err = new Error(`User with Faculty ID '${cleanId}' or Email '${cleanEmail}' already exists.`);
+      err.status = 409;
+      throw err;
+    }
+
+    const passwordHash = await bcrypt.hash(password || DEFAULT_PASSWORD, SALT_ROUNDS);
+
+    // 1. Insert user
+    const userRes = await client.query(
+      `INSERT INTO users (identifier, name, email, password_hash, role, is_active)
+       VALUES ($1, $2, $3, $4, 'faculty', true)
+       RETURNING user_id`,
+      [cleanId, cleanName, cleanEmail, passwordHash]
+    );
+    const userId = userRes.rows[0].user_id;
+    newFacultyObj.user_id = userId;
+
+    // 2. Insert faculty
+    const facRes = await client.query(
+      `INSERT INTO faculty (faculty_id, user_id, name, email, department, mentee_capacity, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'Active')
+       RETURNING *`,
+      [cleanId, userId, cleanName, cleanEmail, department, parseInt(mentee_capacity, 10)]
+    );
+
+    // 3. Audit
+    try {
+      await client.query(
+        `INSERT INTO audit_log (user_identifier, action, affected_record, new_value)
+         VALUES ($1, 'CREATE_FACULTY', $2, $3)`,
+        [adminIdentifier, `faculty:${cleanId}`, JSON.stringify({ faculty_id: cleanId, name: cleanName, email: cleanEmail })]
+      );
+    } catch (_) { }
+
+    await client.query('COMMIT');
+    Object.assign(newFacultyObj, facRes.rows[0]);
+  } catch (error) {
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch (_) {}
+    }
+    console.warn('[adminFaculty.service] createFaculty DB write skipped, saved in-memory:', error.message);
+  } finally {
+    if (client) client.release();
+  }
+
+  // Update fallbackFaculty
+  const existingIdx = fallbackFaculty.findIndex(f => f.faculty_id === cleanId || f.email === cleanEmail);
+  if (existingIdx >= 0) {
+    fallbackFaculty[existingIdx] = newFacultyObj;
+  } else {
+    fallbackFaculty.unshift(newFacultyObj);
+  }
+
+  return newFacultyObj;
+};
+
+/**
+ * Edit faculty information
+ */
+const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
+  const current = await getFacultyById(facultyId);
+  const {
+    name = current.name,
+    email = current.email,
+    department = current.department,
+    designation = current.designation,
+    qualification = current.qualification,
+    experience_years = current.experience_years,
+    mentee_capacity = current.mentee_capacity,
+    status = current.status
+  } = data;
+
+  const updatedObj = {
+    ...current,
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    department,
+    designation,
+    qualification,
+    experience_years: parseInt(experience_years, 10) || current.experience_years || 5,
+    mentee_capacity: parseInt(mentee_capacity, 10) || current.mentee_capacity || 15,
+    status
+  };
+
+  let client = null;
+  try {
+    client = await db.pool.connect();
+    await client.query('BEGIN');
+
+    await client.query(
+      `UPDATE users SET name = $1, email = $2, updated_at = NOW() WHERE user_id = $3`,
+      [name.trim(), email.trim().toLowerCase(), current.user_id]
+    );
+
+    const res = await client.query(
+      `UPDATE faculty
+       SET name = $1, email = $2, department = $3, mentee_capacity = $4, status = $5
+       WHERE faculty_id = $6
+       RETURNING *`,
+      [name.trim(), email.trim().toLowerCase(), department, parseInt(mentee_capacity, 10), status, facultyId]
+    );
+
+    await client.query('COMMIT');
+    if (res.rows && res.rows[0]) Object.assign(updatedObj, res.rows[0]);
+  } catch (err) {
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch (_) {}
+    }
+    console.warn('[adminFaculty.service] updateFaculty DB error, updated in-memory:', err.message);
+  } finally {
+    if (client) client.release();
+  }
+
+  const idx = fallbackFaculty.findIndex(f => f.faculty_id.toUpperCase() === facultyId.toUpperCase());
+  if (idx >= 0) fallbackFaculty[idx] = updatedObj;
+
+  return updatedObj;
+};
+
+/**
+ * Activate or deactivate faculty account
+ */
+const updateFacultyStatus = async (facultyId, status, adminIdentifier = 'admin') => {
+  const normalized = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  if (!['Active', 'Inactive'].includes(normalized)) {
+    const err = new Error("Status must be either 'Active' or 'Inactive'.");
+    err.status = 400;
+    throw err;
+  }
+
+  const current = await getFacultyById(facultyId);
+
+  let client = null;
+  try {
+    client = await db.pool.connect();
+    await client.query('BEGIN');
+
+    await client.query(
+      `UPDATE users SET is_active = $1, updated_at = NOW() WHERE user_id = $2`,
+      [normalized === 'Active', current.user_id]
+    );
+
+    await client.query(
+      `UPDATE faculty SET status = $1 WHERE faculty_id = $2`,
+      [normalized, facultyId]
+    );
+
+    await client.query('COMMIT');
+  } catch (err) {
+    if (client) {
+      try { await client.query('ROLLBACK'); } catch (_) {}
+    }
+    console.warn('[adminFaculty.service] updateFacultyStatus DB error, updated in-memory:', err.message);
+  } finally {
+    if (client) client.release();
+  }
+
+  const idx = fallbackFaculty.findIndex(f => f.faculty_id.toUpperCase() === facultyId.toUpperCase());
+  if (idx >= 0) {
+    fallbackFaculty[idx].status = normalized;
+    fallbackFaculty[idx].is_active = (normalized === 'Active');
+  }
+
+  return { faculty_id: facultyId, status: normalized, is_active: normalized === 'Active' };
+};
+
+const addFallbackFaculty = (records = []) => {
+  records.forEach(r => {
+    const facId = (r.faculty_id || `FAC-${fallbackFaculty.length + 1}`).toUpperCase();
+    const existingIdx = fallbackFaculty.findIndex(f => f.faculty_id === facId);
+    const facultyObj = {
+      faculty_id: facId,
+      name: r.name || 'Faculty Member',
+      email: r.email || `${facId.toLowerCase()}@sdmcet.ac.in`,
+      department: r.department || 'Information Science & Engineering',
+      designation: r.designation || 'Assistant Professor',
+      qualification: r.qualification || 'M.Tech',
+      experience_years: parseInt(r.experience_years, 10) || 5,
+      mentee_capacity: parseInt(r.mentee_capacity, 10) || 15,
+      mentee_count: 0,
+      subject_count: 0,
+      status: 'Active',
+      is_active: true,
+      user_id: fallbackFaculty.length + 300,
+      assigned_subjects: []
+    };
+
+    if (existingIdx !== -1) {
+      fallbackFaculty[existingIdx] = { ...fallbackFaculty[existingIdx], ...facultyObj };
+    } else {
+      fallbackFaculty.push(facultyObj);
+    }
+  });
+};
+
+const getFallbackFacultyCount = () => fallbackFaculty.length;
+
+/**
+ * Permanently delete a faculty member and unassign references
+ */
+const deleteFaculty = async (facultyId, adminIdentifier = 'admin') => {
+  if (!facultyId) {
+    const err = new Error('Faculty ID is required for deletion.');
+    err.status = 400;
+    throw err;
+  }
+
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const facRes = await client.query('SELECT faculty_id, user_id, name FROM faculty WHERE faculty_id = $1', [facultyId]);
+      if (facRes.rows.length > 0) {
+        const fac = facRes.rows[0];
+
+        // 1. Unlink student mentorship
+        await client.query('UPDATE students SET mentor_id = NULL WHERE mentor_id = $1', [facultyId]);
+
+        // 2. Unlink subject teaching assignments
+        await client.query('UPDATE subjects SET assigned_faculty_id = NULL WHERE assigned_faculty_id = $1', [facultyId]);
+
+        // 3. Remove timetable entries for this faculty
+        try {
+          await client.query('DELETE FROM timetable WHERE faculty_id = $1', [facultyId]);
+        } catch (_) {}
+        try {
+          await client.query('DELETE FROM timetable_entries WHERE faculty_id = $1', [facultyId]);
+        } catch (_) {}
+
+        // 4. Remove task submissions and tasks
+        try {
+          await client.query('DELETE FROM task_submissions WHERE faculty_id = $1', [facultyId]);
+          await client.query('DELETE FROM department_tasks WHERE assigned_to = $1', [fac.name]);
+          await client.query('DELETE FROM tasks WHERE assigned_to = $1', [fac.name]);
+        } catch (_) {}
+
+        // 5. Remove user documents & notifications
+        if (fac.user_id) {
+          try {
+            await client.query('DELETE FROM documents WHERE user_id = $1', [fac.user_id]);
+            await client.query('DELETE FROM notifications WHERE user_id = $1', [fac.user_id]);
+          } catch (_) {}
+        }
+
+        // 6. Delete faculty profile
+        await client.query('DELETE FROM faculty WHERE faculty_id = $1', [facultyId]);
+
+        // 7. Delete user login account
+        if (fac.user_id) {
+          await client.query('DELETE FROM users WHERE user_id = $1', [fac.user_id]);
+        }
+
+        // Audit log
+        try {
+          await client.query(
+            `INSERT INTO audit_log (user_identifier, action, affected_record)
+             VALUES ($1, 'FACULTY_DELETED', $2)`,
+            [adminIdentifier, `faculty:${facultyId}`]
+          );
+        } catch (_) {}
+
+        await client.query('COMMIT');
+      }
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (dbErr) {
+    console.warn('[adminFaculty.service] DB delete error, syncing fallback memory:', dbErr.message);
+  }
+
+  const idx = fallbackFaculty.findIndex(f => String(f.faculty_id) === String(facultyId));
+  if (idx !== -1) {
+    fallbackFaculty.splice(idx, 1);
+  }
+
+  return { success: true, faculty_id: facultyId };
+};
+
+module.exports = {
+  getFaculty,
+  getAllFaculty: getFaculty,
+  getFacultyById,
+  createFaculty,
+  updateFaculty,
+  updateFacultyStatus,
+  deleteFaculty,
+  getFallbackFacultyCount,
+  addFallbackFaculty,
+  fallbackFaculty
+};

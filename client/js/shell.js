@@ -41,7 +41,7 @@
      */
     getLoginUrl: function () {
       const path = window.location.pathname;
-      if (path.includes('/admin/') || path.includes('/faculty/') || path.includes('/student/')) {
+      if (path.includes('/admin/') || path.includes('/hod/') || path.includes('/faculty/') || path.includes('/student/')) {
         return '../login.html';
       }
       return 'login.html';
@@ -54,7 +54,8 @@
       const r = (role || '').toLowerCase();
       const inClient = window.location.pathname.includes('/client/');
       const prefix = inClient ? '/client' : '';
-      if (r === 'hod' || r === 'admin') return `${prefix}/admin/dashboard.html`;
+      if (r === 'admin') return `${prefix}/admin/dashboard.html`;
+      if (r === 'hod') return `${prefix}/hod/dashboard.html`;
       if (r === 'faculty') return `${prefix}/faculty/dashboard.html`;
       if (r === 'student') return `${prefix}/student/dashboard.html`;
       return `${prefix}/login.html`;
@@ -81,11 +82,13 @@
         if (allowedRoles && allowedRoles.length > 0) {
           const defaultRole = allowedRoles[0];
           console.info(`[Shell Guard] No active session found. Initializing preview demo session for '${defaultRole}'.`);
-          const demoUser = defaultRole === 'faculty' 
-            ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
-            : (defaultRole === 'student'
-                ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
-                : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' });
+          const demoUser = defaultRole === 'admin'
+            ? { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in' }
+            : (defaultRole === 'faculty' 
+                ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
+                : (defaultRole === 'student'
+                    ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
+                    : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' }));
           this.currentUser = demoUser;
           if (typeof setSession === 'function') {
             setSession('demo-token', defaultRole, demoUser);
@@ -122,15 +125,11 @@
         const verifiedUser = data.user || cachedUser;
         this.currentUser = verifiedUser;
 
-        // Role authorization check
+        // Role authorization check - strict separation
         if (allowedRoles && allowedRoles.length > 0) {
           const userRole = (verifiedUser.role || '').toLowerCase();
           const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
-
-          // Allow 'admin' to access 'hod' routes and vice-versa
-          const hasAccess = normalizedAllowed.includes(userRole) ||
-            (userRole === 'admin' && normalizedAllowed.includes('hod')) ||
-            (userRole === 'hod' && normalizedAllowed.includes('admin'));
+          const hasAccess = normalizedAllowed.includes(userRole);
 
           if (!hasAccess) {
             console.error(`[Shell Guard] Role '${userRole}' not permitted on this page.`);
@@ -149,11 +148,13 @@
         }
         if (allowedRoles && allowedRoles.length > 0) {
           const defaultRole = allowedRoles[0];
-          const demoUser = defaultRole === 'faculty' 
-            ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
-            : (defaultRole === 'student'
-                ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
-                : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' });
+          const demoUser = defaultRole === 'admin'
+            ? { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in' }
+            : (defaultRole === 'faculty' 
+                ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
+                : (defaultRole === 'student'
+                    ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
+                    : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' }));
           this.currentUser = demoUser;
           return demoUser;
         }
@@ -168,25 +169,43 @@
     getMenuConfig: function (role) {
       const r = (role || '').toLowerCase();
 
-      if (r === 'hod' || r === 'admin') {
+      // Admin Menu (Department Office / Clerk - ISE Department Data Management)
+      if (r === 'admin') {
+        return [
+          { section: 'Department Office' },
+          { id: 'dashboard', label: 'Office Dashboard', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
+          { section: 'Data Entries & Records' },
+          { id: 'students', label: 'Student Management', icon: 'bi-mortarboard', href: 'students.html', built: true },
+          { id: 'faculty', label: 'Faculty Management', icon: 'bi-person-video3', href: 'faculty.html', built: true },
+          { id: 'subjects-config', label: 'Subjects & Curriculum', icon: 'bi-journal-bookmark', href: 'subjects-config.html', built: true },
+          { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: 'bulk-import.html', built: true },
+          { section: 'Control & Audits' },
+          { id: 'roles', label: 'User Accounts & Roles', icon: 'bi-shield-lock', href: 'roles.html', built: true },
+          { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: 'reports.html', built: true }
+        ];
+      }
+
+      // HOD Menu (Department-Level Management)
+      if (r === 'hod') {
         return [
           { section: 'Main Menu' },
-          { id: 'dashboard', label: 'Dashboard', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
-          { section: 'Department Data' },
-          { id: 'students-faculty', label: 'Students & Faculty', icon: 'bi-people', href: '#', built: false },
-          { id: 'bulk-import', label: 'Bulk Import', icon: 'bi-file-earmark-spreadsheet', href: '#', built: false },
-          { id: 'subjects-config', label: 'Subjects & Config', icon: 'bi-sliders', href: '#', built: false },
-          { section: 'Academics & Tasks' },
-          { id: 'eligibility', label: 'Eligibility / Detention', icon: 'bi-exclamation-triangle', href: '#', built: false },
-          { id: 'concessions', label: 'Concession Review', icon: 'bi-heart-pulse', href: '#', built: false },
-          { id: 'mentor-allocation', label: 'Mentor Allocation', icon: 'bi-person-badge', href: '#', built: false },
-          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: '#', built: false },
-          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: '#', built: false },
-          { id: 'mom', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: '#', built: false },
-          { section: 'System & Reports' },
-          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: '#', built: false },
-          { id: 'reports', label: 'Reports', icon: 'bi-file-earmark-bar-graph', href: '#', built: false },
-          { id: 'audit-trail', label: 'Audit Trail', icon: 'bi-clock-history', href: '#', built: false }
+          { id: 'dashboard', label: 'HOD Dashboard', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
+          { section: 'Department People' },
+          { id: 'students', label: 'Students', icon: 'bi-people', href: 'students.html', built: true },
+          { id: 'faculty', label: 'Faculty', icon: 'bi-person-badge', href: 'faculty.html', built: true },
+          { section: 'Academic Allocations' },
+          { id: 'subject-allocation', label: 'Subject Allocation', icon: 'bi-journal-bookmark', href: 'subject-allocation.html', built: true },
+          { id: 'mentor-allocation', label: 'Mentor Allocation', icon: 'bi-person-lines-fill', href: 'mentor-allocation.html', built: true },
+          { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: 'faculty-workload.html', built: true },
+          { section: 'Academics & Quality' },
+          { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: 'academic-monitoring.html', built: true },
+          { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: 'concessions.html', built: true },
+          { id: 'timetable', label: 'Department Timetable', icon: 'bi-calendar3', href: 'timetable.html', built: true },
+          { section: 'Workflows & Operations' },
+          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: 'tasks.html', built: true },
+          { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: 'meetings.html', built: true },
+          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: 'announcements.html', built: true },
+          { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: 'reports.html', built: true }
         ];
       }
 
@@ -223,15 +242,39 @@
     },
 
     /**
+     * Auto-detect the active menu ID from the current browser URL
+     */
+    detectActiveMenuFromUrl: function () {
+      const path = window.location.pathname;
+      const filename = path.split('/').pop().toLowerCase();
+      if (!filename || filename === 'dashboard.html' || filename === 'index.html') {
+        return 'dashboard';
+      }
+      return filename.replace('.html', '');
+    },
+
+    /**
      * Render the dark-blue sidebar HTML
      */
     renderSidebarHtml: function (user, activeMenuId) {
       const role = (user && user.role) ? user.role.toLowerCase() : 'hod';
-      const roleDisplayName = role === 'hod' || role === 'admin' 
-        ? 'HOD / Admin Portal' 
-        : (role === 'faculty' ? 'Faculty Portal' : 'Student Portal');
+      const roleDisplayName = role === 'admin'
+        ? 'ISE Department Office (Clerk)'
+        : (role === 'hod' ? 'HOD Portal' : (role === 'faculty' ? 'Faculty Portal' : 'Student Portal'));
 
       const menuItems = this.getMenuConfig(role);
+
+      // Determine active page identifier
+      const currentFilename = window.location.pathname.split('/').pop().toLowerCase();
+      let effectiveActiveId = activeMenuId || this.detectActiveMenuFromUrl();
+
+      // If current file directly matches an item's href (and we are not on dashboard.html), prioritize exact file match
+      if (currentFilename && currentFilename !== 'dashboard.html' && currentFilename !== '') {
+        const exactMatch = menuItems.find(m => m.href && m.href.toLowerCase() === currentFilename);
+        if (exactMatch) {
+          effectiveActiveId = exactMatch.id;
+        }
+      }
 
       let menuHtml = '';
       menuItems.forEach(item => {
@@ -240,11 +283,13 @@
           return;
         }
 
-        const isActive = item.id === activeMenuId;
+        const isExactHref = item.href && currentFilename && (item.href.toLowerCase() === currentFilename);
+        const isMatchingId = (item.id === effectiveActiveId);
+        const isActive = (currentFilename && currentFilename !== 'dashboard.html') ? (isExactHref || isMatchingId) : (item.id === 'dashboard');
         const activeClass = isActive ? 'active' : '';
         const comingSoonClass = item.built ? '' : 'coming-soon';
         const badge = item.built ? '' : '<span class="badge-coming-soon">Soon</span>';
-        const clickHandler = item.built ? '' : 'onclick="event.preventDefault(); alert(\'This module is planned for a subsequent phase.\')"';
+        const clickHandler = item.built ? '' : 'onclick="event.preventDefault(); showToast(\'info\', \'This module is planned for a subsequent phase.\')"';
 
         menuHtml += `
           <li class="ws-nav-item">
@@ -391,12 +436,10 @@
      *   - allowedRoles: Array<string> (e.g. ['hod', 'admin'])
      */
     init: async function (options = {}) {
-      const {
-        title = 'WorkSphere Dashboard',
-        subtitle = 'Dept. of Information Science & Engineering, SDMCET',
-        activeMenu = 'dashboard',
-        allowedRoles = []
-      } = options;
+      const pageTitle = options.title || options.pageTitle || 'WorkSphere Dashboard';
+      const pageSubtitle = options.subtitle || 'Dept. of Information Science & Engineering, SDMCET';
+      const activeMenu = options.activeMenu || options.activeMenuId || this.detectActiveMenuFromUrl();
+      const allowedRoles = options.allowedRoles || [];
 
       // Execute Page Guard
       const user = await this.guardPage(allowedRoles);
@@ -414,12 +457,284 @@
       // Insert or update header container
       const headerContainer = document.getElementById('headerSlot');
       if (headerContainer) {
-        headerContainer.innerHTML = this.renderHeaderHtml(user, title, subtitle);
+        headerContainer.innerHTML = this.renderHeaderHtml(user, pageTitle, pageSubtitle);
       }
+
+      return user;
     }
   };
+
+  // ==============================================================================
+  // HIGH-END MODERN TOAST NOTIFICATION SYSTEM
+  // Replaces browser's clunky "localhost says" alert with sleek, high-end toasts
+  // ==============================================================================
+  function getToastContainer() {
+    let container = document.getElementById('wsToastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'wsToastContainer';
+      container.className = 'ws-toast-container';
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+
+  const TOAST_ICONS = {
+    success: 'bi-check-circle-fill',
+    error: 'bi-x-circle-fill',
+    warning: 'bi-exclamation-triangle-fill',
+    info: 'bi-info-circle-fill'
+  };
+
+  const TOAST_TITLES = {
+    success: 'Success',
+    error: 'Action Failed',
+    warning: 'Attention Required',
+    info: 'WorkSphere Notice'
+  };
+
+  /**
+   * Display a sleek, modern toast notification
+   * @param {'success'|'error'|'warning'|'info'} type
+   * @param {string} message
+   * @param {string} [customTitle]
+   * @param {number} [duration=4000]
+   */
+  function showToast(type = 'info', message = '', customTitle = null, duration = 4000) {
+    if (typeof type === 'string' && !['success', 'error', 'danger', 'warning', 'info'].includes(type.toLowerCase())) {
+      // If called as showToast('message text')
+      message = type;
+      type = 'info';
+    }
+
+    type = type.toLowerCase();
+    if (type === 'danger') type = 'error';
+
+    const container = getToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `ws-toast ws-toast-${type}`;
+
+    const iconClass = TOAST_ICONS[type] || TOAST_ICONS.info;
+    const title = customTitle || TOAST_TITLES[type] || 'Notice';
+
+    toast.innerHTML = `
+      <div class="ws-toast-icon-wrap">
+        <i class="bi ${iconClass}"></i>
+      </div>
+      <div class="ws-toast-content">
+        <div class="ws-toast-title">
+          <span>${title}</span>
+        </div>
+        <div class="ws-toast-msg">${message}</div>
+      </div>
+      <button type="button" class="ws-toast-close" title="Dismiss">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="ws-toast-progress">
+        <div class="ws-toast-progress-bar"></div>
+      </div>
+    `;
+
+    container.appendChild(toast);
+
+    const progressBar = toast.querySelector('.ws-toast-progress-bar');
+    const closeBtn = toast.querySelector('.ws-toast-close');
+
+    let isDismissed = false;
+    let timer = null;
+    let startTime = Date.now();
+    let remainingTime = duration;
+
+    function dismiss() {
+      if (isDismissed) return;
+      isDismissed = true;
+      clearTimeout(timer);
+      toast.classList.add('ws-toast-hiding');
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 260);
+    }
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismiss();
+    });
+
+    // Animate progress bar
+    if (progressBar && duration > 0) {
+      progressBar.style.transition = `width ${duration}ms linear`;
+      requestAnimationFrame(() => {
+        progressBar.style.width = '0%';
+      });
+
+      // Pause on hover
+      toast.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        const elapsed = Date.now() - startTime;
+        remainingTime = Math.max(500, remainingTime - elapsed);
+        if (progressBar) {
+          const computedWidth = window.getComputedStyle(progressBar).width;
+          progressBar.style.transition = 'none';
+          progressBar.style.width = computedWidth;
+        }
+      });
+
+      toast.addEventListener('mouseleave', () => {
+        startTime = Date.now();
+        if (progressBar) {
+          progressBar.style.transition = `width ${remainingTime}ms linear`;
+          progressBar.style.width = '0%';
+        }
+        timer = setTimeout(dismiss, remainingTime);
+      });
+
+      timer = setTimeout(dismiss, duration);
+    }
+
+    return toast;
+  }
+
+  // Convenience methods
+  showToast.success = (msg, title, duration) => showToast('success', msg, title, duration);
+  showToast.error = (msg, title, duration) => showToast('error', msg, title, duration);
+  showToast.warning = (msg, title, duration) => showToast('warning', msg, title, duration);
+  showToast.info = (msg, title, duration) => showToast('info', msg, title, duration);
+
+  // High-End Intelligent replacement for browser's native window.alert
+  if (typeof window !== 'undefined') {
+    const originalAlert = window.alert;
+    window.__nativeAlert = originalAlert;
+
+    window.alert = function (message) {
+      if (!message) return;
+      const str = String(message);
+      const lower = str.toLowerCase();
+
+      let inferredType = 'info';
+      if (
+        lower.includes('success') ||
+        lower.includes('saved') ||
+        lower.includes('finalized') ||
+        lower.includes('completed') ||
+        lower.includes('created') ||
+        lower.includes('added') ||
+        lower.includes('allocated') ||
+        lower.includes('approved') ||
+        lower.includes('published')
+      ) {
+        inferredType = 'success';
+      } else if (
+        lower.includes('fail') ||
+        lower.includes('error') ||
+        lower.includes('invalid') ||
+        lower.includes('cannot') ||
+        lower.includes('denied') ||
+        lower.includes('rejected') ||
+        lower.includes('clash') ||
+        lower.includes('not found')
+      ) {
+        inferredType = 'error';
+      } else if (
+        lower.includes('required') ||
+        lower.includes('please') ||
+        lower.includes('select') ||
+        lower.includes('warning') ||
+        lower.includes('missing')
+      ) {
+        inferredType = 'warning';
+      }
+
+      showToast(inferredType, str);
+    };
+  }
+
+  // ==============================================================================
+  // HIGH-END MODERN CONFIRMATION DIALOG (Replaces browser confirm)
+  // ==============================================================================
+  function showConfirm(options = {}) {
+    let opts = {};
+    if (typeof options === 'string') {
+      opts = { message: options };
+    } else if (options && typeof options === 'object') {
+      opts = { ...options };
+    }
+
+    const {
+      title = 'Confirm Action',
+      message = 'Are you sure you want to proceed?',
+      confirmText = 'Proceed',
+      cancelText = 'Cancel',
+      type = 'primary'
+    } = opts;
+
+    return new Promise((resolve) => {
+      let backdrop = document.getElementById('wsConfirmBackdrop');
+      if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.id = 'wsConfirmBackdrop';
+        backdrop.className = 'ws-confirm-backdrop';
+        document.body.appendChild(backdrop);
+      }
+
+      const iconClass = type === 'danger'
+        ? 'bi-exclamation-triangle-fill'
+        : (type === 'warning' ? 'bi-shield-exclamation' : 'bi-question-circle-fill');
+
+      const btnClass = type === 'danger' ? 'ws-confirm-btn-danger' : 'ws-confirm-btn-primary';
+
+      backdrop.innerHTML = `
+        <div class="ws-confirm-card ws-confirm-${type}">
+          <div class="ws-confirm-body">
+            <div class="ws-confirm-icon-wrap">
+              <i class="bi ${iconClass}"></i>
+            </div>
+            <div class="ws-confirm-details">
+              <h5 class="ws-confirm-title">${title}</h5>
+              <p class="ws-confirm-text">${message}</p>
+            </div>
+          </div>
+          <div class="ws-confirm-footer">
+            <button type="button" class="ws-confirm-btn ws-confirm-btn-cancel" id="wsConfirmCancelBtn">${cancelText}</button>
+            <button type="button" class="ws-confirm-btn ${btnClass}" id="wsConfirmOkBtn">${confirmText}</button>
+          </div>
+        </div>
+      `;
+
+      requestAnimationFrame(() => {
+        backdrop.classList.add('ws-confirm-active');
+      });
+
+      function cleanup(result) {
+        backdrop.classList.remove('ws-confirm-active');
+        document.removeEventListener('keydown', handleKey);
+        setTimeout(() => {
+          backdrop.innerHTML = '';
+          resolve(result);
+        }, 220);
+      }
+
+      const cancelBtn = backdrop.querySelector('#wsConfirmCancelBtn');
+      const okBtn = backdrop.querySelector('#wsConfirmOkBtn');
+
+      cancelBtn.onclick = () => cleanup(false);
+      okBtn.onclick = () => cleanup(true);
+
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) cleanup(false);
+      };
+
+      function handleKey(e) {
+        if (e.key === 'Escape') cleanup(false);
+        else if (e.key === 'Enter') cleanup(true);
+      }
+      document.addEventListener('keydown', handleKey);
+      okBtn.focus();
+    });
+  }
 
   // Export to global scope
   global.WorkSphereShell = WorkSphereShell;
   global.formatDate = WorkSphereShell.formatDate.bind(WorkSphereShell);
+  global.showToast = showToast;
+  global.showConfirm = showConfirm;
 })(window);

@@ -1,20 +1,106 @@
 /**
- * HOD Routes (Person 2 - Shared Shell and HOD Dashboard)
- * Mount point: /api/hod
+ * HOD Module Routes
+ * Base mount point: /api/hod
+ * Enforces strict 'hod' role check.
  */
 
 const express = require('express');
 const router = express.Router();
-const hodController = require('../controllers/hod.controller');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
-/**
- * @route   GET /api/hod/overview
- * @desc    Fetch HOD Dashboard metrics (4 KPIs, tasks by status, announcements, pending concessions)
- * @access  Private (HOD or Admin)
- */
-router.get('/overview', auth, roleCheck('hod', 'admin'), hodController.getOverview);
+const hodController = require('../controllers/hod.controller');
+const hodExt = require('../controllers/hodExtended.controller');
+
+// Enforce authentication and strict 'hod' role across all /api/hod routes
+router.use(auth, roleCheck('hod'));
+
+// --- Overview ---
+router.get('/overview', hodController.getOverview);
+
+// --- Student Management ---
+router.get('/students/at-risk', hodExt.getAtRiskStudents);
+router.get('/students', hodExt.getDepartmentStudents);
+router.get('/students/:usn/attendance', hodExt.getStudentAttendance);
+router.get('/students/:usn/cie', hodExt.getStudentCie);
+router.get('/students/:usn/eligibility', hodExt.getStudentEligibility);
+router.get('/students/:usn', hodExt.getStudentDetails);
+
+// --- Faculty Management ---
+router.get('/faculty', hodExt.getDepartmentFaculty);
+router.get('/faculty/:facultyId/subjects', hodExt.getFacultySubjects);
+router.get('/faculty/:facultyId/workload', hodExt.getFacultyWorkloadById);
+router.get('/faculty/:facultyId', hodExt.getFacultyById);
+
+// --- Subject Allocation ---
+router.get('/subject-allocations', hodExt.getSubjectAllocations);
+router.post('/subject-allocations', hodExt.createSubjectAllocation);
+router.put('/subject-allocations/:allocationId', hodExt.updateSubjectAllocation);
+router.delete('/subject-allocations/:allocationId', hodExt.deleteSubjectAllocation);
+
+// --- Mentor Allocation ---
+router.get('/mentor-allocations', hodExt.getMentorAllocations);
+router.post('/mentor-allocations', hodExt.createMentorAllocation);
+router.delete('/mentor-allocations/:allocationId', hodExt.deleteMentorAllocation);
+
+// --- Faculty Workload ---
+router.get('/faculty-workload', hodExt.getDepartmentFacultyWorkload);
+
+// --- Academic Monitoring ---
+router.get('/academic/attendance', hodExt.getAcademicAttendance);
+router.get('/academic/cie', hodExt.getAcademicCie);
+router.get('/academic/eligibility', hodExt.getAcademicEligibility);
+router.get('/academic/at-risk', hodExt.getAcademicAtRisk);
+
+// --- Concession Approval & Grant ---
+router.get('/concessions', hodExt.getConcessions);
+router.post('/concessions', hodExt.grantConcession);
+router.get('/concessions/:requestId', hodExt.getConcessionById);
+router.patch('/concessions/:requestId/approve', hodExt.approveConcession);
+router.patch('/concessions/:requestId/reject', hodExt.rejectConcession);
+
+// --- Timetable Management ---
+router.get('/timetable', hodExt.getTimetable);
+router.post('/timetable', hodExt.createTimetableEntry);
+router.put('/timetable/:entryId', hodExt.updateTimetableEntry);
+router.delete('/timetable/:entryId', hodExt.deleteTimetableEntry);
+router.patch('/timetable/publish', hodExt.publishTimetable);
+
+// --- Department Tasks ---
+router.get('/tasks', hodExt.getTasks);
+router.post('/tasks', hodExt.createTask);
+router.put('/tasks/:taskId', hodExt.updateTask);
+router.delete('/tasks/:taskId', hodExt.deleteTask);
+router.get('/tasks/:taskId/submissions', hodExt.getTaskSubmissions);
+
+// --- Meetings & Minutes ---
+router.get('/meetings', hodExt.getMeetings);
+router.post('/meetings', hodExt.createMeeting);
+router.delete('/meetings/:meetingId', hodExt.deleteMeeting);
+router.post('/meetings/:meetingId/minutes', hodExt.recordMinutes);
+router.put('/meetings/:meetingId/minutes', hodExt.recordMinutes);
+router.patch('/meetings/:meetingId/minutes', hodExt.recordMinutes);
+router.get('/meetings/:meetingId/action-items', hodExt.getActionItems);
+router.post('/meetings/:meetingId/action-items', hodExt.addActionItem);
+router.patch('/action-items/:itemId/status', hodExt.updateActionItemStatus);
+router.put('/action-items/:itemId/status', hodExt.updateActionItemStatus);
+router.post('/action-items/:itemId/status', hodExt.updateActionItemStatus);
+router.get('/action-items/:itemId/status', hodExt.updateActionItemStatus);
+router.patch('/meetings/:meetingId/action-items/:itemId/status', hodExt.updateActionItemStatus);
+router.put('/meetings/:meetingId/action-items/:itemId/status', hodExt.updateActionItemStatus);
+
+// --- Announcements ---
+router.get('/announcements', hodExt.getAnnouncements);
+router.post('/announcements', hodExt.createAnnouncement);
+router.put('/announcements/:announcementId', hodExt.updateAnnouncement);
+router.patch('/announcements/:announcementId/status', hodExt.toggleAnnouncementStatus);
+router.delete('/announcements/:announcementId', hodExt.deleteAnnouncement);
+
+// --- Department Reports ---
+router.get('/reports/attendance', hodExt.getHodAttendanceReport);
+router.get('/reports/cie', hodExt.getHodCieReport);
+router.get('/reports/eligibility', hodExt.getHodEligibilityReport);
+router.get('/reports/workload', hodExt.getHodWorkloadReport);
+router.get('/reports/concessions', hodExt.getHodConcessionReport);
 
 module.exports = router;
-

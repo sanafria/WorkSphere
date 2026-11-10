@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Bulk Data Onboarding (Excel & CSV)</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css">
+  <!-- SheetJS CDN for parsing Excel (.xlsx, .xls) and CSV files directly in browser -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    .upload-zone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      background: #f8fafc;
+      transition: all 0.2s ease-in-out;
+      cursor: pointer;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+    .badge-year-1 { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .badge-year-2 { background-color: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-year-3 { background-color: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
+    .badge-year-4 { background-color: #fae8ff; color: #a21caf; border: 1px solid #f5d0fe; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-file-earmark-spreadsheet-fill text-success me-2"></i>Bulk Data Import & Onboarding
+            </h4>
+            <div class="text-muted small">
+              Upload <strong>Excel sheets (.xlsx, .xls)</strong> or <strong>CSV datasets</strong>. Automatically fetches matching field names and supports <strong>1st, 2nd, 3rd, and 4th Year</strong> student cohorts.
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <div class="dropdown">
+              <button class="btn btn-outline-success btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-file-earmark-excel me-1"></i> Download Excel Samples
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleExcel('students')"><i class="bi bi-mortarboard me-2 text-primary"></i>Student Cohort Template (.xlsx)</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleExcel('faculty')"><i class="bi bi-person-video3 me-2 text-info"></i>Faculty Roster Template (.xlsx)</a></li>
+              </ul>
+            </div>
+            <div class="dropdown">
+              <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-filetype-csv me-1"></i> Download CSV Samples
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleCsv('students')"><i class="bi bi-mortarboard me-2"></i>Student CSV Sample</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleCsv('faculty')"><i class="bi bi-person-video3 me-2"></i>Faculty CSV Sample</a></li>
+              </ul>
+            </div>
+            <a href="students.html" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-people me-1"></i> Student Directory
+            </a>
+          </div>
+        </div>
+
+        <!-- Import Tabs -->
+        <ul class="nav nav-pills mb-4" id="importTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" id="students-tab" data-bs-toggle="pill" data-bs-target="#students-pane">
+              <i class="bi bi-mortarboard me-2"></i>Student Cohort Onboarding
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="faculty-tab" data-bs-toggle="pill" data-bs-target="#faculty-pane">
+              <i class="bi bi-person-video3 me-2"></i>Faculty Onboarding
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane">
+              <i class="bi bi-clock-history me-2"></i>Import Audit History
+            </button>
+          </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="importTabContent">
+          <!-- Student Import Tab -->
+          <div class="tab-pane fade show active" id="students-pane">
+            <div class="ws-card mb-4">
+              <div class="ws-card-body p-4">
+                <!-- Year Cohort Options -->
+                <div class="p-3 bg-light rounded border mb-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                      <strong class="text-dark small d-block mb-1"><i class="bi bi-calendar4-week me-1 text-primary"></i>Target Cohort / Year of Study:</strong>
+                      <span class="text-muted small">Select a specific year or let the system auto-detect from the Excel/CSV sheet.</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <select id="studentCohortTarget" class="form-select form-select-sm" style="width: 250px;" onchange="recalculateStudentPreview()">
+                        <option value="">Auto-Detect from File Columns</option>
+                        <option value="1">1st Year Students (Sem 1 & 2)</option>
+                        <option value="2">2nd Year Students (Sem 3 & 4)</option>
+                        <option value="3">3rd Year Students (Sem 5 & 6)</option>
+                        <option value="4">4th Year Students (Sem 7 & 8)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dropzone for Excel & CSV -->
+                <div class="upload-zone" id="studentDropzone" onclick="document.getElementById('studentFileInput').click()">
+                  <div class="d-flex justify-content-center gap-3 mb-2">
+                    <i class="bi bi-file-earmark-excel text-success fs-1"></i>
+                    <i class="bi bi-cloud-arrow-up text-primary fs-1"></i>
+                    <i class="bi bi-filetype-csv text-danger fs-1"></i>
+                  </div>
+                  <h6 class="fw-bold text-dark mb-1">Click to browse or drop Student Excel Sheet (.xlsx, .xls) or CSV here</h6>
+                  <p class="text-muted small mb-2">
+                    Accepts: <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>. Auto-fetches matching field names regardless of casing or format.
+                  </p>
+                  <div class="small text-secondary">
+                    Recognized headers: <strong>USN / Roll No</strong>, <strong>Name</strong>, <strong>Email</strong>, <strong>Phone</strong>, <strong>Year (1st, 2nd, 3rd, 4th)</strong>, <strong>Semester (1-8)</strong>, <strong>Section</strong>, <strong>Academic Year</strong>
+                  </div>
+                  <input type="file" id="studentFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+                </div>
+
+                <!-- Preview Area -->
+                <div id="studentPreviewArea" class="mt-4 d-none">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                      <h6 class="fw-bold mb-0">
+                        <i class="bi bi-eye me-1 text-primary"></i>Parsed Students Preview (<span id="studentRecordCount" class="text-primary fw-bold">0</span> rows)
+                      </h6>
+                      <div class="text-muted small" id="studentFileLoadedBadge"></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-outline-secondary btn-sm" onclick="clearStudentPreview()">
+                        <i class="bi bi-trash me-1"></i> Clear
+                      </button>
+                      <button class="btn btn-primary btn-sm" id="confirmStudentImportBtn">
+                        <i class="bi bi-check2-circle me-1"></i> Commit Import to Database
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Year Breakdown Pills -->
+                  <div class="d-flex flex-wrap gap-2 mb-3 small" id="yearBreakdownPills"></div>
+
+                  <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead class="table-light small sticky-top">
+                        <tr>
+                          <th>#</th>
+                          <th>USN</th>
+                          <th>Student Name</th>
+                          <th>Email Address</th>
+                          <th>Phone</th>
+                          <th class="text-center">Year of Study</th>
+                          <th class="text-center">Sem / Sec</th>
+                          <th>Academic Year</th>
+                          <th class="text-center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="studentPreviewTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Result Summary Alert -->
+                <div id="studentResultArea" class="mt-4 d-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Faculty Import Tab -->
+          <div class="tab-pane fade" id="faculty-pane">
+            <div class="ws-card mb-4">
+              <div class="ws-card-body p-4">
+                <div class="upload-zone" id="facultyDropzone" onclick="document.getElementById('facultyFileInput').click()">
+                  <div class="d-flex justify-content-center gap-3 mb-2">
+                    <i class="bi bi-file-earmark-excel text-success fs-1"></i>
+                    <i class="bi bi-person-video3 text-info fs-1"></i>
+                    <i class="bi bi-filetype-csv text-danger fs-1"></i>
+                  </div>
+                  <h6 class="fw-bold text-dark mb-1">Click to browse or drop Faculty Excel Sheet (.xlsx, .xls) or CSV here</h6>
+                  <p class="text-muted small mb-0">
+                    Recognized headers: <code>Faculty ID</code>, <code>Name</code>, <code>Email</code>, <code>Phone</code>, <code>Department</code>, <code>Designation</code>, <code>Qualification</code>, <code>Experience</code>
+                  </p>
+                  <input type="file" id="facultyFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+                </div>
+
+                <!-- Preview Area -->
+                <div id="facultyPreviewArea" class="mt-4 d-none">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0">Parsed Faculty Preview (<span id="facultyRecordCount">0</span> rows)</h6>
+                      <div class="text-muted small" id="facultyFileLoadedBadge"></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-outline-secondary btn-sm" onclick="clearFacultyPreview()">
+                        <i class="bi bi-trash me-1"></i> Clear
+                      </button>
+                      <button class="btn btn-info btn-sm text-white" id="confirmFacultyImportBtn">
+                        <i class="bi bi-check2-circle me-1"></i> Commit Faculty Roster
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead class="table-light small sticky-top">
+                        <tr>
+                          <th>#</th>
+                          <th>Faculty ID</th>
+                          <th>Faculty Name</th>
+                          <th>Email Address</th>
+                          <th>Department</th>
+                          <th>Designation</th>
+                          <th>Experience</th>
+                          <th class="text-center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="facultyPreviewTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Result Summary Alert -->
+                <div id="facultyResultArea" class="mt-4 d-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Tab -->
+          <div class="tab-pane fade" id="history-pane">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0"><i class="bi bi-journal-text me-2 text-primary"></i>Bulk Import Transaction Audit Log</h6>
+                <button class="btn btn-outline-secondary btn-sm" onclick="loadImportHistory()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>Batch ID</th>
+                        <th>Type</th>
+                        <th>Filename</th>
+                        <th class="text-center">Total Rows</th>
+                        <th class="text-center">Success</th>
+                        <th class="text-center">Errors</th>
+                        <th class="text-center">Status</th>
+                        <th>Imported At</th>
+                        <th>Imported By</th>
+                      </tr>
+                    </thead>
+                    <tbody id="historyTbody">
+                      <tr><td colspan="9" class="text-center py-4 text-muted">Loading import history...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let rawStudentRows = [];
+    let parsedStudentRecords = [];
+    let currentStudentFilename = '';
+
+    let rawFacultyRows = [];
+    let parsedFacultyRecords = [];
+    let currentFacultyFilename = '';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'bulk-import',
+        allowedRoles: ['admin'],
+        pageTitle: 'WorkSphere Bulk Onboarding'
+      });
+
+      setupDragAndDrop();
+      setupFileInputs();
+      loadImportHistory();
+    });
+
+    /**
+     * Normalize key names
+     */
+    function normalizeHeaderKey(key) {
+      if (!key) return '';
+      const cleaned = key.toString().trim().toLowerCase().replace(/[\s\-_.]+/g, '');
+
+      if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
+      if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+      if (cleaned.includes('name')) return 'name';
+      if (cleaned.includes('email') || cleaned.includes('mail')) return 'email';
+      if (cleaned.includes('phone') || cleaned.includes('mobile') || cleaned.includes('contact') || cleaned.includes('cell')) return 'phone';
+      if (cleaned.includes('academicyear') || cleaned.includes('batch') || cleaned.includes('session') || cleaned === 'ay') return 'academic_year';
+      if (cleaned.includes('sem') || cleaned.includes('term')) return 'semester';
+      if (cleaned.includes('year') || cleaned === 'yr') return 'year';
+      if (cleaned.includes('sec') || cleaned.includes('div')) return 'section';
+      if (cleaned.includes('dept') || cleaned.includes('branch') || cleaned.includes('stream') || cleaned.includes('program') || cleaned.includes('department')) return 'department';
+      if (cleaned.includes('capacity') || cleaned.includes('menteecapacity')) return 'mentee_capacity';
+      if (cleaned.includes('desig') || cleaned.includes('post') || cleaned.includes('role') || cleaned.includes('title')) return 'designation';
+      if (cleaned.includes('qualif') || cleaned.includes('degree')) return 'qualification';
+      if (cleaned.includes('exp')) return 'experience_years';
+
+      return cleaned;
+    }
+
+    function setupDragAndDrop() {
+      ['studentDropzone', 'facultyDropzone'].forEach(id => {
+        const zone = document.getElementById(id);
+        ['dragenter', 'dragover'].forEach(eventName => {
+          zone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+          zone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.remove('dragover');
+          });
+        });
+      });
+
+      document.getElementById('studentDropzone').addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file) handleStudentFile(file);
+      });
+
+      document.getElementById('facultyDropzone').addEventListener('drop', (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file) handleFacultyFile(file);
+      });
+    }
+
+    function setupFileInputs() {
+      // Students
+      const studentInput = document.getElementById('studentFileInput');
+      studentInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleStudentFile(file);
+      });
+
+      // Faculty
+      const facultyInput = document.getElementById('facultyFileInput');
+      facultyInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) handleFacultyFile(file);
+      });
+
+      // Commit Students
+      document.getElementById('confirmStudentImportBtn').addEventListener('click', async () => {
+        if (!parsedStudentRecords || parsedStudentRecords.length === 0) {
+          showToast('warning', 'No parsed student records to commit.', 'Attention Required');
+          return;
+        }
+
+        const btn = document.getElementById('confirmStudentImportBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+
+        try {
+          const res = await apiRequest('/admin/import/students', 'POST', {
+            records: parsedStudentRecords,
+            filename: currentStudentFilename,
+            target_year: document.getElementById('studentCohortTarget').value || null
+          });
+
+          const resArea = document.getElementById('studentResultArea');
+          resArea.classList.remove('d-none');
+          if (res && res.success) {
+            resArea.innerHTML = `
+              <div class="alert alert-success d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-3 me-3 text-success"></i>
+                <div>
+                  <h6 class="fw-bold mb-1">Student Onboarding Complete!</h6>
+                  <div>${res.message}</div>
+                  <div class="mt-2">
+                    <a href="students.html" class="btn btn-success btn-sm"><i class="bi bi-people me-1"></i> View Enrolled Students</a>
+                  </div>
+                </div>
+              </div>
+            `;
+            showToast('success', res.message, 'Import Successful');
+            loadImportHistory();
+          } else {
+            resArea.innerHTML = `<div class="alert alert-danger">${res?.message || 'Import failed'}</div>`;
+            showToast('error', res?.message || 'Import failed', 'Error');
+          }
+        } catch (err) {
+          document.getElementById('studentResultArea').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+          showToast('error', err.message, 'Error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Commit Import to Database';
+        }
+      });
+
+      // Commit Faculty
+      document.getElementById('confirmFacultyImportBtn').addEventListener('click', async () => {
+        if (!parsedFacultyRecords || parsedFacultyRecords.length === 0) {
+          showToast('warning', 'No parsed faculty records to commit.', 'Attention Required');
+          return;
+        }
+
+        const btn = document.getElementById('confirmFacultyImportBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+
+        try {
+          const res = await apiRequest('/admin/import/faculty', 'POST', {
+            records: parsedFacultyRecords,
+            filename: currentFacultyFilename
+          });
+
+          const resArea = document.getElementById('facultyResultArea');
+          resArea.classList.remove('d-none');
+          if (res && res.success) {
+            resArea.innerHTML = `
+              <div class="alert alert-success d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-3 me-3 text-success"></i>
+                <div>
+                  <h6 class="fw-bold mb-1">Faculty Roster Onboarding Complete!</h6>
+                  <div>${res.message}</div>
+                  <div class="mt-2">
+                    <a href="faculty.html" class="btn btn-info text-white btn-sm"><i class="bi bi-person-badge me-1"></i> View Faculty Roster</a>
+                  </div>
+                </div>
+              </div>
+            `;
+            showToast('success', res.message, 'Import Successful');
+            loadImportHistory();
+          } else {
+            resArea.innerHTML = `<div class="alert alert-danger">${res?.message || 'Import failed'}</div>`;
+            showToast('error', res?.message || 'Import failed', 'Error');
+          }
+        } catch (err) {
+          document.getElementById('facultyResultArea').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+          showToast('error', err.message, 'Error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Commit Faculty Roster';
+        }
+      });
+    }
+
+    /**
+     * Read and process Student File (Excel or CSV)
+     */
+    function handleStudentFile(file) {
+      currentStudentFilename = file.name;
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          if (!rawRows || rawRows.length === 0) {
+            showToast('warning', 'The selected file is empty or has no recognizable data rows.', 'Empty File');
+            return;
+          }
+
+          rawStudentRows = rawRows;
+          recalculateStudentPreview();
+          showToast('success', `Loaded ${rawRows.length} rows from ${file.name}`, 'File Loaded & Auto-Mapped');
+        } catch (err) {
+          showToast('error', `Failed to read file: ${err.message}`, 'Parse Error');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    /**
+     * Compute and render preview with Year calculation
+     */
+    function recalculateStudentPreview() {
+      if (!rawStudentRows || rawStudentRows.length === 0) return;
+
+      const targetCohort = document.getElementById('studentCohortTarget').value;
+      parsedStudentRecords = [];
+      const yearCounts = { '1st Year': 0, '2nd Year': 0, '3rd Year': 0, '4th Year': 0 };
+
+      rawStudentRows.forEach(row => {
+        const cleaned = {};
+        for (const [k, v] of Object.entries(row)) {
+          const normKey = normalizeHeaderKey(k);
+          const valStr = (v !== null && v !== undefined) ? String(v).trim() : '';
+          if (valStr || !cleaned[normKey]) {
+            cleaned[normKey] = valStr;
+          }
+        }
+
+        const usn = String(cleaned.usn || cleaned.rollnumber || '').toUpperCase().trim();
+        const name = String(cleaned.name || '').trim();
+        const email = String(cleaned.email || (usn ? `${usn.toLowerCase()}@sdmcet.ac.in` : '')).toLowerCase().trim();
+        const phone = String(cleaned.phone || '').trim();
+        const section = String(cleaned.section || 'A').toUpperCase().trim();
+        const academic_year = String(cleaned.academic_year || '2026-2027').trim();
+        const department = String(cleaned.department || 'Information Science & Engineering').trim();
+
+        // Calculate semester and year
+        let semester = parseInt(cleaned.semester, 10);
+        const yearRaw = (cleaned.year || targetCohort || '').toString().toLowerCase().trim();
+
+        if (!semester || isNaN(semester)) {
+          if (yearRaw.includes('1') || yearRaw.includes('first')) semester = 1;
+          else if (yearRaw.includes('2') || yearRaw.includes('second')) semester = 3;
+          else if (yearRaw.includes('3') || yearRaw.includes('third')) semester = 5;
+          else if (yearRaw.includes('4') || yearRaw.includes('fourth')) semester = 7;
+          else semester = 1;
+        }
+
+        let yearLabel = '1st Year';
+        if (semester === 1 || semester === 2) yearLabel = '1st Year';
+        else if (semester === 3 || semester === 4) yearLabel = '2nd Year';
+        else if (semester === 5 || semester === 6) yearLabel = '3rd Year';
+        else if (semester === 7 || semester === 8) yearLabel = '4th Year';
+
+        yearCounts[yearLabel] = (yearCounts[yearLabel] || 0) + 1;
+
+        parsedStudentRecords.push({
+          usn,
+          name,
+          email,
+          phone,
+          semester,
+          section,
+          academic_year,
+          department,
+          year_of_study: yearLabel,
+          isValid: Boolean(usn && name)
+        });
+      });
+
+      document.getElementById('studentRecordCount').textContent = parsedStudentRecords.length;
+      document.getElementById('studentFileLoadedBadge').textContent = `File: ${currentStudentFilename} | Target: ${targetCohort ? (targetCohort + ' Year Cohort') : 'Auto-detected'}`;
+      document.getElementById('studentPreviewArea').classList.remove('d-none');
+
+      // Render year breakdown pills
+      document.getElementById('yearBreakdownPills').innerHTML = `
+        <span class="badge badge-year-1"><i class="bi bi-mortarboard me-1"></i>1st Year: ${yearCounts['1st Year']}</span>
+        <span class="badge badge-year-2"><i class="bi bi-mortarboard me-1"></i>2nd Year: ${yearCounts['2nd Year']}</span>
+        <span class="badge badge-year-3"><i class="bi bi-mortarboard me-1"></i>3rd Year: ${yearCounts['3rd Year']}</span>
+        <span class="badge badge-year-4"><i class="bi bi-mortarboard me-1"></i>4th Year: ${yearCounts['4th Year']}</span>
+      `;
+
+      // Render table rows
+      const tbody = document.getElementById('studentPreviewTbody');
+      tbody.innerHTML = parsedStudentRecords.map((r, idx) => {
+        const yearClass = r.year_of_study === '1st Year' ? 'badge-year-1' :
+                         (r.year_of_study === '2nd Year' ? 'badge-year-2' :
+                         (r.year_of_study === '3rd Year' ? 'badge-year-3' : 'badge-year-4'));
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><span class="font-monospace fw-bold text-primary">${r.usn || '<span class="text-danger">Missing</span>'}</span></td>
+            <td><strong>${r.name || '<span class="text-danger">Missing</span>'}</strong></td>
+            <td><span class="small text-muted">${r.email || '-'}</span></td>
+            <td><span class="small font-monospace">${r.phone || '-'}</span></td>
+            <td class="text-center"><span class="badge ${yearClass}">${r.year_of_study}</span></td>
+            <td class="text-center"><span class="badge bg-light text-dark border">Sem ${r.semester} - Sec ${r.section}</span></td>
+            <td><span class="small text-secondary">${r.academic_year}</span></td>
+            <td class="text-center">
+              <span class="badge ${r.isValid ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                ${r.isValid ? 'Valid' : 'Incomplete'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function clearStudentPreview() {
+      rawStudentRows = [];
+      parsedStudentRecords = [];
+      currentStudentFilename = '';
+      document.getElementById('studentFileInput').value = '';
+      document.getElementById('studentPreviewArea').classList.add('d-none');
+      document.getElementById('studentResultArea').classList.add('d-none');
+    }
+
+    /**
+     * Read and process Faculty File (Excel or CSV)
+     */
+    function handleFacultyFile(file) {
+      currentFacultyFilename = file.name;
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          if (!rawRows || rawRows.length === 0) {
+            showToast('warning', 'The selected file is empty or has no recognizable data rows.', 'Empty File');
+            return;
+          }
+
+          rawFacultyRows = rawRows;
+          parsedFacultyRecords = rawFacultyRows.map((row, idx) => {
+            const cleaned = {};
+            for (const [k, v] of Object.entries(row)) {
+              const normKey = normalizeHeaderKey(k);
+              const valStr = (v !== null && v !== undefined) ? String(v).trim() : '';
+              if (valStr || !cleaned[normKey]) {
+                cleaned[normKey] = valStr;
+              }
+            }
+            const name = String(cleaned.name || '').trim();
+            const email = String(cleaned.email || '').toLowerCase().trim();
+            const facId = String(cleaned.faculty_id || `FAC-${String(idx + 10).padStart(2, '0')}`).toUpperCase().trim();
+            const dept = String(cleaned.department || 'Information Science & Engineering').trim();
+            const desig = String(cleaned.designation || 'Assistant Professor').trim();
+            const exp = parseInt(cleaned.experience_years, 10) || 5;
+
+            return {
+              faculty_id: facId,
+              name,
+              email,
+              department: dept,
+              designation: desig,
+              experience_years: exp,
+              isValid: Boolean(name && email)
+            };
+          });
+
+          document.getElementById('facultyRecordCount').textContent = parsedFacultyRecords.length;
+          document.getElementById('facultyFileLoadedBadge').textContent = `File: ${file.name}`;
+          document.getElementById('facultyPreviewArea').classList.remove('d-none');
+
+          const tbody = document.getElementById('facultyPreviewTbody');
+          tbody.innerHTML = parsedFacultyRecords.map((f, idx) => `
+            <tr>
+              <td>${idx + 1}</td>
+              <td><span class="badge bg-light text-primary font-monospace border">${f.faculty_id}</span></td>
+              <td><strong>${f.name}</strong></td>
+              <td><span class="small text-muted">${f.email}</span></td>
+              <td><span class="small">${f.department}</span></td>
+              <td><span class="badge bg-info-subtle text-info">${f.designation}</span></td>
+              <td>${f.experience_years} yrs</td>
+              <td class="text-center">
+                <span class="badge ${f.isValid ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+                  ${f.isValid ? 'Valid' : 'Incomplete'}
+                </span>
+              </td>
+            </tr>
+          `).join('');
+
+          showToast('success', `Loaded ${rawRows.length} faculty rows from ${file.name}`, 'Faculty Sheet Loaded');
+        } catch (err) {
+          showToast('error', `Failed to read file: ${err.message}`, 'Parse Error');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearFacultyPreview() {
+      rawFacultyRows = [];
+      parsedFacultyRecords = [];
+      currentFacultyFilename = '';
+      document.getElementById('facultyFileInput').value = '';
+      document.getElementById('facultyPreviewArea').classList.add('d-none');
+      document.getElementById('facultyResultArea').classList.add('d-none');
+    }
+
+    /**
+     * Load Import History Log
+     */
+    async function loadImportHistory() {
+      const tbody = document.getElementById('historyTbody');
+      try {
+        const res = await apiRequest('/admin/import/history');
+        if (!res || !res.success) throw new Error('Failed to load history');
+
+        const list = res.data || [];
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No bulk imports recorded yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(item => `
+          <tr>
+            <td><span class="font-monospace text-muted">#${item.import_id}</span></td>
+            <td>
+              <span class="badge ${item.import_type === 'students' ? 'bg-primary-subtle text-primary' : 'bg-info-subtle text-info'} text-capitalize">
+                ${item.import_type}
+              </span>
+            </td>
+            <td>
+              <i class="bi ${item.filename.endsWith('.csv') ? 'bi-filetype-csv text-danger' : 'bi-file-earmark-excel text-success'} me-1"></i>
+              <strong>${item.filename}</strong>
+            </td>
+            <td class="text-center fw-semibold">${item.total_rows}</td>
+            <td class="text-center text-success fw-bold">${item.success_count}</td>
+            <td class="text-center text-danger fw-bold">${item.failure_count}</td>
+            <td class="text-center">
+              <span class="badge ${item.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
+                ${item.status}
+              </span>
+            </td>
+            <td class="small text-muted font-monospace">${item.imported_at ? new Date(item.imported_at).toLocaleString() : '-'}</td>
+            <td class="small text-dark">${item.imported_by_name || 'Administrator'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    /**
+     * Download Excel Sample File (.xlsx)
+     */
+    function downloadSampleExcel(type) {
+      const wb = XLSX.utils.book_new();
+
+      if (type === 'students') {
+        const data = [
+          { 'USN': '2SD26IS001', 'Name': 'Aarav Sharma', 'Email': 'aarav.s@sdmcet.ac.in', 'Phone': '9876501001', 'Year': '1st Year', 'Semester': 1, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD26IS002', 'Name': 'Ananya Hegde', 'Email': 'ananya.h@sdmcet.ac.in', 'Phone': '9876501002', 'Year': '1st Year', 'Semester': 2, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD25IS010', 'Name': 'Rohan Rao', 'Email': 'rohan.r@sdmcet.ac.in', 'Phone': '9876502010', 'Year': '2nd Year', 'Semester': 3, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD25IS011', 'Name': 'Pooja Kulkarni', 'Email': 'pooja.k@sdmcet.ac.in', 'Phone': '9876502011', 'Year': '2nd Year', 'Semester': 4, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD24IS046', 'Name': 'Shriya Daddikar', 'Email': 'shriya.d@sdmcet.ac.in', 'Phone': '9876543210', 'Year': '3rd Year', 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD24IS047', 'Name': 'Shrushti Ilkal', 'Email': 'shrushti.i@sdmcet.ac.in', 'Phone': '9876543211', 'Year': '3rd Year', 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD23IS020', 'Name': 'Vikram Joshi', 'Email': 'vikram.j@sdmcet.ac.in', 'Phone': '9876504020', 'Year': '4th Year', 'Semester': 7, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD23IS021', 'Name': 'Kavya Patil', 'Email': 'kavya.p@sdmcet.ac.in', 'Phone': '9876504021', 'Year': '4th Year', 'Semester': 8, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' }
+        ];
+        const ws = XLSX.utils.json_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, 'ISE_Students');
+        XLSX.writeFile(wb, 'WorkSphere_Students_Sample.xlsx');
+        showToast('info', 'Downloaded WorkSphere_Students_Sample.xlsx with 1st, 2nd, 3rd, and 4th Year examples', 'Sample Downloaded');
+      } else {
+        const data = [
+          { 'Faculty ID': 'FAC-01', 'Name': 'Dr. Varsha S. Jadhav', 'Email': 'faculty@sdmcet.ac.in', 'Phone': '9876543210', 'Department': 'Information Science & Engineering', 'Designation': 'Associate Professor', 'Qualification': 'Ph.D in Image Processing', 'Experience': 15 },
+          { 'Faculty ID': 'FAC-02', 'Name': 'Prof. Rajesh Kulkarni', 'Email': 'rajesh@sdmcet.ac.in', 'Phone': '9876543211', 'Department': 'Information Science & Engineering', 'Designation': 'Assistant Professor', 'Qualification': 'M.Tech in Networks', 'Experience': 10 },
+          { 'Faculty ID': 'FAC-03', 'Name': 'Dr. Sunita Sharma', 'Email': 'sunita@sdmcet.ac.in', 'Phone': '9876543212', 'Department': 'Information Science & Engineering', 'Designation': 'Assistant Professor', 'Qualification': 'Ph.D in Cloud Computing', 'Experience': 8 }
+        ];
+        const ws = XLSX.utils.json_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, 'ISE_Faculty');
+        XLSX.writeFile(wb, 'WorkSphere_Faculty_Sample.xlsx');
+        showToast('info', 'Downloaded WorkSphere_Faculty_Sample.xlsx', 'Sample Downloaded');
+      }
+    }
+
+    /**
+     * Download CSV Sample File (.csv)
+     */
+    function downloadSampleCsv(type) {
+      let content = '';
+      let filename = '';
+      if (type === 'students') {
+        content = 'USN,Name,Email,Phone,Year,Semester,Section,Academic Year,Department\n' +
+                  '2SD26IS001,Aarav Sharma,aarav.s@sdmcet.ac.in,9876501001,1st Year,1,A,2026-2027,Information Science & Engineering\n' +
+                  '2SD25IS010,Rohan Rao,rohan.r@sdmcet.ac.in,9876502010,2nd Year,3,A,2026-2027,Information Science & Engineering\n' +
+                  '2SD24IS046,Shriya Daddikar,shriya.d@sdmcet.ac.in,9876543210,3rd Year,5,A,2026-2027,Information Science & Engineering\n' +
+                  '2SD23IS020,Vikram Joshi,vikram.j@sdmcet.ac.in,9876504020,4th Year,7,A,2026-2027,Information Science & Engineering';
+        filename = 'WorkSphere_Students_Sample.csv';
+      } else {
+        content = 'Faculty ID,Name,Email,Phone,Department,Designation,Qualification,Experience\n' +
+                  'FAC-01,Dr. Varsha S. Jadhav,faculty@sdmcet.ac.in,9876543210,Information Science & Engineering,Associate Professor,Ph.D,15\n' +
+                  'FAC-02,Prof. Rajesh Kulkarni,rajesh@sdmcet.ac.in,9876543211,Information Science & Engineering,Assistant Professor,M.Tech,10';
+        filename = 'WorkSphere_Faculty_Sample.csv';
+      }
+
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      showToast('info', `Downloaded ${filename}`, 'Sample Downloaded');
+    }
+  </script>
+</body>
+</html>

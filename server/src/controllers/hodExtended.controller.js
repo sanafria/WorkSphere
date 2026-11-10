@@ -1,0 +1,630 @@
+/**
+ * HOD Extended Controller
+ * Handles all Department-Level Academic & Workflow APIs for HOD Module.
+ */
+
+const hodStudentService = require('../services/hodStudent.service');
+const hodFacultyService = require('../services/hodFaculty.service');
+const subjectAllocationService = require('../services/subjectAllocation.service');
+const mentorAllocationService = require('../services/mentorAllocation.service');
+const facultyWorkloadService = require('../services/facultyWorkload.service');
+const academicMonitoringService = require('../services/academicMonitoring.service');
+const concessionApprovalService = require('../services/concessionApproval.service');
+const timetableService = require('../services/timetable.service');
+const hodTaskService = require('../services/hodTask.service');
+const meetingService = require('../services/meeting.service');
+const announcementService = require('../services/announcement.service');
+const reportService = require('../services/report.service');
+
+// ==================== Students ====================
+const getDepartmentStudents = async (req, res, next) => {
+  try {
+    const { semester, section, search } = req.query;
+    const data = await hodStudentService.getDepartmentStudents({ semester, section, search });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStudentDetails = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const data = await hodStudentService.getStudentDetails(usn);
+    if (!data) return res.status(404).json({ success: false, message: `Student ${usn} not found` });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStudentAttendance = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const data = await hodStudentService.getStudentAttendance(usn);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStudentCie = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const data = await hodStudentService.getStudentCie(usn);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStudentEligibility = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const data = await hodStudentService.getStudentEligibility(usn);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAtRiskStudents = async (req, res, next) => {
+  try {
+    const { semester, section } = req.query;
+    const data = await hodStudentService.getAtRiskStudents({ semester, section });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Faculty ====================
+const getDepartmentFaculty = async (req, res, next) => {
+  try {
+    const { search, department } = req.query;
+    const data = await hodFacultyService.getDepartmentFaculty({ search, department });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getFacultyById = async (req, res, next) => {
+  try {
+    const { facultyId } = req.params;
+    const data = await hodFacultyService.getFacultyById(facultyId);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getFacultySubjects = async (req, res, next) => {
+  try {
+    const { facultyId } = req.params;
+    const data = await hodFacultyService.getFacultySubjects(facultyId);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getFacultyWorkloadById = async (req, res, next) => {
+  try {
+    const { facultyId } = req.params;
+    const data = await hodFacultyService.getFacultyWorkload(facultyId);
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Subject Allocation ====================
+const getSubjectAllocations = async (req, res, next) => {
+  try {
+    const { academic_year, semester, section } = req.query;
+    const data = await subjectAllocationService.getAllAllocations({ academic_year, semester, section });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createSubjectAllocation = async (req, res, next) => {
+  try {
+    const data = await subjectAllocationService.createAllocation(req.body);
+    return res.status(201).json({ success: true, message: 'Subject allocated successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateSubjectAllocation = async (req, res, next) => {
+  try {
+    const { allocationId } = req.params;
+    const data = await subjectAllocationService.updateAllocation(allocationId, req.body);
+    return res.status(200).json({ success: true, message: 'Subject allocation updated successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteSubjectAllocation = async (req, res, next) => {
+  try {
+    const { allocationId } = req.params;
+    const result = await subjectAllocationService.deleteAllocation(allocationId);
+    return res.status(200).json({ success: true, message: result.message });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Mentor Allocation ====================
+const getMentorAllocations = async (req, res, next) => {
+  try {
+    const { semester, section, faculty_id } = req.query;
+    const data = await mentorAllocationService.getAllMentorAllocations({ semester, section, faculty_id });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createMentorAllocation = async (req, res, next) => {
+  try {
+    const result = await mentorAllocationService.assignMentor(req.body);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteMentorAllocation = async (req, res, next) => {
+  try {
+    const { allocationId } = req.params;
+    const result = await mentorAllocationService.removeMentorAssignment(allocationId);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Faculty Workload ====================
+const getDepartmentFacultyWorkload = async (req, res, next) => {
+  try {
+    const data = await facultyWorkloadService.getDepartmentWorkload();
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Academic Monitoring ====================
+const getAcademicAttendance = async (req, res, next) => {
+  try {
+    const { semester, section, subject_code } = req.query;
+    const data = await academicMonitoringService.getAttendanceMonitoring({ semester, section, subject_code });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAcademicCie = async (req, res, next) => {
+  try {
+    const { semester, section, subject_code } = req.query;
+    const data = await academicMonitoringService.getCieMonitoring({ semester, section, subject_code });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAcademicEligibility = async (req, res, next) => {
+  try {
+    const { semester, section } = req.query;
+    const data = await academicMonitoringService.getEligibilityRegister({ semester, section });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAcademicAtRisk = async (req, res, next) => {
+  try {
+    const { semester, section } = req.query;
+    const data = await academicMonitoringService.getAtRiskStudents({ semester, section });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Concessions ====================
+const getConcessions = async (req, res, next) => {
+  try {
+    const { status } = req.query;
+    const data = await concessionApprovalService.getAllConcessions(status);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getConcessionById = async (req, res, next) => {
+  try {
+    const { requestId } = req.params;
+    const data = await concessionApprovalService.getConcessionById(requestId);
+    if (!data) return res.status(404).json({ success: false, message: 'Concession request not found' });
+    return res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const approveConcession = async (req, res, next) => {
+  try {
+    const { requestId } = req.params;
+    const result = await concessionApprovalService.approveConcession(requestId, req.body);
+    return res.status(200).json({ success: true, message: 'Concession request approved and faculty notified', data: result });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const rejectConcession = async (req, res, next) => {
+  try {
+    const { requestId } = req.params;
+    const result = await concessionApprovalService.rejectConcession(requestId, req.body);
+    return res.status(200).json({ success: true, message: 'Concession request rejected', data: result });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const grantConcession = async (req, res, next) => {
+  try {
+    const result = await concessionApprovalService.grantDirectConcession(req.body, req.user);
+    return res.status(201).json({
+      success: true,
+      message: `Attendance concession granted for ${result.student_name} (${result.usn}). Formal notification dispatched to ${result.notification_dispatched?.faculty_name || 'concerned faculty'}.`,
+      data: result
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+// ==================== Timetable ====================
+const getTimetable = async (req, res, next) => {
+  try {
+    const { semester, section, day_of_week, faculty_id } = req.query;
+    const data = await timetableService.getTimetable({ semester, section, day_of_week, faculty_id });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createTimetableEntry = async (req, res, next) => {
+  try {
+    const data = await timetableService.createTimetableEntry(req.body);
+    return res.status(201).json({ success: true, message: 'Timetable entry added successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateTimetableEntry = async (req, res, next) => {
+  try {
+    const { entryId } = req.params;
+    const data = await timetableService.updateTimetableEntry(entryId, req.body);
+    return res.status(200).json({ success: true, message: 'Timetable entry updated successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteTimetableEntry = async (req, res, next) => {
+  try {
+    const { entryId } = req.params;
+    const result = await timetableService.deleteTimetableEntry(entryId);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const publishTimetable = async (req, res, next) => {
+  try {
+    const { semester, section, academic_year } = req.body;
+    if (!semester || !section) {
+      return res.status(400).json({ success: false, message: 'Semester and section are required' });
+    }
+    const result = await timetableService.publishTimetable(semester, section, academic_year);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Tasks ====================
+const getTasks = async (req, res, next) => {
+  try {
+    const { status, priority, search } = req.query;
+    const data = await hodTaskService.getAllTasks({ status, priority, search });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createTask = async (req, res, next) => {
+  try {
+    const data = await hodTaskService.createTask(req.body);
+    return res.status(201).json({ success: true, message: 'Task assigned successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateTask = async (req, res, next) => {
+  try {
+    const { taskId } = req.params;
+    const data = await hodTaskService.updateTask(taskId, req.body);
+    return res.status(200).json({ success: true, message: 'Task updated successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteTask = async (req, res, next) => {
+  try {
+    const { taskId } = req.params;
+    const result = await hodTaskService.deleteTask(taskId);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getTaskSubmissions = async (req, res, next) => {
+  try {
+    const { taskId } = req.params;
+    const data = await hodTaskService.getTaskSubmissions(taskId);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Meetings & MoM ====================
+const getMeetings = async (req, res, next) => {
+  try {
+    const data = await meetingService.getAllMeetings();
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createMeeting = async (req, res, next) => {
+  try {
+    const data = await meetingService.createMeeting(req.body);
+    return res.status(201).json({ success: true, message: 'Meeting scheduled successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteMeeting = async (req, res, next) => {
+  try {
+    const { meetingId } = req.params;
+    await meetingService.deleteMeeting(meetingId);
+    return res.status(200).json({ success: true, message: 'Meeting deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const recordMinutes = async (req, res, next) => {
+  try {
+    const { meetingId } = req.params;
+    const { minutes } = req.body;
+    if (!minutes) return res.status(400).json({ success: false, message: 'Minutes text is required' });
+    const data = await meetingService.recordMinutes(meetingId, minutes);
+    return res.status(200).json({ success: true, message: 'Minutes of meeting recorded successfully', data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getActionItems = async (req, res, next) => {
+  try {
+    const { meetingId } = req.params;
+    const data = await meetingService.getActionItems(meetingId);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const addActionItem = async (req, res, next) => {
+  try {
+    const { meetingId } = req.params;
+    const data = await meetingService.addActionItem(meetingId, req.body);
+    return res.status(201).json({ success: true, message: 'Action item recorded', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateActionItemStatus = async (req, res, next) => {
+  try {
+    const { itemId } = req.params;
+    let status = req.body?.status || req.query?.status || 'Completed';
+    const data = await meetingService.updateActionItemStatus(itemId, status);
+    return res.status(200).json({ success: true, message: 'Action item status updated', data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Announcements ====================
+const getAnnouncements = async (req, res, next) => {
+  try {
+    const { target } = req.query;
+    const data = await announcementService.getAllAnnouncements(target);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const createAnnouncement = async (req, res, next) => {
+  try {
+    const data = await announcementService.createAnnouncement(req.body);
+    return res.status(201).json({ success: true, message: 'Announcement published successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const updateAnnouncement = async (req, res, next) => {
+  try {
+    const { announcementId } = req.params;
+    const data = await announcementService.updateAnnouncement(announcementId, req.body);
+    return res.status(200).json({ success: true, message: 'Announcement updated successfully', data });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const toggleAnnouncementStatus = async (req, res, next) => {
+  try {
+    const { announcementId } = req.params;
+    const { status } = req.body;
+    if (!status) return res.status(400).json({ success: false, message: 'Status is required' });
+    const data = await announcementService.toggleAnnouncementStatus(announcementId, status);
+    return res.status(200).json({ success: true, message: `Announcement status set to ${status}`, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deleteAnnouncement = async (req, res, next) => {
+  try {
+    const { announcementId } = req.params;
+    await announcementService.deleteAnnouncement(announcementId);
+    return res.status(200).json({ success: true, message: 'Announcement deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ==================== Reports ====================
+const getHodAttendanceReport = async (req, res, next) => {
+  try {
+    const { semester } = req.query;
+    const data = await reportService.getHodAttendanceReport(semester);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getHodCieReport = async (req, res, next) => {
+  try {
+    const { semester } = req.query;
+    const data = await reportService.getHodCieReport(semester);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getHodEligibilityReport = async (req, res, next) => {
+  try {
+    const { semester } = req.query;
+    const data = await reportService.getHodEligibilityReport(semester);
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getHodWorkloadReport = async (req, res, next) => {
+  try {
+    const data = await reportService.getHodWorkloadReport();
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getHodConcessionReport = async (req, res, next) => {
+  try {
+    const data = await reportService.getHodConcessionReport();
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getDepartmentStudents,
+  getStudentDetails,
+  getStudentAttendance,
+  getStudentCie,
+  getStudentEligibility,
+  getAtRiskStudents,
+  getDepartmentFaculty,
+  getFacultyById,
+  getFacultySubjects,
+  getFacultyWorkloadById,
+  getSubjectAllocations,
+  createSubjectAllocation,
+  updateSubjectAllocation,
+  deleteSubjectAllocation,
+  getMentorAllocations,
+  createMentorAllocation,
+  deleteMentorAllocation,
+  getDepartmentFacultyWorkload,
+  getAcademicAttendance,
+  getAcademicCie,
+  getAcademicEligibility,
+  getAcademicAtRisk,
+  getConcessions,
+  getConcessionById,
+  approveConcession,
+  rejectConcession,
+  grantConcession,
+  getTimetable,
+  createTimetableEntry,
+  updateTimetableEntry,
+  deleteTimetableEntry,
+  publishTimetable,
+  getTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+  getTaskSubmissions,
+  getMeetings,
+  createMeeting,
+  deleteMeeting,
+  recordMinutes,
+  getActionItems,
+  addActionItem,
+  updateActionItemStatus,
+  getAnnouncements,
+  createAnnouncement,
+  updateAnnouncement,
+  toggleAnnouncementStatus,
+  deleteAnnouncement,
+  getHodAttendanceReport,
+  getHodCieReport,
+  getHodEligibilityReport,
+  getHodWorkloadReport,
+  getHodConcessionReport
+};
+

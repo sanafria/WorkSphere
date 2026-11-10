@@ -12,125 +12,26 @@ const { computeAttendance, computeEligibility, subjectAttendanceStatus } = requi
 const FALLBACK_STUDENT_DATA = {
   profile: {
     student_id: 1,
-    usn: '2SD24IS046',
-    roll_number: '2SD24IS046',
-    name: 'Shriya Daddikar',
+    usn: '2SD24IS001',
+    roll_number: '2SD24IS001',
+    name: 'Student',
     email: 'student@sdmcet.ac.in',
     department: 'Information Science & Engineering',
     semester: 5,
     section: 'A',
-    mentor_name: 'Dr. Varsha S. Jadhav',
-    mentor_email: 'faculty@sdmcet.ac.in'
+    mentor_name: 'Unassigned',
+    mentor_email: ''
   },
   kpis: {
-    overall_attendance_pct: 82.0,
-    average_cie: 38.0,
-    eligibility_status: 'Eligible',
-    pending_concession_count: 1
+    overall_attendance_pct: 0.0,
+    average_cie: 0.0,
+    eligibility_status: 'N/A',
+    pending_concession_count: 0
   },
-  subject_table: [
-    {
-      course_id: 1,
-      course_code: '18CS51',
-      course_name: 'Computer Networks & Security',
-      held: 50,
-      attended: 44,
-      concession: 0,
-      attendance_pct: 88.0,
-      status: 'Safe'
-    },
-    {
-      course_id: 2,
-      course_code: '18CS52',
-      course_name: 'Database Management Systems',
-      held: 40,
-      attended: 34,
-      concession: 0,
-      attendance_pct: 85.0,
-      status: 'Safe'
-    },
-    {
-      course_id: 3,
-      course_code: '18CS53',
-      course_name: 'Automata Theory & Computability',
-      held: 50,
-      attended: 36,
-      concession: 0,
-      attendance_pct: 72.0,
-      status: 'Low Attendance'
-    },
-    {
-      course_id: 4,
-      course_code: '18CS54',
-      course_name: 'Application Development using Python',
-      held: 45,
-      attended: 38,
-      concession: 0,
-      attendance_pct: 84.4,
-      status: 'Safe'
-    }
-  ],
-  marks_by_course: [
-    {
-      course_code: '18CS51',
-      course_name: 'Computer Networks & Security',
-      assessments: [
-        { type: 'IA-1', score: 42, max_score: 50 },
-        { type: 'IA-2', score: 38, max_score: 50 },
-        { type: 'IA-3', score: 40, max_score: 50 },
-        { type: 'CTA', score: 16, max_score: 20 },
-        { type: 'Total CIE', score: 40, max_score: 50 }
-      ]
-    },
-    {
-      course_code: '18CS52',
-      course_name: 'Database Management Systems',
-      assessments: [
-        { type: 'IA-1', score: 44, max_score: 50 },
-        { type: 'IA-2', score: 40, max_score: 50 },
-        { type: 'IA-3', score: 42, max_score: 50 },
-        { type: 'CTA', score: 17, max_score: 20 },
-        { type: 'Total CIE', score: 42, max_score: 50 }
-      ]
-    },
-    {
-      course_code: '18CS53',
-      course_name: 'Automata Theory & Computability',
-      assessments: [
-        { type: 'IA-1', score: 32, max_score: 50 },
-        { type: 'IA-2', score: 30, max_score: 50 },
-        { type: 'IA-3', score: 34, max_score: 50 },
-        { type: 'CTA', score: 13, max_score: 20 },
-        { type: 'Total CIE', score: 32, max_score: 50 }
-      ]
-    }
-  ],
-  concession_requests: [
-    {
-      request_id: 1,
-      course_code: '18CS51',
-      course_name: 'Computer Networks & Security',
-      from_date: '2026-10-12',
-      to_date: '2026-10-15',
-      reason: 'Severe viral infection and fever',
-      status: 'Pending',
-      created_at: '2026-10-12'
-    }
-  ],
-  announcements: [
-    {
-      announcement_id: 1,
-      title: 'IA-1 Schedule Released',
-      body: 'IA-1 tests will start from 20-10-2026. Timetable attached.',
-      created_at: '2026-10-15'
-    },
-    {
-      announcement_id: 3,
-      title: 'Mentor Allocation Completed',
-      body: 'Mentors assigned for 5th semester students. Check student portal.',
-      created_at: '2026-10-14'
-    }
-  ]
+  subject_table: [],
+  marks_by_course: [],
+  concession_requests: [],
+  announcements: []
 };
 
 /**

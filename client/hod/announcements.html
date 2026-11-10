@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Department Announcements</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">Department Circulars & Announcements</h4>
+            <div class="text-muted small">Broadcast notices to specific student semesters or faculty cohorts.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newAnnouncementModal">
+            <i class="bi bi-megaphone me-1"></i> Broadcast Announcement
+          </button>
+        </div>
+
+        <!-- Announcements Table Card -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center">
+            <h6 class="ws-card-title mb-0"><i class="bi bi-broadcast me-2 text-primary"></i>Broadcast Circulars (<span id="annCount">0</span>)</h6>
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadAnnouncements()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+          </div>
+          <div class="ws-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Title & Content</th>
+                    <th>Target Audience</th>
+                    <th>Published Date</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="annTableBody">
+                  <tr><td colspan="5" class="text-center py-4 text-muted">Loading circulars...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Broadcast Announcement Modal -->
+  <div class="modal fade" id="newAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="newAnnouncementForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold"><i class="bi bi-megaphone me-2 text-primary"></i>Broadcast Circular</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Announcement Title *</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. IA-1 Schedule Released" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Target Audience *</label>
+              <select name="target_audience" class="form-select" required>
+                <option value="All" selected>All Department Members</option>
+                <option value="All Faculty">All Faculty</option>
+                <option value="Sem 5">Semester 5 Students</option>
+                <option value="Sem 7">Semester 7 Students</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Message Content *</label>
+              <textarea name="message" class="form-control" rows="4" placeholder="Enter announcement body text..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Broadcast Notice</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allAnnouncements = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'announcements',
+        allowedRoles: ['hod'],
+        pageTitle: 'WorkSphere Announcements'
+      });
+
+      loadAnnouncements();
+
+      document.getElementById('newAnnouncementForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+
+        try {
+          const res = await apiRequest('/hod/announcements', 'POST', data);
+          if (res && res.success) {
+            bootstrap.Modal.getInstance(document.getElementById('newAnnouncementModal')).hide();
+            e.target.reset();
+            alert('Announcement broadcasted successfully!');
+            loadAnnouncements();
+          } else {
+            alert(res.message || 'Failed to broadcast');
+          }
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+
+    async function loadAnnouncements() {
+      const tbody = document.getElementById('annTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+
+      try {
+        const res = await apiRequest('/hod/announcements');
+        if (!res || !res.success) throw new Error('Failed');
+
+        allAnnouncements = res.data || [];
+        document.getElementById('annCount').textContent = allAnnouncements.length;
+
+        tbody.innerHTML = allAnnouncements.map(a => `
+          <tr>
+            <td>
+              <strong class="text-dark">${a.title}</strong>
+              <div class="text-muted small text-truncate" style="max-width: 320px;">${a.message}</div>
+            </td>
+            <td><span class="badge bg-primary-subtle text-primary">${a.target_audience}</span></td>
+            <td class="small text-muted">${a.published_at ? new Date(a.published_at).toLocaleDateString() : '-'}</td>
+            <td class="text-center">
+              <span class="badge ${a.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                ${a.status || 'Active'}
+              </span>
+            </td>
+            <td class="text-end">
+              <button class="btn btn-outline-${a.status === 'Active' ? 'warning' : 'success'} btn-sm" onclick="toggleStatus('${a.announcement_id}', '${a.status}')">
+                <i class="bi bi-${a.status === 'Active' ? 'pause-circle' : 'play-circle'}"></i> ${a.status === 'Active' ? 'Deactivate' : 'Publish'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function toggleStatus(annId, currentStatus) {
+      const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+      try {
+        const res = await apiRequest(`/hod/announcements/${annId}/status`, 'PATCH', { status: newStatus });
+        if (res && res.success) {
+          loadAnnouncements();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+  </script>
+</body>
+</html>
+

@@ -11,162 +11,23 @@ const FALLBACK_FACULTY_DATA = {
   profile: {
     faculty_id: 'FAC-01',
     user_id: 3,
-    name: 'Dr. Varsha S. Jadhav',
+    name: 'Faculty Member',
     email: 'faculty@sdmcet.ac.in',
     department: 'Information Science & Engineering',
     role: 'faculty'
   },
   kpis: {
-    assigned_tasks_count: 4,
-    mentees_count: 12,
-    concessions_awaiting_update: 2,
-    unread_notifications: 5
+    assigned_tasks_count: 0,
+    mentees_count: 0,
+    concessions_awaiting_update: 0,
+    unread_notifications: 0
   },
-  assigned_tasks: [
-    {
-      task_id: 1,
-      title: 'Accreditation Criteria 4 Compilation',
-      description: 'Compile and verify faculty research papers and course files.',
-      deadline: '2026-11-15',
-      status: 'In Progress',
-      priority: 'High',
-      is_overdue: false
-    },
-    {
-      task_id: 2,
-      title: 'IA-1 Question Paper Scheme & Solution',
-      description: 'Set question paper and model scheme for 18CS51 CNS.',
-      deadline: '2026-10-18',
-      status: 'In Progress',
-      priority: 'High',
-      is_overdue: true
-    },
-    {
-      task_id: 3,
-      title: 'Laboratory Manual Revision',
-      description: 'Update exercises and rubrics for CNS Laboratory 2026.',
-      deadline: '2026-11-20',
-      status: 'Assigned',
-      priority: 'Medium',
-      is_overdue: false
-    },
-    {
-      task_id: 4,
-      title: 'Course Exit Survey Analysis',
-      description: 'Analyze survey responses from graduating 2026 batch.',
-      deadline: '2026-11-28',
-      status: 'Assigned',
-      priority: 'Low',
-      is_overdue: false
-    }
-  ],
-  mentees: [
-    { usn: '2SD24IS046', roll_number: '2SD24IS046', name: 'Shriya Daddikar', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS001', roll_number: '2SD24IS001', name: 'Aditya Verma', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS002', roll_number: '2SD24IS002', name: 'Bhavana Reddy', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS003', roll_number: '2SD24IS003', name: 'Chetan Desai', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS004', roll_number: '2SD24IS004', name: 'Deepa Nair', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS005', roll_number: '2SD24IS005', name: 'Eshwar Prasad', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS006', roll_number: '2SD24IS006', name: 'Farhan Akhtar', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS007', roll_number: '2SD24IS007', name: 'Gautam Rao', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS008', roll_number: '2SD24IS008', name: 'Harshitha K', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS009', roll_number: '2SD24IS009', name: 'Irfan Sheikh', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS010', roll_number: '2SD24IS010', name: 'Jyothi Bhat', department: 'ISE', semester: 5, section: 'A' },
-    { usn: '2SD24IS011', roll_number: '2SD24IS011', name: 'Kiran Kumar', department: 'ISE', semester: 5, section: 'A' }
-  ],
-  approved_concessions: [
-    {
-      request_id: 7,
-      usn: '2SD24IS005',
-      student_name: 'Eshwar Prasad',
-      course_code: '18CS51',
-      course_name: 'Computer Networks & Security',
-      days: 3,
-      from_date: '2026-10-01',
-      to_date: '2026-10-03',
-      status: 'Approved'
-    },
-    {
-      request_id: 8,
-      usn: '2SD24IS006',
-      student_name: 'Farhan Akhtar',
-      course_code: '18CS52',
-      course_name: 'Database Management Systems',
-      days: 2,
-      from_date: '2026-10-02',
-      to_date: '2026-10-04',
-      status: 'Approved'
-    }
-  ],
-  concessions_awaiting_update: [
-    {
-      request_id: 7,
-      usn: '2SD24IS005',
-      student_name: 'Eshwar Prasad',
-      course_code: '18CS51',
-      days: 3
-    },
-    {
-      request_id: 8,
-      usn: '2SD24IS006',
-      student_name: 'Farhan Akhtar',
-      course_code: '18CS52',
-      days: 2
-    }
-  ],
-  my_documents: [
-    {
-      document_id: 1,
-      title: 'Course_Plan_CNS_2026.pdf',
-      category: 'Academic',
-      file_url: '/vault/Course_Plan_CNS.pdf',
-      uploaded_at: '2026-09-15'
-    },
-    {
-      document_id: 2,
-      title: 'Research_Paper_Cloud_IEEE.pdf',
-      category: 'Research',
-      file_url: '/vault/Cloud_Security_IEEE.pdf',
-      uploaded_at: '2026-10-05'
-    }
-  ],
-  latest_notifications: [
-    {
-      notification_id: 1,
-      title: 'Task Assigned',
-      body: 'You have been assigned task: Accreditation Criteria 4 Compilation',
-      created_at: '2026-10-18',
-      is_read: false
-    },
-    {
-      notification_id: 2,
-      title: 'Medical Concession Approved',
-      body: 'Medical concession for Shriya Daddikar (CNS) approved by HOD',
-      created_at: '2026-10-16',
-      is_read: false
-    },
-    {
-      notification_id: 3,
-      title: 'Medical Concession Approved',
-      body: 'Medical concession for Rahul Patil (CNS) approved by HOD',
-      created_at: '2026-10-15',
-      is_read: false
-    },
-    {
-      notification_id: 4,
-      title: 'Meeting Alert',
-      body: 'Departmental monthly review meeting scheduled for 25 Oct',
-      created_at: '2026-10-14',
-      is_read: false
-    },
-    {
-      notification_id: 5,
-      title: 'Announcement',
-      body: 'IA-1 Schedule Released by HOD',
-      created_at: '2026-10-12',
-      is_read: false
-    }
-  ]
+  assigned_tasks: [],
+  mentees: [],
+  approved_concessions: [],
+  concessions_awaiting_update: [],
+  my_documents: [],
+  latest_notifications: []
 };
 
 /**
@@ -341,4 +202,32 @@ const getFacultyOverview = async (userId) => {
   };
 };
 
-module.exports = { getFacultyOverview };
+function addFacultyNotification({ userId = 3, facultyId = 'FAC-01', title = 'Attendance Concession Granted', message, usn, student_name, course_code, course_name, classes_to_add = 3, days = 3, request_id }) {
+  const notifObj = {
+    notification_id: Date.now(),
+    title,
+    body: message,
+    created_at: new Date().toISOString().split('T')[0],
+    is_read: false
+  };
+  FALLBACK_FACULTY_DATA.latest_notifications.unshift(notifObj);
+
+  if (usn) {
+    const concObj = {
+      request_id: request_id || (FALLBACK_FACULTY_DATA.approved_concessions.length + 10),
+      usn,
+      student_name: student_name || 'Student',
+      course_code: course_code || '18CS51',
+      course_name: course_name || 'Course Subject',
+      days: Number(days) || Number(classes_to_add) || 3,
+      classes_to_add: Number(classes_to_add) || 3,
+      from_date: new Date().toISOString().split('T')[0],
+      to_date: new Date().toISOString().split('T')[0],
+      status: 'Approved'
+    };
+    FALLBACK_FACULTY_DATA.approved_concessions.unshift(concObj);
+    FALLBACK_FACULTY_DATA.concessions_awaiting_update.unshift(concObj);
+  }
+}
+
+module.exports = { getFacultyOverview, addFacultyNotification, FALLBACK_FACULTY_DATA };

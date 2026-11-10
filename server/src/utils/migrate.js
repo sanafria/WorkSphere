@@ -32,6 +32,18 @@ async function runMigration() {
     console.log('[INFO] Executing schema DDL against PostgreSQL...');
     await db.query(sql);
 
+    // Apply incremental migrations from server/db/migrations
+    const migrationsDir = path.resolve(__dirname, '../../db/migrations');
+    if (fs.existsSync(migrationsDir)) {
+      const migrationFiles = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sql')).sort();
+      for (const mFile of migrationFiles) {
+        const mPath = path.join(migrationsDir, mFile);
+        console.log(`[INFO] Applying migration: ${mFile}`);
+        const mSql = fs.readFileSync(mPath, 'utf8');
+        await db.query(mSql);
+      }
+    }
+
     // Verify created tables
     const res = await db.query(`
       SELECT table_name 

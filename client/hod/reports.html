@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Department Academic Reports</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">Department Academic Reports & Documentation</h4>
+            <div class="text-muted small">Generate and export attendance registers, CIE score sheets, detention registries, and faculty workload summaries.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="exportActiveTableCsv()">
+            <i class="bi bi-file-earmark-arrow-down me-1"></i> Export Active Report to CSV
+          </button>
+        </div>
+
+        <!-- Report Tabs -->
+        <ul class="nav nav-pills mb-4" id="reportTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" id="rep-att-tab" data-bs-toggle="pill" data-bs-target="#rep-att">
+              <i class="bi bi-calendar2-check me-2"></i>Attendance Report
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="rep-cie-tab" data-bs-toggle="pill" data-bs-target="#rep-cie">
+              <i class="bi bi-award me-2"></i>CIE Score Sheet
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="rep-elig-tab" data-bs-toggle="pill" data-bs-target="#rep-elig">
+              <i class="bi bi-shield-exclamation me-2"></i>Exam Eligibility Register
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="rep-workload-tab" data-bs-toggle="pill" data-bs-target="#rep-workload">
+              <i class="bi bi-clock-history me-2"></i>Faculty Workload Summary
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="rep-concessions-tab" data-bs-toggle="pill" data-bs-target="#rep-concessions">
+              <i class="bi bi-heart-pulse me-2"></i>Concessions Granted
+            </button>
+          </li>
+        </ul>
+
+        <!-- Report Panes -->
+        <div class="tab-content">
+          <!-- Attendance Report -->
+          <div class="tab-pane fade show active" id="rep-att">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0">Attendance Shortfall & Register Summary</h6>
+                <button class="btn btn-outline-secondary btn-sm" onclick="loadAttendanceReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" id="attTable">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>USN</th>
+                        <th>Student Name</th>
+                        <th class="text-center">Sem / Sec</th>
+                        <th>Subject</th>
+                        <th class="text-center">Attended / Total</th>
+                        <th class="text-center">Percentage</th>
+                        <th class="text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="attReportTbody">
+                      <tr><td colspan="7" class="text-center py-4 text-muted">Loading attendance report...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CIE Report -->
+          <div class="tab-pane fade" id="rep-cie">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0">Consolidated CIE Marks Register</h6>
+                <button class="btn btn-outline-secondary btn-sm" onclick="loadCieReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" id="cieTable">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>USN</th>
+                        <th>Student Name</th>
+                        <th>Subject</th>
+                        <th class="text-center">IA-1</th>
+                        <th class="text-center">IA-2</th>
+                        <th class="text-center">IA-3</th>
+                        <th class="text-center">Assignment</th>
+                        <th class="text-center">Total (50)</th>
+                        <th class="text-center">Grade</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cieReportTbody">
+                      <tr><td colspan="9" class="text-center py-4 text-muted">Loading CIE report...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Eligibility Report -->
+          <div class="tab-pane fade" id="rep-elig">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0">Detention & Eligibility Register</h6>
+                <button class="btn btn-outline-secondary btn-sm" onclick="loadEligibilityReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" id="eligTable">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>USN</th>
+                        <th>Student Name</th>
+                        <th class="text-center">Sem / Sec</th>
+                        <th class="text-center">Attendance %</th>
+                        <th class="text-center">Avg CIE</th>
+                        <th class="text-center">Eligibility</th>
+                        <th class="text-center">Detention Risk</th>
+                      </tr>
+                    </thead>
+                    <tbody id="eligReportTbody">
+                      <tr><td colspan="7" class="text-center py-4 text-muted">Loading eligibility report...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workload Report -->
+          <div class="tab-pane fade" id="rep-workload">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0">Teaching Contact Hours & Workload Breakdown</h6>
+                <button class="btn btn-outline-secondary btn-sm" onclick="loadWorkloadReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" id="workloadTable">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>Faculty Member</th>
+                        <th>Designation</th>
+                        <th class="text-center">Total Courses</th>
+                        <th class="text-center">Weekly Lecture Hours</th>
+                        <th class="text-center">Lab Hours</th>
+                        <th class="text-center">Total Weekly Contact</th>
+                        <th class="text-center">Mentees</th>
+                        <th class="text-center">Workload Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="workloadReportTbody">
+                      <tr><td colspan="8" class="text-center py-4 text-muted">Loading workload report...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concessions Report -->
+          <div class="tab-pane fade" id="rep-concessions">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0"><i class="bi bi-clipboard2-check me-2 text-primary"></i>Attendance Concessions Granted & Audit Log</h6>
+                <button class="btn btn-outline-secondary btn-sm" onclick="loadConcessionReport()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" id="concessionTable">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>Req #</th>
+                        <th>USN</th>
+                        <th>Student Name</th>
+                        <th>Subject</th>
+                        <th>Absence Period</th>
+                        <th class="text-center">Classes Credited</th>
+                        <th class="text-center">Status</th>
+                        <th>Remarks</th>
+                      </tr>
+                    </thead>
+                    <tbody id="concessionReportTbody">
+                      <tr><td colspan="8" class="text-center py-4 text-muted">Loading concession report...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'reports',
+        allowedRoles: ['hod'],
+        pageTitle: 'WorkSphere Department Reports'
+      });
+
+      loadAllReports();
+    });
+
+    function loadAllReports() {
+      loadAttendanceReport();
+      loadCieReport();
+      loadEligibilityReport();
+      loadWorkloadReport();
+      loadConcessionReport();
+    }
+
+    async function loadAttendanceReport() {
+      const tbody = document.getElementById('attReportTbody');
+      try {
+        const res = await apiRequest('/hod/reports/attendance');
+        const list = res.data || [];
+        tbody.innerHTML = list.map(a => `
+          <tr>
+            <td><span class="badge bg-light text-primary font-monospace border">${a.usn}</span></td>
+            <td><strong>${a.name}</strong></td>
+            <td class="text-center">Sem ${a.semester}-${a.section}</td>
+            <td>${a.subject_code} - ${a.subject_name}</td>
+            <td class="text-center">${a.classes_attended} / ${a.classes_held}</td>
+            <td class="text-center fw-bold ${a.percentage < 75 ? 'text-danger' : 'text-success'}">${a.percentage}%</td>
+            <td class="text-center"><span class="badge ${a.percentage >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${a.status}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadCieReport() {
+      const tbody = document.getElementById('cieReportTbody');
+      try {
+        const res = await apiRequest('/hod/reports/cie');
+        const list = res.data || [];
+        tbody.innerHTML = list.map(c => `
+          <tr>
+            <td><span class="badge bg-light text-primary font-monospace border">${c.usn}</span></td>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.subject_code}</td>
+            <td class="text-center">${c.ia1}</td>
+            <td class="text-center">${c.ia2}</td>
+            <td class="text-center">${c.ia3}</td>
+            <td class="text-center">${c.assignment}</td>
+            <td class="text-center fw-bold ${c.total_cie < 20 ? 'text-danger' : 'text-primary'}">${c.total_cie} / 50</td>
+            <td class="text-center"><span class="badge bg-light text-dark border">${c.grade}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadEligibilityReport() {
+      const tbody = document.getElementById('eligReportTbody');
+      try {
+        const res = await apiRequest('/hod/reports/eligibility');
+        const list = res.data || [];
+        tbody.innerHTML = list.map(e => `
+          <tr>
+            <td><span class="badge bg-light text-primary font-monospace border">${e.usn}</span></td>
+            <td><strong>${e.name}</strong></td>
+            <td class="text-center">Sem ${e.semester}-${e.section}</td>
+            <td class="text-center fw-bold">${e.overall_attendance}%</td>
+            <td class="text-center fw-bold">${e.average_cie} / 50</td>
+            <td class="text-center"><span class="badge ${e.status === 'Eligible' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${e.status}</span></td>
+            <td class="text-center"><span class="badge ${e.detention_risk === 'None' ? 'bg-light text-secondary' : 'bg-danger text-white'}">${e.detention_risk}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadWorkloadReport() {
+      const tbody = document.getElementById('workloadReportTbody');
+      try {
+        const res = await apiRequest('/hod/reports/workload');
+        const list = res.data || [];
+        tbody.innerHTML = list.map(w => `
+          <tr>
+            <td><strong>${w.name}</strong></td>
+            <td>${w.designation}</td>
+            <td class="text-center">${w.total_subjects}</td>
+            <td class="text-center">${w.weekly_hours} hrs</td>
+            <td class="text-center">${w.lab_hours} hrs</td>
+            <td class="text-center fw-bold text-primary">${w.total_contact_hours} hrs/wk</td>
+            <td class="text-center text-success fw-bold">${w.mentees_count}</td>
+            <td class="text-center"><span class="badge bg-success-subtle text-success">${w.status}</span></td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadConcessionReport() {
+      const tbody = document.getElementById('concessionReportTbody');
+      try {
+        const res = await apiRequest('/hod/reports/concessions');
+        const list = res.data || [];
+        tbody.innerHTML = list.map(c => `
+          <tr>
+            <td>#${c.request_id}</td>
+            <td><span class="badge bg-light text-primary font-monospace border">${c.usn}</span></td>
+            <td><strong>${c.student_name}</strong></td>
+            <td>${c.subject_code}</td>
+            <td class="small text-muted">${c.from_date} to ${c.to_date}</td>
+            <td class="text-center fw-bold text-success">+${c.classes_to_add || 0}</td>
+            <td class="text-center"><span class="badge ${c.status === 'Approved' ? 'bg-success' : (c.status === 'Rejected' ? 'bg-danger' : 'bg-warning text-dark')}">${c.status}</span></td>
+            <td class="small text-muted">${c.remarks || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    function exportActiveTableCsv() {
+      const activePane = document.querySelector('.tab-pane.active');
+      const table = activePane.querySelector('table');
+      if (!table) return;
+
+      let csv = [];
+      const rows = table.querySelectorAll('tr');
+      for (let i = 0; i < rows.length; i++) {
+        let row = [];
+        const cols = rows[i].querySelectorAll('td, th');
+        for (let j = 0; j < cols.length; j++) {
+          row.push('"' + cols[j].innerText.replace(/"/g, '""').trim() + '"');
+        }
+        csv.push(row.join(','));
+      }
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv.join('\n'));
+      const link = document.createElement('a');
+      link.setAttribute('href', csvContent);
+      link.setAttribute('download', `report_${activePane.id}_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
+

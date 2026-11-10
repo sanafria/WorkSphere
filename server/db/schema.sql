@@ -31,7 +31,7 @@ DROP TABLE IF EXISTS users CASCADE;
 -- ==============================================================================
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
-    identifier VARCHAR(50) UNIQUE NOT NULL, -- User ID (e.g., 'HOD-ISE', 'FAC-01', '2SD24IS041')
+    identifier VARCHAR(50) UNIQUE NOT NULL, -- User ID (e.g., 'HOD-ISE', 'FAC-01', '2SD24IS046')
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -323,3 +323,46 @@ CREATE INDEX idx_tasks_status ON tasks(status);
 CREATE INDEX idx_notifications_user_unread ON notifications(user_id, is_read);
 CREATE INDEX idx_announcements_published ON announcements(published_at DESC);
 
+
+
+-- ==============================================================================
+-- 19. DEPARTMENTS TABLE (Admin Module)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS departments (
+    department_id SERIAL PRIMARY KEY,
+    code VARCHAR(20) UNIQUE NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 20. BULK IMPORT HISTORY TABLE (Admin Module)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS import_history (
+    import_id SERIAL PRIMARY KEY,
+    import_type VARCHAR(50) NOT NULL,
+    filename VARCHAR(255) NOT NULL,
+    total_rows INT DEFAULT 0,
+    success_count INT DEFAULT 0,
+    failure_count INT DEFAULT 0,
+    status VARCHAR(30) DEFAULT 'Completed',
+    errors JSONB,
+    imported_by INT REFERENCES users(user_id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==============================================================================
+-- 21. SUBJECT ALLOCATIONS TABLE (HOD Module)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS subject_allocations (
+    allocation_id SERIAL PRIMARY KEY,
+    subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
+    section CHAR(1) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(subject_id, faculty_id, academic_year, semester, section)
+);

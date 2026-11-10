@@ -1,0 +1,77 @@
+/**
+ * Admin Module Routes
+ * Base mount point: /api/admin
+ * Enforces strict 'admin' role check.
+ */
+
+const express = require('express');
+const router = express.Router();
+const auth = require('../middleware/auth');
+const roleCheck = require('../middleware/roleCheck');
+
+const adminController = require('../controllers/admin.controller');
+const adminStudentController = require('../controllers/adminStudent.controller');
+const adminFacultyController = require('../controllers/adminFaculty.controller');
+const adminImportController = require('../controllers/adminImport.controller');
+const adminDepartmentController = require('../controllers/adminDepartment.controller');
+const adminConfigController = require('../controllers/adminConfig.controller');
+const adminReportController = require('../controllers/adminReport.controller');
+
+// Enforce authentication and strict 'admin' role across all /api/admin routes
+router.use(auth, roleCheck('admin'));
+
+// --- Overview ---
+router.get('/overview', adminController.getOverview);
+
+// --- User & Role Management ---
+router.get('/users', adminController.getAllUsers);
+router.get('/roles', adminController.getRoles);
+router.patch('/users/:userId/role', adminController.updateUserRole);
+router.patch('/users/:userId/status', adminController.updateUserStatus);
+
+// --- Student Management ---
+router.get('/students', adminStudentController.getAllStudents);
+router.get('/students/:usn', adminStudentController.getStudentByUsn);
+router.post('/students', adminStudentController.createStudent);
+router.put('/students/:usn', adminStudentController.updateStudent);
+router.patch('/students/:usn/status', adminStudentController.updateStudentStatus);
+router.delete('/students/:usn', adminStudentController.deleteStudent);
+
+// --- Faculty Management ---
+router.get('/faculty', adminFacultyController.getAllFaculty);
+router.get('/faculty/:facultyId', adminFacultyController.getFacultyById);
+router.post('/faculty', adminFacultyController.createFaculty);
+router.put('/faculty/:facultyId', adminFacultyController.updateFaculty);
+router.patch('/faculty/:facultyId/status', adminFacultyController.updateFacultyStatus);
+router.delete('/faculty/:facultyId', adminFacultyController.deleteFaculty);
+
+// --- Bulk Import ---
+router.post('/import/students', adminImportController.importStudents);
+router.post('/import/faculty', adminImportController.importFaculty);
+router.get('/import/history', adminImportController.getImportHistory);
+router.get('/import/:importId', adminImportController.getImportById);
+
+// --- Department Management ---
+router.get('/departments', adminDepartmentController.getAllDepartments);
+router.post('/departments', adminDepartmentController.createDepartment);
+router.put('/departments/:departmentId', adminDepartmentController.updateDepartment);
+router.patch('/departments/:departmentId/status', adminDepartmentController.updateDepartmentStatus);
+router.delete('/departments/:departmentId', adminDepartmentController.deleteDepartment);
+
+// --- Subjects & System Configuration ---
+router.get('/subjects', adminConfigController.getAllSubjects);
+router.post('/subjects', adminConfigController.createSubject);
+router.put('/subjects/:subjectId', adminConfigController.updateSubject);
+router.delete('/subjects/:subjectId', adminConfigController.deleteSubject);
+router.get('/config', adminConfigController.getConfig);
+router.put('/config', adminConfigController.updateConfig);
+router.post('/purge-mock-data', adminController.purgeMockData);
+
+// --- System Reports ---
+router.get('/reports/users', adminReportController.getUserReports);
+router.get('/reports/departments', adminReportController.getDepartmentReports);
+router.get('/reports/imports', adminReportController.getImportReports);
+router.get('/reports/activity', adminReportController.getActivityReports);
+
+module.exports = router;
+

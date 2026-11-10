@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Department Tasks</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">Department Operational Tasks</h4>
+            <div class="text-muted small">Delegate administrative, accreditation, and curriculum tasks to faculty and student representatives.</div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+            <i class="bi bi-plus-circle me-1"></i> Delegate New Task
+          </button>
+        </div>
+
+        <!-- Filter Card -->
+        <div class="ws-card mb-4">
+          <div class="ws-card-body p-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Search task title or assignee...">
+              </div>
+              <div class="col-md-3">
+                <select id="filterStatus" class="form-select form-select-sm">
+                  <option value="">All Statuses</option>
+                  <option value="Assigned">Assigned</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Submitted">Submitted / Under Review</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <select id="filterPriority" class="form-select form-select-sm">
+                  <option value="">All Priorities</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="col-md-2 d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm w-100" id="resetBtn">Reset</button>
+                <button class="btn btn-primary btn-sm w-100" id="applyBtn">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Table Card -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center">
+            <h6 class="ws-card-title mb-0"><i class="bi bi-check2-square me-2 text-primary"></i>Tasks Queue (<span id="taskCount">0</span>)</h6>
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadTasks()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+          </div>
+          <div class="ws-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Task Title</th>
+                    <th>Assignee</th>
+                    <th class="text-center">Priority</th>
+                    <th class="text-center">Deadline</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTableBody">
+                  <tr><td colspan="6" class="text-center py-4 text-muted">Loading department tasks...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div class="modal fade" id="createTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="createTaskForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold"><i class="bi bi-plus-square me-2 text-primary"></i>Delegate Task</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Task Title *</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Prepare IA-2 Question Papers" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea name="description" class="form-control" rows="3" placeholder="Provide task requirements and submission instructions..."></textarea>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Assignee *</label>
+                <input type="text" name="assigned_to" class="form-control" placeholder="e.g. Dr. Varsha S. Jadhav" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Assignee Role</label>
+                <select name="assigned_role" class="form-select">
+                  <option value="faculty" selected>Faculty Member</option>
+                  <option value="student">Student Representative</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Priority</label>
+                <select name="priority" class="form-select">
+                  <option value="Urgent">Urgent</option>
+                  <option value="High" selected>High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Submission Deadline *</label>
+                <input type="date" name="deadline" class="form-control" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Assign Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submissions Modal -->
+  <div class="modal fade" id="submissionsModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-check me-2 text-primary"></i>Task Submissions</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="submissionsModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allTasks = [];
+    const subModal = new bootstrap.Modal(document.getElementById('submissionsModal'));
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'tasks',
+        allowedRoles: ['hod'],
+        pageTitle: 'WorkSphere Department Tasks'
+      });
+
+      loadTasks();
+
+      document.getElementById('applyBtn').addEventListener('click', loadTasks);
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('filterStatus').value = '';
+        document.getElementById('filterPriority').value = '';
+        loadTasks();
+      });
+
+      // Submit new task
+      document.getElementById('createTaskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+
+        try {
+          const res = await apiRequest('/hod/tasks', 'POST', data);
+          if (res && res.success) {
+            bootstrap.Modal.getInstance(document.getElementById('createTaskModal')).hide();
+            e.target.reset();
+            alert('Task assigned successfully!');
+            loadTasks();
+          } else {
+            alert(res.message || 'Failed to assign task');
+          }
+        } catch (err) {
+          alert(err.message || 'Error delegating task');
+        }
+      });
+    });
+
+    async function loadTasks() {
+      const search = document.getElementById('searchInput').value.trim();
+      const status = document.getElementById('filterStatus').value;
+      const priority = document.getElementById('filterPriority').value;
+
+      const params = new URLSearchParams();
+      if (search) params.append('search', search);
+      if (status) params.append('status', status);
+      if (priority) params.append('priority', priority);
+
+      const tbody = document.getElementById('tasksTableBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+
+      try {
+        const res = await apiRequest(`/hod/tasks?${params.toString()}`);
+        if (!res || !res.success) throw new Error('Failed to load tasks');
+
+        allTasks = res.data || [];
+        document.getElementById('taskCount').textContent = allTasks.length;
+
+        if (allTasks.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No department tasks found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = allTasks.map(t => {
+          const pClass = {
+            Urgent: 'bg-danger text-white',
+            High: 'bg-warning-subtle text-warning-emphasis',
+            Medium: 'bg-info-subtle text-info',
+            Low: 'bg-secondary-subtle text-secondary'
+          }[t.priority] || 'bg-light text-dark';
+
+          const sClass = {
+            'Assigned': 'bg-secondary-subtle text-secondary',
+            'In Progress': 'bg-info-subtle text-info',
+            'Submitted': 'bg-primary-subtle text-primary',
+            'Completed': 'bg-success-subtle text-success'
+          }[t.status] || 'bg-light text-dark';
+
+          return `
+            <tr>
+              <td>
+                <div class="fw-semibold text-dark">${t.title}</div>
+                <div class="text-muted small text-truncate" style="max-width: 250px;">${t.description || '-'}</div>
+              </td>
+              <td>
+                <div><strong>${t.assigned_to}</strong></div>
+                <span class="badge bg-light text-secondary border text-capitalize">${t.assigned_role || 'faculty'}</span>
+              </td>
+              <td class="text-center"><span class="badge ${pClass}">${t.priority}</span></td>
+              <td class="text-center small font-monospace">${t.deadline}</td>
+              <td class="text-center"><span class="badge ${sClass}">${t.status}</span></td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-info" onclick="viewSubmissions('${t.task_id}')" title="Submissions">
+                    <i class="bi bi-file-earmark-arrow-up"></i>
+                  </button>
+                  <button class="btn btn-outline-success" onclick="markComplete('${t.task_id}')" title="Mark Completed">
+                    <i class="bi bi-check-lg"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" onclick="deleteTask('${t.task_id}')" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function viewSubmissions(taskId) {
+      subModal.show();
+      const body = document.getElementById('submissionsModalBody');
+      body.innerHTML = '<div class="text-center py-3"><span class="spinner-border spinner-border-sm text-primary"></span> Loading submissions...</div>';
+
+      try {
+        const res = await apiRequest(`/hod/tasks/${taskId}/submissions`);
+        const list = res.data || [];
+        if (list.length === 0) {
+          body.innerHTML = '<div class="text-center py-4 text-muted">No submissions uploaded for this task yet.</div>';
+          return;
+        }
+
+        body.innerHTML = list.map(s => `
+          <div class="p-3 border rounded mb-2 bg-light">
+            <div class="d-flex justify-content-between">
+              <strong>Submitted by: ${s.submitted_by}</strong>
+              <span class="text-muted small">${new Date(s.submitted_at).toLocaleDateString()}</span>
+            </div>
+            <div class="text-muted small my-1">Notes: ${s.notes || 'None'}</div>
+            <a href="${s.file_path || '#'}" target="_blank" class="btn btn-outline-primary btn-sm py-0 mt-1" onclick="if(this.getAttribute('href')==='#'){event.preventDefault(); alert('Sample submission file verified.');}">
+              <i class="bi bi-download me-1"></i> Download Deliverable
+            </a>
+          </div>
+        `).join('');
+      } catch (err) {
+        body.innerHTML = `<div class="text-danger small">${err.message}</div>`;
+      }
+    }
+
+    async function markComplete(taskId) {
+      try {
+        const res = await apiRequest(`/hod/tasks/${taskId}`, 'PUT', { status: 'Completed' });
+        if (res && res.success) {
+          loadTasks();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteTask(taskId) {
+      const confirmed = await showConfirm({
+        title: 'Delete Department Task',
+        message: 'Are you sure you want to permanently delete this task and its faculty submissions?',
+        confirmText: 'Delete Task',
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest(`/hod/tasks/${taskId}`, 'DELETE');
+        if (res && res.success) {
+          showToast('success', 'Task deleted successfully', 'Task Deleted');
+          loadTasks();
+        } else {
+          showToast('error', res.message || 'Failed to delete task');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting task');
+      }
+    }
+  </script>
+</body>
+</html>
+
