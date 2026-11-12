@@ -293,6 +293,13 @@
         const role = data.role || (data.user && data.user.role);
         const redirectTarget = data.redirectTarget || (data.user && data.user.redirectTarget);
 
+        // Clear previous session items to prevent cross-role contamination
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('user');
+        localStorage.removeItem('uaas_auth_token');
+        localStorage.removeItem('uaas_user_data');
+
         // Store JWT and role in localStorage for frontend components
         if (data.token) {
           localStorage.setItem('token', data.token);
@@ -339,7 +346,7 @@
           if (normalizedId.includes('admin')) {
             demoRole = 'admin';
             demoDest = '/admin/dashboard.html';
-            demoUser = { role: 'admin', name: 'System Administrator', identifier: 'ADM-01', email: 'admin@sdmcet.ac.in' };
+            demoUser = { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in' };
           } else if (normalizedId.includes('hod')) {
             demoRole = 'hod';
             demoDest = '/hod/dashboard.html';

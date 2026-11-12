@@ -330,12 +330,12 @@
             </a>
           </div>
 
-          <ul class="ws-nav">
+          <ul class="ws-nav ws-sidebar-menu">
             ${menuHtml}
           </ul>
 
           <div class="ws-sidebar-footer">
-            <button class="ws-logout-btn" onclick="WorkSphereShell.handleLogout()">
+            <button class="ws-logout-btn ws-btn-logout" onclick="WorkSphereShell.handleLogout()">
               <i class="bi bi-box-arrow-right"></i>
               <span>Sign Out</span>
             </button>

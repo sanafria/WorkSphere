@@ -56,6 +56,31 @@ const query = async (text, params) => {
   }
 };
 
+
+// Ensure required extension columns exist idempotently on startup
+let schemaEnsured = false;
+const ensureSchemaColumns = async () => {
+  if (schemaEnsured) return;
+  try {
+    await pool.query(`
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';
+      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
+      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS joining_date VARCHAR(50);
+      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS designation VARCHAR(100) DEFAULT 'Assistant Professor';
+      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D';
+      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS experience_years INT DEFAULT 5;
+    `);
+    schemaEnsured = true;
+  } catch (err) {
+    // If DB is offline or restricted, proceed gracefully without crashing
+  }
+};
+// Trigger non-blocking schema check
+ensureSchemaColumns();
+
 module.exports = {
   pool,
   query

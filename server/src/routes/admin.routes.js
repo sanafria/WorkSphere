@@ -35,6 +35,10 @@ router.get('/students/:usn', adminStudentController.getStudentByUsn);
 router.post('/students', adminStudentController.createStudent);
 router.put('/students/:usn', adminStudentController.updateStudent);
 router.patch('/students/:usn/status', adminStudentController.updateStudentStatus);
+router.delete('/students/all', adminStudentController.deleteAllStudents);
+router.post('/students/delete-all', adminStudentController.deleteAllStudents);
+router.post('/students/bulk-delete', adminStudentController.bulkDeleteStudents);
+router.delete('/students', adminStudentController.bulkDeleteStudents);
 router.delete('/students/:usn', adminStudentController.deleteStudent);
 
 // --- Faculty Management ---
@@ -43,6 +47,10 @@ router.get('/faculty/:facultyId', adminFacultyController.getFacultyById);
 router.post('/faculty', adminFacultyController.createFaculty);
 router.put('/faculty/:facultyId', adminFacultyController.updateFaculty);
 router.patch('/faculty/:facultyId/status', adminFacultyController.updateFacultyStatus);
+router.delete('/faculty/all', adminFacultyController.deleteAllFaculty);
+router.post('/faculty/delete-all', adminFacultyController.deleteAllFaculty);
+router.post('/faculty/bulk-delete', adminFacultyController.bulkDeleteFaculty);
+router.delete('/faculty', adminFacultyController.bulkDeleteFaculty);
 router.delete('/faculty/:facultyId', adminFacultyController.deleteFaculty);
 
 // --- Bulk Import ---

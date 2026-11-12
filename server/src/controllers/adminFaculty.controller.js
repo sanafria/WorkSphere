@@ -6,6 +6,9 @@
  * - POST /api/admin/faculty
  * - PUT /api/admin/faculty/:facultyId
  * - PATCH /api/admin/faculty/:facultyId/status
+ * - DELETE /api/admin/faculty/:facultyId
+ * - POST /api/admin/faculty/bulk-delete
+ * - DELETE /api/admin/faculty/all
  */
 
 const adminFacultyService = require('../services/adminFaculty.service');
@@ -80,12 +83,47 @@ const deleteFaculty = async (req, res, next) => {
   }
 };
 
+const bulkDeleteFaculty = async (req, res, next) => {
+  try {
+    const { facultyIds, ids } = req.body;
+    const targets = facultyIds || ids || [];
+    if (!Array.isArray(targets) || targets.length === 0) {
+      return res.status(400).json({ success: false, message: 'Please provide an array of faculty IDs to delete.' });
+    }
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminFacultyService.bulkDeleteFaculty(targets, adminUser);
+    return res.status(200).json({
+      success: true,
+      message: `Successfully deleted ${result.deletedCount} faculty member(s)`,
+      deletedCount: result.deletedCount,
+      deletedIds: result.deletedIds
+    });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteAllFaculty = async (req, res, next) => {
+  try {
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminFacultyService.deleteAllFaculty(adminUser);
+    return res.status(200).json({
+      success: true,
+      message: `Successfully deleted all (${result.deletedCount}) faculty records`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getAllFaculty,
   getFacultyById,
   createFaculty,
   updateFaculty,
   updateFacultyStatus,
-  deleteFaculty
+  deleteFaculty,
+  bulkDeleteFaculty,
+  deleteAllFaculty
 };
-

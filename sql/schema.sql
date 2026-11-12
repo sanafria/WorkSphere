@@ -34,6 +34,8 @@ CREATE TABLE users (
     identifier VARCHAR(50) UNIQUE NOT NULL, -- User ID (e.g., 'HOD-ISE', 'FAC-01', '2SD24IS041')
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(50),
+    dob VARCHAR(50),
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(20) NOT NULL CHECK (role IN ('hod', 'faculty', 'student', 'admin')),
     is_active BOOLEAN DEFAULT TRUE,

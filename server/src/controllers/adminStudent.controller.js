@@ -80,11 +80,51 @@ const deleteStudent = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/admin/students/bulk-delete
+ * Delete multiple students at once
+ */
+const bulkDeleteStudents = async (req, res, next) => {
+  try {
+    const { usns } = req.body;
+    if (!Array.isArray(usns) || usns.length === 0) {
+      return res.status(400).json({ success: false, message: 'Please provide an array of USNs to delete.' });
+    }
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminStudentService.bulkDeleteStudents(usns, adminUser);
+    return res.status(200).json({
+      success: true,
+      message: `Successfully deleted ${result.deletedCount} student record(s).`,
+      deletedCount: result.deletedCount,
+      deletedUsns: result.deletedUsns
+    });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
+
+const deleteAllStudents = async (req, res, next) => {
+  try {
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminStudentService.deleteAllStudents(adminUser);
+    return res.status(200).json({
+      success: true,
+      message: `Successfully deleted all (${result.deletedCount}) student records`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getAllStudents,
   getStudentByUsn,
   createStudent,
   updateStudent,
   updateStudentStatus,
-  deleteStudent
+  deleteStudent,
+  bulkDeleteStudents,
+  deleteAllStudents
 };

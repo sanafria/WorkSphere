@@ -21,9 +21,75 @@ let fallbackImportHistory = [];
 /**
  * Standardize and normalize CSV/Excel header keys
  */
+/**
+ * Format Date of Birth value into clean DD-MM-YYYY or YYYY-MM-DD string
+ */
+const parseDateOfBirth = (raw) => {
+  if (!raw) return '';
+  const str = String(raw).trim();
+  if (!str) return '';
+
+  // Excel numeric serial date code
+  if (/^\d{4,5}(\.\d+)?$/.test(str)) {
+    const num = parseFloat(str);
+    const date = new Date(Math.round((num - 25569) * 86400 * 1000));
+    if (!isNaN(date.getTime())) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${d}-${m}-${y}`;
+    }
+  }
+
+  // DD-MM-YYYY or DD/MM/YYYY
+  const dmyMatch = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (dmyMatch) {
+    const d = dmyMatch[1].padStart(2, '0');
+    const m = dmyMatch[2].padStart(2, '0');
+    const y = dmyMatch[3];
+    return `${d}-${m}-${y}`;
+  }
+
+  // YYYY-MM-DD
+  const ymdMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (ymdMatch) {
+    const y = ymdMatch[1];
+    const m = ymdMatch[2].padStart(2, '0');
+    const d = ymdMatch[3].padStart(2, '0');
+    return `${d}-${m}-${y}`;
+  }
+
+  return str;
+};
+
 const normalizeKey = (key) => {
   if (!key) return '';
   const cleaned = key.toString().trim().toLowerCase().replace(/[\s\-_.]+/g, '');
+  // Date of Birth (including "Date of Birth (As per 10th Markscard)")
+  if (
+    cleaned.includes('dob') || 
+    cleaned.includes('dateofbirth') || 
+    cleaned.includes('birthdate') || 
+    cleaned.includes('bday') || 
+    cleaned.includes('10thmarkscard') || 
+    cleaned.includes('10thmarks') || 
+    cleaned.includes('markscard') ||
+    cleaned.includes('birth') ||
+    key.toString().toLowerCase().includes('date of birth') || 
+    key.toString().toLowerCase().includes('dob') || 
+    key.toString().toLowerCase().includes('10th markscard') || 
+    key.toString().toLowerCase().includes('10th marks card')
+  ) return 'dob';
+
+  // Date of Joining
+  if (
+    cleaned.includes('joiningdate') ||
+    cleaned.includes('dateofjoining') ||
+    cleaned.includes('doj') ||
+    cleaned.includes('joining') ||
+    key.toString().toLowerCase().includes('date of joining') ||
+    key.toString().toLowerCase().includes('joining date')
+  ) return 'joining_date';
 
   if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
   if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
@@ -164,6 +230,7 @@ const importStudents = async (fileInput, filename = 'students_upload.xlsx', admi
     const section = String(row.section || 'A').toUpperCase().trim();
     const department = String(row.department || 'Information Science & Engineering').trim();
     const academic_year = String(row.academic_year || '2026-2027').trim();
+    const dob = parseDateOfBirth(row.dob || row.date_of_birth || row['date of birth'] || '');
 
     const { semester, yearLabel } = resolveStudentYearAndSemester(row, targetYear);
 
@@ -188,6 +255,7 @@ const importStudents = async (fileInput, filename = 'students_upload.xlsx', admi
       name,
       email,
       phone,
+      dob,
       semester,
       section,
       department,
@@ -217,9 +285,9 @@ const importStudents = async (fileInput, filename = 'students_upload.xlsx', admi
           // Already exists in DB - update semester/section
           await client.query(
             `UPDATE students 
-             SET name = $1, semester = $2, section = $3, academic_year = $4 
-             WHERE usn = $5`,
-            [item.name, item.semester, item.section, item.academic_year, item.usn]
+             SET name = $1, semester = $2, section = $3, academic_year = $4, phone = COALESCE(NULLIF($5, ''), phone), dob = COALESCE(NULLIF($6, ''), dob) 
+             WHERE usn = $7`,
+            [item.name, item.semester, item.section, item.academic_year, item.phone || '', item.dob || '', item.usn]
           );
           dbSuccessCount++;
           continue;
@@ -234,9 +302,9 @@ const importStudents = async (fileInput, filename = 'students_upload.xlsx', admi
         const userId = userRes.rows[0].user_id;
 
         await client.query(
-          `INSERT INTO students (usn, roll_number, user_id, name, department, semester, section, email, status, academic_year)
-           VALUES ($1, $1, $2, $3, $4, $5, $6, $7, 'Active', $8)`,
-          [item.usn, userId, item.name, item.department, item.semester, item.section, item.email, item.academic_year]
+          `INSERT INTO students (usn, roll_number, user_id, name, department, semester, section, email, phone, dob, status, academic_year)
+           VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, 'Active', $10)`,
+          [item.usn, userId, item.name, item.department, item.semester, item.section, item.email, item.phone || '', item.dob || '', item.academic_year]
         );
 
         dbSuccessCount++;
@@ -315,9 +383,12 @@ const importFaculty = async (fileInput, filename = 'faculty_upload.xlsx', adminU
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const rowNum = i + 2;
-    let facId = String(row.faculty_id || row.facid || '').toUpperCase().trim();
+    let facId = String(row.faculty_id || row.facid || row.employee_id || row.empid || '').toUpperCase().trim();
     const email = String(row.email || '').toLowerCase().trim();
     const name = String(row.name || '').trim();
+    const phone = String(row.phone || '').trim();
+    const dob = parseDateOfBirth(row.dob || row.date_of_birth || '');
+    const joining_date = parseDateOfBirth(row.joining_date || row.date_of_joining || '');
     const department = String(row.department || 'Information Science & Engineering').trim();
     const designation = String(row.designation || 'Assistant Professor').trim();
     const qualification = String(row.qualification || 'M.Tech').trim();
@@ -348,6 +419,9 @@ const importFaculty = async (fileInput, filename = 'faculty_upload.xlsx', adminU
       faculty_id: facId,
       name,
       email,
+      phone,
+      dob,
+      joining_date,
       department,
       designation,
       qualification,
@@ -386,9 +460,9 @@ const importFaculty = async (fileInput, filename = 'faculty_upload.xlsx', adminU
         const userId = userRes.rows[0].user_id;
 
         await client.query(
-          `INSERT INTO faculty (faculty_id, user_id, name, email, department, mentee_capacity, status)
-           VALUES ($1, $2, $3, $4, $5, $6, 'Active')`,
-          [item.faculty_id, userId, item.name, item.email, item.department, item.mentee_capacity]
+          `INSERT INTO faculty (faculty_id, user_id, name, email, department, phone, dob, joining_date, designation, qualification, experience_years, mentee_capacity, status)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'Active')`,
+          [item.faculty_id, userId, item.name, item.email, item.department, item.phone || '', item.dob || '', item.joining_date || '', item.designation || 'Assistant Professor', item.qualification || 'M.Tech / Ph.D', item.experience_years || 5, item.mentee_capacity || 15]
         );
 
         dbSuccessCount++;

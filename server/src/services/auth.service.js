@@ -23,10 +23,22 @@ const MAX_FAILED_ATTEMPTS = 5;
 const DEV123_HASH = '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G';
 const ADMIN123_HASH = '$2b$10$D1rsXO24lf3n6t1StvvlU.oyrriuz0rUNYaWIcb2sgVTmvwaXkE/i';
 
-// In-memory demo fallback store
+// In-memory demo fallback store - IDs exactly aligned with database seed (seed.sql)
 const fallbackUsers = [
   {
     user_id: 1,
+    identifier: 'admin',
+    name: 'System Administrator',
+    email: 'admin@uni.com',
+    password_hash: ADMIN123_HASH,
+    role: 'admin',
+    is_active: true,
+    failed_attempts: 0,
+    locked_until: null,
+    last_activity: new Date()
+  },
+  {
+    user_id: 2,
     identifier: 'HOD-ISE',
     name: 'Dr. Jagadeesh D. Pujari',
     email: 'hod@sdmcet.ac.in',
@@ -38,7 +50,7 @@ const fallbackUsers = [
     last_activity: new Date()
   },
   {
-    user_id: 2,
+    user_id: 3,
     identifier: 'FAC-01',
     name: 'Dr. Varsha S. Jadhav',
     email: 'faculty@sdmcet.ac.in',
@@ -50,24 +62,12 @@ const fallbackUsers = [
     last_activity: new Date()
   },
   {
-    user_id: 3,
+    user_id: 4,
     identifier: '2SD24IS046',
     name: 'Shriya Daddikar',
     email: 'student@sdmcet.ac.in',
     password_hash: DEV123_HASH,
     role: 'student',
-    is_active: true,
-    failed_attempts: 0,
-    locked_until: null,
-    last_activity: new Date()
-  },
-  {
-    user_id: 4,
-    identifier: 'admin',
-    name: 'System Administrator',
-    email: 'admin@sdmcet.ac.in',
-    password_hash: ADMIN123_HASH,
-    role: 'admin',
     is_active: true,
     failed_attempts: 0,
     locked_until: null,
@@ -107,7 +107,13 @@ const findUserByIdentifier = async (loginIdentifier) => {
     const queryText = `
       SELECT user_id, identifier, name, email, password_hash, role, is_active, failed_attempts, locked_until
       FROM users
-      WHERE LOWER(identifier) = LOWER($1) OR LOWER(email) = LOWER($1)
+      WHERE LOWER(identifier) = LOWER($1) 
+         OR LOWER(email) = LOWER($1)
+         OR (LOWER($1) IN ('student', 'stud') AND LOWER(role) = 'student')
+         OR (LOWER($1) IN ('faculty', 'fac') AND LOWER(role) = 'faculty')
+         OR (LOWER($1) IN ('hod', 'hod-ise') AND LOWER(role) = 'hod')
+         OR (LOWER($1) IN ('admin') AND LOWER(role) = 'admin')
+      ORDER BY user_id ASC
       LIMIT 1;
     `;
     const res = await db.query(queryText, [trimmed]);
@@ -123,8 +129,17 @@ const findUserByIdentifier = async (loginIdentifier) => {
     u => u.identifier.toLowerCase() === trimmed.toLowerCase() ||
          u.email.toLowerCase() === trimmed.toLowerCase()
   );
-  if (!found && (trimmed.toLowerCase() === 'admin' || trimmed.toLowerCase() === 'admin@sdmcet.ac.in' || trimmed.toLowerCase() === 'admin@uni.com')) {
-    found = fallbackUsers.find(u => u.role === 'admin');
+  if (!found) {
+    const t = trimmed.toLowerCase();
+    if (t === 'admin' || t === 'admin@sdmcet.ac.in' || t === 'admin@uni.com') {
+      found = fallbackUsers.find(u => u.role === 'admin');
+    } else if (t === 'hod' || t === 'hod-ise' || t === 'hod@sdmcet.ac.in') {
+      found = fallbackUsers.find(u => u.role === 'hod');
+    } else if (t === 'faculty' || t === 'fac' || t === 'fac-01' || t === 'faculty@sdmcet.ac.in') {
+      found = fallbackUsers.find(u => u.role === 'faculty');
+    } else if (t === 'student' || t === 'stud' || t === '2sd24is046' || t === '2sd24is001' || t === 'student@sdmcet.ac.in') {
+      found = fallbackUsers.find(u => u.role === 'student');
+    }
   }
   return found || null;
 };

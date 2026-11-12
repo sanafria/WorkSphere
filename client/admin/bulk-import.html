@@ -106,7 +106,10 @@
                       <strong class="text-dark small d-block mb-1"><i class="bi bi-calendar4-week me-1 text-primary"></i>Target Cohort / Year of Study:</strong>
                       <span class="text-muted small">Select a specific year or let the system auto-detect from the Excel/CSV sheet.</span>
                     </div>
-                    <div class="d-flex gap-2">
+                    <div class="d-flex gap-2 align-items-center">
+                    <button class="btn btn-outline-danger btn-sm" id="btnBulkDeleteStudentsNav" onclick="openStudentManagementForDelete()" title="Manage and delete student records">
+                      <i class="bi bi-trash me-1"></i> Delete Student Records
+                    </button>
                       <select id="studentCohortTarget" class="form-select form-select-sm" style="width: 250px;" onchange="recalculateStudentPreview()">
                         <option value="">Auto-Detect from File Columns</option>
                         <option value="1">1st Year Students (Sem 1 & 2)</option>
@@ -130,7 +133,7 @@
                     Accepts: <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>. Auto-fetches matching field names regardless of casing or format.
                   </p>
                   <div class="small text-secondary">
-                    Recognized headers: <strong>USN / Roll No</strong>, <strong>Name</strong>, <strong>Email</strong>, <strong>Phone</strong>, <strong>Year (1st, 2nd, 3rd, 4th)</strong>, <strong>Semester (1-8)</strong>, <strong>Section</strong>, <strong>Academic Year</strong>
+                    Recognized headers: <strong>USN / Roll No</strong>, <strong>Name</strong>, <strong>Email</strong>, <strong>Phone</strong>, <strong>DOB / Date of Birth (As per 10th Markscard)</strong>, <strong>Year (1st, 2nd, 3rd, 4th)</strong>, <strong>Semester (1-8)</strong>, <strong>Section</strong>, <strong>Academic Year</strong>
                   </div>
                   <input type="file" id="studentFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
                 </div>
@@ -166,6 +169,7 @@
                           <th>Student Name</th>
                           <th>Email Address</th>
                           <th>Phone</th>
+                          <th>Date of Birth</th>
                           <th class="text-center">Year of Study</th>
                           <th class="text-center">Sem / Sec</th>
                           <th>Academic Year</th>
@@ -187,6 +191,21 @@
           <div class="tab-pane fade" id="faculty-pane">
             <div class="ws-card mb-4">
               <div class="ws-card-body p-4">
+                <!-- Faculty Options Bar -->
+                <div class="p-3 bg-light rounded border mb-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                      <strong class="text-dark small d-block mb-1"><i class="bi bi-person-badge me-1 text-info"></i>Faculty Department Roster:</strong>
+                      <span class="text-muted small">Onboard teaching staff with Employee ID, Date of Birth, Date of Joining, and contact credentials.</span>
+                    </div>
+                    <div>
+                      <a href="faculty.html" class="btn btn-outline-danger btn-sm" title="Manage and delete faculty records">
+                        <i class="bi bi-trash me-1"></i> Delete Faculty Records
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="upload-zone" id="facultyDropzone" onclick="document.getElementById('facultyFileInput').click()">
                   <div class="d-flex justify-content-center gap-3 mb-2">
                     <i class="bi bi-file-earmark-excel text-success fs-1"></i>
@@ -195,7 +214,7 @@
                   </div>
                   <h6 class="fw-bold text-dark mb-1">Click to browse or drop Faculty Excel Sheet (.xlsx, .xls) or CSV here</h6>
                   <p class="text-muted small mb-0">
-                    Recognized headers: <code>Faculty ID</code>, <code>Name</code>, <code>Email</code>, <code>Phone</code>, <code>Department</code>, <code>Designation</code>, <code>Qualification</code>, <code>Experience</code>
+                    Recognized headers: <code>Employee ID / Faculty ID</code>, <code>Name</code>, <code>Email</code>, <code>Phone</code>, <code>Date of Birth</code>, <code>Date of Joining</code>, <code>Department</code>, <code>Designation</code>, <code>Qualification</code>, <code>Experience</code>
                   </p>
                   <input type="file" id="facultyFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
                 </div>
@@ -221,9 +240,11 @@
                       <thead class="table-light small sticky-top">
                         <tr>
                           <th>#</th>
-                          <th>Faculty ID</th>
+                          <th>Employee ID</th>
                           <th>Faculty Name</th>
-                          <th>Email Address</th>
+                          <th>Email & Phone</th>
+                          <th>Date of Birth</th>
+                          <th>Date of Joining</th>
                           <th>Department</th>
                           <th>Designation</th>
                           <th>Experience</th>
@@ -308,9 +329,69 @@
     /**
      * Normalize key names
      */
+    function parseDateOfBirth(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      if (!str) return '';
+
+      // Excel numeric serial date code (e.g. 38219 -> 15-08-2004)
+      if (/^\d{4,5}(\.\d+)?$/.test(str)) {
+        const num = parseFloat(str);
+        const date = new Date(Math.round((num - 25569) * 86400 * 1000));
+        if (!isNaN(date.getTime())) {
+          const y = date.getFullYear();
+          const m = String(date.getMonth() + 1).padStart(2, '0');
+          const d = String(date.getDate()).padStart(2, '0');
+          return `${d}-${m}-${y}`;
+        }
+      }
+
+      // DD-MM-YYYY or DD/MM/YYYY
+      const dmy = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+      if (dmy) {
+        return `${dmy[1].padStart(2, '0')}-${dmy[2].padStart(2, '0')}-${dmy[3]}`;
+      }
+
+      // YYYY-MM-DD
+      const ymd = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (ymd) {
+        return `${ymd[3].padStart(2, '0')}-${ymd[2].padStart(2, '0')}-${ymd[1]}`;
+      }
+
+      return str;
+    }
+
     function normalizeHeaderKey(key) {
       if (!key) return '';
-      const cleaned = key.toString().trim().toLowerCase().replace(/[\s\-_.]+/g, '');
+      const rawLower = key.toString().trim().toLowerCase();
+      const cleaned = rawLower.replace(/[\s\-_.]+/g, '');
+
+      // Support DOB and Date of Birth (As per 10th Markscard)
+      if (
+        cleaned.includes('dob') ||
+        cleaned.includes('dateofbirth') ||
+        cleaned.includes('birthdate') ||
+        cleaned.includes('bday') ||
+        cleaned.includes('10thmarkscard') ||
+        cleaned.includes('10thmarks') ||
+        cleaned.includes('markscard') ||
+        cleaned.includes('birth') ||
+        rawLower.includes('date of birth') ||
+        rawLower.includes('dob') ||
+        rawLower.includes('10th markscard') ||
+        rawLower.includes('10th marks card') ||
+        rawLower.includes('as per 10th')
+      ) return 'dob';
+
+      // Date of Joining
+      if (
+        cleaned.includes('joiningdate') ||
+        cleaned.includes('dateofjoining') ||
+        cleaned.includes('doj') ||
+        cleaned.includes('joining') ||
+        rawLower.includes('date of joining') ||
+        rawLower.includes('joining date')
+      ) return 'joining_date';
 
       if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
       if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
@@ -525,6 +606,7 @@
         const name = String(cleaned.name || '').trim();
         const email = String(cleaned.email || (usn ? `${usn.toLowerCase()}@sdmcet.ac.in` : '')).toLowerCase().trim();
         const phone = String(cleaned.phone || '').trim();
+        const dob = parseDateOfBirth(cleaned.dob || cleaned.dateofbirth || cleaned.birthdate || '');
         const section = String(cleaned.section || 'A').toUpperCase().trim();
         const academic_year = String(cleaned.academic_year || '2026-2027').trim();
         const department = String(cleaned.department || 'Information Science & Engineering').trim();
@@ -554,6 +636,7 @@
           name,
           email,
           phone,
+          dob,
           semester,
           section,
           academic_year,
@@ -589,6 +672,7 @@
             <td><strong>${r.name || '<span class="text-danger">Missing</span>'}</strong></td>
             <td><span class="small text-muted">${r.email || '-'}</span></td>
             <td><span class="small font-monospace">${r.phone || '-'}</span></td>
+            <td><span class="badge bg-light text-dark font-monospace border">${r.dob || '-'}</span></td>
             <td class="text-center"><span class="badge ${yearClass}">${r.year_of_study}</span></td>
             <td class="text-center"><span class="badge bg-light text-dark border">Sem ${r.semester} - Sec ${r.section}</span></td>
             <td><span class="small text-secondary">${r.academic_year}</span></td>
@@ -642,7 +726,10 @@
             }
             const name = String(cleaned.name || '').trim();
             const email = String(cleaned.email || '').toLowerCase().trim();
-            const facId = String(cleaned.faculty_id || `FAC-${String(idx + 10).padStart(2, '0')}`).toUpperCase().trim();
+            const facId = String(cleaned.faculty_id || cleaned.employee_id || `FAC-${String(idx + 10).padStart(2, '0')}`).toUpperCase().trim();
+            const phone = String(cleaned.phone || '').trim();
+            const dob = parseDateOfBirth(cleaned.dob || cleaned.date_of_birth || '');
+            const joining_date = parseDateOfBirth(cleaned.joining_date || cleaned.date_of_joining || '');
             const dept = String(cleaned.department || 'Information Science & Engineering').trim();
             const desig = String(cleaned.designation || 'Assistant Professor').trim();
             const exp = parseInt(cleaned.experience_years, 10) || 5;
@@ -651,6 +738,9 @@
               faculty_id: facId,
               name,
               email,
+              phone,
+              dob,
+              joining_date,
               department: dept,
               designation: desig,
               experience_years: exp,
@@ -668,7 +758,12 @@
               <td>${idx + 1}</td>
               <td><span class="badge bg-light text-primary font-monospace border">${f.faculty_id}</span></td>
               <td><strong>${f.name}</strong></td>
-              <td><span class="small text-muted">${f.email}</span></td>
+              <td>
+                <div class="small">${f.email}</div>
+                <div class="text-muted small">${f.phone || '-'}</div>
+              </td>
+              <td><span class="badge bg-light text-dark font-monospace border">${f.dob || '-'}</span></td>
+              <td><span class="badge bg-light text-secondary font-monospace border">${f.joining_date || '-'}</span></td>
               <td><span class="small">${f.department}</span></td>
               <td><span class="badge bg-info-subtle text-info">${f.designation}</span></td>
               <td>${f.experience_years} yrs</td>
@@ -750,14 +845,14 @@
 
       if (type === 'students') {
         const data = [
-          { 'USN': '2SD26IS001', 'Name': 'Aarav Sharma', 'Email': 'aarav.s@sdmcet.ac.in', 'Phone': '9876501001', 'Year': '1st Year', 'Semester': 1, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD26IS002', 'Name': 'Ananya Hegde', 'Email': 'ananya.h@sdmcet.ac.in', 'Phone': '9876501002', 'Year': '1st Year', 'Semester': 2, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD25IS010', 'Name': 'Rohan Rao', 'Email': 'rohan.r@sdmcet.ac.in', 'Phone': '9876502010', 'Year': '2nd Year', 'Semester': 3, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD25IS011', 'Name': 'Pooja Kulkarni', 'Email': 'pooja.k@sdmcet.ac.in', 'Phone': '9876502011', 'Year': '2nd Year', 'Semester': 4, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD24IS046', 'Name': 'Shriya Daddikar', 'Email': 'shriya.d@sdmcet.ac.in', 'Phone': '9876543210', 'Year': '3rd Year', 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD24IS047', 'Name': 'Shrushti Ilkal', 'Email': 'shrushti.i@sdmcet.ac.in', 'Phone': '9876543211', 'Year': '3rd Year', 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD23IS020', 'Name': 'Vikram Joshi', 'Email': 'vikram.j@sdmcet.ac.in', 'Phone': '9876504020', 'Year': '4th Year', 'Semester': 7, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
-          { 'USN': '2SD23IS021', 'Name': 'Kavya Patil', 'Email': 'kavya.p@sdmcet.ac.in', 'Phone': '9876504021', 'Year': '4th Year', 'Semester': 8, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' }
+          { 'USN': '2SD26IS001', 'Name': 'Aarav Sharma', 'Email': 'aarav.s@sdmcet.ac.in', 'Phone': '9876501001', 'Date of Birth (As per 10th Markscard)': '15-08-2006', 'Year': '1st Year', 'Semester': 1, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD26IS002', 'Name': 'Ananya Hegde', 'Email': 'ananya.h@sdmcet.ac.in', 'Phone': '9876501002', 'Date of Birth (As per 10th Markscard)': '20-11-2006', 'Year': '1st Year', 'Semester': 2, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD25IS010', 'Name': 'Rohan Rao', 'Email': 'rohan.r@sdmcet.ac.in', 'Phone': '9876502010', 'Date of Birth (As per 10th Markscard)': '22-04-2005', 'Year': '2nd Year', 'Semester': 3, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD25IS011', 'Name': 'Pooja Kulkarni', 'Email': 'pooja.k@sdmcet.ac.in', 'Phone': '9876502011', 'Date of Birth (As per 10th Markscard)': '14-07-2005', 'Year': '2nd Year', 'Semester': 4, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD24IS046', 'Name': 'Shriya Daddikar', 'Email': 'shriya.d@sdmcet.ac.in', 'Phone': '9876543210', 'Date of Birth (As per 10th Markscard)': '10-09-2004', 'Year': '3rd Year', 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD24IS047', 'Name': 'Shrushti Ilkal', 'Email': 'shrushti.i@sdmcet.ac.in', 'Phone': '9876543211', 'Date of Birth (As per 10th Markscard)': '18-12-2004', 'Year': '3rd Year', 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD23IS020', 'Name': 'Vikram Joshi', 'Email': 'vikram.j@sdmcet.ac.in', 'Phone': '9876504020', 'Date of Birth (As per 10th Markscard)': '05-01-2003', 'Year': '4th Year', 'Semester': 7, 'Section': 'A', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' },
+          { 'USN': '2SD23IS021', 'Name': 'Kavya Patil', 'Email': 'kavya.p@sdmcet.ac.in', 'Phone': '9876504021', 'Date of Birth (As per 10th Markscard)': '29-03-2003', 'Year': '4th Year', 'Semester': 8, 'Section': 'B', 'Academic Year': '2026-2027', 'Department': 'Information Science & Engineering' }
         ];
         const ws = XLSX.utils.json_to_sheet(data);
         XLSX.utils.book_append_sheet(wb, ws, 'ISE_Students');
@@ -765,9 +860,9 @@
         showToast('info', 'Downloaded WorkSphere_Students_Sample.xlsx with 1st, 2nd, 3rd, and 4th Year examples', 'Sample Downloaded');
       } else {
         const data = [
-          { 'Faculty ID': 'FAC-01', 'Name': 'Dr. Varsha S. Jadhav', 'Email': 'faculty@sdmcet.ac.in', 'Phone': '9876543210', 'Department': 'Information Science & Engineering', 'Designation': 'Associate Professor', 'Qualification': 'Ph.D in Image Processing', 'Experience': 15 },
-          { 'Faculty ID': 'FAC-02', 'Name': 'Prof. Rajesh Kulkarni', 'Email': 'rajesh@sdmcet.ac.in', 'Phone': '9876543211', 'Department': 'Information Science & Engineering', 'Designation': 'Assistant Professor', 'Qualification': 'M.Tech in Networks', 'Experience': 10 },
-          { 'Faculty ID': 'FAC-03', 'Name': 'Dr. Sunita Sharma', 'Email': 'sunita@sdmcet.ac.in', 'Phone': '9876543212', 'Department': 'Information Science & Engineering', 'Designation': 'Assistant Professor', 'Qualification': 'Ph.D in Cloud Computing', 'Experience': 8 }
+          { 'Employee ID': 'FAC-01', 'Name': 'Dr. Varsha S. Jadhav', 'Email': 'faculty@sdmcet.ac.in', 'Phone': '9876543210', 'Date of Birth': '12-05-1980', 'Date of Joining': '01-08-2010', 'Department': 'Information Science & Engineering', 'Designation': 'Associate Professor', 'Qualification': 'Ph.D in Image Processing', 'Experience': 15 },
+          { 'Employee ID': 'FAC-02', 'Name': 'Prof. Rajesh Kulkarni', 'Email': 'rajesh@sdmcet.ac.in', 'Phone': '9876543211', 'Date of Birth': '19-09-1985', 'Date of Joining': '15-07-2015', 'Department': 'Information Science & Engineering', 'Designation': 'Assistant Professor', 'Qualification': 'M.Tech in Networks', 'Experience': 10 },
+          { 'Employee ID': 'FAC-03', 'Name': 'Dr. Sunita Sharma', 'Email': 'sunita@sdmcet.ac.in', 'Phone': '9876543212', 'Date of Birth': '04-03-1988', 'Date of Joining': '10-01-2018', 'Department': 'Information Science & Engineering', 'Designation': 'Assistant Professor', 'Qualification': 'Ph.D in Cloud Computing', 'Experience': 8 }
         ];
         const ws = XLSX.utils.json_to_sheet(data);
         XLSX.utils.book_append_sheet(wb, ws, 'ISE_Faculty');
@@ -783,16 +878,16 @@
       let content = '';
       let filename = '';
       if (type === 'students') {
-        content = 'USN,Name,Email,Phone,Year,Semester,Section,Academic Year,Department\n' +
-                  '2SD26IS001,Aarav Sharma,aarav.s@sdmcet.ac.in,9876501001,1st Year,1,A,2026-2027,Information Science & Engineering\n' +
-                  '2SD25IS010,Rohan Rao,rohan.r@sdmcet.ac.in,9876502010,2nd Year,3,A,2026-2027,Information Science & Engineering\n' +
-                  '2SD24IS046,Shriya Daddikar,shriya.d@sdmcet.ac.in,9876543210,3rd Year,5,A,2026-2027,Information Science & Engineering\n' +
-                  '2SD23IS020,Vikram Joshi,vikram.j@sdmcet.ac.in,9876504020,4th Year,7,A,2026-2027,Information Science & Engineering';
+        content = 'USN,Name,Email,Phone,Date of Birth (As per 10th Markscard),Year,Semester,Section,Academic Year,Department\n' +
+                  '2SD26IS001,Aarav Sharma,aarav.s@sdmcet.ac.in,9876501001,15-08-2006,1st Year,1,A,2026-2027,Information Science & Engineering\n' +
+                  '2SD25IS010,Rohan Rao,rohan.r@sdmcet.ac.in,9876502010,22-04-2005,2nd Year,3,A,2026-2027,Information Science & Engineering\n' +
+                  '2SD24IS046,Shriya Daddikar,shriya.d@sdmcet.ac.in,9876543210,10-09-2004,3rd Year,5,A,2026-2027,Information Science & Engineering\n' +
+                  '2SD23IS020,Vikram Joshi,vikram.j@sdmcet.ac.in,9876504020,05-01-2003,4th Year,7,A,2026-2027,Information Science & Engineering';
         filename = 'WorkSphere_Students_Sample.csv';
       } else {
-        content = 'Faculty ID,Name,Email,Phone,Department,Designation,Qualification,Experience\n' +
-                  'FAC-01,Dr. Varsha S. Jadhav,faculty@sdmcet.ac.in,9876543210,Information Science & Engineering,Associate Professor,Ph.D,15\n' +
-                  'FAC-02,Prof. Rajesh Kulkarni,rajesh@sdmcet.ac.in,9876543211,Information Science & Engineering,Assistant Professor,M.Tech,10';
+        content = 'Employee ID,Name,Email,Phone,Date of Birth,Date of Joining,Department,Designation,Qualification,Experience\n' +
+                  'FAC-01,Dr. Varsha S. Jadhav,faculty@sdmcet.ac.in,9876543210,12-05-1980,01-08-2010,Information Science & Engineering,Associate Professor,Ph.D,15\n' +
+                  'FAC-02,Prof. Rajesh Kulkarni,rajesh@sdmcet.ac.in,9876543211,19-09-1985,15-07-2015,Information Science & Engineering,Assistant Professor,M.Tech,10';
         filename = 'WorkSphere_Faculty_Sample.csv';
       }
 
@@ -804,5 +899,10 @@
       showToast('info', `Downloaded ${filename}`, 'Sample Downloaded');
     }
   </script>
+<script>
+    function openStudentManagementForDelete() {
+      window.location.href = 'students.html';
+    }
+    </script>
 </body>
 </html>

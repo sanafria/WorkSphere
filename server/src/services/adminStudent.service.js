@@ -57,6 +57,8 @@ const getStudents = async (filters = {}) => {
         s.semester,
         s.section,
         COALESCE(s.academic_year, '2026-2027') AS academic_year,
+        s.phone,
+        s.dob,
         s.mentor_id,
         f.name AS mentor_name,
         s.status,
@@ -178,6 +180,8 @@ const getStudentByUsn = async (usn) => {
         s.semester,
         s.section,
         COALESCE(s.academic_year, '2026-2027') AS academic_year,
+        s.phone,
+        s.dob,
         s.mentor_id,
         f.name AS mentor_name,
         f.email AS mentor_email,
@@ -219,6 +223,7 @@ const createStudent = async (data, adminIdentifier = 'admin') => {
     name,
     email,
     phone,
+    dob,
     department = 'Information Science & Engineering',
     year,
     year_of_study,
@@ -276,10 +281,10 @@ const createStudent = async (data, adminIdentifier = 'admin') => {
       const userId = userRes.rows[0].user_id;
 
       const studentRes = await client.query(
-        `INSERT INTO students (usn, roll_number, user_id, name, department, semester, section, email, mentor_id, status, academic_year)
-         VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, 'Active', $9)
+        `INSERT INTO students (usn, roll_number, user_id, name, department, semester, section, email, phone, dob, mentor_id, status, academic_year)
+         VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'Active', $11)
          RETURNING *`,
-        [cleanUsn, userId, cleanName, department, computedSemester, section.toUpperCase(), cleanEmail, mentor_id, academic_year]
+        [cleanUsn, userId, cleanName, department, computedSemester, section.toUpperCase(), cleanEmail, phone || '', dob || '', mentor_id, academic_year]
       );
 
       await client.query(
@@ -308,6 +313,7 @@ const createStudent = async (data, adminIdentifier = 'admin') => {
     name: cleanName,
     email: cleanEmail,
     phone: phone || '',
+    dob: dob || '',
     department,
     semester: computedSemester,
     section: section.toUpperCase(),
@@ -343,6 +349,7 @@ const updateStudent = async (usn, data, adminIdentifier = 'admin') => {
     name = current.name,
     email = current.email,
     phone = current.phone,
+    dob = current.dob,
     department = current.department,
     semester = current.semester,
     section = current.section,
@@ -365,10 +372,10 @@ const updateStudent = async (usn, data, adminIdentifier = 'admin') => {
 
       const updateRes = await client.query(
         `UPDATE students
-         SET name = $1, email = $2, department = $3, semester = $4, section = $5, academic_year = $6, mentor_id = $7, status = $8
-         WHERE usn = $9
+         SET name = $1, email = $2, department = $3, semester = $4, section = $5, academic_year = $6, mentor_id = $7, status = $8, phone = COALESCE(NULLIF($9, ''), phone), dob = COALESCE(NULLIF($10, ''), dob)
+         WHERE usn = $11
          RETURNING *`,
-        [name.trim(), email.trim().toLowerCase(), department, cleanSemester, section.toUpperCase(), academic_year, mentor_id, status, usn]
+        [name.trim(), email.trim().toLowerCase(), department, cleanSemester, section.toUpperCase(), academic_year, mentor_id, status, phone || '', dob || '', usn]
       );
 
       await client.query('COMMIT');
@@ -390,6 +397,7 @@ const updateStudent = async (usn, data, adminIdentifier = 'admin') => {
       name: name.trim(),
       email: email.trim().toLowerCase(),
       phone: phone || fallbackStudents[idx].phone,
+      dob: dob || fallbackStudents[idx].dob || '',
       department,
       semester: cleanSemester,
       section: section.toUpperCase(),
@@ -463,6 +471,7 @@ const addFallbackStudents = (records = []) => {
       name: r.name || 'Student',
       email: r.email || `${usn.toLowerCase()}@sdmcet.ac.in`,
       phone: r.phone || '',
+      dob: r.dob || '',
       department: r.department || 'Information Science & Engineering',
       semester: sem,
       section: (r.section || 'A').toUpperCase(),
@@ -550,6 +559,83 @@ const deleteStudent = async (usn, adminIdentifier = 'admin') => {
   return { success: true, usn };
 };
 
+
+/**
+ * Bulk delete students by array of USNs
+ */
+const bulkDeleteStudents = async (usns = [], adminIdentifier = 'admin') => {
+  if (!Array.isArray(usns) || usns.length === 0) {
+    return { deletedCount: 0, deletedUsns: [] };
+  }
+  const deletedUsns = [];
+  for (const usn of usns) {
+    try {
+      await deleteStudent(usn, adminIdentifier);
+      deletedUsns.push(usn);
+    } catch (err) {
+      console.warn(`[adminStudent.service] Error deleting student ${usn}:`, err.message);
+    }
+  }
+  return { deletedCount: deletedUsns.length, deletedUsns };
+};
+
+
+/**
+ * Permanently delete ALL student records and their linked dependencies
+ */
+const deleteAllStudents = async (adminIdentifier = 'admin') => {
+  let deletedCount = 0;
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      // 1. Delete academic dependencies
+      try { await client.query('DELETE FROM attendance'); } catch (_) {}
+      try { await client.query('DELETE FROM cie_marks'); } catch (_) {}
+      try { await client.query('DELETE FROM eligibility'); } catch (_) {}
+      try { await client.query('DELETE FROM concession_requests'); } catch (_) {}
+
+      const stRes = await client.query('SELECT user_id FROM students');
+      const userIds = stRes.rows.map(r => r.user_id).filter(Boolean);
+      deletedCount = stRes.rowCount || 0;
+
+      // 2. Delete students
+      await client.query('DELETE FROM students');
+
+      // 3. Delete user credentials
+      if (userIds.length > 0) {
+        try { await client.query('DELETE FROM documents WHERE user_id = ANY($1)', [userIds]); } catch (_) {}
+        try { await client.query('DELETE FROM notifications WHERE user_id = ANY($1)', [userIds]); } catch (_) {}
+        await client.query('DELETE FROM users WHERE user_id = ANY($1)', [userIds]);
+      } else {
+        await client.query("DELETE FROM users WHERE role = 'student'");
+      }
+
+      try {
+        await client.query(
+          `INSERT INTO audit_log (user_identifier, action, affected_record)
+           VALUES ($1, 'ALL_STUDENTS_DELETED', $2)`,
+          [adminIdentifier, `students:all (${deletedCount} records)`]
+        );
+      } catch (_) {}
+
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (dbErr) {
+    console.warn('[adminStudent.service] DB deleteAllStudents error, clearing fallback:', dbErr.message);
+  }
+
+  const fallbackCount = fallbackStudents.length;
+  fallbackStudents.length = 0;
+  return { success: true, deletedCount: deletedCount || fallbackCount };
+};
+
 module.exports = {
   getStudents,
   getAllStudents: getStudents,
@@ -558,6 +644,8 @@ module.exports = {
   updateStudent,
   updateStudentStatus,
   deleteStudent,
+  bulkDeleteStudents,
+  deleteAllStudents,
   getYearFromSemester,
   getSemestersFromYear,
   addFallbackStudents,

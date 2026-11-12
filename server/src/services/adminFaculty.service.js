@@ -22,6 +22,9 @@ const getFaculty = async (filters = {}) => {
       f.faculty_id,
       f.name,
       f.email,
+      f.phone,
+      f.dob,
+      f.joining_date,
       f.department,
       COALESCE(f.designation, 'Faculty') AS designation,
       COALESCE(f.qualification, 'M.Tech / Ph.D') AS qualification,
@@ -83,6 +86,9 @@ const getFacultyById = async (facultyId) => {
         f.faculty_id,
         f.name,
         f.email,
+        f.phone,
+        f.dob,
+        f.joining_date,
         f.department,
         f.mentee_capacity,
         f.status,
@@ -128,9 +134,12 @@ const getFacultyById = async (facultyId) => {
 const createFaculty = async (data, adminIdentifier = 'admin') => {
   const {
     faculty_id,
+    employee_id,
     name,
     email,
-    phone,
+    phone = '',
+    dob = '',
+    joining_date = '',
     department = 'Information Science & Engineering',
     designation = 'Assistant Professor',
     qualification = 'Ph.D / M.Tech',
@@ -146,7 +155,8 @@ const createFaculty = async (data, adminIdentifier = 'admin') => {
   }
 
   // Auto-generate clean Faculty ID if not specified
-  let cleanId = faculty_id ? faculty_id.trim().toUpperCase() : null;
+  const rawId = employee_id || faculty_id;
+  let cleanId = rawId ? rawId.trim().toUpperCase() : null;
   if (!cleanId) {
     const nextSeq = fallbackFaculty.length + 1;
     cleanId = `FAC-0${nextSeq}`;
@@ -161,6 +171,8 @@ const createFaculty = async (data, adminIdentifier = 'admin') => {
     name: cleanName,
     email: cleanEmail,
     phone: phone || '',
+    dob: dob || '',
+    joining_date: joining_date || '',
     department: 'Information Science & Engineering',
     designation: designation || 'Assistant Professor',
     qualification: qualification || 'M.Tech / Ph.D',
@@ -203,10 +215,10 @@ const createFaculty = async (data, adminIdentifier = 'admin') => {
 
     // 2. Insert faculty
     const facRes = await client.query(
-      `INSERT INTO faculty (faculty_id, user_id, name, email, department, mentee_capacity, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'Active')
+      `INSERT INTO faculty (faculty_id, user_id, name, email, department, phone, dob, joining_date, designation, qualification, experience_years, mentee_capacity, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'Active')
        RETURNING *`,
-      [cleanId, userId, cleanName, cleanEmail, department, parseInt(mentee_capacity, 10)]
+      [cleanId, userId, cleanName, cleanEmail, department, phone || '', dob || '', joining_date || '', designation || 'Assistant Professor', qualification || 'M.Tech / Ph.D', parseInt(experience_years, 10) || 5, parseInt(mentee_capacity, 10) || 15]
     );
 
     // 3. Audit
@@ -248,6 +260,9 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
   const {
     name = current.name,
     email = current.email,
+    phone = current.phone,
+    dob = current.dob,
+    joining_date = current.joining_date,
     department = current.department,
     designation = current.designation,
     qualification = current.qualification,
@@ -260,6 +275,9 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
     ...current,
     name: name.trim(),
     email: email.trim().toLowerCase(),
+    phone: phone || '',
+    dob: dob || '',
+    joining_date: joining_date || '',
     department,
     designation,
     qualification,
@@ -280,10 +298,10 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
 
     const res = await client.query(
       `UPDATE faculty
-       SET name = $1, email = $2, department = $3, mentee_capacity = $4, status = $5
-       WHERE faculty_id = $6
+       SET name = $1, email = $2, department = $3, mentee_capacity = $4, status = $5, phone = $6, dob = $7, joining_date = $8, designation = $9, qualification = $10, experience_years = $11
+       WHERE faculty_id = $12
        RETURNING *`,
-      [name.trim(), email.trim().toLowerCase(), department, parseInt(mentee_capacity, 10), status, facultyId]
+      [name.trim(), email.trim().toLowerCase(), department, parseInt(mentee_capacity, 10), status, phone || '', dob || '', joining_date || '', designation || 'Assistant Professor', qualification || 'M.Tech', parseInt(experience_years, 10) || 5, facultyId]
     );
 
     await client.query('COMMIT');
@@ -358,6 +376,9 @@ const addFallbackFaculty = (records = []) => {
       faculty_id: facId,
       name: r.name || 'Faculty Member',
       email: r.email || `${facId.toLowerCase()}@sdmcet.ac.in`,
+      phone: r.phone || '',
+      dob: r.dob || '',
+      joining_date: r.joining_date || '',
       department: r.department || 'Information Science & Engineering',
       designation: r.designation || 'Assistant Professor',
       qualification: r.qualification || 'M.Tech',
@@ -406,27 +427,17 @@ const deleteFaculty = async (facultyId, adminIdentifier = 'admin') => {
         // 2. Unlink subject teaching assignments
         await client.query('UPDATE subjects SET assigned_faculty_id = NULL WHERE assigned_faculty_id = $1', [facultyId]);
 
-        // 3. Remove timetable entries for this faculty
-        try {
-          await client.query('DELETE FROM timetable WHERE faculty_id = $1', [facultyId]);
-        } catch (_) {}
-        try {
-          await client.query('DELETE FROM timetable_entries WHERE faculty_id = $1', [facultyId]);
-        } catch (_) {}
+        // 3. Remove subject allocations and timetable entries
+        await client.query('DELETE FROM subject_allocations WHERE faculty_id = $1', [facultyId]);
+        await client.query('DELETE FROM timetable_entries WHERE faculty_id = $1', [facultyId]);
 
-        // 4. Remove task submissions and tasks
-        try {
-          await client.query('DELETE FROM task_submissions WHERE faculty_id = $1', [facultyId]);
-          await client.query('DELETE FROM department_tasks WHERE assigned_to = $1', [fac.name]);
-          await client.query('DELETE FROM tasks WHERE assigned_to = $1', [fac.name]);
-        } catch (_) {}
+        // 4. Unassign or delete tasks
+        await client.query('UPDATE tasks SET assigned_faculty_id = NULL WHERE assigned_faculty_id = $1', [facultyId]);
 
         // 5. Remove user documents & notifications
         if (fac.user_id) {
-          try {
-            await client.query('DELETE FROM documents WHERE user_id = $1', [fac.user_id]);
-            await client.query('DELETE FROM notifications WHERE user_id = $1', [fac.user_id]);
-          } catch (_) {}
+          await client.query('DELETE FROM documents WHERE user_id = $1', [fac.user_id]);
+          await client.query('DELETE FROM notifications WHERE user_id = $1', [fac.user_id]);
         }
 
         // 6. Delete faculty profile
@@ -466,6 +477,91 @@ const deleteFaculty = async (facultyId, adminIdentifier = 'admin') => {
   return { success: true, faculty_id: facultyId };
 };
 
+
+/**
+ * Bulk delete faculty by array of IDs
+ */
+const bulkDeleteFaculty = async (facultyIds = [], adminIdentifier = 'admin') => {
+  if (!Array.isArray(facultyIds) || facultyIds.length === 0) {
+    return { deletedCount: 0, deletedIds: [] };
+  }
+  const deletedIds = [];
+  for (const id of facultyIds) {
+    try {
+      await deleteFaculty(id, adminIdentifier);
+      deletedIds.push(id);
+    } catch (err) {
+      console.warn(`[adminFaculty.service] Error deleting faculty ${id}:`, err.message);
+    }
+  }
+  return { deletedCount: deletedIds.length, deletedIds };
+};
+
+/**
+ * Delete ALL faculty records
+ */
+const deleteAllFaculty = async (adminIdentifier = 'admin') => {
+  let deletedCount = 0;
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      // 1. Unlink student mentorship
+      await client.query('UPDATE students SET mentor_id = NULL');
+
+      // 2. Unlink subject teaching assignments
+      await client.query('UPDATE subjects SET assigned_faculty_id = NULL');
+
+      // 3. Clear allocations and timetable entries
+      await client.query('DELETE FROM subject_allocations');
+      await client.query('DELETE FROM timetable_entries');
+
+      // 4. Unassign tasks
+      await client.query('UPDATE tasks SET assigned_faculty_id = NULL');
+
+      // 5. Select faculty user IDs
+      const facRes = await client.query('SELECT user_id FROM faculty');
+      const userIds = facRes.rows.map(r => r.user_id).filter(Boolean);
+      deletedCount = facRes.rowCount || 0;
+
+      // 6. Delete faculty
+      await client.query('DELETE FROM faculty');
+
+      // 7. Delete user records
+      if (userIds.length > 0) {
+        try { await client.query('DELETE FROM documents WHERE user_id = ANY($1)', [userIds]); } catch (_) {}
+        try { await client.query('DELETE FROM notifications WHERE user_id = ANY($1)', [userIds]); } catch (_) {}
+        await client.query('DELETE FROM users WHERE user_id = ANY($1)', [userIds]);
+      } else {
+        await client.query("DELETE FROM users WHERE role = 'faculty'");
+      }
+
+      // 8. Audit log
+      try {
+        await client.query(
+          `INSERT INTO audit_log (user_identifier, action, affected_record)
+           VALUES ($1, 'ALL_FACULTY_DELETED', $2)`,
+          [adminIdentifier, `faculty:all (${deletedCount} records)`]
+        );
+      } catch (_) {}
+
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (err) {
+    console.warn('[adminFaculty.service] DB deleteAllFaculty failed, resetting fallback:', err.message);
+  }
+
+  const fallbackCount = fallbackFaculty.length;
+  fallbackFaculty.length = 0;
+  return { success: true, deletedCount: deletedCount || fallbackCount };
+};
+
 module.exports = {
   getFaculty,
   getAllFaculty: getFaculty,
@@ -474,6 +570,8 @@ module.exports = {
   updateFaculty,
   updateFacultyStatus,
   deleteFaculty,
+  bulkDeleteFaculty,
+  deleteAllFaculty,
   getFallbackFacultyCount,
   addFallbackFaculty,
   fallbackFaculty

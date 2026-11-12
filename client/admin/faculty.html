@@ -19,13 +19,25 @@
 
       <main class="ws-content">
         <!-- Top Action Bar -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
           <div>
-            <h4 class="fw-bold mb-1 text-slate-800">Faculty Management</h4>
-            <div class="text-muted small">Manage faculty credentials, departmental postings, designations, and account statuses.</div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-person-video3 text-primary me-2"></i>Faculty Management
+            </h4>
+            <div class="text-muted small">
+              Manage faculty credentials, departmental postings, designations, contact info, and account statuses.
+            </div>
           </div>
-          <div class="d-flex gap-2 mt-2 mt-sm-0">
-            <a href="bulk-import.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk CSV Import</a>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="bulk-import.html" class="btn btn-outline-success btn-sm">
+              <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk Excel & CSV Import
+            </a>
+            <button class="btn btn-danger btn-sm d-none" id="bulkDeleteFacultyBtn" onclick="deleteSelectedFaculty()">
+              <i class="bi bi-trash-fill me-1"></i> Delete Selected (<span id="selectedFacultyCount">0</span>)
+            </button>
+            <button class="btn btn-outline-danger btn-sm" id="deleteAllFacultyBtn" onclick="deleteAllFaculty()">
+              <i class="bi bi-trash3-fill me-1"></i> Delete All Faculty
+            </button>
             <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addFacultyModal">
               <i class="bi bi-plus-circle me-1"></i> Add Faculty
             </button>
@@ -39,7 +51,7 @@
               <div class="col-md-5">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                  <input type="text" id="searchInput" class="form-control" placeholder="Search by name, email, or designation...">
+                  <input type="text" id="searchInput" class="form-control" placeholder="Search by name, employee ID, email, or phone...">
                 </div>
               </div>
               <div class="col-md-3">
@@ -63,15 +75,28 @@
         <!-- Faculty Table Card -->
         <div class="ws-card">
           <div class="ws-card-header d-flex justify-content-between align-items-center">
-            <h6 class="ws-card-title mb-0"><i class="bi bi-person-video3 me-2 text-primary"></i>Faculty Members (<span id="facultyCount">0</span>)</h6>
+            <h6 class="ws-card-title mb-0">
+              <i class="bi bi-person-video3 me-2 text-primary"></i>Faculty Members (<span id="facultyCount">0</span>)
+            </h6>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="loadFaculty()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
           </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light small">
                   <tr>
+                    <th style="width: 36px;" class="text-center">
+                      <input type="checkbox" id="selectAllFacultyCheckbox" class="form-check-input" onchange="toggleSelectAll(this.checked)" title="Select all faculty">
+                    </th>
+                    <th>Employee ID</th>
                     <th>Faculty Name</th>
-                    <th>Email Address</th>
+                    <th>Email & Contact</th>
+                    <th>Date of Birth</th>
+                    <th>Date of Joining</th>
                     <th>Department</th>
                     <th>Designation</th>
                     <th class="text-center">Experience</th>
@@ -80,7 +105,7 @@
                   </tr>
                 </thead>
                 <tbody id="facultyTableBody">
-                  <tr><td colspan="7" class="text-center py-4 text-muted">Loading faculty members...</td></tr>
+                  <tr><td colspan="11" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading faculty members...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -91,58 +116,89 @@
   </div>
 
   <!-- Add Faculty Modal -->
-  <div class="modal fade" id="addFacultyModal" tabindex="-1">
-    <div class="modal-dialog">
+  <div class="modal fade" id="addFacultyModal" tabindex="-1" aria-labelledby="addFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <form id="addFacultyForm">
-          <div class="modal-header">
-            <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2 text-primary"></i>Add New Faculty</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <div class="modal-header bg-light">
+            <h5 class="modal-title fw-bold text-slate-800" id="addFacultyModalLabel">
+              <i class="bi bi-person-plus-fill me-2 text-primary"></i>Add New Faculty Member
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body">
-            <div class="row g-2 mb-3">
+          <div class="modal-body p-4">
+            <div class="row g-3 mb-3">
               <div class="col-md-5">
-                <label class="form-label small fw-semibold">Faculty ID / Code *</label>
-                <input type="text" name="faculty_id" id="newFacultyId" class="form-control" placeholder="e.g. FAC-04">
-                <div class="form-text small" style="font-size: 0.72rem;">Optional - auto-assigned if empty</div>
+                <label class="form-label small fw-semibold">Employee ID / Faculty Code</label>
+                <input type="text" name="employee_id" id="newFacultyId" class="form-control form-control-sm font-monospace" placeholder="e.g. FAC-04">
+                <div class="form-text small" style="font-size: 0.72rem;">Optional - auto-generated if left blank</div>
               </div>
               <div class="col-md-7">
-                <label class="form-label small fw-semibold">Faculty Name *</label>
-                <input type="text" name="name" class="form-control" placeholder="e.g. Dr. Varsha S. Jadhav" required>
+                <label class="form-label small fw-semibold">Faculty Full Name *</label>
+                <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Dr. Varsha S. Jadhav" required>
               </div>
             </div>
-            <div class="row g-2 mb-3">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Official Email Address *</label>
+                <input type="email" name="email" class="form-control form-control-sm" placeholder="e.g. faculty@sdmcet.ac.in" required>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Phone / Mobile Number</label>
+                <input type="tel" name="phone" class="form-control form-control-sm" placeholder="9876543210">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Email Address *</label>
-                <input type="email" name="email" class="form-control" placeholder="faculty@sdmcet.ac.in" required>
+                <label class="form-label small fw-semibold">Date of Birth (DOB)</label>
+                <input type="text" name="dob" class="form-control form-control-sm" placeholder="DD-MM-YYYY">
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">Phone Number</label>
-                <input type="tel" name="phone" class="form-control" placeholder="9876543210">
+                <label class="form-label small fw-semibold">Date of Joining</label>
+                <input type="text" name="joining_date" class="form-control form-control-sm" placeholder="DD-MM-YYYY">
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Department</label>
-              <input type="text" name="department" class="form-control bg-light" value="Information Science & Engineering" readonly>
-            </div>
-            <div class="row g-2 mb-3">
+
+            <div class="row g-3 mb-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Designation *</label>
-                <input type="text" name="designation" class="form-control" placeholder="e.g. Associate Professor" required>
+                <select name="designation" class="form-select form-select-sm" required>
+                  <option value="Assistant Professor" selected>Assistant Professor</option>
+                  <option value="Associate Professor">Associate Professor</option>
+                  <option value="Professor">Professor</option>
+                  <option value="Head of Department">Head of Department (HOD)</option>
+                  <option value="Visiting Faculty">Visiting Faculty</option>
+                </select>
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Qualification</label>
-                <input type="text" name="qualification" class="form-control" placeholder="e.g. Ph.D in Computer Science">
+                <input type="text" name="qualification" class="form-control form-control-sm" placeholder="e.g. Ph.D in Computer Science">
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Experience (Years)</label>
-              <input type="number" name="experience_years" class="form-control" value="10" min="0">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Teaching Experience (Years)</label>
+                <input type="number" name="experience_years" class="form-control form-control-sm" value="5" min="0">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Department</label>
+                <input type="text" name="department" class="form-control form-control-sm bg-light" value="Information Science & Engineering" readonly>
+              </div>
+            </div>
+
+            <div class="p-2 bg-info-subtle border border-info-subtle rounded small text-slate-800">
+              <i class="bi bi-info-circle-fill text-info me-1"></i>
+              Default portal password for the new faculty account is <code>dev123</code>.
             </div>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer bg-light">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Save Faculty</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitAddFaculty">
+              <i class="bi bi-check2-circle me-1"></i> Save Faculty Member
+            </button>
           </div>
         </form>
       </div>
@@ -150,50 +206,88 @@
   </div>
 
   <!-- Edit Faculty Modal -->
-  <div class="modal fade" id="editFacultyModal" tabindex="-1">
-    <div class="modal-dialog">
+  <div class="modal fade" id="editFacultyModal" tabindex="-1" aria-labelledby="editFacultyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <form id="editFacultyForm">
-          <div class="modal-header">
-            <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Faculty Information</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <div class="modal-header bg-light">
+            <h5 class="modal-title fw-bold text-slate-800" id="editFacultyModalLabel">
+              <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Faculty Information
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body">
+          <div class="modal-body p-4">
             <input type="hidden" name="faculty_id" id="editFacultyId">
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Faculty Name *</label>
-              <input type="text" name="name" id="editFacultyName" class="form-control" required>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold">Email Address *</label>
-                <input type="email" name="email" id="editFacultyEmail" class="form-control" required>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Employee ID / Faculty Code</label>
+                <input type="text" id="displayEditFacultyId" class="form-control form-control-sm font-monospace bg-light" disabled>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Faculty Name *</label>
+                <input type="text" name="name" id="editFacultyName" class="form-control form-control-sm" required>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Official Email Address *</label>
+                <input type="email" name="email" id="editFacultyEmail" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-md-5">
                 <label class="form-label small fw-semibold">Phone Number</label>
-                <input type="tel" name="phone" id="editFacultyPhone" class="form-control">
+                <input type="tel" name="phone" id="editFacultyPhone" class="form-control form-control-sm">
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Department</label>
-              <input type="text" name="department" id="editFacultyDept" class="form-control bg-light" value="Information Science & Engineering" readonly>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Date of Birth (DOB)</label>
+                <input type="text" name="dob" id="editFacultyDob" class="form-control form-control-sm" placeholder="DD-MM-YYYY">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Date of Joining</label>
+                <input type="text" name="joining_date" id="editFacultyJoiningDate" class="form-control form-control-sm" placeholder="DD-MM-YYYY">
+              </div>
             </div>
-            <div class="row g-2 mb-3">
+
+            <div class="row g-3 mb-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Designation</label>
-                <input type="text" name="designation" id="editFacultyDesignation" class="form-control">
+                <select name="designation" id="editFacultyDesignation" class="form-select form-select-sm">
+                  <option value="Assistant Professor">Assistant Professor</option>
+                  <option value="Associate Professor">Associate Professor</option>
+                  <option value="Professor">Professor</option>
+                  <option value="Head of Department">Head of Department (HOD)</option>
+                  <option value="Visiting Faculty">Visiting Faculty</option>
+                </select>
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Qualification</label>
-                <input type="text" name="qualification" id="editFacultyQual" class="form-control">
+                <input type="text" name="qualification" id="editFacultyQual" class="form-control form-control-sm">
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Experience (Years)</label>
-              <input type="number" name="experience_years" id="editFacultyExp" class="form-control" min="0">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Experience (Years)</label>
+                <input type="number" name="experience_years" id="editFacultyExp" class="form-control form-control-sm" min="0">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Account Status</label>
+                <select name="status" id="editFacultyStatus" class="form-select form-select-sm">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Department</label>
+                <input type="text" name="department" id="editFacultyDept" class="form-control form-control-sm bg-light" value="Information Science & Engineering" readonly>
+              </div>
             </div>
           </div>
-          <div class="modal-footer">
+          <div class="modal-footer bg-light">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
             <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
           </div>
@@ -203,17 +297,19 @@
   </div>
 
   <!-- View Faculty Details Modal -->
-  <div class="modal fade" id="viewFacultyModal" tabindex="-1">
+  <div class="modal fade" id="viewFacultyModal" tabindex="-1" aria-labelledby="viewFacultyModalLabel" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="bi bi-person-badge me-2 text-primary"></i>Faculty Profile Details</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold text-slate-800" id="viewFacultyModalLabel">
+            <i class="bi bi-person-badge me-2 text-primary"></i>Faculty Profile Details
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body" id="viewFacultyModalBody">
           <div class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary"></span> Loading...</div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer bg-light">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -229,8 +325,9 @@
 
   <script>
     let allFaculty = [];
-    const editModal = new bootstrap.Modal(document.getElementById('editFacultyModal'));
-    const viewModal = new bootstrap.Modal(document.getElementById('viewFacultyModal'));
+    let editModal = null;
+    let viewModal = null;
+    let addModal = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
@@ -238,6 +335,10 @@
         allowedRoles: ['admin'],
         pageTitle: 'WorkSphere Faculty Directory'
       });
+
+      editModal = new bootstrap.Modal(document.getElementById('editFacultyModal'));
+      viewModal = new bootstrap.Modal(document.getElementById('viewFacultyModal'));
+      addModal = new bootstrap.Modal(document.getElementById('addFacultyModal'));
 
       loadFaculty();
 
@@ -255,20 +356,28 @@
       // Add Faculty Form Submit
       document.getElementById('addFacultyForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = document.getElementById('btnSubmitAddFaculty');
+        const origText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
         const data = Object.fromEntries(new FormData(e.target).entries());
 
         try {
           const res = await apiRequest('/admin/faculty', 'POST', data);
           if (res && res.success) {
-            bootstrap.Modal.getInstance(document.getElementById('addFacultyModal')).hide();
+            addModal.hide();
             e.target.reset();
-            alert('Faculty added successfully!');
+            showToast('success', res.message || 'Faculty added successfully!', 'Faculty Added');
             loadFaculty();
           } else {
-            alert(res.message || 'Failed to add faculty');
+            showToast('error', res?.message || 'Failed to add faculty', 'Error');
           }
         } catch (err) {
-          alert(err.message || 'Error adding faculty');
+          showToast('error', err.message || 'Error adding faculty', 'Error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origText;
         }
       });
 
@@ -282,13 +391,13 @@
           const res = await apiRequest(`/admin/faculty/${id}`, 'PUT', data);
           if (res && res.success) {
             editModal.hide();
-            alert('Faculty updated successfully!');
+            showToast('success', `Faculty ${id} updated successfully!`, 'Faculty Updated');
             loadFaculty();
           } else {
-            alert(res.message || 'Failed to update faculty');
+            showToast('error', res?.message || 'Failed to update faculty', 'Error');
           }
         } catch (err) {
-          alert(err.message || 'Error updating faculty');
+          showToast('error', err.message || 'Error updating faculty', 'Error');
         }
       });
     });
@@ -303,7 +412,7 @@
       if (status) params.append('status', status);
 
       const tbody = document.getElementById('facultyTableBody');
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
 
       try {
         const res = await apiRequest(`/admin/faculty?${params.toString()}`);
@@ -312,23 +421,45 @@
         allFaculty = res.data || [];
         document.getElementById('facultyCount').textContent = allFaculty.length;
 
+        // Reset select all
+        const selectAllCb = document.getElementById('selectAllFacultyCheckbox');
+        if (selectAllCb) selectAllCb.checked = false;
+        updateSelectedCount();
+
         if (allFaculty.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No faculty members found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No faculty members found.</td></tr>';
           return;
         }
 
         tbody.innerHTML = allFaculty.map(f => `
           <tr>
+            <td class="text-center">
+              <input type="checkbox" class="form-check-input faculty-select-cb" value="${f.faculty_id}" onchange="updateSelectedCount()">
+            </td>
+            <td>
+              <span class="badge bg-light text-primary font-monospace fw-bold border">${f.faculty_id}</span>
+            </td>
             <td>
               <div class="fw-semibold text-dark">${f.name}</div>
               <div class="text-muted small">${f.qualification || 'M.Tech'}</div>
             </td>
-            <td class="text-muted small">${f.email}</td>
-            <td class="small text-truncate" style="max-width: 180px;">${f.department}</td>
-            <td><span class="badge bg-info-subtle text-info border">${f.designation || 'Assistant Professor'}</span></td>
+            <td>
+              <div class="small">${f.email}</div>
+              <div class="text-muted small">${f.phone || '-'}</div>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark font-monospace border">${f.dob || '-'}</span>
+            </td>
+            <td>
+              <span class="badge bg-light text-secondary font-monospace border">${f.joining_date || '-'}</span>
+            </td>
+            <td class="small text-truncate" style="max-width: 170px;">${f.department}</td>
+            <td>
+              <span class="badge bg-info-subtle text-info border">${f.designation || 'Assistant Professor'}</span>
+            </td>
             <td class="text-center fw-semibold text-secondary">${f.experience_years || 5} yrs</td>
             <td class="text-center">
-              <span class="badge ${f.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+              <span class="badge ${f.status === 'Active' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border'}">
                 ${f.status || 'Active'}
               </span>
             </td>
@@ -343,13 +474,120 @@
                 <button class="btn btn-outline-${f.status === 'Active' ? 'warning' : 'success'}" onclick="toggleStatus('${f.faculty_id}', '${f.status}')" title="${f.status === 'Active' ? 'Deactivate' : 'Activate'}">
                   <i class="bi bi-${f.status === 'Active' ? 'slash-circle' : 'check-circle'}"></i>
                 </button>
+                <button class="btn btn-outline-danger" onclick="deleteSingleFaculty('${f.faculty_id}', '${escapeHtml(f.name)}')" title="Delete Faculty Member">
+                  <i class="bi bi-trash"></i>
+                </button>
               </div>
             </td>
           </tr>
         `).join('');
 
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-danger">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function toggleSelectAll(checked) {
+      document.querySelectorAll('.faculty-select-cb').forEach(cb => {
+        cb.checked = checked;
+      });
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const checkedCbs = document.querySelectorAll('.faculty-select-cb:checked');
+      const count = checkedCbs.length;
+      const countEl = document.getElementById('selectedFacultyCount');
+      const btn = document.getElementById('bulkDeleteFacultyBtn');
+      const selectAllCb = document.getElementById('selectAllFacultyCheckbox');
+
+      if (countEl) countEl.textContent = count;
+      if (btn) {
+        if (count > 0) btn.classList.remove('d-none');
+        else btn.classList.add('d-none');
+      }
+
+      const allCbs = document.querySelectorAll('.faculty-select-cb');
+      if (selectAllCb) {
+        selectAllCb.checked = allCbs.length > 0 && count === allCbs.length;
+      }
+    }
+
+    async function deleteSingleFaculty(facultyId, name) {
+      const confirmed = await showConfirm({
+        title: 'Delete Faculty Member',
+        message: `Are you sure you want to permanently delete faculty member ${name ? `<strong>${name}</strong> (${facultyId})` : `<strong>${facultyId}</strong>`}?<br><small class="text-muted">This will remove their profile, unassign course subjects, unlink mentees, and delete their login account.</small>`,
+        confirmText: 'Delete Faculty',
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest(`/admin/faculty/${facultyId}`, 'DELETE');
+        if (res && res.success) {
+          showToast('success', res.message || `Faculty ${facultyId} deleted successfully`, 'Faculty Deleted');
+          loadFaculty();
+        } else {
+          showToast('error', res?.message || 'Failed to delete faculty member', 'Error');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting faculty member', 'Error');
+      }
+    }
+
+    async function deleteSelectedFaculty() {
+      const checkedCbs = Array.from(document.querySelectorAll('.faculty-select-cb:checked'));
+      const facultyIds = checkedCbs.map(cb => cb.value);
+      if (facultyIds.length === 0) return;
+
+      const confirmed = await showConfirm({
+        title: `Delete ${facultyIds.length} Faculty Member(s)`,
+        message: `Are you sure you want to permanently delete the <strong>${facultyIds.length}</strong> selected faculty member(s)?<br><small class="text-danger">This will delete their profiles, unassign courses, and remove user logins.</small>`,
+        confirmText: `Delete ${facultyIds.length} Faculty`,
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest('/admin/faculty/bulk-delete', 'POST', { facultyIds });
+        if (res && res.success) {
+          showToast('success', res.message || `Successfully deleted ${res.deletedCount || facultyIds.length} faculty member(s)`, 'Faculty Deleted');
+          loadFaculty();
+        } else {
+          showToast('error', res?.message || 'Failed to delete selected faculty', 'Error');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting faculty', 'Error');
+      }
+    }
+
+    async function deleteAllFaculty() {
+      const countText = allFaculty.length ? ` (${allFaculty.length} members)` : '';
+      const confirmed = await showConfirm({
+        title: 'DELETE ALL FACULTY RECORDS',
+        message: `<div class="text-danger fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Warning: Irreversible Destructive Action!</div>
+                  Are you sure you want to permanently delete <strong>ALL faculty records${countText}</strong>?<br>
+                  <small class="text-muted">This will delete all faculty profiles, user credentials, unlink course subjects, and reset mentorship allocations.</small>`,
+        confirmText: 'Yes, Delete All Faculty',
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest('/admin/faculty/all', 'DELETE');
+        if (res && res.success) {
+          showToast('success', res.message || 'All faculty records deleted successfully', 'All Faculty Deleted');
+          loadFaculty();
+        } else {
+          showToast('error', res?.message || 'Failed to delete all faculty', 'Error');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting all faculty', 'Error');
       }
     }
 
@@ -358,13 +596,17 @@
       if (!f) return;
 
       document.getElementById('editFacultyId').value = f.faculty_id;
+      document.getElementById('displayEditFacultyId').value = f.faculty_id;
       document.getElementById('editFacultyName').value = f.name;
       document.getElementById('editFacultyEmail').value = f.email;
       document.getElementById('editFacultyPhone').value = f.phone || '';
+      document.getElementById('editFacultyDob').value = f.dob || '';
+      document.getElementById('editFacultyJoiningDate').value = f.joining_date || '';
       document.getElementById('editFacultyDept').value = f.department;
-      document.getElementById('editFacultyDesignation').value = f.designation || '';
+      document.getElementById('editFacultyDesignation').value = f.designation || 'Assistant Professor';
       document.getElementById('editFacultyQual').value = f.qualification || '';
       document.getElementById('editFacultyExp').value = f.experience_years || 5;
+      document.getElementById('editFacultyStatus').value = f.status || 'Active';
 
       editModal.show();
     }
@@ -381,32 +623,53 @@
 
         body.innerHTML = `
           <div class="text-center mb-3">
-            <div class="avatar-circle mx-auto bg-info text-white d-flex align-items-center justify-content-center rounded-circle fs-4 fw-bold" style="width: 60px; height: 60px;">
+            <div class="avatar-circle mx-auto bg-primary text-white d-flex align-items-center justify-content-center rounded-circle fs-4 fw-bold shadow-sm" style="width: 60px; height: 60px;">
               ${f.name.charAt(0)}
             </div>
             <h5 class="fw-bold mt-2 mb-0">${f.name}</h5>
-            <span class="badge bg-light text-info font-monospace border mt-1">${f.designation || 'Faculty'}</span>
+            <span class="badge bg-light text-primary font-monospace border mt-1">${f.faculty_id}</span>
+            <span class="badge bg-info-subtle text-info border ms-1">${f.designation || 'Faculty'}</span>
           </div>
           <ul class="list-group list-group-flush small">
             <li class="list-group-item d-flex justify-content-between">
-              <span class="text-muted">Email:</span>
+              <span class="text-muted">Employee ID:</span>
+              <span class="fw-semibold font-monospace">${f.faculty_id}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Official Email:</span>
               <span class="fw-semibold">${f.email}</span>
             </li>
             <li class="list-group-item d-flex justify-content-between">
-              <span class="text-muted">Phone:</span>
+              <span class="text-muted">Phone Number:</span>
               <span class="fw-semibold">${f.phone || '-'}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Date of Birth (DOB):</span>
+              <span class="fw-semibold font-monospace">${f.dob || 'Not recorded'}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Date of Joining:</span>
+              <span class="fw-semibold font-monospace">${f.joining_date || 'Not recorded'}</span>
             </li>
             <li class="list-group-item d-flex justify-content-between">
               <span class="text-muted">Department:</span>
               <span class="fw-semibold">${f.department}</span>
             </li>
             <li class="list-group-item d-flex justify-content-between">
-              <span class="text-muted">Qualification:</span>
-              <span class="fw-semibold">${f.qualification || 'M.Tech'}</span>
+              <span class="text-muted">Designation:</span>
+              <span class="badge bg-info-subtle text-info">${f.designation || 'Assistant Professor'}</span>
             </li>
             <li class="list-group-item d-flex justify-content-between">
-              <span class="text-muted">Teaching Experience:</span>
+              <span class="text-muted">Highest Qualification:</span>
+              <span class="fw-semibold">${f.qualification || 'M.Tech / Ph.D'}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Experience:</span>
               <span class="fw-semibold">${f.experience_years || 5} years</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Assigned Mentees:</span>
+              <span class="badge bg-primary-subtle text-primary">${f.mentee_count || 0} students</span>
             </li>
             <li class="list-group-item d-flex justify-content-between">
               <span class="text-muted">Account Status:</span>
@@ -435,7 +698,7 @@
           showToast('success', `Faculty status updated to ${newStatus}`, 'Status Updated');
           loadFaculty();
         } else {
-          showToast('error', res.message || 'Failed to toggle status');
+          showToast('error', res?.message || 'Failed to toggle status');
         }
       } catch (err) {
         showToast('error', err.message || 'Error updating status');
@@ -444,4 +707,3 @@
   </script>
 </body>
 </html>
-

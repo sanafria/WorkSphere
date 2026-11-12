@@ -54,6 +54,12 @@ CREATE TABLE faculty (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     department VARCHAR(100) DEFAULT 'Information Science and Engineering',
+    phone VARCHAR(50),
+    dob VARCHAR(50),
+    joining_date VARCHAR(50),
+    designation VARCHAR(100) DEFAULT 'Assistant Professor',
+    qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D',
+    experience_years INT DEFAULT 5,
     mentee_capacity INT DEFAULT 15 CHECK (mentee_capacity > 0),
     status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive'))
 );
@@ -72,6 +78,8 @@ CREATE TABLE students (
     semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
     section CHAR(1) NOT NULL DEFAULT 'A',
     email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(50),
+    dob VARCHAR(50),
     mentor_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
     status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Detained', 'Inactive'))
 );

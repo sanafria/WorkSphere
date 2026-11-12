@@ -10,13 +10,14 @@
 --   Student: User ID: '2SD24IS001' | Password: 'dev123'
 -- ==============================================================================
 
--- 1. USERS (1 Starter Account Per Role)
+-- 1. USERS (Starter Accounts Per Role)
 INSERT INTO users (user_id, identifier, name, email, password_hash, role, is_active, failed_attempts, locked_until)
 VALUES
     (1, 'admin', 'System Administrator', 'admin@uni.com', '$2b$10$D1rsXO24lf3n6t1StvvlU.oyrriuz0rUNYaWIcb2sgVTmvwaXkE/i', 'admin', TRUE, 0, NULL),
     (2, 'HOD-ISE', 'Head of Department', 'hod@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'hod', TRUE, 0, NULL),
     (3, 'FAC-01', 'Faculty Instructor', 'faculty@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'faculty', TRUE, 0, NULL),
-    (4, '2SD24IS001', 'Student Representative', 'student@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL)
+    (4, '2SD24IS046', 'Shriya Daddikar', 'student@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL),
+    (5, '2SD24IS001', 'Student Representative', 'student.rep@sdmcet.ac.in', '$2b$10$P.5qLKIny1smpRXdowlcjO0dJjQsWQ3I9r55GXUO8Q7YoX6nFna5G', 'student', TRUE, 0, NULL)
 ON CONFLICT (identifier) DO UPDATE
 SET password_hash = EXCLUDED.password_hash,
     name = EXCLUDED.name,
@@ -34,10 +35,11 @@ VALUES
 ON CONFLICT (faculty_id) DO UPDATE
 SET mentee_capacity = EXCLUDED.mentee_capacity, status = EXCLUDED.status;
 
--- 3. STUDENT PROFILE (Single Starter Student)
+-- 3. STUDENT PROFILES
 INSERT INTO students (usn, student_id, roll_number, user_id, name, department, semester, section, email, mentor_id, status)
 VALUES
-    ('2SD24IS001', 1, '2SD24IS001', 4, 'Student Representative', 'Information Science and Engineering', 5, 'A', 'student@sdmcet.ac.in', 'FAC-01', 'Active')
+    ('2SD24IS046', 1, '2SD24IS046', 4, 'Shriya Daddikar', 'Information Science and Engineering', 5, 'A', 'student@sdmcet.ac.in', 'FAC-01', 'Active'),
+    ('2SD24IS001', 2, '2SD24IS001', 5, 'Student Representative', 'Information Science and Engineering', 5, 'A', 'student.rep@sdmcet.ac.in', 'FAC-01', 'Active')
 ON CONFLICT (usn) DO UPDATE
 SET mentor_id = EXCLUDED.mentor_id, status = EXCLUDED.status;
 

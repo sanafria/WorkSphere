@@ -64,6 +64,8 @@ ALTER TABLE subjects ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT 
 
 -- Students: Add academic_year
 ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';
+ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
 
 -- Timetable Entries: Add is_published and academic_year
 ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS is_published BOOLEAN DEFAULT FALSE;
@@ -84,3 +86,12 @@ CREATE INDEX IF NOT EXISTS idx_import_history_type ON import_history(import_type
 CREATE INDEX IF NOT EXISTS idx_subject_allocations_sub ON subject_allocations(subject_id);
 CREATE INDEX IF NOT EXISTS idx_subject_allocations_fac ON subject_allocations(faculty_id);
 CREATE INDEX IF NOT EXISTS idx_timetable_pub ON timetable_entries(is_published, semester, section);
+
+
+-- Faculty Profile Extended Columns
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS joining_date VARCHAR(50);
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS designation VARCHAR(100) DEFAULT 'Assistant Professor';
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D';
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS experience_years INT DEFAULT 5;
