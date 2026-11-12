@@ -20,7 +20,7 @@ const reportService = require('../services/report.service');
 const getDepartmentStudents = async (req, res, next) => {
   try {
     const { semester, section, search } = req.query;
-    const data = await hodStudentService.getDepartmentStudents({ semester, section, search });
+    const data = await hodStudentService.getDepartmentStudents('Information Science and Engineering', { semester, section, search });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);
@@ -71,7 +71,7 @@ const getStudentEligibility = async (req, res, next) => {
 const getAtRiskStudents = async (req, res, next) => {
   try {
     const { semester, section } = req.query;
-    const data = await hodStudentService.getAtRiskStudents({ semester, section });
+    const data = await hodStudentService.getAtRiskStudents('Information Science and Engineering', { semester, section });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);

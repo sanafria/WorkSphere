@@ -8,7 +8,18 @@ const db = require('../config/db');
 /**
  * List department students with academic metrics
  */
-const getDepartmentStudents = async (department = 'Information Science and Engineering', filters = {}) => {
+const getDepartmentStudents = async (departmentOrFilters = 'Information Science and Engineering', maybeFilters = {}) => {
+  let department = 'Information Science and Engineering';
+  let filters = {};
+
+  if (typeof departmentOrFilters === 'object' && departmentOrFilters !== null) {
+    filters = departmentOrFilters;
+    department = filters.department || 'Information Science';
+  } else {
+    department = departmentOrFilters || 'Information Science';
+    filters = maybeFilters || {};
+  }
+
   const { search, semester, section } = filters;
   let queryStr = `
     SELECT 
@@ -175,8 +186,8 @@ const getStudentEligibility = async (usn) => {
 /**
  * Identify students at risk (< 75% attendance or < 20 CIE)
  */
-const getAtRiskStudents = async (department = 'Information Science and Engineering') => {
-  const students = await getDepartmentStudents(department);
+const getAtRiskStudents = async (departmentOrFilters = 'Information Science and Engineering', maybeFilters = {}) => {
+  const students = await getDepartmentStudents(departmentOrFilters, maybeFilters);
   return students.filter(s => s.is_at_risk);
 };
 
