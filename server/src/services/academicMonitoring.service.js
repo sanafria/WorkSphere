@@ -20,12 +20,13 @@ async function getAttendanceMonitoring(options = {}) {
         st.section,
         sub.code AS subject_code,
         sub.name AS subject_name,
-        a.total_classes AS classes_held,
-        a.attended_classes AS classes_attended,
-        ROUND((a.attended_classes::numeric / NULLIF(a.total_classes, 0)::numeric) * 100, 1) AS percentage,
+        a.classes_held,
+        a.classes_attended,
+        a.concession_added,
+        ROUND(((a.classes_attended + a.concession_added)::numeric / NULLIF(a.classes_held, 0)::numeric) * 100, 1) AS percentage,
         CASE 
-          WHEN (a.attended_classes::numeric / NULLIF(a.total_classes, 0)::numeric) >= 0.85 THEN 'Satisfactory'
-          WHEN (a.attended_classes::numeric / NULLIF(a.total_classes, 0)::numeric) >= 0.75 THEN 'Satisfactory (Marginal)'
+          WHEN ((a.classes_attended + a.concession_added)::numeric / NULLIF(a.classes_held, 0)::numeric) >= 0.85 THEN 'Satisfactory'
+          WHEN ((a.classes_attended + a.concession_added)::numeric / NULLIF(a.classes_held, 0)::numeric) >= 0.75 THEN 'Satisfactory (Marginal)'
           ELSE 'Shortage'
         END AS status
       FROM attendance a
@@ -71,13 +72,13 @@ async function getCieMonitoring(options = {}) {
         COALESCE(c.ia1, 0) AS ia1,
         COALESCE(c.ia2, 0) AS ia2,
         COALESCE(c.ia3, 0) AS ia3,
-        COALESCE(c.assignment, 0) AS assignment,
-        c.cie_total AS total_cie,
+        COALESCE(c.cta, 0) AS cta,
+        COALESCE(c.calculated_cie, 0) AS total_cie,
         50 AS max_cie,
         CASE 
-          WHEN c.cie_total >= 45 THEN 'A+'
-          WHEN c.cie_total >= 38 THEN 'A'
-          WHEN c.cie_total >= 30 THEN 'B'
+          WHEN COALESCE(c.calculated_cie, 0) >= 45 THEN 'A+'
+          WHEN COALESCE(c.calculated_cie, 0) >= 38 THEN 'A'
+          WHEN COALESCE(c.calculated_cie, 0) >= 30 THEN 'B'
           ELSE 'C (At-Risk)'
         END AS grade
       FROM cie_marks c
@@ -98,7 +99,7 @@ async function getCieMonitoring(options = {}) {
       params.push(subject_code);
       query += ` AND sub.code = $${params.length}`;
     }
-    query += ` ORDER BY c.cie_total ASC`;
+    query += ` ORDER BY c.calculated_cie ASC`;
 
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;
@@ -119,7 +120,7 @@ async function getEligibilityRegister(options = {}) {
         s.semester,
         s.section,
         COALESCE(e.attendance_percentage, 0) AS overall_attendance,
-        COALESCE(e.cie_score, 0) AS average_cie,
+        COALESCE(e.cie_marks, 0) AS average_cie,
         COALESCE(e.status, 'Eligible') AS status,
         CASE 
           WHEN e.status LIKE 'Detained%' THEN 'High'

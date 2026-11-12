@@ -52,9 +52,9 @@ const getFacultyOverview = async (userId) => {
               f.faculty_id, f.department
        FROM users u
        LEFT JOIN faculty f ON f.user_id = u.user_id
-       WHERE u.user_id = $1 OR f.faculty_id = CAST($1 AS VARCHAR)
+       WHERE (CAST(u.user_id AS VARCHAR) = $1 OR u.identifier = $1 OR f.faculty_id = $1)
        LIMIT 1`,
-      [userId]
+      [String(userId)]
     );
 
     if (facultyUserRes.rows.length > 0) {
@@ -104,6 +104,7 @@ const getFacultyOverview = async (userId) => {
          s.usn,
          COALESCE(s.roll_number, s.usn) AS roll_number,
          s.name,
+         s.name AS student_name,
          s.department,
          s.semester,
          s.section,
@@ -114,9 +115,7 @@ const getFacultyOverview = async (userId) => {
        ORDER BY s.name ASC`,
       [facultyId]
     );
-    if (menteesRes.rows.length > 0) {
-      mentees = menteesRes.rows;
-    }
+    mentees = menteesRes.rows || [];
 
     // 4. Query concessions awaiting update and approved concessions
     const concRes = await db.query(
@@ -177,7 +176,7 @@ const getFacultyOverview = async (userId) => {
 
   // Gracefully fallback to reference seed data if queries yielded empty or DB is offline
   const finalTasks = (assignedTasks && assignedTasks.length > 0) ? assignedTasks : FALLBACK_FACULTY_DATA.assigned_tasks;
-  const finalMentees = (mentees && mentees.length > 0) ? mentees : FALLBACK_FACULTY_DATA.mentees;
+  const finalMentees = (mentees !== null) ? mentees : FALLBACK_FACULTY_DATA.mentees;
   const finalApprovedConcessions = (approvedConcessions && approvedConcessions.length > 0) ? approvedConcessions : FALLBACK_FACULTY_DATA.approved_concessions;
   const finalAwaitingConcessions = (concessionsAwaitingUpdate && concessionsAwaitingUpdate.length > 0) ? concessionsAwaitingUpdate : FALLBACK_FACULTY_DATA.concessions_awaiting_update;
   const finalDocuments = (myDocuments && myDocuments.length > 0) ? myDocuments : FALLBACK_FACULTY_DATA.my_documents;

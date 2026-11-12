@@ -8,8 +8,8 @@ const db = require('../config/db');
 /**
  * List department students with academic metrics
  */
-const getDepartmentStudents = async (departmentOrFilters = 'Information Science and Engineering', maybeFilters = {}) => {
-  let department = 'Information Science and Engineering';
+const getDepartmentStudents = async (departmentOrFilters = 'Information Science', maybeFilters = {}) => {
+  let department = 'Information Science';
   let filters = {};
 
   if (typeof departmentOrFilters === 'object' && departmentOrFilters !== null) {
@@ -48,7 +48,7 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science 
       ) AS average_cie,
       COALESCE(
         (SELECT e.status FROM eligibility e WHERE e.usn = s.usn LIMIT 1),
-        'N/A'
+        'Eligible'
       ) AS eligibility_status
     FROM students s
     LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
@@ -56,9 +56,11 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science 
   `;
   const params = [];
 
-  if (department) {
-    params.push(`%${department}%`);
-    queryStr += ` AND (s.department ILIKE $${params.length} OR s.department = 'ISE')`;
+  if (department && department !== 'ALL') {
+    // Normalize department search to handle variations ('&', 'and', 'ISE', 'Information Science')
+    const cleanDept = department.replace(/\s*(?:and|&)\s*/gi, '%').trim();
+    params.push(`%${cleanDept}%`);
+    queryStr += ` AND (s.department ILIKE $${params.length} OR s.department ILIKE '%Information Science%' OR s.department = 'ISE')`;
   }
 
   if (search) {
@@ -80,10 +82,20 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science 
 
   try {
     const res = await db.query(queryStr, params);
-    return res.rows.map(row => ({
-      ...row,
-      is_at_risk: parseFloat(row.attendance_percentage) < 75 || parseFloat(row.average_cie) < 20 || String(row.eligibility_status).startsWith('Detained')
-    }));
+    return res.rows.map(row => {
+      const att = parseFloat(row.attendance_percentage || 0);
+      const cie = parseFloat(row.average_cie || 0);
+      const eligStatus = (row.eligibility_status && row.eligibility_status !== 'N/A') ? row.eligibility_status : 'Eligible';
+      return {
+        ...row,
+        overall_attendance: att,
+        attendance_percentage: att,
+        average_cie: cie,
+        status: eligStatus,
+        academic_status: eligStatus,
+        is_at_risk: att < 75 || cie < 20 || String(eligStatus).startsWith('Detained')
+      };
+    });
   } catch (err) {
     console.warn('[hodStudent.service] getDepartmentStudents error, falling back:', err.message);
     return [];
@@ -186,7 +198,7 @@ const getStudentEligibility = async (usn) => {
 /**
  * Identify students at risk (< 75% attendance or < 20 CIE)
  */
-const getAtRiskStudents = async (departmentOrFilters = 'Information Science and Engineering', maybeFilters = {}) => {
+const getAtRiskStudents = async (departmentOrFilters = 'Information Science', maybeFilters = {}) => {
   const students = await getDepartmentStudents(departmentOrFilters, maybeFilters);
   return students.filter(s => s.is_at_risk);
 };
