@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Minutes of Meeting & Action Items</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Header -->
+        <div class="ws-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-1">
+                <i class="bi bi-journal-text text-primary me-2"></i>Minutes of Meeting (MoM) & Action Items
+              </h5>
+              <div class="text-muted small">Track institutional deliberations, department resolutions, and update personal assigned action points</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadData()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills mb-4" id="meetingTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active px-4" id="action-items-tab" data-bs-toggle="tab" data-bs-target="#action-items-panel" type="button" role="tab">
+              <i class="bi bi-check2-square me-2"></i>My Action Items <span class="badge bg-primary ms-1" id="myActionCountBadge">0</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link px-4" id="meetings-tab" data-bs-toggle="tab" data-bs-target="#meetings-panel" type="button" role="tab">
+              <i class="bi bi-people-fill me-2"></i>Department Meetings & Minutes <span class="badge bg-secondary ms-1" id="meetingsCountBadge">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="meetingTabContent">
+          <!-- Action Items Panel -->
+          <div class="tab-pane fade show active" id="action-items-panel" role="tabpanel">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">Personal Action Item Deliverables</h6>
+                  <div class="text-muted small">Update your status to keep HOD and departmental records synchronized</div>
+                </div>
+                <div class="d-flex gap-2">
+                  <select id="actionStatusFilter" class="form-select form-select-sm" onchange="filterActionItems()" style="width: 160px;">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light small text-uppercase">
+                    <tr>
+                      <th style="width: 70px;">ID</th>
+                      <th>Action Item Description</th>
+                      <th style="width: 220px;">Meeting Source</th>
+                      <th style="width: 140px;">Deadline</th>
+                      <th style="width: 150px;">Status</th>
+                      <th style="width: 180px;" class="text-end">Update Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="actionItemsTableBody">
+                    <tr>
+                      <td colspan="6" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                        Loading your action items...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meetings Archive Panel -->
+          <div class="tab-pane fade" id="meetings-panel" role="tabpanel">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">Official Department Meetings Archive</h6>
+                  <div class="text-muted small">Review past agendas, attendees, discussions, and executive decisions</div>
+                </div>
+                <input type="text" id="meetingSearch" class="form-control form-control-sm" placeholder="Search meeting title or agenda..." oninput="filterMeetings()" style="width: 240px;">
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light small text-uppercase">
+                    <tr>
+                      <th style="width: 120px;">Date</th>
+                      <th>Meeting Title</th>
+                      <th style="width: 180px;">Venue</th>
+                      <th style="width: 130px;">Action Items</th>
+                      <th style="width: 130px;" class="text-end">View Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="meetingsTableBody">
+                    <tr>
+                      <td colspan="5" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                        Loading meetings...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Meeting Detail Modal -->
+  <div class="modal fade" id="meetingDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-file-earmark-text text-primary me-2"></i>Meeting Minutes & Record
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="meetingModalBody">
+          <div class="text-center py-4 text-muted">Loading meeting details...</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap & Shell Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let myActionItems = [];
+    let departmentMeetings = [];
+    let meetingModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Minutes of Meeting Portal',
+        subtitle: 'Faculty Action Items & Deliberations',
+        activeMenu: 'meetings',
+        allowedRoles: ['faculty', 'hod', 'admin']
+      });
+
+      meetingModalInstance = new bootstrap.Modal(document.getElementById('meetingDetailModal'));
+      await loadData();
+    });
+
+    async function loadData() {
+      await Promise.all([loadActionItems(), loadMeetings()]);
+    }
+
+    async function loadActionItems() {
+      try {
+        let res;
+        try {
+          res = await apiFetch('/faculty/me/action-items');
+        } catch (_) {
+          res = await apiFetch('/meetings/action-items');
+        }
+        myActionItems = res.data || [];
+        document.getElementById('myActionCountBadge').textContent = myActionItems.length;
+        filterActionItems();
+      } catch (err) {
+        document.getElementById('actionItemsTableBody').innerHTML = `
+          <tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    async function loadMeetings() {
+      try {
+        let res;
+        try {
+          res = await apiFetch('/faculty/me/meetings');
+        } catch (_) {
+          res = await apiFetch('/meetings');
+        }
+        departmentMeetings = res.data || [];
+        document.getElementById('meetingsCountBadge').textContent = departmentMeetings.length;
+        filterMeetings();
+      } catch (err) {
+        document.getElementById('meetingsTableBody').innerHTML = `
+          <tr><td colspan="5" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function filterActionItems() {
+      const status = document.getElementById('actionStatusFilter').value;
+      let filtered = [...myActionItems];
+      if (status !== 'ALL') {
+        filtered = filtered.filter(a => (a.status || '').toLowerCase() === status.toLowerCase());
+      }
+      renderActionItems(filtered);
+    }
+
+    function renderActionItems(items) {
+      const tbody = document.getElementById('actionItemsTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted">No action items found for the selected status.</td></tr>`;
+        return;
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      tbody.innerHTML = items.map(a => {
+        const isOverdue = a.deadline && a.deadline < todayStr && a.status !== 'Completed';
+        const overdueBadge = isOverdue ? `<span class="badge bg-danger-subtle text-danger ms-1">Overdue</span>` : '';
+
+        return `
+          <tr>
+            <td class="text-muted fw-bold">#${a.action_item_id}</td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(a.description)}</div>
+              ${a.linked_task_id ? `<div class="mt-1"><span class="badge bg-primary-subtle text-primary border small"><i class="bi bi-kanban me-1"></i>Linked to Task #${a.linked_task_id}</span></div>` : ''}
+            </td>
+            <td class="small">
+              <div class="fw-medium text-dark">${escapeHtml(a.meeting_title || 'Department Meeting')}</div>
+              <div class="text-muted">${formatDate(a.meeting_date)}</div>
+            </td>
+            <td class="small">
+              ${formatDate(a.deadline)} ${overdueBadge}
+            </td>
+            <td>${getActionItemStatusBadge(a.status)}</td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-secondary ${a.status === 'Pending' ? 'active' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'Pending')" title="Mark Pending">
+                  Pending
+                </button>
+                <button type="button" class="btn btn-outline-primary ${a.status === 'In Progress' ? 'active' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'In Progress')" title="Mark In Progress">
+                  In Progress
+                </button>
+                <button type="button" class="btn btn-outline-success ${a.status === 'Completed' ? 'active' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'Completed')" title="Mark Done">
+                  Done
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getActionItemStatusBadge(status) {
+      if (status === 'Pending') return '<span class="badge bg-secondary-subtle text-secondary">Pending</span>';
+      if (status === 'In Progress') return '<span class="badge bg-primary-subtle text-primary">In Progress</span>';
+      if (status === 'Completed' || status === 'Done') return '<span class="badge bg-success-subtle text-success">Completed</span>';
+      return `<span class="badge bg-light text-dark">${escapeHtml(status || 'Pending')}</span>`;
+    }
+
+    async function updateActionStatus(id, newStatus) {
+      try {
+        await apiFetch(`/faculty/me/action-items/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: newStatus })
+        });
+        await loadActionItems();
+      } catch (err) {
+        alert('Error updating status: ' + err.message);
+      }
+    }
+
+    function filterMeetings() {
+      const term = (document.getElementById('meetingSearch').value || '').trim().toLowerCase();
+      let filtered = [...departmentMeetings];
+      if (term) {
+        filtered = filtered.filter(m =>
+          (m.title && m.title.toLowerCase().includes(term)) ||
+          (m.agenda && m.agenda.toLowerCase().includes(term)) ||
+          (m.venue && m.venue.toLowerCase().includes(term))
+        );
+      }
+      renderMeetings(filtered);
+    }
+
+    function renderMeetings(meetings) {
+      const tbody = document.getElementById('meetingsTableBody');
+      if (meetings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">No department meetings found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = meetings.map(m => {
+        const count = m.total_action_items || m.action_items_count || 0;
+        const myCount = m.my_action_items_count || 0;
+
+        return `
+          <tr>
+            <td class="fw-semibold text-dark">${formatDate(m.meeting_date)}</td>
+            <td>
+              <div class="fw-bold text-dark">${escapeHtml(m.title)}</div>
+              ${m.agenda ? `<div class="text-muted small text-truncate" style="max-width: 380px;">${escapeHtml(m.agenda)}</div>` : ''}
+            </td>
+            <td class="small text-muted"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(m.venue || 'ISE Seminar Hall')}</td>
+            <td>
+              <span class="badge bg-light text-dark border">${count} items</span>
+              ${myCount > 0 ? `<span class="badge bg-primary-subtle text-primary border ms-1">${myCount} mine</span>` : ''}
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary py-1 px-2" onclick="viewMeetingDetails(${m.meeting_id})">
+                <i class="bi bi-eye me-1"></i> Minutes
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function viewMeetingDetails(meetingId) {
+      const body = document.getElementById('meetingModalBody');
+      body.innerHTML = `<div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading meeting details...</div>`;
+      meetingModalInstance.show();
+
+      try {
+        let meeting;
+        try {
+          const res = await apiFetch(`/faculty/me/meetings/${meetingId}`);
+          meeting = res.data;
+        } catch (_) {
+          const res = await apiFetch(`/meetings/${meetingId}`);
+          meeting = res.data;
+        }
+
+        body.innerHTML = `
+          <div>
+            <h5 class="fw-bold text-dark mb-1">${escapeHtml(meeting.title)}</h5>
+            <div class="text-muted small mb-3">
+              <i class="bi bi-calendar-event me-1"></i>${formatDate(meeting.meeting_date)} &nbsp;|&nbsp;
+              <i class="bi bi-geo-alt me-1"></i>${escapeHtml(meeting.venue || 'ISE Seminar Hall')}
+            </div>
+
+            <div class="mb-3 p-3 bg-light rounded border">
+              <h6 class="fw-bold text-secondary small text-uppercase mb-2"><i class="bi bi-people me-1"></i>Attendees</h6>
+              <div class="small text-dark">${escapeHtml(meeting.attendees || 'Faculty members & HOD')}</div>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="fw-bold text-secondary small text-uppercase mb-2"><i class="bi bi-list-check me-1"></i>Meeting Agenda</h6>
+              <div class="p-3 bg-white rounded border small" style="white-space: pre-wrap;">${escapeHtml(meeting.agenda || 'N/A')}</div>
+            </div>
+
+            <div class="mb-3">
+              <h6 class="fw-bold text-secondary small text-uppercase mb-2"><i class="bi bi-journal-text me-1"></i>Minutes of Discussion</h6>
+              <div class="p-3 bg-white rounded border small text-dark" style="white-space: pre-wrap;">${escapeHtml(meeting.minutes || 'No minutes logged.')}</div>
+            </div>
+
+            ${meeting.decisions ? `
+              <div class="mb-3">
+                <h6 class="fw-bold text-success small text-uppercase mb-2"><i class="bi bi-check-circle-fill me-1"></i>Resolutions & Decisions</h6>
+                <div class="p-3 bg-success-subtle rounded border border-success-subtle small text-success-emphasis" style="white-space: pre-wrap;">${escapeHtml(meeting.decisions)}</div>
+              </div>
+            ` : ''}
+
+            ${meeting.action_items && meeting.action_items.length > 0 ? `
+              <div class="mt-4">
+                <h6 class="fw-bold text-secondary small text-uppercase mb-2"><i class="bi bi-ui-checks me-1"></i>Extracted Action Items (${meeting.action_items.length})</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered small">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Action Description</th>
+                        <th style="width: 140px;">Faculty Assigned</th>
+                        <th style="width: 110px;">Deadline</th>
+                        <th style="width: 100px;">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${meeting.action_items.map(ai => `
+                        <tr>
+                          <td>${escapeHtml(ai.description)}</td>
+                          <td>${escapeHtml(ai.responsible_faculty_id || ai.faculty_name || 'Faculty')}</td>
+                          <td>${formatDate(ai.deadline)}</td>
+                          <td>${getActionItemStatusBadge(ai.status || 'Pending')}</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="text-danger py-4 text-center">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

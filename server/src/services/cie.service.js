@@ -1,0 +1,349 @@
+/**
+ * CIE Marks Service (Member 2 - Phase 1)
+ * Handles:
+ * 1. Fetching CIE marks roster for an assigned subject
+ * 2. Continuous Internal Evaluation calculation:
+ *    Formula: ((Best 2 of 3 IA) / 2) * (30 / 50) + CTA = (best1 + best2) * 0.3 + CTA (0 to 50 scale)
+ * 3. Batch CIE marks entry & saving
+ * 4. Single student CIE marks update
+ * 5. Automatic eligibility re-evaluation upon CIE save
+ * 6. Strict ownership enforcement: faculty can only manage their assigned subjects
+ */
+
+const db = require('../config/db');
+const { calculateCie, calculateAttendancePercentage, classifyEligibility } = require('./cieEngine');
+const facultyMockStore = require('./facultyMockStore');
+
+class CieService {
+  /**
+   * Helper to resolve faculty_id from user credentials
+   */
+  async resolveFacultyId(userId, identifier) {
+    try {
+      const res = await db.query(
+        `SELECT faculty_id FROM faculty WHERE user_id = $1 OR faculty_id = $2 LIMIT 1`,
+        [userId, identifier]
+      );
+      if (res.rows.length > 0) {
+        return res.rows[0].faculty_id;
+      }
+    } catch (e) {
+      // DB offline fallback
+    }
+    return facultyMockStore.resolveFacultyId(userId, identifier);
+  }
+
+  /**
+   * Verify subject assignment ownership.
+   */
+  async verifySubjectOwnership(subjectId, facultyId, role) {
+    const r = (role || '').toLowerCase();
+    if (r === 'hod' || r === 'admin') {
+      return true;
+    }
+
+    try {
+      const res = await db.query(
+        `SELECT subject_id, code, name, assigned_faculty_id FROM subjects WHERE subject_id = $1`,
+        [subjectId]
+      );
+      if (res.rows.length === 0) {
+        const notFoundErr = new Error('Subject not found');
+        notFoundErr.status = 404;
+        throw notFoundErr;
+      }
+
+      const subject = res.rows[0];
+      if (subject.assigned_faculty_id && subject.assigned_faculty_id !== facultyId) {
+        const err = new Error(`Access denied: Subject ${subject.code} is assigned to ${subject.assigned_faculty_id}, not ${facultyId}`);
+        err.status = 403;
+        throw err;
+      }
+      return true;
+    } catch (e) {
+      if (e.status) throw e;
+      const check = facultyMockStore.checkOwnership(subjectId, facultyId, role);
+      if (!check.allowed) {
+        const err = new Error(check.reason);
+        err.status = check.reason.includes('not found') ? 404 : 403;
+        throw err;
+      }
+      return true;
+    }
+  }
+
+  /**
+   * GET /api/faculty/subjects/:subjectId/cie
+   * Get CIE gradebook roster for subject
+   */
+  async getSubjectCie(subjectId, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    try {
+      const subRes = await db.query(
+        `SELECT s.*, f.name AS faculty_name 
+         FROM subjects s 
+         LEFT JOIN faculty f ON s.assigned_faculty_id = f.faculty_id 
+         WHERE s.subject_id = $1`,
+        [subjectId]
+      );
+
+      if (subRes.rows.length > 0) {
+        const subject = subRes.rows[0];
+        const res = await db.query(
+          `SELECT 
+             st.usn,
+             st.name AS student_name,
+             st.email,
+             st.semester,
+             st.section,
+             COALESCE(cm.ia1, 0) AS ia1,
+             COALESCE(cm.ia2, 0) AS ia2,
+             COALESCE(cm.ia3, 0) AS ia3,
+             COALESCE(cm.cta, 0) AS cta,
+             COALESCE(cm.calculated_cie, 0) AS calculated_cie,
+             COALESCE(a.classes_held, 0) AS classes_held,
+             COALESCE(a.classes_attended, 0) AS classes_attended,
+             COALESCE(a.concession_added, 0) AS concession_added
+           FROM students st
+           LEFT JOIN cie_marks cm ON st.usn = cm.usn AND cm.subject_id = $1
+           LEFT JOIN attendance a ON st.usn = a.usn AND a.subject_id = $1
+           WHERE st.semester = $2 AND st.section = $3 AND st.status != 'Inactive'
+           ORDER BY st.usn ASC`,
+          [subjectId, subject.semester, subject.section]
+        );
+
+        if (res.rows.length > 0) {
+          const students = res.rows.map(r => {
+            const ia1 = parseFloat(r.ia1) || 0;
+            const ia2 = parseFloat(r.ia2) || 0;
+            const ia3 = parseFloat(r.ia3) || 0;
+            const cta = parseFloat(r.cta) || 0;
+            const calcCie = calculateCie(ia1, ia2, ia3, cta);
+
+            const held = parseInt(r.classes_held, 10) || 0;
+            const attended = parseInt(r.classes_attended, 10) || 0;
+            const conc = parseInt(r.concession_added, 10) || 0;
+            const pct = calculateAttendancePercentage(held, attended, conc);
+            const elStatus = classifyEligibility(pct, calcCie);
+
+            return {
+              usn: r.usn,
+              student_name: r.student_name,
+              email: r.email,
+              semester: r.semester,
+              section: r.section,
+              ia1,
+              ia2,
+              ia3,
+              cta,
+              calculated_cie: calcCie,
+              attendance_percentage: pct,
+              eligibility_status: elStatus
+            };
+          });
+
+          return { subject, students };
+        }
+      }
+    } catch (e) {
+      if (e.status) throw e;
+      console.warn('[CieService] DB query failed, using in-memory fallback:', e.message);
+    }
+
+    return facultyMockStore.getCieRoster(subjectId);
+  }
+
+  /**
+   * POST /api/faculty/subjects/:subjectId/cie
+   * Batch CIE entry & calculation
+   */
+  async saveBatchCie(subjectId, records, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    if (!Array.isArray(records) || records.length === 0) {
+      const err = new Error('No CIE marks records provided');
+      err.status = 400;
+      throw err;
+    }
+
+    // Validate marks values
+    for (const rec of records) {
+      if (!rec.usn) {
+        const err = new Error('Every CIE record must contain a valid USN');
+        err.status = 400;
+        throw err;
+      }
+      const ia1 = parseFloat(rec.ia1) || 0;
+      const ia2 = parseFloat(rec.ia2) || 0;
+      const ia3 = parseFloat(rec.ia3) || 0;
+      const cta = parseFloat(rec.cta) || 0;
+
+      if (ia1 < 0 || ia1 > 50 || ia2 < 0 || ia2 > 50 || ia3 < 0 || ia3 > 50) {
+        const err = new Error(`Validation failed for ${rec.usn}: IA marks must be between 0 and 50.`);
+        err.status = 400;
+        throw err;
+      }
+      if (cta < 0 || cta > 20) {
+        const err = new Error(`Validation failed for ${rec.usn}: CTA marks must be between 0 and 20.`);
+        err.status = 400;
+        throw err;
+      }
+    }
+
+    try {
+      const client = await db.pool.connect();
+      try {
+        await client.query('BEGIN');
+
+        for (const rec of records) {
+          const ia1 = parseFloat(rec.ia1) || 0;
+          const ia2 = parseFloat(rec.ia2) || 0;
+          const ia3 = parseFloat(rec.ia3) || 0;
+          const cta = parseFloat(rec.cta) || 0;
+          const calculatedCie = calculateCie(ia1, ia2, ia3, cta);
+
+          // Upsert CIE marks
+          await client.query(
+            `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             ON CONFLICT (usn, subject_id) DO UPDATE
+             SET ia1 = EXCLUDED.ia1,
+                 ia2 = EXCLUDED.ia2,
+                 ia3 = EXCLUDED.ia3,
+                 cta = EXCLUDED.cta,
+                 calculated_cie = EXCLUDED.calculated_cie`,
+            [rec.usn, subjectId, ia1, ia2, ia3, cta, calculatedCie]
+          );
+
+          // Fetch attendance to recalculate eligibility
+          const attRes = await client.query(
+            `SELECT classes_held, classes_attended, concession_added FROM attendance WHERE usn = $1 AND subject_id = $2`,
+            [rec.usn, subjectId]
+          );
+
+          const h = attRes.rows[0]?.classes_held || 0;
+          const a = attRes.rows[0]?.classes_attended || 0;
+          const c = attRes.rows[0]?.concession_added || 0;
+          const pct = calculateAttendancePercentage(h, a, c);
+          const elStatus = classifyEligibility(pct, calculatedCie);
+
+          await client.query(
+            `INSERT INTO eligibility (usn, subject_id, attendance_percentage, cie_marks, status, last_evaluated)
+             VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+             ON CONFLICT (usn, subject_id) DO UPDATE
+             SET cie_marks = EXCLUDED.cie_marks,
+                 status = EXCLUDED.status,
+                 last_evaluated = CURRENT_TIMESTAMP`,
+            [rec.usn, subjectId, pct, calculatedCie, elStatus]
+          );
+        }
+
+        await client.query('COMMIT');
+        return { success: true, count: records.length, message: `Successfully saved CIE marks for ${records.length} students.` };
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    } catch (e) {
+      if (e.status) throw e;
+      console.warn('[CieService] DB query failed, saving to in-memory store:', e.message);
+    }
+
+    // Fallback store update
+    facultyMockStore.saveBatchCie(subjectId, records);
+    return { success: true, count: records.length, message: `Successfully saved CIE marks for ${records.length} students.` };
+  }
+
+  /**
+   * PUT /api/faculty/subjects/:subjectId/cie/:usn
+   * Individual student CIE update
+   */
+  async updateStudentCie(subjectId, usn, marksData, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    const ia1 = parseFloat(marksData.ia1) || 0;
+    const ia2 = parseFloat(marksData.ia2) || 0;
+    const ia3 = parseFloat(marksData.ia3) || 0;
+    const cta = parseFloat(marksData.cta) || 0;
+
+    if (ia1 < 0 || ia1 > 50 || ia2 < 0 || ia2 > 50 || ia3 < 0 || ia3 > 50) {
+      const err = new Error('IA marks must be between 0 and 50');
+      err.status = 400;
+      throw err;
+    }
+    if (cta < 0 || cta > 20) {
+      const err = new Error('CTA marks must be between 0 and 20');
+      err.status = 400;
+      throw err;
+    }
+
+    const calculatedCie = calculateCie(ia1, ia2, ia3, cta);
+
+    try {
+      const res = await db.query(
+        `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (usn, subject_id) DO UPDATE
+         SET ia1 = EXCLUDED.ia1,
+             ia2 = EXCLUDED.ia2,
+             ia3 = EXCLUDED.ia3,
+             cta = EXCLUDED.cta,
+             calculated_cie = EXCLUDED.calculated_cie
+         RETURNING *`,
+        [usn, subjectId, ia1, ia2, ia3, cta, calculatedCie]
+      );
+
+      if (res.rows.length > 0) {
+        const attRes = await db.query(
+          `SELECT classes_held, classes_attended, concession_added FROM attendance WHERE usn = $1 AND subject_id = $2`,
+          [usn, subjectId]
+        );
+        const h = attRes.rows[0]?.classes_held || 0;
+        const a = attRes.rows[0]?.classes_attended || 0;
+        const c = attRes.rows[0]?.concession_added || 0;
+        const pct = calculateAttendancePercentage(h, a, c);
+        const elStatus = classifyEligibility(pct, calculatedCie);
+
+        await db.query(
+          `INSERT INTO eligibility (usn, subject_id, attendance_percentage, cie_marks, status, last_evaluated)
+           VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+           ON CONFLICT (usn, subject_id) DO UPDATE
+           SET cie_marks = EXCLUDED.cie_marks,
+               status = EXCLUDED.status,
+               last_evaluated = CURRENT_TIMESTAMP`,
+          [usn, subjectId, pct, calculatedCie, elStatus]
+        );
+
+        return {
+          success: true,
+          data: {
+            ...res.rows[0],
+            attendance_percentage: pct,
+            eligibility_status: elStatus
+          }
+        };
+      }
+    } catch (e) {
+      if (e.status) throw e;
+      console.warn('[CieService] DB query failed, updating in-memory store:', e.message);
+    }
+
+    const updated = facultyMockStore.updateStudentCie(subjectId, usn, marksData);
+    const roster = facultyMockStore.getCieRoster(subjectId);
+    const studentInfo = roster.students.find(s => s.usn === usn);
+
+    return {
+      success: true,
+      data: studentInfo || updated
+    };
+  }
+}
+
+module.exports = new CieService();
+

@@ -234,16 +234,16 @@
           { section: 'Main Menu' },
           { id: 'dashboard', label: 'Dashboard', icon: 'bi-speedometer2', href: this.resolvePath('faculty', 'dashboard.html'), built: true },
           { section: 'Academics' },
-          { id: 'attendance-cie', label: 'Attendance & CIE', icon: 'bi-pencil-square', href: this.resolvePath('faculty', 'marks-entry.html'), built: true },
-          { id: 'eligibility', label: 'Eligibility / Detention', icon: 'bi-exclamation-triangle', href: this.resolvePath('admin', 'eligibility.html'), built: true },
-          { id: 'concession-update', label: 'Concession Update', icon: 'bi-heart-pulse', href: this.resolvePath('admin', 'concession-review.html'), built: true },
-          { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('admin', 'mentor-allocation.html'), built: true },
-          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html'), built: true },
+          { id: 'attendance-cie', label: 'Attendance & CIE', icon: 'bi-pencil-square', href: this.resolvePath('faculty', 'attendance-cie.html'), built: true },
+          { id: 'eligibility', label: 'Eligibility / Detention', icon: 'bi-exclamation-triangle', href: this.resolvePath('faculty', 'eligibility.html'), built: true },
+          { id: 'concession-update', label: 'Concession Update', icon: 'bi-heart-pulse', href: this.resolvePath('faculty', 'concession-update.html'), built: true },
+          { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('faculty', 'mentees.html'), built: true },
+          { id: 'timetable', label: 'Faculty Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html'), built: true },
           { section: 'Workflows' },
           { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
-          { id: 'mom', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('admin', 'mom.html'), built: true },
+          { id: 'meetings', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('faculty', 'meetings.html'), built: true },
           { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: this.resolvePath('faculty', 'documents.html'), built: true },
-          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('', 'notifications.html'), built: true }
+          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('faculty', 'announcements.html'), built: true }
         ];
       }
 
@@ -303,11 +303,15 @@
         const isActive = (currentFilename && currentFilename !== 'dashboard.html') ? (isExactHref || isMatchingId) : (item.id === 'dashboard');
         const activeClass = isActive ? 'active' : '';
 
+        const comingSoonClass = item.built === false ? 'coming-soon' : '';
+        const comingSoonBadge = item.built === false ? '<span class="badge-coming-soon ms-auto">Soon</span>' : '';
+
         menuHtml += `
           <li class="ws-nav-item">
-            <a href="${item.href}" class="ws-nav-link ${activeClass}">
+            <a href="${item.href}" class="ws-nav-link ${activeClass} ${comingSoonClass}">
               <i class="bi ${item.icon}"></i>
               <span>${item.label}</span>
+              ${comingSoonBadge}
             </a>
           </li>
         `;

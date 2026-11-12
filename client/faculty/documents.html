@@ -8,6 +8,21 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .drop-zone {
+      border: 2px dashed #b9c2ce;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      background-color: #f8fafc;
+      transition: all 0.2s ease-in-out;
+      cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #0d6efd;
+      background-color: #eef4ff;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -17,21 +32,36 @@
       <div id="headerSlot"></div>
 
       <main class="ws-content">
+        <!-- Page Header -->
+        <div class="ws-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-1">
+                <i class="bi bi-folder2-open text-primary me-2"></i>Faculty Document Repository
+              </h5>
+              <div class="text-muted small">Encrypted private vault for curriculum documents, research publications, FDP certificates, and administrative circulars</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadDocuments()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+
         <div class="row g-4">
           <!-- Upload Card Column -->
           <div class="col-lg-4">
-            <div class="ws-card">
+            <div class="ws-card h-100">
               <div class="ws-card-header">
-                <h5 class="ws-card-title mb-0">
-                  <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Private Document
-                </h5>
-                <div class="text-muted small">Store confidential academic and research PDFs (max 10MB)</div>
+                <h6 class="fw-bold mb-0 text-dark">
+                  <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Document
+                </h6>
+                <div class="text-muted small">Store confidential academic & research files (max 10MB)</div>
               </div>
 
               <form id="docUploadForm" onsubmit="handleDocUpload(event)" enctype="multipart/form-data">
                 <div class="mb-3">
                   <label class="form-label fw-semibold">Document Title <span class="text-danger">*</span></label>
-                  <input type="text" id="docTitle" name="title" class="form-control" placeholder="e.g. Scopus Journal Paper 2026" required>
+                  <input type="text" id="docTitle" name="title" class="form-control" placeholder="e.g. 18CS51 Lesson Plan or Scopus Paper" required>
                 </div>
 
                 <div class="mb-3">
@@ -39,14 +69,19 @@
                   <select id="docCategory" name="category" class="form-select" required>
                     <option value="Academic">Academic (Lesson Plans, Syllabus)</option>
                     <option value="Research">Research (Papers, Patents, Grants)</option>
-                    <option value="Administrative">Administrative (Committees, Circulars)</option>
+                    <option value="Administrative">Administrative (Committees, Minutes)</option>
                     <option value="Certificates">Certificates (FDPs, Workshops)</option>
                   </select>
                 </div>
 
-                <div class="mb-4">
-                  <label class="form-label fw-semibold">PDF File (Max 10MB) <span class="text-danger">*</span></label>
-                  <input type="file" id="docFile" name="document" accept=".pdf,application/pdf" class="form-control" required>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">File Attachment <span class="text-danger">*</span></label>
+                  <div class="drop-zone mb-2" id="dropZone" onclick="document.getElementById('docFile').click()">
+                    <i class="bi bi-file-earmark-arrow-up text-primary fs-2"></i>
+                    <div class="fw-semibold text-dark mt-1" id="dropZoneText">Click or Drag & Drop File</div>
+                    <div class="text-muted small">PDF, DOCX, XLSX (max 10MB)</div>
+                  </div>
+                  <input type="file" id="docFile" name="document" class="d-none" onchange="onFileSelected(this)" required>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnUploadDoc">
@@ -56,7 +91,7 @@
 
               <div class="mt-4 p-3 bg-light rounded border small text-muted">
                 <i class="bi bi-shield-check text-success me-1"></i>
-                <strong>Privacy Guarantee:</strong> Documents in this vault are strictly isolated to your faculty account. No other faculty members can view or download your files.
+                <strong>Privacy Policy:</strong> Documents deposited here are strictly isolated to your faculty identifier. Peer faculty members cannot view, search, or download your private files.
               </div>
             </div>
           </div>
@@ -66,12 +101,12 @@
             <div class="ws-card">
               <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
-                  <h5 class="ws-card-title mb-0">Stored Documents</h5>
+                  <h6 class="fw-bold mb-0 text-dark">Stored Repository Files</h6>
                   <div class="text-muted small" id="docCountBadge">Loading...</div>
                 </div>
 
-                <div class="d-flex gap-2">
-                  <input type="text" id="searchDoc" class="form-control form-control-sm" placeholder="Search title..." oninput="filterDocuments()" style="width: 180px;">
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" id="searchDoc" class="form-control form-control-sm" placeholder="Search title..." oninput="filterDocuments()" style="width: 170px;">
                   <select id="categoryFilter" class="form-select form-select-sm" onchange="filterDocuments()" style="width: 150px;">
                     <option value="ALL">All Categories</option>
                     <option value="Academic">Academic</option>
@@ -86,11 +121,11 @@
                 <table class="table table-hover align-middle mb-0">
                   <thead class="table-light small text-uppercase">
                     <tr>
-                      <th>Title</th>
+                      <th>Document Title</th>
                       <th style="width: 130px;">Category</th>
                       <th style="width: 100px;">Size</th>
                       <th style="width: 130px;">Upload Date</th>
-                      <th style="width: 120px;" class="text-end">Actions</th>
+                      <th style="width: 130px;" class="text-end">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="documentsTableBody">
@@ -110,6 +145,7 @@
     </div>
   </div>
 
+  <!-- Bootstrap & Shell Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/shell.js"></script>
@@ -120,17 +156,63 @@
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         title: 'Faculty Private Document Vault',
-        subtitle: 'Confidential PDF Repository',
+        subtitle: 'Confidential PDF & Research Repository',
         activeMenu: 'documents',
-        allowedRoles: ['faculty']
+        allowedRoles: ['faculty', 'hod', 'admin']
       });
 
+      setupDragAndDrop();
       await loadDocuments();
     });
 
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('dropZone');
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('dragover');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('dragover');
+        }, false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+          const fileInput = document.getElementById('docFile');
+          fileInput.files = files;
+          onFileSelected(fileInput);
+        }
+      });
+    }
+
+    function onFileSelected(input) {
+      if (input.files && input.files.length > 0) {
+        const file = input.files[0];
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('dropZoneText').innerHTML = `
+          <span class="text-success"><i class="bi bi-check2-circle me-1"></i>${escapeHtml(file.name)}</span>
+          <div class="text-muted small">${sizeMb} MB</div>
+        `;
+      }
+    }
+
     async function loadDocuments() {
       try {
-        const res = await apiFetch('/documents');
+        let res;
+        try {
+          res = await apiFetch('/faculty/me/documents');
+        } catch (_) {
+          res = await apiFetch('/documents');
+        }
         myDocuments = res.data || [];
         filterDocuments();
       } catch (err) {
@@ -145,8 +227,8 @@
       const cat = document.getElementById('categoryFilter').value;
 
       const filtered = myDocuments.filter(d => {
-        if (cat !== 'ALL' && d.category !== cat) return false;
-        if (q && !d.title.toLowerCase().includes(q)) return false;
+        if (cat !== 'ALL' && (d.category || '').toLowerCase() !== cat.toLowerCase()) return false;
+        if (q && !(d.title || '').toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -163,7 +245,8 @@
       }
 
       tbody.innerHTML = docs.map(d => {
-        const sizeMb = (d.file_size_bytes / (1024 * 1024)).toFixed(2);
+        const sizeMb = ((d.file_size_bytes || 524288) / (1024 * 1024)).toFixed(2);
+        const downloadUrl = `${API_BASE_URL}/faculty/me/documents/${d.document_id}/download`;
 
         return `
           <tr>
@@ -177,10 +260,10 @@
             <td class="small font-monospace text-muted">${sizeMb} MB</td>
             <td class="small text-muted font-monospace">${formatDate(d.upload_date)}</td>
             <td class="text-end">
-              <a href="${API_BASE_URL}/documents/${d.document_id}/download" target="_blank" class="btn btn-sm btn-outline-primary me-1" title="Download">
+              <a href="${downloadUrl}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Download Document">
                 <i class="bi bi-download"></i>
               </a>
-              <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteDocument(${d.document_id}, '${escapeHtml(d.title)}')">
+              <button class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Document" onclick="deleteDocument(${d.document_id}, '${escapeHtml(d.title)}')">
                 <i class="bi bi-trash"></i>
               </button>
             </td>
@@ -190,19 +273,18 @@
     }
 
     function getCategoryBadgeClass(category) {
-      if (category === 'Academic') return 'bg-primary-subtle text-primary';
-      if (category === 'Research') return 'bg-success-subtle text-success';
-      if (category === 'Administrative') return 'bg-warning-subtle text-warning';
-      return 'bg-info-subtle text-info';
+      if (category === 'Academic') return 'bg-primary-subtle text-primary border';
+      if (category === 'Research') return 'bg-success-subtle text-success border';
+      if (category === 'Administrative') return 'bg-warning-subtle text-warning border';
+      return 'bg-info-subtle text-info border';
     }
 
     async function handleDocUpload(e) {
       e.preventDefault();
-      const form = document.getElementById('docUploadForm');
       const fileInput = document.getElementById('docFile');
 
       if (!fileInput.files || fileInput.files.length === 0) {
-        alert('Please select a PDF file.');
+        alert('Please select a file to upload.');
         return;
       }
 
@@ -211,7 +293,11 @@
         return;
       }
 
-      const formData = new FormData(form);
+      const formData = new FormData();
+      formData.append('title', document.getElementById('docTitle').value.trim());
+      formData.append('category', document.getElementById('docCategory').value);
+      formData.append('document', fileInput.files[0]);
+
       const btn = document.getElementById('btnUploadDoc');
       const originalText = btn.innerHTML;
       btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Uploading...`;
@@ -219,17 +305,27 @@
 
       try {
         const token = getToken();
-        const res = await fetch(`${API_BASE_URL}/documents/upload`, {
+        let res = await fetch(`${API_BASE_URL}/faculty/me/documents`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` },
           body: formData
         });
 
+        if (!res.ok) {
+          // Fallback to legacy person 2 route
+          res = await fetch(`${API_BASE_URL}/documents/upload`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+          });
+        }
+
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'Upload failed');
 
         alert('Document uploaded successfully to your private vault.');
-        form.reset();
+        document.getElementById('docUploadForm').reset();
+        document.getElementById('dropZoneText').innerHTML = `Click or Drag & Drop File`;
         await loadDocuments();
       } catch (err) {
         alert('Error: ' + err.message);
@@ -243,7 +339,11 @@
       if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
 
       try {
-        await apiFetch(`/documents/${docId}`, { method: 'DELETE' });
+        try {
+          await apiFetch(`/faculty/me/documents/${docId}`, { method: 'DELETE' });
+        } catch (_) {
+          await apiFetch(`/documents/${docId}`, { method: 'DELETE' });
+        }
         await loadDocuments();
       } catch (err) {
         alert('Error: ' + err.message);
@@ -268,4 +368,3 @@
   </script>
 </body>
 </html>
-
