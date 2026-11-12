@@ -1,0 +1,46 @@
+/**
+ * Meeting (MoM) Controller (Person 1 - Phase 5)
+ */
+
+const meetingService = require('../services/meeting.service');
+
+exports.createMeeting = async (req, res, next) => {
+  try {
+    const creatorUserId = req.user ? req.user.user_id : null;
+    const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
+    const meeting = await meetingService.createMeeting(req.body, creatorUserId, userIdentifier);
+    res.status(201).json({ success: true, message: 'Meeting created successfully', data: meeting });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getMeetings = async (req, res, next) => {
+  try {
+    const meetings = await meetingService.getMeetings();
+    res.status(200).json({ success: true, count: meetings.length, data: meetings });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getMeetingById = async (req, res, next) => {
+  try {
+    const meeting = await meetingService.getMeetingById(req.params.id);
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    res.status(200).json({ success: true, data: meeting });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.convertActionItemToTask = async (req, res, next) => {
+  try {
+    const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
+    const result = await meetingService.convertActionItemToTask(req.params.actionItemId, userIdentifier);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+

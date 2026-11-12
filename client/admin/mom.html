@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Minutes of Meeting & Action Items</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Control Header -->
+        <div class="ws-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-0">
+                <i class="bi bi-journal-text text-primary me-2"></i>Minutes of Meeting (MoM) & Governance
+              </h5>
+              <div class="text-muted small">Record departmental meetings, track decisions, and convert action items to formal tasks with one click</div>
+            </div>
+            <button class="btn btn-primary" onclick="openCreateMeetingModal()">
+              <i class="bi bi-plus-lg me-1"></i> Record New Meeting
+            </button>
+          </div>
+        </div>
+
+        <!-- Meetings List Card -->
+        <div class="ws-card">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase">
+                <tr>
+                  <th style="width: 250px;">Meeting Title</th>
+                  <th style="width: 130px;">Date</th>
+                  <th style="width: 140px;">Venue</th>
+                  <th>Agenda / Key Decisions</th>
+                  <th style="width: 160px;">Action Items</th>
+                  <th style="width: 130px;" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="meetingsTableBody">
+                <tr>
+                  <td colspan="6" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                    Loading departmental meetings...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Meeting Modal -->
+  <div class="modal fade" id="createMeetingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form onsubmit="handleCreateMeeting(event)">
+          <div class="modal-header">
+            <h5 class="modal-title">Record Department Meeting & MoM</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Meeting Title <span class="text-danger">*</span></label>
+                <input type="text" id="mTitle" class="form-control" placeholder="e.g. Department Academic Committee Meeting #3" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+                <input type="date" id="mDate" class="form-control" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-semibold">Venue <span class="text-danger">*</span></label>
+                <input type="text" id="mVenue" class="form-control" placeholder="e.g. ISE Seminar Hall" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Attendees <span class="text-danger">*</span></label>
+              <input type="text" id="mAttendees" class="form-control" placeholder="e.g. Dr. Ramesh, Prof. Priya, Prof. Suresh, All Faculty" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Meeting Agenda <span class="text-danger">*</span></label>
+              <textarea id="mAgenda" rows="2" class="form-control" placeholder="Key topics to discuss..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Minutes of Discussion <span class="text-danger">*</span></label>
+              <textarea id="mMinutes" rows="3" class="form-control" placeholder="Detailed summary of proceedings and discussions..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Decisions Made</label>
+              <textarea id="mDecisions" rows="2" class="form-control" placeholder="Formal resolutions and outcomes..."></textarea>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Dynamic Action Items -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold text-dark mb-0">Action Items & Deliverables</h6>
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="addActionItemRow()">
+                <i class="bi bi-plus-circle me-1"></i> Add Action Item
+              </button>
+            </div>
+
+            <div id="actionItemsContainer" class="d-flex flex-column gap-2 mb-3"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveMeeting">Save MoM</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Meeting Details & Convert Modal -->
+  <div class="modal fade" id="viewMeetingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewMTitle">Meeting Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex justify-content-between text-muted small mb-3">
+            <span id="viewMDate">--</span>
+            <span id="viewMVenue">--</span>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="fw-bold text-dark mb-1">Attendees:</h6>
+            <p class="small text-secondary mb-0" id="viewMAttendees">--</p>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="fw-bold text-dark mb-1">Agenda:</h6>
+            <p class="small text-secondary mb-0" id="viewMAgenda">--</p>
+          </div>
+
+          <div class="mb-3">
+            <h6 class="fw-bold text-dark mb-1">Minutes:</h6>
+            <div class="p-3 bg-light rounded small text-secondary" id="viewMMinutes">--</div>
+          </div>
+
+          <div class="mb-4">
+            <h6 class="fw-bold text-dark mb-1">Decisions:</h6>
+            <div class="p-3 bg-light rounded small text-secondary" id="viewMDecisions">--</div>
+          </div>
+
+          <hr>
+
+          <h6 class="fw-bold text-dark mb-3">
+            <i class="bi bi-list-check me-1 text-primary"></i>Action Items & One-Click Task Conversion
+          </h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm align-middle">
+              <thead class="table-light small">
+                <tr>
+                  <th>Description</th>
+                  <th style="width: 140px;">Faculty</th>
+                  <th style="width: 110px;">Deadline</th>
+                  <th style="width: 150px;" class="text-end">Task Status</th>
+                </tr>
+              </thead>
+              <tbody id="viewActionItemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allMeetings = [];
+    let facultyList = [];
+    let createMeetingModalInstance = null;
+    let viewMeetingModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Minutes of Meeting (MoM)',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'mom',
+        allowedRoles: ['hod', 'admin', 'faculty']
+      });
+
+      createMeetingModalInstance = new bootstrap.Modal(document.getElementById('createMeetingModal'));
+      viewMeetingModalInstance = new bootstrap.Modal(document.getElementById('viewMeetingModal'));
+
+      document.getElementById('mDate').value = new Date().toISOString().split('T')[0];
+
+      await Promise.all([
+        loadFacultyList(),
+        loadMeetings()
+      ]);
+    });
+
+    async function loadFacultyList() {
+      try {
+        const res = await apiFetch('/subjects/faculty-list');
+        facultyList = res.data || [];
+      } catch (err) {
+        console.error('Failed to load faculty:', err);
+      }
+    }
+
+    async function loadMeetings() {
+      try {
+        const res = await apiFetch('/meetings');
+        allMeetings = res.data || [];
+        renderMeetingsTable(allMeetings);
+      } catch (err) {
+        document.getElementById('meetingsTableBody').innerHTML = `
+          <tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function renderMeetingsTable(meetings) {
+      const tbody = document.getElementById('meetingsTableBody');
+      if (meetings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted">No meetings recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = meetings.map(m => {
+        return `
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">${escapeHtml(m.title)}</div>
+              <div class="text-muted small">${escapeHtml(m.venue)}</div>
+            </td>
+            <td class="small font-monospace">${formatDate(m.meeting_date)}</td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(m.venue)}</span></td>
+            <td>
+              <div class="text-dark small text-truncate" style="max-width: 250px;">${escapeHtml(m.agenda)}</div>
+              ${m.decisions ? `<div class="text-muted small text-truncate" style="max-width: 250px;"><strong>Decisions:</strong> ${escapeHtml(m.decisions)}</div>` : ''}
+            </td>
+            <td>
+              <span class="badge bg-primary-subtle text-primary">${m.total_action_items || 0} items</span>
+              ${m.converted_tasks_count > 0 ? `<span class="badge bg-success-subtle text-success ms-1">${m.converted_tasks_count} tasks</span>` : ''}
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary" onclick="openViewMeeting(${m.meeting_id})">
+                <i class="bi bi-eye me-1"></i> View & Convert
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openCreateMeetingModal() {
+      document.getElementById('mTitle').value = '';
+      document.getElementById('mVenue').value = '';
+      document.getElementById('mAttendees').value = '';
+      document.getElementById('mAgenda').value = '';
+      document.getElementById('mMinutes').value = '';
+      document.getElementById('mDecisions').value = '';
+      document.getElementById('actionItemsContainer').innerHTML = '';
+      addActionItemRow(); // start with 1 blank row
+      createMeetingModalInstance.show();
+    }
+
+    function addActionItemRow() {
+      const cont = document.getElementById('actionItemsContainer');
+      const idx = cont.children.length;
+
+      const facultyOptions = facultyList.map(f => `<option value="${f.faculty_id}">${escapeHtml(f.name)}</option>`).join('');
+
+      const div = document.createElement('div');
+      div.className = 'card bg-light border p-2 action-item-row';
+      div.innerHTML = `
+        <div class="row g-2">
+          <div class="col-md-6">
+            <input type="text" class="form-control form-control-sm ai-desc" placeholder="Action item description..." required>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm ai-faculty" required>
+              <option value="">-- Faculty --</option>
+              ${facultyOptions}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <input type="date" class="form-control form-control-sm ai-deadline" required>
+          </div>
+          <div class="col-md-1 text-end">
+            <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.action-item-row').remove()">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      cont.appendChild(div);
+    }
+
+    async function handleCreateMeeting(e) {
+      e.preventDefault();
+
+      const actionRows = Array.from(document.querySelectorAll('.action-item-row'));
+      const actionItems = actionRows.map(r => ({
+        description: r.querySelector('.ai-desc').value.trim(),
+        responsible_faculty_id: r.querySelector('.ai-faculty').value,
+        deadline: r.querySelector('.ai-deadline').value
+      })).filter(i => i.description && i.responsible_faculty_id && i.deadline);
+
+      const payload = {
+        title: document.getElementById('mTitle').value.trim(),
+        meeting_date: document.getElementById('mDate').value,
+        venue: document.getElementById('mVenue').value.trim(),
+        attendees: document.getElementById('mAttendees').value.trim(),
+        agenda: document.getElementById('mAgenda').value.trim(),
+        minutes: document.getElementById('mMinutes').value.trim(),
+        decisions: document.getElementById('mDecisions').value.trim(),
+        action_items: actionItems
+      };
+
+      try {
+        await apiFetch('/meetings', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        createMeetingModalInstance.hide();
+        await loadMeetings();
+      } catch (err) {
+        alert('Failed to save MoM: ' + err.message);
+      }
+    }
+
+    async function openViewMeeting(meetingId) {
+      try {
+        const res = await apiFetch(`/meetings/${meetingId}`);
+        const m = res.data;
+        if (!m) return;
+
+        document.getElementById('viewMTitle').textContent = m.title;
+        document.getElementById('viewMDate').innerHTML = `<i class="bi bi-calendar3 me-1"></i> ${formatDate(m.meeting_date)}`;
+        document.getElementById('viewMVenue').innerHTML = `<i class="bi bi-geo-alt me-1"></i> ${escapeHtml(m.venue)}`;
+        document.getElementById('viewMAttendees').textContent = m.attendees;
+        document.getElementById('viewMAgenda').textContent = m.agenda;
+        document.getElementById('viewMMinutes').textContent = m.minutes;
+        document.getElementById('viewMDecisions').textContent = m.decisions || 'No specific resolutions recorded.';
+
+        const tbody = document.getElementById('viewActionItemsBody');
+        const items = m.action_items || [];
+
+        if (items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="text-center py-3 text-muted">No action items recorded for this meeting.</td></tr>`;
+        } else {
+          tbody.innerHTML = items.map(ai => {
+            const btn = ai.converted_to_task
+              ? `<span class="badge bg-success-subtle text-success"><i class="bi bi-check2-circle me-1"></i>Task #${ai.linked_task_id} (${escapeHtml(ai.task_status || 'Active')})</span>`
+              : `<button class="btn btn-sm btn-outline-primary" onclick="convertActionItem(${ai.action_item_id}, ${m.meeting_id})"><i class="bi bi-box-arrow-up-right me-1"></i>Convert to Task</button>`;
+
+            return `
+              <tr>
+                <td>${escapeHtml(ai.description)}</td>
+                <td><span class="badge bg-light text-dark border">${escapeHtml(ai.faculty_name)}</span></td>
+                <td class="small font-monospace">${formatDate(ai.deadline)}</td>
+                <td class="text-end">${btn}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        viewMeetingModalInstance.show();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function convertActionItem(actionItemId, meetingId) {
+      try {
+        const res = await apiFetch(`/meetings/action-items/${actionItemId}/convert-to-task`, {
+          method: 'POST'
+        });
+        alert(`Success: ${res.message}`);
+        await openViewMeeting(meetingId);
+        await loadMeetings();
+      } catch (err) {
+        alert('Failed to convert: ' + err.message);
+      }
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

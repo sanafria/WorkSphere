@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Academic Eligibility & Detention Register</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .status-badge {
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+    }
+    @media print {
+      .ws-sidebar, #headerSlot, .filter-section, .btn-print, .btn-export {
+        display: none !important;
+      }
+      .ws-main-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .ws-content {
+        padding: 0 !important;
+      }
+      .ws-card {
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- 4 KPI Stat Cards for Detention Summary -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-success">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Eligible Candidates</div>
+                  <h3 class="kpi-value kpi-val-success mb-0" id="kpiEligible">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-success"><i class="bi bi-patch-check-fill"></i></div>
+              </div>
+              <div class="text-muted small mt-2">Passed both CIE & Attendance</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Detained (Attendance)</div>
+                  <h3 class="kpi-value kpi-val-warning mb-0" id="kpiDetAtt">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-warning"><i class="bi bi-clock-history"></i></div>
+              </div>
+              <div class="text-muted small mt-2">Attendance &lt; 75% threshold</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Detained (CIE)</div>
+                  <h3 class="kpi-value kpi-val-warning mb-0" id="kpiDetCie">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-warning"><i class="bi bi-file-earmark-x"></i></div>
+              </div>
+              <div class="text-muted small mt-2">CIE &lt; 20 / 50 threshold</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-danger">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Detained (Both)</div>
+                  <h3 class="kpi-value kpi-val-danger mb-0" id="kpiDetBoth">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-danger"><i class="bi bi-exclamation-octagon-fill"></i></div>
+              </div>
+              <div class="text-muted small mt-2">Shortage in both criteria</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filterable Detention Register Card -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="ws-card-title mb-0">Department Academic Detention Register</h5>
+              <div class="text-muted small">Live compliance status based on attendance thresholds and internal assessment marks</div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm btn-print" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Noticeboard List
+              </button>
+              <button class="btn btn-outline-primary btn-sm btn-export" onclick="exportDetentionCsv()">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters Row -->
+          <div class="row g-2 mb-3 mt-1 filter-section">
+            <div class="col-md-3">
+              <input type="text" id="filterSearch" class="form-control" placeholder="Search USN, Name, Subject..." oninput="applyFilters()">
+            </div>
+            <div class="col-md-2">
+              <select id="filterSemester" class="form-select" onchange="applyFilters()">
+                <option value="">All Semesters</option>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5" selected>Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="filterSection" class="form-select" onchange="applyFilters()">
+                <option value="">All Sections</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <select id="filterStatus" class="form-select" onchange="applyFilters()">
+                <option value="ALL">All Statuses</option>
+                <option value="Eligible">Eligible Only</option>
+                <option value="Detained (Attendance)">Detained (Attendance)</option>
+                <option value="Detained (CIE)">Detained (CIE)</option>
+                <option value="Detained (Both)">Detained (Both)</option>
+              </select>
+            </div>
+            <div class="col-md-2 text-end d-flex align-items-center justify-content-end">
+              <span class="text-muted small" id="registerCountBadge">0 records</span>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase">
+                <tr>
+                  <th style="width: 120px;">USN</th>
+                  <th>Student Name</th>
+                  <th style="width: 90px;">Sem / Sec</th>
+                  <th>Course / Subject</th>
+                  <th style="width: 120px;">Attendance</th>
+                  <th style="width: 90px;">CIE (50)</th>
+                  <th style="width: 170px;">Academic Status</th>
+                </tr>
+              </thead>
+              <tbody id="registerTableBody">
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                    Loading detention register...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allRecords = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Eligibility & Detention Register',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'eligibility',
+        allowedRoles: ['hod', 'admin', 'faculty']
+      });
+
+      await loadRegisterData();
+    });
+
+    async function loadRegisterData() {
+      try {
+        const res = await apiFetch('/marks/eligibility');
+        allRecords = res.data || [];
+        applyFilters();
+      } catch (err) {
+        document.getElementById('registerTableBody').innerHTML = `
+          <tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('filterSearch').value || '').toLowerCase().trim();
+      const sem = document.getElementById('filterSemester').value;
+      const sec = document.getElementById('filterSection').value;
+      const status = document.getElementById('filterStatus').value;
+
+      const filtered = allRecords.filter(r => {
+        if (sem && String(r.semester) !== String(sem)) return false;
+        if (sec && r.section !== sec) return false;
+        if (status && status !== 'ALL' && r.status !== status) return false;
+        if (q && !r.usn.toLowerCase().includes(q) && 
+                 !r.student_name.toLowerCase().includes(q) && 
+                 !r.subject_code.toLowerCase().includes(q) &&
+                 !r.subject_name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      renderTable(filtered);
+      updateKpis(allRecords);
+    }
+
+    function updateKpis(records) {
+      let eligible = 0;
+      let detAtt = 0;
+      let detCie = 0;
+      let detBoth = 0;
+
+      records.forEach(r => {
+        if (r.status === 'Eligible') eligible++;
+        else if (r.status === 'Detained (Attendance)') detAtt++;
+        else if (r.status === 'Detained (CIE)') detCie++;
+        else if (r.status === 'Detained (Both)') detBoth++;
+      });
+
+      document.getElementById('kpiEligible').textContent = eligible;
+      document.getElementById('kpiDetAtt').textContent = detAtt;
+      document.getElementById('kpiDetCie').textContent = detCie;
+      document.getElementById('kpiDetBoth').textContent = detBoth;
+    }
+
+    function renderTable(records) {
+      const tbody = document.getElementById('registerTableBody');
+      document.getElementById('registerCountBadge').textContent = `Showing ${records.length} of ${allRecords.length} records`;
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr><td colspan="7" class="text-center py-5 text-muted">No records match the selected filters.</td></tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records.map(r => {
+        const attPct = parseFloat(r.attendance_percentage || 0);
+        const cie = parseFloat(r.cie_marks || 0);
+        const concBadge = r.concession_added > 0 ? ` <span class="badge bg-light text-primary border">+${r.concession_added}</span>` : '';
+
+        return `
+          <tr>
+            <td class="fw-bold font-monospace text-dark">${escapeHtml(r.usn)}</td>
+            <td class="fw-semibold text-dark">${escapeHtml(r.student_name)}</td>
+            <td><span class="badge bg-light text-dark border">Sem ${r.semester}-${r.section}</span></td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(r.subject_code)}</div>
+              <div class="text-muted small">${escapeHtml(r.subject_name)}</div>
+            </td>
+            <td>
+              <div>
+                <span class="fw-bold ${attPct >= 75 ? 'text-success' : 'text-danger'}">${attPct.toFixed(1)}%</span>
+                <span class="text-muted small">(${r.classes_attended || 0}/${r.classes_held || 0})${concBadge}</span>
+              </div>
+            </td>
+            <td>
+              <span class="font-monospace fw-bold ${cie >= 20 ? 'text-success' : 'text-danger'}">${cie.toFixed(1)}</span>
+            </td>
+            <td>
+              <span class="status-badge ${getStatusBadgeClass(r.status)}">
+                ${escapeHtml(r.status)}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Eligible') return 'bg-success-subtle text-success border border-success-subtle';
+      if (status === 'Detained (CIE)') return 'bg-warning-subtle text-warning border border-warning-subtle';
+      return 'bg-danger-subtle text-danger border border-danger-subtle';
+    }
+
+    function exportDetentionCsv() {
+      if (allRecords.length === 0) {
+        alert('No records available for export.');
+        return;
+      }
+
+      let csv = 'USN,Student Name,Semester,Section,Subject Code,Subject Name,Faculty,Classes Held,Classes Attended,Concession Added,Attendance %,CIE Marks,Eligibility Status\n';
+      allRecords.forEach(r => {
+        csv += `"${r.usn}","${r.student_name}",${r.semester},"${r.section}","${r.subject_code}","${r.subject_name}","${r.faculty_name || ''}",${r.classes_held || 0},${r.classes_attended || 0},${r.concession_added || 0},${parseFloat(r.attendance_percentage || 0).toFixed(1)},${parseFloat(r.cie_marks || 0).toFixed(1)},"${r.status}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `academic_detention_register_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Announcements & Notifications Center</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <div class="row g-4">
+          <!-- Announcements Column -->
+          <div class="col-lg-7">
+            <div class="ws-card mb-4" id="broadcastCard" style="display: none;">
+              <div class="ws-card-header">
+                <h5 class="ws-card-title mb-0">
+                  <i class="bi bi-megaphone-fill text-primary me-2"></i>Publish Department Announcement
+                </h5>
+                <div class="text-muted small">Broadcast notices to entire department or targeted student/faculty groups</div>
+              </div>
+
+              <form onsubmit="handlePublishAnnouncement(event)">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                  <input type="text" id="annTitle" class="form-control" placeholder="e.g. Schedule for 1st Internal Assessment (IA-1)" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Target Audience</label>
+                  <select id="annAudience" class="form-select">
+                    <option value="All">All (Faculty & Students)</option>
+                    <option value="Faculty">Faculty Only</option>
+                    <option value="Sem 5">Semester 5 Students</option>
+                    <option value="Sem 3">Semester 3 Students</option>
+                    <option value="Sem 7">Semester 7 Students</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Message Body <span class="text-danger">*</span></label>
+                  <textarea id="annMessage" rows="3" class="form-control" placeholder="Type announcement text..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary fw-semibold" id="btnPublish">
+                  <i class="bi bi-broadcast me-1"></i> Broadcast Announcement
+                </button>
+              </form>
+            </div>
+
+            <!-- Announcements Feed -->
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h5 class="ws-card-title mb-0">Official Department Announcements</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadAnnouncements()">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+
+              <div id="announcementsList" class="d-flex flex-column gap-3 mt-2">
+                <div class="text-center py-4 text-muted">Loading announcements...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Column -->
+          <div class="col-lg-5">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="ws-card-title mb-0">System Notifications</h5>
+                  <div class="text-muted small" id="notifUnreadBadge">0 unread</div>
+                </div>
+                <button class="btn btn-sm btn-outline-primary" onclick="markAllRead()">
+                  <i class="bi bi-check2-all me-1"></i> Mark All Read
+                </button>
+              </div>
+
+              <div id="notificationsList" class="d-flex flex-column gap-2 mt-2" style="max-height: 600px; overflow-y: auto;">
+                <div class="text-center py-4 text-muted">Loading notifications...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Announcements & Notifications',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'announcements',
+        allowedRoles: ['hod', 'admin', 'faculty', 'student']
+      });
+
+      const user = WorkSphereShell.currentUser;
+      if (user && (user.role === 'hod' || user.role === 'admin')) {
+        document.getElementById('broadcastCard').style.display = 'block';
+      }
+
+      await Promise.all([
+        loadAnnouncements(),
+        loadNotifications()
+      ]);
+    });
+
+    async function loadAnnouncements() {
+      const container = document.getElementById('announcementsList');
+      try {
+        const res = await apiFetch('/notifications/announcements');
+        const items = res.data || [];
+
+        if (items.length === 0) {
+          container.innerHTML = '<div class="text-center py-4 text-muted">No announcements posted yet.</div>';
+          return;
+        }
+
+        container.innerHTML = items.map(a => `
+          <div class="card border bg-light">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="fw-bold mb-0 text-dark">${escapeHtml(a.title)}</h6>
+                <span class="badge bg-primary-subtle text-primary small">${escapeHtml(a.target_audience)}</span>
+              </div>
+              <p class="text-secondary small mb-2">${escapeHtml(a.message)}</p>
+              <div class="text-muted" style="font-size: 0.72rem;">
+                <i class="bi bi-clock me-1"></i> ${formatDate(a.published_at)} • Published by HOD
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="text-center text-danger py-4">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function handlePublishAnnouncement(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('annTitle').value.trim(),
+        target_audience: document.getElementById('annAudience').value,
+        message: document.getElementById('annMessage').value.trim()
+      };
+
+      try {
+        await apiFetch('/notifications/announcements', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        alert('Announcement broadcasted to department successfully.');
+        document.getElementById('annTitle').value = '';
+        document.getElementById('annMessage').value = '';
+        await loadAnnouncements();
+      } catch (err) {
+        alert('Failed to publish: ' + err.message);
+      }
+    }
+
+    async function loadNotifications() {
+      const container = document.getElementById('notificationsList');
+      try {
+        const res = await apiFetch('/notifications/my-notifications');
+        const data = res.data || {};
+        const list = data.notifications || [];
+
+        document.getElementById('notifUnreadBadge').textContent = `${data.unread_count || 0} unread`;
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="text-center py-4 text-muted">No notifications.</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(n => `
+          <div class="p-2 rounded border ${n.is_read ? 'bg-white' : 'bg-primary-subtle border-primary-subtle'} d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small fw-semibold text-dark">${escapeHtml(n.message)}</div>
+              <div class="text-muted" style="font-size: 0.7rem;">${formatDate(n.created_at)}</div>
+            </div>
+            ${!n.is_read ? `<button class="btn btn-sm text-primary p-0" onclick="markRead(${n.notification_id})"><i class="bi bi-check2"></i></button>` : ''}
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="text-center text-danger py-4">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function markRead(id) {
+      try {
+        await apiFetch(`/notifications/my-notifications/${id}/read`, { method: 'PATCH' });
+        await loadNotifications();
+      } catch (err) {}
+    }
+
+    async function markAllRead() {
+      try {
+        await apiFetch('/notifications/my-notifications/mark-all-read', { method: 'POST' });
+        await loadNotifications();
+      } catch (err) {}
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

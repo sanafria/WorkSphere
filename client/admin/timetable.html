@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Timetable Management & Clash Detection</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .tt-grid {
+      display: grid;
+      grid-template-columns: 100px repeat(7, 1fr);
+      gap: 1px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .tt-header {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.6rem 0.4rem;
+      text-align: center;
+      color: #334155;
+      text-transform: uppercase;
+    }
+    .tt-day {
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e293b;
+    }
+    .tt-slot {
+      background: #ffffff;
+      min-height: 85px;
+      padding: 0.4rem;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .tt-slot:hover {
+      background: #f8fafc;
+    }
+    .tt-slot-filled {
+      background: #f0f7ff;
+      border-left: 3px solid #2563eb;
+    }
+    .tt-entry-code {
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #1e40af;
+    }
+    .tt-entry-fac {
+      font-size: 0.72rem;
+      color: #475569;
+    }
+    .tt-entry-room {
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Control Header -->
+        <div class="ws-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-0">Weekly Timetable Schedule & Conflict Matrix</h5>
+              <div class="text-muted small">Real-time clash detection: prevents room, section, and faculty double-booking</div>
+            </div>
+            <button class="btn btn-primary" onclick="openAddSlotModal()">
+              <i class="bi bi-calendar-plus me-1"></i> Add Timetable Slot
+            </button>
+          </div>
+
+          <!-- Selector Ribbon -->
+          <div class="row g-2 mt-2 align-items-center">
+            <div class="col-md-3">
+              <label class="form-label small text-muted fw-semibold mb-1">Select Semester</label>
+              <select id="selSemester" class="form-select form-select-sm" onchange="loadTimetable()">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5" selected>Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small text-muted fw-semibold mb-1">Select Section</label>
+              <select id="selSection" class="form-select form-select-sm" onchange="loadTimetable()">
+                <option value="A" selected>Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+              </select>
+            </div>
+            <div class="col-md-6 text-end pt-3">
+              <span class="badge bg-primary-subtle text-primary px-3 py-2 fw-semibold" id="activeScheduleBadge">
+                Viewing Semester 5 - Section A
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Grid -->
+        <div class="ws-card">
+          <div id="timetableGridWrapper">
+            <div class="text-center py-5 text-muted">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+              Loading weekly timetable grid...
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Slot Modal -->
+  <div class="modal fade" id="addSlotModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form onsubmit="handleAddSlotSubmit(event)">
+          <div class="modal-header">
+            <h5 class="modal-title">Add Timetable Slot</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Day <span class="text-danger">*</span></label>
+                <select id="slotDay" class="form-select" required>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Time Slot <span class="text-danger">*</span></label>
+                <select id="slotTime" class="form-select" required>
+                  <option value="09:00 - 10:00">09:00 - 10:00 AM</option>
+                  <option value="10:00 - 11:00">10:00 - 11:00 AM</option>
+                  <option value="11:15 - 12:15">11:15 - 12:15 PM</option>
+                  <option value="12:15 - 01:15">12:15 - 01:15 PM</option>
+                  <option value="02:00 - 03:00">02:00 - 03:00 PM</option>
+                  <option value="03:00 - 04:00">03:00 - 04:00 PM</option>
+                  <option value="04:00 - 05:00">04:00 - 05:00 PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Course / Subject <span class="text-danger">*</span></label>
+              <select id="slotSubject" class="form-select" required onchange="onSlotSubjectChange()">
+                <option value="">-- Choose Course --</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Faculty Instructor <span class="text-danger">*</span></label>
+              <select id="slotFaculty" class="form-select" required>
+                <option value="">-- Assigned Faculty --</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Classroom / Room Number</label>
+              <input type="text" id="slotRoom" class="form-control" placeholder="e.g. CR-204 / ISE Lab 1">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveSlot">Save Slot</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    const TIME_SLOTS = [
+      '09:00 - 10:00',
+      '10:00 - 11:00',
+      '11:15 - 12:15',
+      '12:15 - 01:15',
+      '02:00 - 03:00',
+      '03:00 - 04:00',
+      '04:00 - 05:00'
+    ];
+
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    let currentEntries = [];
+    let allSubjects = [];
+    let facultyList = [];
+    let addSlotModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Timetable Management',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'timetable',
+        allowedRoles: ['hod', 'admin', 'faculty', 'student']
+      });
+
+      addSlotModalInstance = new bootstrap.Modal(document.getElementById('addSlotModal'));
+
+      await Promise.all([
+        loadSubjectsAndFaculty(),
+        loadTimetable()
+      ]);
+    });
+
+    async function loadSubjectsAndFaculty() {
+      try {
+        const [subRes, facRes] = await Promise.all([
+          apiFetch('/subjects'),
+          apiFetch('/subjects/faculty-list')
+        ]);
+        allSubjects = subRes.data || [];
+        facultyList = facRes.data || [];
+
+        const facSelect = document.getElementById('slotFaculty');
+        facSelect.innerHTML = '<option value="">-- Choose Faculty --</option>' + 
+          facultyList.map(f => `<option value="${f.faculty_id}">${escapeHtml(f.name)} (${f.faculty_id})</option>`).join('');
+      } catch (err) {
+        console.error('Failed to load subjects/faculty:', err);
+      }
+    }
+
+    async function loadTimetable() {
+      const sem = document.getElementById('selSemester').value;
+      const sec = document.getElementById('selSection').value;
+      document.getElementById('activeScheduleBadge').textContent = `Viewing Semester ${sem} - Section ${sec}`;
+
+      const wrapper = document.getElementById('timetableGridWrapper');
+      wrapper.innerHTML = `<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading timetable...</div>`;
+
+      try {
+        const res = await apiFetch(`/timetable?semester=${sem}&section=${sec}`);
+        currentEntries = res.data || [];
+        renderGrid();
+      } catch (err) {
+        wrapper.innerHTML = `<div class="text-center text-danger py-4">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderGrid() {
+      const wrapper = document.getElementById('timetableGridWrapper');
+
+      let html = `<div class="tt-grid">`;
+
+      // Header row: empty corner + 7 time slot headers
+      html += `<div class="tt-header">Day / Time</div>`;
+      TIME_SLOTS.forEach(slot => {
+        html += `<div class="tt-header">${slot}</div>`;
+      });
+
+      // Rows for each day
+      DAYS.forEach(day => {
+        html += `<div class="tt-day">${day.substring(0, 3)}</div>`;
+
+        TIME_SLOTS.forEach(slot => {
+          const entry = currentEntries.find(e => e.day_of_week === day && e.time_slot === slot);
+
+          if (entry) {
+            html += `
+              <div class="tt-slot tt-slot-filled">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="tt-entry-code">${escapeHtml(entry.subject_code)}</div>
+                  <button class="btn btn-sm text-danger p-0 border-0" onclick="deleteSlot(${entry.entry_id})" title="Remove Slot">
+                    <i class="bi bi-x"></i>
+                  </button>
+                </div>
+                <div class="tt-entry-fac">${escapeHtml(entry.faculty_name)}</div>
+                <div class="tt-entry-room"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(entry.room_number || 'TBA')}</div>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="tt-slot text-center d-flex align-items-center justify-content-center" onclick="quickAddSlot('${day}', '${slot}')" style="cursor: pointer;" title="Click to schedule slot">
+                <span class="text-muted opacity-25"><i class="bi bi-plus-lg fs-5"></i></span>
+              </div>
+            `;
+          }
+        });
+      });
+
+      html += `</div>`;
+      wrapper.innerHTML = html;
+    }
+
+    function openAddSlotModal() {
+      const sem = document.getElementById('selSemester').value;
+      const sec = document.getElementById('selSection').value;
+
+      // Filter subjects for this sem & sec
+      const subSelect = document.getElementById('slotSubject');
+      const filtered = allSubjects.filter(s => String(s.semester) === String(sem) && s.section === sec);
+
+      subSelect.innerHTML = '<option value="">-- Choose Course --</option>' + 
+        filtered.map(s => `<option value="${s.subject_id}" data-faculty="${s.assigned_faculty_id || ''}">${escapeHtml(s.code)}: ${escapeHtml(s.name)}</option>`).join('');
+
+      addSlotModalInstance.show();
+    }
+
+    function quickAddSlot(day, slot) {
+      document.getElementById('slotDay').value = day;
+      document.getElementById('slotTime').value = slot;
+      openAddSlotModal();
+    }
+
+    function onSlotSubjectChange() {
+      const subSelect = document.getElementById('slotSubject');
+      const opt = subSelect.options[subSelect.selectedIndex];
+      const facId = opt.getAttribute('data-faculty');
+      if (facId) {
+        document.getElementById('slotFaculty').value = facId;
+      }
+    }
+
+    async function handleAddSlotSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        semester: parseInt(document.getElementById('selSemester').value, 10),
+        section: document.getElementById('selSection').value,
+        day_of_week: document.getElementById('slotDay').value,
+        time_slot: document.getElementById('slotTime').value,
+        subject_id: parseInt(document.getElementById('slotSubject').value, 10),
+        faculty_id: document.getElementById('slotFaculty').value,
+        room_number: document.getElementById('slotRoom').value.trim()
+      };
+
+      try {
+        await apiFetch('/timetable', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        addSlotModalInstance.hide();
+        await loadTimetable();
+      } catch (err) {
+        alert('Timetable Clash / Scheduling Error:\n' + err.message);
+      }
+    }
+
+    async function deleteSlot(id) {
+      if (!confirm('Remove this class slot from the timetable?')) return;
+      try {
+        await apiFetch(`/timetable/${id}`, { method: 'DELETE' });
+        await loadTimetable();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

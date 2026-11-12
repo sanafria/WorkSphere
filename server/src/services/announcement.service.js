@@ -1,9 +1,15 @@
 /**
- * Announcement Management Service (HOD Module)
- * Create, update, publish, and toggle status of departmental announcements.
+ * Announcement Management Service
+ * Supports both HOD Extended Management and Targeted Notifications
  */
 
 const db = require('../config/db');
+let logAuditEvent;
+try {
+  logAuditEvent = require('../middleware/auditLogger').logAuditEvent;
+} catch (e) {
+  logAuditEvent = async () => {};
+}
 
 let fallbackAnnouncements = [];
 
@@ -11,22 +17,24 @@ async function getAllAnnouncements(target = '') {
   try {
     let query = `
       SELECT 
-        announcement_id,
-        title,
-        message,
-        target_audience,
-        COALESCE(status, 'Active') AS status,
-        published_at,
-        created_at
-      FROM announcements
+        a.announcement_id,
+        a.title,
+        a.message,
+        a.target_audience,
+        COALESCE(a.status, 'Active') AS status,
+        a.published_at,
+        a.created_at,
+        u.email AS published_by_email
+      FROM announcements a
+      LEFT JOIN users u ON a.published_by = u.user_id
       WHERE 1=1
     `;
     const params = [];
-    if (target) {
+    if (target && target !== 'ALL') {
       params.push(target);
-      query += ` AND target_audience = $${params.length}`;
+      query += ` AND (a.target_audience = $${params.length} OR a.target_audience = 'All')`;
     }
-    query += ` ORDER BY published_at DESC`;
+    query += ` ORDER BY a.published_at DESC`;
 
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;
@@ -34,33 +42,81 @@ async function getAllAnnouncements(target = '') {
     console.warn('[Announcement Service] Live query failed, falling back:', err.message);
   }
 
-  if (target) return fallbackAnnouncements.filter(a => a.target_audience.toLowerCase() === target.toLowerCase());
+  if (target && target !== 'ALL') {
+    return fallbackAnnouncements.filter(a => a.target_audience.toLowerCase() === target.toLowerCase() || a.target_audience === 'All');
+  }
   return fallbackAnnouncements;
 }
 
-async function createAnnouncement(data) {
+async function getAnnouncements(filters = {}) {
+  const { audience } = filters;
+  return getAllAnnouncements(audience);
+}
+
+async function createAnnouncement(data, publisherUserId = null, userIdentifier = 'HOD') {
   const { title, message, target_audience = 'All' } = data;
   if (!title || !message) {
     throw new Error('Title and message are required');
   }
 
+  const userId = publisherUserId || data.published_by || 2;
+
   try {
     const query = `
-      INSERT INTO announcements (title, message, target_audience, status, published_at, created_at)
-      VALUES ($1, $2, $3, 'Active', NOW(), NOW())
+      INSERT INTO announcements (title, message, target_audience, status, published_by, published_at, created_at)
+      VALUES ($1, $2, $3, 'Active', $4, NOW(), NOW())
       RETURNING *
     `;
-    const res = await db.query(query, [title, message, target_audience]);
-    return res.rows[0];
+    const res = await db.query(query, [title.trim(), message.trim(), target_audience.trim(), userId]);
+    const created = res.rows[0];
+
+    // Trigger notifications if targeted
+    try {
+      let userQuery = 'SELECT user_id FROM users WHERE is_active = TRUE';
+      const params = [];
+
+      if (target_audience.toLowerCase() === 'faculty') {
+        userQuery += ` AND role = 'faculty'`;
+      } else if (target_audience.toLowerCase().startsWith('sem')) {
+        const semNum = parseInt(target_audience.replace(/\D/g, ''), 10);
+        if (semNum) {
+          userQuery = `SELECT u.user_id FROM users u JOIN students st ON u.user_id = st.user_id WHERE st.semester = $1`;
+          params.push(semNum);
+        }
+      }
+
+      const recipientUsers = await db.query(userQuery, params);
+      for (const u of recipientUsers.rows) {
+        await db.query(
+          `INSERT INTO notifications (user_id, event, message)
+           VALUES ($1, 'ANNOUNCEMENT', $2)`,
+          [u.user_id, `Announcement: ${title}`]
+        );
+      }
+    } catch (notifErr) {
+      // Non-blocking notification delivery
+    }
+
+    if (logAuditEvent) {
+      await logAuditEvent(
+        userIdentifier,
+        'PUBLISH_ANNOUNCEMENT',
+        `announcements:${created.announcement_id}`,
+        null,
+        created
+      );
+    }
+
+    return created;
   } catch (err) {
     console.warn('[Announcement Service] DB insert failed, using fallback:', err.message);
     const newAnn = {
       announcement_id: fallbackAnnouncements.length + 1,
-      title,
-      message,
-      target_audience,
+      title: title.trim(),
+      message: message.trim(),
+      target_audience: target_audience.trim(),
       status: 'Active',
-      published_at: new Date().toISOString().split('T')[0],
+      published_at: new Date().toISOString(),
       created_at: new Date().toISOString()
     };
     fallbackAnnouncements.unshift(newAnn);
@@ -126,10 +182,13 @@ async function deleteAnnouncement(announcementId) {
   return { success: true, announcement_id: announcementId };
 }
 
-module.exports = {
+const service = {
   getAllAnnouncements,
+  getAnnouncements,
   createAnnouncement,
   updateAnnouncement,
   toggleAnnouncementStatus,
   deleteAnnouncement
 };
+
+module.exports = service;

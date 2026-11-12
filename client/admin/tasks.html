@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Departmental Task Management & Review</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Control Header Card -->
+        <div class="ws-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-0">Departmental Tasks & Workflow Governance</h5>
+              <div class="text-muted small">Strict 6-state progression: Assigned → In Progress → Submitted → Under Review → Approved → Completed</div>
+            </div>
+            <button class="btn btn-primary" onclick="openCreateTaskModal()">
+              <i class="bi bi-plus-lg me-1"></i> Assign New Task
+            </button>
+          </div>
+
+          <!-- Filters Row -->
+          <div class="row g-2 mt-2">
+            <div class="col-md-3">
+              <input type="text" id="taskSearch" class="form-control form-control-sm" placeholder="Search title or faculty..." oninput="filterTasks()">
+            </div>
+            <div class="col-md-3">
+              <select id="statusFilter" class="form-select form-select-sm" onchange="filterTasks()">
+                <option value="ALL">All Statuses</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Submitted">Submitted (Awaiting Review)</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Correction Required">Correction Required</option>
+                <option value="Approved">Approved</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="priorityFilter" class="form-select form-select-sm" onchange="filterTasks()">
+                <option value="ALL">All Priorities</option>
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+            </div>
+            <div class="col-md-4 text-end d-flex align-items-center justify-content-end">
+              <span class="text-muted small" id="tasksCountBadge">0 tasks</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tasks Table -->
+        <div class="ws-card">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase">
+                <tr>
+                  <th style="width: 280px;">Task Title</th>
+                  <th>Assigned Faculty</th>
+                  <th style="width: 100px;">Priority</th>
+                  <th style="width: 150px;">Deadline</th>
+                  <th style="width: 160px;">Workflow State</th>
+                  <th style="width: 160px;" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tasksTableBody">
+                <tr>
+                  <td colspan="6" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                    Loading departmental tasks...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div class="modal fade" id="createTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form onsubmit="handleCreateTask(event)">
+          <div class="modal-header">
+            <h5 class="modal-title">Assign Departmental Task</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Task Title <span class="text-danger">*</span></label>
+              <input type="text" id="taskTitle" class="form-control" placeholder="e.g. Prepare NBA Criterion 3 Document" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Description</label>
+              <textarea id="taskDesc" rows="3" class="form-control" placeholder="Detailed deliverables and guidelines..."></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Assign to Faculty <span class="text-danger">*</span></label>
+              <select id="taskFaculty" class="form-select" required>
+                <option value="">-- Choose Faculty --</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Priority <span class="text-danger">*</span></label>
+                <select id="taskPriority" class="form-select" required>
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Deadline <span class="text-danger">*</span></label>
+                <input type="date" id="taskDeadline" class="form-control" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveTask">Assign Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Submission Drawer / Modal -->
+  <div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-clipboard-check me-2 text-primary"></i>Review Task Submission</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="reviewTaskId">
+          <h5 class="fw-bold mb-1 text-dark" id="reviewTaskTitle">--</h5>
+          <p class="text-muted small mb-3" id="reviewTaskMeta">--</p>
+
+          <div class="card mb-3 bg-light border">
+            <div class="card-body">
+              <h6 class="fw-bold text-dark mb-2">Faculty Submission Remarks:</h6>
+              <div class="small text-secondary" id="reviewRemarks">No remarks provided.</div>
+              <div class="mt-3" id="reviewAttachmentContainer"></div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">HOD Review Remarks (Mandatory if requesting rework)</label>
+            <textarea id="reviewComment" rows="3" class="form-control" placeholder="Provide feedback or state reasons if requesting corrections..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer d-flex justify-content-between">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-warning" onclick="submitReviewDecision('Correction Required')">
+              <i class="bi bi-arrow-counterclockwise me-1"></i> Request Correction
+            </button>
+            <button type="button" class="btn btn-success" onclick="submitReviewDecision('Approved')">
+              <i class="bi bi-check2-circle me-1"></i> Approve Submission
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allTasks = [];
+    let facultyList = [];
+    let createTaskModalInstance = null;
+    let reviewModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Departmental Task Management',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'tasks',
+        allowedRoles: ['hod', 'admin']
+      });
+
+      createTaskModalInstance = new bootstrap.Modal(document.getElementById('createTaskModal'));
+      reviewModalInstance = new bootstrap.Modal(document.getElementById('reviewModal'));
+
+      // Set min date for deadline as today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('taskDeadline').min = today;
+
+      await Promise.all([
+        loadFacultyList(),
+        loadTasks()
+      ]);
+    });
+
+    async function loadFacultyList() {
+      try {
+        const res = await apiFetch('/subjects/faculty-list');
+        facultyList = res.data || [];
+        const select = document.getElementById('taskFaculty');
+        select.innerHTML = '<option value="">-- Choose Faculty --</option>' + 
+          facultyList.map(f => `<option value="${f.faculty_id}">${escapeHtml(f.name)} (${f.faculty_id})</option>`).join('');
+      } catch (err) {
+        console.error('Failed to load faculty:', err);
+      }
+    }
+
+    async function loadTasks() {
+      try {
+        const res = await apiFetch('/tasks');
+        allTasks = res.data || [];
+        filterTasks();
+      } catch (err) {
+        document.getElementById('tasksTableBody').innerHTML = `
+          <tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function filterTasks() {
+      const q = (document.getElementById('taskSearch').value || '').toLowerCase().trim();
+      const status = document.getElementById('statusFilter').value;
+      const priority = document.getElementById('priorityFilter').value;
+
+      const filtered = allTasks.filter(t => {
+        if (status !== 'ALL' && t.status !== status) return false;
+        if (priority !== 'ALL' && t.priority !== priority) return false;
+        if (q && !t.title.toLowerCase().includes(q) && !t.faculty_name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      renderTasksTable(filtered);
+    }
+
+    function renderTasksTable(tasks) {
+      const tbody = document.getElementById('tasksTableBody');
+      document.getElementById('tasksCountBadge').textContent = `Showing ${tasks.length} of ${allTasks.length} tasks`;
+
+      if (tasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-muted">No tasks found matching criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tasks.map(t => {
+        const isOverdue = t.is_overdue;
+        const overdueBadge = isOverdue ? `<span class="badge bg-danger-subtle text-danger ms-1"><i class="bi bi-clock-history me-1"></i>Overdue</span>` : '';
+
+        let actions = '';
+        if (['Submitted', 'Under Review'].includes(t.status)) {
+          actions = `
+            <button class="btn btn-sm btn-primary" onclick="openReviewModal(${t.task_id})">
+              <i class="bi bi-search me-1"></i> Review
+            </button>
+          `;
+        } else if (t.status === 'Approved') {
+          actions = `
+            <button class="btn btn-sm btn-success" onclick="completeTask(${t.task_id})">
+              <i class="bi bi-check2 me-1"></i> Complete
+            </button>
+          `;
+        } else {
+          actions = `<button class="btn btn-sm btn-outline-secondary" onclick="viewTaskDetails(${t.task_id})">Details</button>`;
+        }
+
+        return `
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">${escapeHtml(t.title)}</div>
+              ${t.description ? `<div class="text-muted small text-truncate" style="max-width: 260px;">${escapeHtml(t.description)}</div>` : ''}
+            </td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(t.faculty_name)}</div>
+              <div class="text-muted small font-monospace">${escapeHtml(t.assigned_faculty_id)}</div>
+            </td>
+            <td>${getPriorityBadge(t.priority)}</td>
+            <td>
+              <div class="small">${formatDate(t.deadline)} ${overdueBadge}</div>
+            </td>
+            <td>${getStatusBadge(t.status)}</td>
+            <td class="text-end">${actions}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getPriorityBadge(priority) {
+      if (priority === 'High') return '<span class="badge bg-danger-subtle text-danger fw-semibold">High</span>';
+      if (priority === 'Medium') return '<span class="badge bg-warning-subtle text-warning fw-semibold">Medium</span>';
+      return '<span class="badge bg-info-subtle text-info fw-semibold">Low</span>';
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Assigned') return '<span class="badge bg-secondary-subtle text-secondary">Assigned</span>';
+      if (status === 'In Progress') return '<span class="badge bg-primary-subtle text-primary">In Progress</span>';
+      if (status === 'Submitted') return '<span class="badge bg-info-subtle text-info">Submitted</span>';
+      if (status === 'Under Review') return '<span class="badge bg-info-subtle text-info">Under Review</span>';
+      if (status === 'Correction Required') return '<span class="badge bg-warning-subtle text-warning">Correction Req</span>';
+      if (status === 'Approved') return '<span class="badge bg-success-subtle text-success">Approved</span>';
+      return '<span class="badge bg-dark-subtle text-dark">Completed</span>';
+    }
+
+    function openCreateTaskModal() {
+      document.getElementById('taskTitle').value = '';
+      document.getElementById('taskDesc').value = '';
+      document.getElementById('taskFaculty').value = '';
+      document.getElementById('taskPriority').value = 'Medium';
+      createTaskModalInstance.show();
+    }
+
+    async function handleCreateTask(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('taskTitle').value.trim(),
+        description: document.getElementById('taskDesc').value.trim(),
+        assigned_faculty_id: document.getElementById('taskFaculty').value,
+        priority: document.getElementById('taskPriority').value,
+        deadline: document.getElementById('taskDeadline').value
+      };
+
+      try {
+        await apiFetch('/tasks', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        createTaskModalInstance.hide();
+        await loadTasks();
+      } catch (err) {
+        alert('Failed to assign task: ' + err.message);
+      }
+    }
+
+    async function openReviewModal(taskId) {
+      const task = allTasks.find(t => t.task_id === taskId);
+      if (!task) return;
+
+      document.getElementById('reviewTaskId').value = task.task_id;
+      document.getElementById('reviewTaskTitle').textContent = task.title;
+      document.getElementById('reviewTaskMeta').textContent = `Assigned to ${task.faculty_name} • Deadline: ${formatDate(task.deadline)}`;
+      document.getElementById('reviewRemarks').textContent = task.latest_remarks || 'No remarks provided by faculty.';
+      document.getElementById('reviewComment').value = '';
+
+      const attCont = document.getElementById('reviewAttachmentContainer');
+      if (task.attachment_path) {
+        attCont.innerHTML = `
+          <a href="${API_BASE_URL}/tasks/${task.task_id}/download" class="btn btn-sm btn-outline-primary" target="_blank">
+            <i class="bi bi-paperclip me-1"></i> Download Submitted Proof Attachment
+          </a>
+        `;
+      } else {
+        attCont.innerHTML = '<span class="text-muted small">No file attachment submitted.</span>';
+      }
+
+      reviewModalInstance.show();
+    }
+
+    async function submitReviewDecision(decision) {
+      const taskId = document.getElementById('reviewTaskId').value;
+      const comment = document.getElementById('reviewComment').value.trim();
+
+      if (decision === 'Correction Required' && !comment) {
+        alert('Please provide feedback remarks explaining what corrections are needed.');
+        return;
+      }
+
+      try {
+        await apiFetch(`/tasks/${taskId}/review`, {
+          method: 'POST',
+          body: JSON.stringify({ decision, reviewer_comment: comment })
+        });
+        reviewModalInstance.hide();
+        alert(`Task has been marked as ${decision}.`);
+        await loadTasks();
+      } catch (err) {
+        alert('Review error: ' + err.message);
+      }
+    }
+
+    async function completeTask(taskId) {
+      if (!confirm('Mark this task as Completed? This gives final sign-off.')) return;
+      try {
+        await apiFetch(`/tasks/${taskId}/complete`, { method: 'POST' });
+        await loadTasks();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function viewTaskDetails(taskId) {
+      const task = allTasks.find(t => t.task_id === taskId);
+      if (!task) return;
+      alert(`Task: ${task.title}\nStatus: ${task.status}\nAssigned: ${task.faculty_name}\nDeadline: ${formatDate(task.deadline)}\nRemarks: ${task.latest_remarks || 'None'}`);
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Mentor-Mentee Allocation</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .faculty-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.1rem;
+      transition: all 0.2s ease;
+    }
+    .faculty-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- 4 KPI Stat Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-primary">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Total Active Students</div>
+                  <h3 class="kpi-value kpi-val-primary mb-0" id="kpiTotalStudents">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-primary"><i class="bi bi-people"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-danger">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Unallocated Students</div>
+                  <h3 class="kpi-value kpi-val-danger mb-0" id="kpiUnallocated">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-danger"><i class="bi bi-person-x"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-success">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Total Mentee Capacity</div>
+                  <h3 class="kpi-value kpi-val-success mb-0" id="kpiTotalCapacity">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-success"><i class="bi bi-building-check"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Remaining Capacity</div>
+                  <h3 class="kpi-value kpi-val-warning mb-0" id="kpiRemainingCap">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-warning"><i class="bi bi-person-plus"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automated Allocation Action Banner -->
+        <div class="ws-card mb-4 bg-primary-subtle border-primary-subtle">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="fw-bold text-dark mb-1">
+                <i class="bi bi-magic me-2 text-primary"></i>Automated Capacity-Balanced Allocation
+              </h5>
+              <div class="text-muted small">
+                Evenly distributes unallocated students among available faculty without exceeding individual mentee quotas.
+              </div>
+            </div>
+            <button class="btn btn-primary px-4 fw-semibold" id="btnAutoAllocate" onclick="triggerAutoAllocate()">
+              <i class="bi bi-play-circle me-1"></i> Run Auto-Allocation
+            </button>
+          </div>
+        </div>
+
+        <!-- Faculty Capacity Grid -->
+        <div class="ws-card mb-4">
+          <div class="ws-card-header">
+            <h5 class="ws-card-title mb-0">Faculty Mentorship Capacity & Workload</h5>
+            <div class="text-muted small">Current allocation against department capacity ceiling</div>
+          </div>
+          <div class="row g-3" id="facultyGrid">
+            <div class="col-12 text-center py-4 text-muted">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+              Loading faculty quotas...
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Assignment Table -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="ws-card-title mb-0">Student Mentorship Directory & Manual Reassignment</h5>
+              <div class="text-muted small">Select one or more students to assign or reassign their mentor</div>
+            </div>
+
+            <!-- Batch Assign Action Bar -->
+            <div class="d-flex gap-2 align-items-center">
+              <select id="reassignFacultySelect" class="form-select form-select-sm" style="width: 220px;">
+                <option value="">-- Select Target Faculty --</option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="reassignSelected()">
+                <i class="bi bi-person-check me-1"></i> Assign Selected
+              </button>
+            </div>
+          </div>
+
+          <!-- Filters Row -->
+          <div class="row g-2 mb-3 mt-1">
+            <div class="col-md-3">
+              <input type="text" id="studentSearch" class="form-control form-control-sm" placeholder="Search USN or Name..." oninput="filterStudents()">
+            </div>
+            <div class="col-md-2">
+              <select id="filterSemester" class="form-select form-select-sm" onchange="filterStudents()">
+                <option value="">All Semesters</option>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5" selected>Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <select id="filterSection" class="form-select form-select-sm" onchange="filterStudents()">
+                <option value="">All Sections</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+              </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-center">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="unassignedOnlyToggle" onchange="filterStudents()">
+                <label class="form-check-label small fw-semibold" for="unassignedOnlyToggle">Unassigned Students Only</label>
+              </div>
+            </div>
+            <div class="col-md-2 text-end d-flex align-items-center justify-content-end">
+              <span class="text-muted small" id="studentsCountBadge">0 students</span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase">
+                <tr>
+                  <th style="width: 40px;">
+                    <input type="checkbox" class="form-check-input" id="selectAllCheckbox" onchange="toggleSelectAll(this)">
+                  </th>
+                  <th style="width: 130px;">USN</th>
+                  <th>Student Name</th>
+                  <th style="width: 100px;">Sem / Sec</th>
+                  <th>Email</th>
+                  <th>Assigned Mentor</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody">
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">Loading students...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let overviewData = null;
+    let allStudents = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Mentor-Mentee Allocation',
+        subtitle: 'Dept. of Information Science & Engineering, SDMCET',
+        activeMenu: 'mentor-allocation',
+        allowedRoles: ['hod', 'admin']
+      });
+
+      await Promise.all([
+        loadOverview(),
+        loadStudents()
+      ]);
+    });
+
+    async function loadOverview() {
+      try {
+        const res = await apiFetch('/mentors/overview');
+        overviewData = res.data;
+
+        // Populate KPIs
+        document.getElementById('kpiTotalStudents').textContent = overviewData.total_students || 0;
+        document.getElementById('kpiUnallocated').textContent = overviewData.unallocated_count || 0;
+
+        let totalCap = 0;
+        let remainingCap = 0;
+        overviewData.faculty.forEach(f => {
+          totalCap += f.mentee_capacity;
+          remainingCap += f.remaining_capacity;
+        });
+
+        document.getElementById('kpiTotalCapacity').textContent = totalCap;
+        document.getElementById('kpiRemainingCap').textContent = remainingCap;
+
+        // Render Faculty Grid
+        renderFacultyGrid(overviewData.faculty);
+
+        // Populate Reassign dropdown
+        const select = document.getElementById('reassignFacultySelect');
+        select.innerHTML = '<option value="">-- Choose Target Faculty --</option><option value="">-- Remove Mentor (Unassign) --</option>' +
+          overviewData.faculty.map(f => `
+            <option value="${f.faculty_id}">
+              ${escapeHtml(f.name)} (${f.current_mentees_count}/${f.mentee_capacity})
+            </option>
+          `).join('');
+      } catch (err) {
+        console.error('Failed to load mentor overview:', err);
+      }
+    }
+
+    function renderFacultyGrid(faculty) {
+      const container = document.getElementById('facultyGrid');
+      if (!faculty || faculty.length === 0) {
+        container.innerHTML = '<div class="col-12 text-center text-muted py-3">No active faculty found.</div>';
+        return;
+      }
+
+      container.innerHTML = faculty.map(f => {
+        const pct = f.mentee_capacity > 0 ? Math.round((f.current_mentees_count / f.mentee_capacity) * 100) : 0;
+        const isFull = f.current_mentees_count >= f.mentee_capacity;
+        const barColor = isFull ? 'bg-danger' : (pct >= 80 ? 'bg-warning' : 'bg-primary');
+
+        return `
+          <div class="col-md-6 col-lg-4">
+            <div class="faculty-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">${escapeHtml(f.name)}</h6>
+                  <div class="text-muted small font-monospace">${escapeHtml(f.faculty_id)}</div>
+                </div>
+                <span class="badge ${isFull ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success'} small">
+                  ${f.remaining_capacity} left
+                </span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Quota Filled</span>
+                <span class="fw-semibold text-dark">${f.current_mentees_count} / ${f.mentee_capacity} students (${pct}%)</span>
+              </div>
+              <div class="progress" style="height: 6px;">
+                <div class="progress-bar ${barColor}" style="width: ${Math.min(100, pct)}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadStudents() {
+      try {
+        const res = await apiFetch('/mentors/students');
+        allStudents = res.data || [];
+        filterStudents();
+      } catch (err) {
+        document.getElementById('studentsTableBody').innerHTML = `
+          <tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function filterStudents() {
+      const q = (document.getElementById('studentSearch').value || '').toLowerCase().trim();
+      const sem = document.getElementById('filterSemester').value;
+      const sec = document.getElementById('filterSection').value;
+      const unassignedOnly = document.getElementById('unassignedOnlyToggle').checked;
+
+      const filtered = allStudents.filter(s => {
+        if (unassignedOnly && s.mentor_id) return false;
+        if (sem && String(s.semester) !== String(sem)) return false;
+        if (sec && s.section !== sec) return false;
+        if (q && !s.usn.toLowerCase().includes(q) && !s.student_name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      renderStudentsTable(filtered);
+    }
+
+    function renderStudentsTable(students) {
+      const tbody = document.getElementById('studentsTableBody');
+      document.getElementById('studentsCountBadge').textContent = `Showing ${students.length} of ${allStudents.length} students`;
+
+      if (students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No students match selected criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = students.map(s => {
+        const mentorBadge = s.mentor_id 
+          ? `<span class="badge bg-primary-subtle text-primary fw-medium"><i class="bi bi-person-check me-1"></i>${escapeHtml(s.mentor_name || s.mentor_id)}</span>`
+          : `<span class="badge bg-warning-subtle text-warning fw-medium"><i class="bi bi-person-x me-1"></i>Unallocated</span>`;
+
+        return `
+          <tr>
+            <td>
+              <input type="checkbox" class="form-check-input student-row-cb" value="${escapeHtml(s.usn)}">
+            </td>
+            <td class="fw-bold font-monospace text-dark">${escapeHtml(s.usn)}</td>
+            <td class="fw-semibold text-dark">${escapeHtml(s.student_name)}</td>
+            <td><span class="badge bg-light text-dark border">Sem ${s.semester}-${s.section}</span></td>
+            <td class="small text-muted">${escapeHtml(s.email)}</td>
+            <td>${mentorBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleSelectAll(master) {
+      document.querySelectorAll('.student-row-cb').forEach(cb => {
+        cb.checked = master.checked;
+      });
+    }
+
+    async function triggerAutoAllocate() {
+      if (!confirm('Run capacity-balanced auto-allocation for all unallocated students?')) {
+        return;
+      }
+
+      const btn = document.getElementById('btnAutoAllocate');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Allocating...`;
+      btn.disabled = true;
+
+      try {
+        const res = await apiFetch('/mentors/auto-allocate', { method: 'POST' });
+        alert(`Auto-Allocation Complete! Allocated: ${res.data.allocated_count} students. Remaining unallocated: ${res.data.remaining_unallocated}`);
+        await Promise.all([loadOverview(), loadStudents()]);
+      } catch (err) {
+        alert('Auto-allocation failed: ' + err.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function reassignSelected() {
+      const selected = Array.from(document.querySelectorAll('.student-row-cb:checked')).map(cb => cb.value);
+      if (selected.length === 0) {
+        alert('Please select at least one student from the table.');
+        return;
+      }
+
+      const facultyId = document.getElementById('reassignFacultySelect').value || null;
+
+      try {
+        const res = await apiFetch('/mentors/reassign', {
+          method: 'POST',
+          body: JSON.stringify({ usns: selected, faculty_id: facultyId })
+        });
+
+        if (res.warning) {
+          const forceProceed = confirm(res.message);
+          if (forceProceed) {
+            await apiFetch('/mentors/reassign', {
+              method: 'POST',
+              body: JSON.stringify({ usns: selected, faculty_id: facultyId, force: true })
+            });
+            alert('Students assigned with quota override.');
+          } else {
+            return;
+          }
+        } else {
+          alert(res.message);
+        }
+
+        document.getElementById('selectAllCheckbox').checked = false;
+        await Promise.all([loadOverview(), loadStudents()]);
+      } catch (err) {
+        alert('Failed to reassign: ' + err.message);
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Faculty Private Document Vault</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <div class="row g-4">
+          <!-- Upload Card Column -->
+          <div class="col-lg-4">
+            <div class="ws-card">
+              <div class="ws-card-header">
+                <h5 class="ws-card-title mb-0">
+                  <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Private Document
+                </h5>
+                <div class="text-muted small">Store confidential academic and research PDFs (max 10MB)</div>
+              </div>
+
+              <form id="docUploadForm" onsubmit="handleDocUpload(event)" enctype="multipart/form-data">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Document Title <span class="text-danger">*</span></label>
+                  <input type="text" id="docTitle" name="title" class="form-control" placeholder="e.g. Scopus Journal Paper 2026" required>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                  <select id="docCategory" name="category" class="form-select" required>
+                    <option value="Academic">Academic (Lesson Plans, Syllabus)</option>
+                    <option value="Research">Research (Papers, Patents, Grants)</option>
+                    <option value="Administrative">Administrative (Committees, Circulars)</option>
+                    <option value="Certificates">Certificates (FDPs, Workshops)</option>
+                  </select>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label fw-semibold">PDF File (Max 10MB) <span class="text-danger">*</span></label>
+                  <input type="file" id="docFile" name="document" accept=".pdf,application/pdf" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnUploadDoc">
+                  <i class="bi bi-lock-fill me-1"></i> Store in Private Vault
+                </button>
+              </form>
+
+              <div class="mt-4 p-3 bg-light rounded border small text-muted">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                <strong>Privacy Guarantee:</strong> Documents in this vault are strictly isolated to your faculty account. No other faculty members can view or download your files.
+              </div>
+            </div>
+          </div>
+
+          <!-- Document List Column -->
+          <div class="col-lg-8">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <h5 class="ws-card-title mb-0">Stored Documents</h5>
+                  <div class="text-muted small" id="docCountBadge">Loading...</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                  <input type="text" id="searchDoc" class="form-control form-control-sm" placeholder="Search title..." oninput="filterDocuments()" style="width: 180px;">
+                  <select id="categoryFilter" class="form-select form-select-sm" onchange="filterDocuments()" style="width: 150px;">
+                    <option value="ALL">All Categories</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Research">Research</option>
+                    <option value="Administrative">Administrative</option>
+                    <option value="Certificates">Certificates</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light small text-uppercase">
+                    <tr>
+                      <th>Title</th>
+                      <th style="width: 130px;">Category</th>
+                      <th style="width: 100px;">Size</th>
+                      <th style="width: 130px;">Upload Date</th>
+                      <th style="width: 120px;" class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="documentsTableBody">
+                    <tr>
+                      <td colspan="5" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                        Loading documents...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let myDocuments = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Faculty Private Document Vault',
+        subtitle: 'Confidential PDF Repository',
+        activeMenu: 'documents',
+        allowedRoles: ['faculty']
+      });
+
+      await loadDocuments();
+    });
+
+    async function loadDocuments() {
+      try {
+        const res = await apiFetch('/documents');
+        myDocuments = res.data || [];
+        filterDocuments();
+      } catch (err) {
+        document.getElementById('documentsTableBody').innerHTML = `
+          <tr><td colspan="5" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function filterDocuments() {
+      const q = (document.getElementById('searchDoc').value || '').toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+
+      const filtered = myDocuments.filter(d => {
+        if (cat !== 'ALL' && d.category !== cat) return false;
+        if (q && !d.title.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      renderDocuments(filtered);
+    }
+
+    function renderDocuments(docs) {
+      const tbody = document.getElementById('documentsTableBody');
+      document.getElementById('docCountBadge').textContent = `Showing ${docs.length} of ${myDocuments.length} files`;
+
+      if (docs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">No documents found matching criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = docs.map(d => {
+        const sizeMb = (d.file_size_bytes / (1024 * 1024)).toFixed(2);
+
+        return `
+          <tr>
+            <td>
+              <div class="fw-bold text-dark d-flex align-items-center">
+                <i class="bi bi-file-earmark-pdf-fill text-danger me-2 fs-5"></i>
+                <span>${escapeHtml(d.title)}</span>
+              </div>
+            </td>
+            <td><span class="badge ${getCategoryBadgeClass(d.category)}">${escapeHtml(d.category)}</span></td>
+            <td class="small font-monospace text-muted">${sizeMb} MB</td>
+            <td class="small text-muted font-monospace">${formatDate(d.upload_date)}</td>
+            <td class="text-end">
+              <a href="${API_BASE_URL}/documents/${d.document_id}/download" target="_blank" class="btn btn-sm btn-outline-primary me-1" title="Download">
+                <i class="bi bi-download"></i>
+              </a>
+              <button class="btn btn-sm btn-outline-danger" title="Delete" onclick="deleteDocument(${d.document_id}, '${escapeHtml(d.title)}')">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function getCategoryBadgeClass(category) {
+      if (category === 'Academic') return 'bg-primary-subtle text-primary';
+      if (category === 'Research') return 'bg-success-subtle text-success';
+      if (category === 'Administrative') return 'bg-warning-subtle text-warning';
+      return 'bg-info-subtle text-info';
+    }
+
+    async function handleDocUpload(e) {
+      e.preventDefault();
+      const form = document.getElementById('docUploadForm');
+      const fileInput = document.getElementById('docFile');
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert('Please select a PDF file.');
+        return;
+      }
+
+      if (fileInput.files[0].size > 10 * 1024 * 1024) {
+        alert('File size exceeds 10MB limit.');
+        return;
+      }
+
+      const formData = new FormData(form);
+      const btn = document.getElementById('btnUploadDoc');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Uploading...`;
+      btn.disabled = true;
+
+      try {
+        const token = getToken();
+        const res = await fetch(`${API_BASE_URL}/documents/upload`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Upload failed');
+
+        alert('Document uploaded successfully to your private vault.');
+        form.reset();
+        await loadDocuments();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteDocument(docId, title) {
+      if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
+
+      try {
+        await apiFetch(`/documents/${docId}`, { method: 'DELETE' });
+        await loadDocuments();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

@@ -81,6 +81,39 @@ app.use('/api/faculty', require('./routes/faculty.routes'));
 // 6. Student Self-Service Overview Routes (Person 3 - Phase 2, SEC-05)
 app.use('/api/student', require('./routes/studentOverview.routes'));
 
+// 6. Subject & Configuration Management Routes (Person 2 - Phase 2)
+app.use('/api/subjects', require('./routes/subject.routes'));
+
+// 7. Marks & Attendance Eligibility Routes (Person 1 & 2 - Phase 3)
+app.use('/api/marks', require('./routes/marks.routes'));
+
+// 8. Medical Concession Pipeline Routes (Person 2 - Phase 4)
+app.use('/api/concessions', require('./routes/concession.routes'));
+
+// 9. Mentor Allocation Routes (Person 1 - Phase 4)
+app.use('/api/mentors', require('./routes/mentor.routes'));
+
+// 10. Departmental Tasks State Machine Routes (Person 3 - Phase 5)
+app.use('/api/tasks', require('./routes/task.routes'));
+
+// 11. Minutes of Meeting (MoM) & Conversion Routes (Person 1 - Phase 5)
+app.use('/api/meetings', require('./routes/meeting.routes'));
+
+// 12. Faculty Private Document Vault Routes (Person 2 - Phase 5)
+app.use('/api/documents', require('./routes/document.routes'));
+
+// 13. Timetable & Clash Matrix Routes (Person 1 - Phase 6)
+app.use('/api/timetable', require('./routes/timetable.routes'));
+
+// 14. System Notifications & Announcements Routes (Person 1 & 3 - Phase 6)
+app.use('/api/notifications', require('./routes/notification.routes'));
+
+// 15. Consolidated Reports Generator Routes (Person 2 - Phase 6)
+app.use('/api/reports', require('./routes/report.routes'));
+
+// 16. Immutable Audit Trail Routes (Person 3 - Phase 6)
+app.use('/api/audit', require('./routes/audit.routes'));
+
 // ==========================================
 // 404 Not Found Handler
 // ==========================================

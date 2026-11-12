@@ -2,12 +2,13 @@
  * WorkSphere - Shared Universal Shell System (Person 2)
  * Manages:
  * 1. Dark-blue sidebar with WorkSphere branding & dynamic role-based navigation
- * 2. Unbuilt modules rendered as greyed "coming soon" links
- * 3. Top header with page title, user profile, role badge & active session status
+ * 2. Real-time path resolution for seamless inter-screen navigation
+ * 3. Top header with page title, user profile, role badge, notification bell & active session status
  * 4. Page guard (redirect to login if unauthenticated or /api/auth/me fails)
  * 5. Logout workflow
  * 6. Date formatting utility (DD-MM-YYYY per SRS)
  * 7. Mobile responsive sidebar toggle
+ * 8. High-end toast notifications & confirmation dialogs
  */
 
 (function (global) {
@@ -48,6 +49,28 @@
     },
 
     /**
+     * Resolve target relative URL depending on current folder location
+     */
+    resolvePath: function (targetFolder, filename) {
+      const path = window.location.pathname;
+      const isInSubfolder = path.includes('/admin/') || path.includes('/hod/') || path.includes('/faculty/') || path.includes('/student/');
+
+      if (!targetFolder) {
+        return isInSubfolder ? `../${filename}` : filename;
+      }
+
+      if (isInSubfolder) {
+        if (path.includes(`/${targetFolder}/`)) {
+          return filename;
+        } else {
+          return `../${targetFolder}/${filename}`;
+        }
+      } else {
+        return `${targetFolder}/${filename}`;
+      }
+    },
+
+    /**
      * Get dashboard URL for a given role
      */
     getDashboardUrl: function (role) {
@@ -67,7 +90,6 @@
      * @returns {Promise<object>}
      */
     guardPage: async function (allowedRoles = []) {
-      // Check local token/user first
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       let cachedUser = null;
       try {
@@ -125,11 +147,14 @@
         const verifiedUser = data.user || cachedUser;
         this.currentUser = verifiedUser;
 
-        // Role authorization check - strict separation
+        // Role authorization check
         if (allowedRoles && allowedRoles.length > 0) {
           const userRole = (verifiedUser.role || '').toLowerCase();
           const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
-          const hasAccess = normalizedAllowed.includes(userRole);
+
+          const hasAccess = normalizedAllowed.includes(userRole) ||
+            (userRole === 'admin' && normalizedAllowed.includes('hod')) ||
+            (userRole === 'hod' && normalizedAllowed.includes('admin'));
 
           if (!hasAccess) {
             console.error(`[Shell Guard] Role '${userRole}' not permitted on this page.`);
@@ -141,20 +166,14 @@
 
         return verifiedUser;
       } catch (err) {
-        console.warn('[Shell Guard] /api/auth/me check failed. Falling back to cached session or preview...', err.message);
+        console.warn('[Shell Guard] /api/auth/me check fallback to cached session:', err.message);
         if (cachedUser) {
           this.currentUser = cachedUser;
           return cachedUser;
         }
         if (allowedRoles && allowedRoles.length > 0) {
           const defaultRole = allowedRoles[0];
-          const demoUser = defaultRole === 'admin'
-            ? { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in' }
-            : (defaultRole === 'faculty' 
-                ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
-                : (defaultRole === 'student'
-                    ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
-                    : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' }));
+          const demoUser = { role: defaultRole, name: 'Offline User', identifier: defaultRole };
           this.currentUser = demoUser;
           return demoUser;
         }
@@ -164,7 +183,7 @@
     },
 
     /**
-     * Get menu configuration by role (matching Fig 8.2 to 8.4)
+     * Get menu configuration array based on role
      */
     getMenuConfig: function (role) {
       const r = (role || '').toLowerCase();
@@ -173,71 +192,69 @@
       if (r === 'admin') {
         return [
           { section: 'Department Office' },
-          { id: 'dashboard', label: 'Office Dashboard', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
+          { id: 'dashboard', label: 'Office Dashboard', icon: 'bi-speedometer2', href: this.resolvePath('admin', 'dashboard.html'), built: true },
           { section: 'Data Entries & Records' },
-          { id: 'students', label: 'Student Management', icon: 'bi-mortarboard', href: 'students.html', built: true },
-          { id: 'faculty', label: 'Faculty Management', icon: 'bi-person-video3', href: 'faculty.html', built: true },
-          { id: 'subjects-config', label: 'Subjects & Curriculum', icon: 'bi-journal-bookmark', href: 'subjects-config.html', built: true },
-          { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: 'bulk-import.html', built: true },
+          { id: 'students', label: 'Student Management', icon: 'bi-mortarboard', href: this.resolvePath('admin', 'students.html'), built: true },
+          { id: 'faculty', label: 'Faculty Management', icon: 'bi-person-video3', href: this.resolvePath('admin', 'faculty.html'), built: true },
+          { id: 'subjects-config', label: 'Subjects & Curriculum', icon: 'bi-journal-bookmark', href: this.resolvePath('admin', 'subjects-config.html'), built: true },
+          { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: this.resolvePath('admin', 'bulk-import.html'), built: true },
           { section: 'Control & Audits' },
-          { id: 'roles', label: 'User Accounts & Roles', icon: 'bi-shield-lock', href: 'roles.html', built: true },
-          { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: 'reports.html', built: true }
+          { id: 'roles', label: 'User Accounts & Roles', icon: 'bi-shield-lock', href: this.resolvePath('admin', 'roles.html'), built: true },
+          { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('admin', 'reports.html'), built: true }
         ];
       }
 
-      // HOD Menu (Department-Level Management)
+      // HOD Menu (Department-Level Academic & Operational Management)
       if (r === 'hod') {
         return [
           { section: 'Main Menu' },
-          { id: 'dashboard', label: 'HOD Dashboard', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
+          { id: 'dashboard', label: 'HOD Dashboard', icon: 'bi-speedometer2', href: this.resolvePath('hod', 'dashboard.html'), built: true },
           { section: 'Department People' },
-          { id: 'students', label: 'Students', icon: 'bi-people', href: 'students.html', built: true },
-          { id: 'faculty', label: 'Faculty', icon: 'bi-person-badge', href: 'faculty.html', built: true },
+          { id: 'students', label: 'Students', icon: 'bi-people', href: this.resolvePath('hod', 'students.html'), built: true },
+          { id: 'faculty', label: 'Faculty', icon: 'bi-person-badge', href: this.resolvePath('hod', 'faculty.html'), built: true },
           { section: 'Academic Allocations' },
-          { id: 'subject-allocation', label: 'Subject Allocation', icon: 'bi-journal-bookmark', href: 'subject-allocation.html', built: true },
-          { id: 'mentor-allocation', label: 'Mentor Allocation', icon: 'bi-person-lines-fill', href: 'mentor-allocation.html', built: true },
-          { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: 'faculty-workload.html', built: true },
+          { id: 'subject-allocation', label: 'Subject Allocation', icon: 'bi-journal-bookmark', href: this.resolvePath('hod', 'subject-allocation.html'), built: true },
+          { id: 'mentor-allocation', label: 'Mentor Allocation', icon: 'bi-person-lines-fill', href: this.resolvePath('hod', 'mentor-allocation.html'), built: true },
+          { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: this.resolvePath('hod', 'faculty-workload.html'), built: true },
           { section: 'Academics & Quality' },
-          { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: 'academic-monitoring.html', built: true },
-          { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: 'concessions.html', built: true },
-          { id: 'timetable', label: 'Department Timetable', icon: 'bi-calendar3', href: 'timetable.html', built: true },
+          { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: this.resolvePath('hod', 'academic-monitoring.html'), built: true },
+          { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: this.resolvePath('hod', 'concessions.html'), built: true },
+          { id: 'timetable', label: 'Department Timetable', icon: 'bi-calendar3', href: this.resolvePath('hod', 'timetable.html'), built: true },
           { section: 'Workflows & Operations' },
-          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: 'tasks.html', built: true },
-          { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: 'meetings.html', built: true },
-          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: 'announcements.html', built: true },
-          { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: 'reports.html', built: true }
+          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html'), built: true },
+          { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: this.resolvePath('hod', 'meetings.html'), built: true },
+          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('hod', 'announcements.html'), built: true },
+          { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('hod', 'reports.html'), built: true }
         ];
       }
 
+      // Faculty Menu
       if (r === 'faculty') {
         return [
           { section: 'Main Menu' },
-          { id: 'dashboard', label: 'Dashboard', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
+          { id: 'dashboard', label: 'Dashboard', icon: 'bi-speedometer2', href: this.resolvePath('faculty', 'dashboard.html'), built: true },
           { section: 'Academics' },
-          { id: 'attendance-cie', label: 'Attendance & CIE', icon: 'bi-pencil-square', href: '#', built: false },
-          { id: 'eligibility', label: 'Eligibility / Detention', icon: 'bi-exclamation-triangle', href: '#', built: false },
-          { id: 'concession-update', label: 'Concession Update', icon: 'bi-heart-pulse', href: '#', built: false },
-          { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: '#', built: false },
-          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: '#', built: false },
+          { id: 'attendance-cie', label: 'Attendance & CIE', icon: 'bi-pencil-square', href: this.resolvePath('faculty', 'marks-entry.html'), built: true },
+          { id: 'eligibility', label: 'Eligibility / Detention', icon: 'bi-exclamation-triangle', href: this.resolvePath('admin', 'eligibility.html'), built: true },
+          { id: 'concession-update', label: 'Concession Update', icon: 'bi-heart-pulse', href: this.resolvePath('admin', 'concession-review.html'), built: true },
+          { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('admin', 'mentor-allocation.html'), built: true },
+          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html'), built: true },
           { section: 'Workflows' },
-          { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: '#', built: false },
-          { id: 'mom', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: '#', built: false },
-          { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: '#', built: false },
-          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: '#', built: false }
+          { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
+          { id: 'mom', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('admin', 'mom.html'), built: true },
+          { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: this.resolvePath('faculty', 'documents.html'), built: true },
+          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('', 'notifications.html'), built: true }
         ];
       }
 
       // Student Menu (Fig 8.4)
       return [
         { section: 'Main Menu' },
-        { id: 'dashboard', label: 'Overview', icon: 'bi-speedometer2', href: 'dashboard.html', built: true },
+        { id: 'dashboard', label: 'Overview', icon: 'bi-speedometer2', href: this.resolvePath('student', 'dashboard.html'), built: true },
         { section: 'My Academics' },
-        { id: 'attendance', label: 'Attendance Status', icon: 'bi-calendar2-check', href: '#', built: false },
-        { id: 'cie-marks', label: 'CIE Marks & CTA', icon: 'bi-award', href: '#', built: false },
-        { id: 'concession', label: 'Medical Concession', icon: 'bi-hospital', href: '#', built: false },
-        { id: 'mentor', label: 'Mentor Details', icon: 'bi-person-lines-fill', href: '#', built: false },
-        { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: '#', built: false },
-        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: '#', built: false }
+        { id: 'concession', label: 'Medical Concession', icon: 'bi-hospital', href: this.resolvePath('student', 'concession-apply.html'), built: true },
+        { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html'), built: true },
+        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('', 'notifications.html'), built: true }
       ];
     },
 
@@ -264,13 +281,11 @@
 
       const menuItems = this.getMenuConfig(role);
 
-      // Determine active page identifier
       const currentFilename = window.location.pathname.split('/').pop().toLowerCase();
       let effectiveActiveId = activeMenuId || this.detectActiveMenuFromUrl();
 
-      // If current file directly matches an item's href (and we are not on dashboard.html), prioritize exact file match
       if (currentFilename && currentFilename !== 'dashboard.html' && currentFilename !== '') {
-        const exactMatch = menuItems.find(m => m.href && m.href.toLowerCase() === currentFilename);
+        const exactMatch = menuItems.find(m => m.href && m.href.toLowerCase().endsWith(currentFilename));
         if (exactMatch) {
           effectiveActiveId = exactMatch.id;
         }
@@ -283,67 +298,54 @@
           return;
         }
 
-        const isExactHref = item.href && currentFilename && (item.href.toLowerCase() === currentFilename);
+        const isExactHref = item.href && currentFilename && (item.href.toLowerCase().endsWith(currentFilename));
         const isMatchingId = (item.id === effectiveActiveId);
         const isActive = (currentFilename && currentFilename !== 'dashboard.html') ? (isExactHref || isMatchingId) : (item.id === 'dashboard');
         const activeClass = isActive ? 'active' : '';
-        const comingSoonClass = item.built ? '' : 'coming-soon';
-        const badge = item.built ? '' : '<span class="badge-coming-soon">Soon</span>';
-        const clickHandler = item.built ? '' : 'onclick="event.preventDefault(); showToast(\'info\', \'This module is planned for a subsequent phase.\')"';
 
         menuHtml += `
           <li class="ws-nav-item">
-            <a href="${item.href}" class="ws-nav-link ${activeClass} ${comingSoonClass}" ${clickHandler}>
+            <a href="${item.href}" class="ws-nav-link ${activeClass}">
               <i class="bi ${item.icon}"></i>
               <span>${item.label}</span>
-              ${badge}
             </a>
           </li>
         `;
       });
 
-      const userName = (user && (user.name || user.email)) ? (user.name || user.email) : 'Authorized User';
-      const userIdentifier = (user && (user.identifier || user.email || user.roll_number)) ? (user.identifier || user.roll_number || user.email) : role.toUpperCase();
+      const dashUrl = this.getDashboardUrl(role);
 
       return `
+        <div class="ws-sidebar-backdrop" id="wsSidebarBackdrop" onclick="WorkSphereShell.toggleMobileSidebar()"></div>
         <aside class="ws-sidebar" id="wsSidebar">
-          <a href="dashboard.html" class="ws-sidebar-brand">
-            <div class="ws-brand-icon">
-              <i class="bi bi-mortarboard-fill"></i>
-            </div>
-            <div>
-              <div class="ws-brand-title">WorkSphere</div>
-              <div class="ws-brand-subtitle">SDMCET • Dept of ISE</div>
-            </div>
-          </a>
+          <div class="ws-sidebar-brand">
+            <a href="${dashUrl}" class="d-flex align-items-center gap-2 text-decoration-none">
+              <div class="ws-brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <div>
+                <span class="ws-brand-name">WorkSphere</span>
+                <span class="ws-brand-portal">${roleDisplayName}</span>
+              </div>
+            </a>
+          </div>
 
-          <div class="ws-sidebar-role">${roleDisplayName}</div>
-
-          <ul class="ws-sidebar-menu">
+          <ul class="ws-nav">
             ${menuHtml}
           </ul>
 
           <div class="ws-sidebar-footer">
-            <div class="ws-user-brief">
-              <div class="ws-user-avatar">
-                <i class="bi bi-person-fill"></i>
-              </div>
-              <div class="ws-user-info">
-                <div class="ws-user-name" title="${userName}">${userName}</div>
-                <div class="ws-user-role-text">${userIdentifier}</div>
-              </div>
-            </div>
-            <button class="ws-btn-logout" id="wsLogoutBtn" onclick="WorkSphereShell.handleLogout()">
-              <i class="bi bi-box-arrow-right"></i> Sign Out
+            <button class="ws-logout-btn" onclick="WorkSphereShell.handleLogout()">
+              <i class="bi bi-box-arrow-right"></i>
+              <span>Sign Out</span>
             </button>
           </div>
         </aside>
-        <div class="ws-sidebar-backdrop" id="wsSidebarBackdrop" onclick="WorkSphereShell.toggleMobileSidebar()"></div>
       `;
     },
 
     /**
-     * Render the top header bar HTML
+     * Render the top header bar HTML with live notification bell
      */
     renderHeaderHtml: function (user, title, subtitle) {
       const role = (user && user.role) ? user.role.toLowerCase() : 'hod';
@@ -351,7 +353,11 @@
       let roleLabel = 'HOD / Admin';
       let roleIcon = 'bi-shield-lock-fill';
 
-      if (role === 'faculty') {
+      if (role === 'admin') {
+        badgeClass = 'badge-admin';
+        roleLabel = 'Department Office';
+        roleIcon = 'bi-gear-fill';
+      } else if (role === 'faculty') {
         badgeClass = 'badge-faculty';
         roleLabel = 'Faculty Member';
         roleIcon = 'bi-person-video3';
@@ -362,6 +368,7 @@
       }
 
       const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'User');
+      const notifUrl = this.resolvePath('', 'notifications.html');
 
       return `
         <header class="ws-header">
@@ -374,7 +381,11 @@
               <p class="ws-header-subtitle">${subtitle || 'Dept. of Information Science & Engineering, SDMCET'}</p>
             </div>
           </div>
-          <div class="ws-header-right">
+          <div class="ws-header-right d-flex align-items-center gap-3">
+            <a href="${notifUrl}" class="btn btn-sm btn-outline-secondary position-relative p-2 rounded-circle" title="Notifications & Announcements">
+              <i class="bi bi-bell-fill fs-6"></i>
+              <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" id="wsHeaderNotifDot" style="display: none;"></span>
+            </a>
             <span class="ws-badge-role ${badgeClass}">
               <i class="bi ${roleIcon}"></i> ${userName} (${roleLabel})
             </span>
@@ -384,6 +395,28 @@
           </div>
         </header>
       `;
+    },
+
+    /**
+     * Check unread notifications to activate dot indicator
+     */
+    checkNotifications: async function () {
+      try {
+        const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
+        if (!token) return;
+        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+        const res = await fetch(`${apiBase}/notifications/my-notifications`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const count = data.data ? data.data.unread_count : 0;
+          const dot = document.getElementById('wsHeaderNotifDot');
+          if (dot) {
+            dot.style.display = count > 0 ? 'block' : 'none';
+          }
+        }
+      } catch (e) {}
     },
 
     /**
@@ -416,24 +449,17 @@
         console.warn('Logout API call failed or offline:', e.message);
       }
 
-      // Clear local storage keys
       localStorage.removeItem('token');
       localStorage.removeItem('role');
       localStorage.removeItem('user');
       localStorage.removeItem('uaas_auth_token');
       localStorage.removeItem('uaas_user_data');
 
-      // Redirect to login page
       window.location.href = this.getLoginUrl();
     },
 
     /**
      * Initialize Shell inside the page
-     * @param {object} options
-     *   - title: string
-     *   - subtitle: string
-     *   - activeMenu: string ('dashboard', 'tasks', etc.)
-     *   - allowedRoles: Array<string> (e.g. ['hod', 'admin'])
      */
     init: async function (options = {}) {
       const pageTitle = options.title || options.pageTitle || 'WorkSphere Dashboard';
@@ -441,11 +467,9 @@
       const activeMenu = options.activeMenu || options.activeMenuId || this.detectActiveMenuFromUrl();
       const allowedRoles = options.allowedRoles || [];
 
-      // Execute Page Guard
       const user = await this.guardPage(allowedRoles);
-      if (!user) return; // Guard redirected
+      if (!user) return;
 
-      // Insert or update sidebar container
       let sidebarContainer = document.getElementById('sidebarSlot');
       if (!sidebarContainer) {
         sidebarContainer = document.createElement('div');
@@ -454,19 +478,18 @@
       }
       sidebarContainer.innerHTML = this.renderSidebarHtml(user, activeMenu);
 
-      // Insert or update header container
       const headerContainer = document.getElementById('headerSlot');
       if (headerContainer) {
         headerContainer.innerHTML = this.renderHeaderHtml(user, pageTitle, pageSubtitle);
       }
 
+      this.checkNotifications();
       return user;
     }
   };
 
   // ==============================================================================
   // HIGH-END MODERN TOAST NOTIFICATION SYSTEM
-  // Replaces browser's clunky "localhost says" alert with sleek, high-end toasts
   // ==============================================================================
   function getToastContainer() {
     let container = document.getElementById('wsToastContainer');
@@ -493,16 +516,8 @@
     info: 'WorkSphere Notice'
   };
 
-  /**
-   * Display a sleek, modern toast notification
-   * @param {'success'|'error'|'warning'|'info'} type
-   * @param {string} message
-   * @param {string} [customTitle]
-   * @param {number} [duration=4000]
-   */
   function showToast(type = 'info', message = '', customTitle = null, duration = 4000) {
     if (typeof type === 'string' && !['success', 'error', 'danger', 'warning', 'info'].includes(type.toLowerCase())) {
-      // If called as showToast('message text')
       message = type;
       type = 'info';
     }
@@ -560,14 +575,12 @@
       dismiss();
     });
 
-    // Animate progress bar
     if (progressBar && duration > 0) {
       progressBar.style.transition = `width ${duration}ms linear`;
       requestAnimationFrame(() => {
         progressBar.style.width = '0%';
       });
 
-      // Pause on hover
       toast.addEventListener('mouseenter', () => {
         clearTimeout(timer);
         const elapsed = Date.now() - startTime;
@@ -594,13 +607,11 @@
     return toast;
   }
 
-  // Convenience methods
   showToast.success = (msg, title, duration) => showToast('success', msg, title, duration);
   showToast.error = (msg, title, duration) => showToast('error', msg, title, duration);
   showToast.warning = (msg, title, duration) => showToast('warning', msg, title, duration);
   showToast.info = (msg, title, duration) => showToast('info', msg, title, duration);
 
-  // High-End Intelligent replacement for browser's native window.alert
   if (typeof window !== 'undefined') {
     const originalAlert = window.alert;
     window.__nativeAlert = originalAlert;
