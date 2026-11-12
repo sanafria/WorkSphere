@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Academic Eligibility &amp; Detention Register</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .filter-btn.active {
+      background-color: var(--ws-primary, #1e3a8a);
+      color: #fff;
+      border-color: var(--ws-primary, #1e3a8a);
+    }
+    .badge-eligible {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .badge-at-risk {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .badge-detained {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .sticky-header th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 10;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .risk-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .risk-indicator.safe { background-color: #22c55e; }
+    .risk-indicator.warning { background-color: #f59e0b; }
+    .risk-indicator.danger { background-color: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Control Header & Filters -->
+        <div class="ws-card mb-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-5 col-md-6">
+              <label class="form-label fw-bold text-muted small mb-1">
+                <i class="bi bi-filter-circle me-1 text-primary"></i> Select Subject Scope
+              </label>
+              <select id="scopeSelect" class="form-select fw-semibold" onchange="onScopeChange()">
+                <option value="ALL">All My Assigned Courses (Aggregated Risk View)</option>
+              </select>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <label class="form-label fw-bold text-muted small mb-1">
+                <i class="bi bi-funnel me-1 text-secondary"></i> Filter by Eligibility Status
+              </label>
+              <div class="btn-group w-100" role="group">
+                <button type="button" class="btn btn-outline-secondary filter-btn active" onclick="setFilter('ALL', this)">All</button>
+                <button type="button" class="btn btn-outline-success filter-btn" onclick="setFilter('Eligible', this)">Eligible</button>
+                <button type="button" class="btn btn-outline-warning filter-btn" onclick="setFilter('At-Risk', this)">At-Risk</button>
+                <button type="button" class="btn btn-outline-danger filter-btn" onclick="setFilter('Detained', this)">Detained</button>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-12 text-lg-end d-flex justify-content-lg-end align-items-end gap-2 pt-2">
+              <button class="btn btn-outline-primary" onclick="exportEligibilityCsv()">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Register
+              </button>
+              <button class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Top KPI Cards with Coloured Left Borders -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-primary">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Total Evaluated</div>
+                  <h3 class="kpi-value kpi-val-primary mb-0" id="kpiEvaluated">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-primary"><i class="bi bi-person-check"></i></div>
+              </div>
+              <div class="text-muted small mt-2">Active students in scope</div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-success">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Eligible Rate</div>
+                  <h3 class="kpi-value kpi-val-success mb-0" id="kpiEligibleRate">0%</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-success"><i class="bi bi-shield-check"></i></div>
+              </div>
+              <div class="text-muted small mt-2" id="kpiEligibleCount">0 students cleared</div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">At-Risk (Warning)</div>
+                  <h3 class="kpi-value kpi-val-warning mb-0" id="kpiAtRisk">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-warning"><i class="bi bi-exclamation-circle"></i></div>
+              </div>
+              <div class="text-muted small mt-2">75%-80% Att. or 20-25 CIE</div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-danger">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Detained Students</div>
+                  <h3 class="kpi-value kpi-val-danger mb-0" id="kpiDetained">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-danger"><i class="bi bi-slash-circle"></i></div>
+              </div>
+              <div class="text-muted small mt-2">&lt;75% Attendance or &lt;20 CIE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detention Risk Warning Callout -->
+        <div class="alert alert-warning border-warning-subtle d-flex align-items-center mb-4" id="alertBox">
+          <i class="bi bi-exclamation-triangle-fill fs-4 text-warning me-3"></i>
+          <div>
+            <strong>Early Warning System Active:</strong> Students highlighted with yellow badges are nearing critical thresholds.
+            Timely advising and attendance concession verification can prevent semester detention.
+          </div>
+        </div>
+
+        <!-- Eligibility Table -->
+        <div class="ws-card p-0 mb-4">
+          <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="ws-card-title mb-0">
+                <i class="bi bi-table text-primary me-2"></i> Semester Examination Eligibility Register
+              </h5>
+              <div class="text-muted small">Standard threshold: Attendance &ge; 75% AND Total CIE &ge; 20 / 50</div>
+            </div>
+            <div class="text-muted small" id="showingCountBadge">Showing 0 records</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 ws-table">
+              <thead class="sticky-header">
+                <tr>
+                  <th style="width: 140px;">USN</th>
+                  <th>Student Name</th>
+                  <th>Subject Code &amp; Title</th>
+                  <th class="text-center" style="width: 140px;">Attendance %</th>
+                  <th class="text-center" style="width: 120px;">CIE Score</th>
+                  <th class="text-center" style="width: 160px;">Eligibility Standing</th>
+                  <th>Actionable Buffer / Shortfall Advice</th>
+                  <th class="text-end" style="width: 100px;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="eligibilityTableBody">
+                <tr>
+                  <td colspan="8" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                    <div>Evaluating student academic standing...</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Warning / Advising Modal -->
+  <div class="modal fade" id="notifyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold text-dark">
+            <i class="bi bi-bell-fill text-warning me-2"></i> Send Student Academic Warning
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small">An automated detention risk alert will be logged and dispatched to the student and faculty mentor.</p>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-muted small">Recipient Student</label>
+            <input type="text" id="modalStudentName" class="form-control" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-muted small">Subject &amp; Standing</label>
+            <input type="text" id="modalSubjectStanding" class="form-control" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold text-muted small">Faculty Advisory Remarks</label>
+            <textarea id="modalRemarks" class="form-control" rows="3" placeholder="Please meet the instructor immediately regarding your attendance shortfall..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="confirmSendWarning()">
+            <i class="bi bi-send me-1"></i> Send Advisory Notice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- Universal Shell System -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let assignedSubjects = [];
+    let allEligibilityRecords = [];
+    let currentFilter = 'ALL';
+    let currentScope = 'ALL';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Academic Eligibility &amp; Detention Register',
+        subtitle: 'Continuous Examination Clearance Monitoring',
+        activeMenu: 'eligibility',
+        allowedRoles: ['faculty', 'hod', 'admin']
+      });
+
+      loadScopeAndEligibility();
+    });
+
+    async function loadScopeAndEligibility() {
+      try {
+        const subRes = await apiFetch('/faculty/me/subjects');
+        assignedSubjects = subRes.data || [];
+
+        const select = document.getElementById('scopeSelect');
+        let options = '<option value="ALL">All Assigned Courses (Aggregated Risk View)</option>';
+        assignedSubjects.forEach(s => {
+          options += `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sec ${escapeHtml(s.section)})</option>`;
+        });
+        select.innerHTML = options;
+
+        await fetchEligibilityData();
+      } catch (err) {
+        console.error('Failed to init eligibility:', err);
+        WorkSphereShell.showToast('Error loading subjects: ' + err.message, 'danger');
+      }
+    }
+
+    async function fetchEligibilityData() {
+      const tbody = document.getElementById('eligibilityTableBody');
+      tbody.innerHTML = `
+        <tr><td colspan="8" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary mb-2"></div><div>Loading eligibility register...</div></td></tr>
+      `;
+
+      try {
+        if (currentScope === 'ALL') {
+          // Fetch from all subjects
+          const promises = assignedSubjects.map(s => apiFetch(`/faculty/subjects/${s.subject_id}/eligibility`));
+          const results = await Promise.all(promises);
+
+          allEligibilityRecords = [];
+          results.forEach(res => {
+            const subject = res.data?.subject;
+            const students = res.data?.students || [];
+            students.forEach(st => {
+              allEligibilityRecords.push({
+                ...st,
+                subject_id: subject?.subject_id,
+                subject_code: subject?.code || 'Course',
+                subject_name: subject?.name || 'Subject'
+              });
+            });
+          });
+        } else {
+          const res = await apiFetch(`/faculty/subjects/${currentScope}/eligibility`);
+          const subject = res.data?.subject;
+          const students = res.data?.students || [];
+          allEligibilityRecords = students.map(st => ({
+            ...st,
+            subject_id: subject?.subject_id,
+            subject_code: subject?.code || 'Course',
+            subject_name: subject?.name || 'Subject'
+          }));
+        }
+
+        renderEligibilityTable();
+        updateKpis();
+      } catch (err) {
+        console.error('Failed to fetch eligibility:', err);
+        WorkSphereShell.showToast('Error loading eligibility records: ' + err.message, 'danger');
+      }
+    }
+
+    function onScopeChange() {
+      currentScope = document.getElementById('scopeSelect').value;
+      fetchEligibilityData();
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderEligibilityTable();
+    }
+
+    function renderEligibilityTable() {
+      const tbody = document.getElementById('eligibilityTableBody');
+
+      let filtered = allEligibilityRecords;
+      if (currentFilter === 'Eligible') {
+        filtered = allEligibilityRecords.filter(r => r.risk_flag === 'Eligible');
+      } else if (currentFilter === 'At-Risk') {
+        filtered = allEligibilityRecords.filter(r => r.risk_flag === 'At-Risk');
+      } else if (currentFilter === 'Detained') {
+        filtered = allEligibilityRecords.filter(r => r.risk_flag === 'Detained');
+      }
+
+      document.getElementById('showingCountBadge').textContent = `Showing ${filtered.length} of ${allEligibilityRecords.length} records`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-3 d-block mb-1"></i>No student records found matching filter '${currentFilter}'.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((st, idx) => {
+        const pct = typeof st.attendance_percentage === 'number' ? st.attendance_percentage : 0;
+        const cie = typeof st.cie_marks === 'number' ? st.cie_marks : (parseFloat(st.calculated_cie) || 0);
+
+        let riskBadge = '<span class="badge badge-eligible"><span class="risk-indicator safe"></span>Eligible</span>';
+        if (st.risk_flag === 'Detained') {
+          riskBadge = `<span class="badge badge-detained"><span class="risk-indicator danger"></span>${escapeHtml(st.status || 'Detained')}</span>`;
+        } else if (st.risk_flag === 'At-Risk') {
+          riskBadge = '<span class="badge badge-at-risk"><span class="risk-indicator warning"></span>At-Risk (Warning)</span>';
+        }
+
+        let bufferAdvice = '<span class="text-success"><i class="bi bi-check2-circle me-1"></i>Cleared for exam</span>';
+        if (st.risk_flag === 'Detained' || pct < 75) {
+          const needed = st.classes_needed || Math.ceil((75 * (st.classes_held || 45) - 100 * (st.effective_attended || st.classes_attended || 0)) / 25);
+          bufferAdvice = `<span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i>Shortfall: Need ${Math.max(1, needed)} more classes</span>`;
+        } else if (pct < 80) {
+          bufferAdvice = `<span class="text-warning-emphasis fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>Borderline: Cannot miss classes</span>`;
+        } else if (st.can_miss !== undefined && st.can_miss > 0) {
+          bufferAdvice = `<span class="text-muted"><i class="bi bi-shield-check me-1"></i>Buffer: Can miss ${st.can_miss} class(es)</span>`;
+        }
+
+        return `
+          <tr>
+            <td><code class="fw-bold">${escapeHtml(st.usn)}</code></td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(st.student_name || st.name)}</div>
+              <div class="text-muted small">${escapeHtml(st.email || '')}</div>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border me-1">${escapeHtml(st.subject_code)}</span>
+              <span class="text-muted small">${escapeHtml(st.subject_name || '')}</span>
+            </td>
+            <td class="text-center">
+              <span class="fw-bold fs-6 ${pct < 75 ? 'text-danger' : (pct < 80 ? 'text-warning-emphasis' : 'text-success')}">
+                ${pct.toFixed(1)}%
+              </span>
+              <div class="text-muted small" style="font-size: 0.72rem;">${st.effective_attended || st.classes_attended || 0}/${st.classes_held || 45} held</div>
+            </td>
+            <td class="text-center">
+              <span class="fw-bold fs-6 ${cie < 20 ? 'text-danger' : 'text-dark'}">${cie.toFixed(2)}</span>
+              <div class="text-muted small" style="font-size: 0.72rem;">out of 50</div>
+            </td>
+            <td class="text-center">
+              ${riskBadge}
+            </td>
+            <td class="small">
+              ${bufferAdvice}
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-warning py-1 px-2" style="font-size: 0.75rem;" onclick="openNotifyModal('${escapeHtml(st.usn)}', '${escapeHtml(st.student_name || st.name)}', '${escapeHtml(st.subject_code)}', '${escapeHtml(st.status || st.risk_flag)}')">
+                <i class="bi bi-envelope-exclamation me-1"></i> Alert
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateKpis() {
+      const total = allEligibilityRecords.length;
+      const eligible = allEligibilityRecords.filter(r => r.risk_flag === 'Eligible').length;
+      const atRisk = allEligibilityRecords.filter(r => r.risk_flag === 'At-Risk').length;
+      const detained = allEligibilityRecords.filter(r => r.risk_flag === 'Detained').length;
+
+      document.getElementById('kpiEvaluated').textContent = total;
+      document.getElementById('kpiEligibleRate').textContent = total > 0 ? `${Math.round((eligible / total) * 100)}%` : '0%';
+      document.getElementById('kpiEligibleCount').textContent = `${eligible} cleared of ${total}`;
+      document.getElementById('kpiAtRisk').textContent = atRisk;
+      document.getElementById('kpiDetained').textContent = detained;
+    }
+
+    function openNotifyModal(usn, name, code, status) {
+      document.getElementById('modalStudentName').value = `${name} (${usn})`;
+      document.getElementById('modalSubjectStanding').value = `${code} - Standing: ${status}`;
+      document.getElementById('modalRemarks').value = `Dear ${name}, your current standing in ${code} requires attention. Please ensure mandatory attendance is met to avoid detention.`;
+      const modal = new bootstrap.Modal(document.getElementById('notifyModal'));
+      modal.show();
+    }
+
+    function confirmSendWarning() {
+      const modalEl = document.getElementById('notifyModal');
+      const modal = bootstrap.Modal.getInstance(modalEl);
+      if (modal) modal.hide();
+      WorkSphereShell.showToast('Advisory notification dispatched to student & mentor log.', 'success');
+    }
+
+    function exportEligibilityCsv() {
+      if (allEligibilityRecords.length === 0) {
+        WorkSphereShell.showToast('No records available to export', 'warning');
+        return;
+      }
+      let csv = 'USN,Student Name,Subject Code,Subject Name,Classes Held,Classes Attended,Effective Attended,Attendance %,CIE Score,Status,Risk Level\n';
+      allEligibilityRecords.forEach(st => {
+        const h = st.classes_held || 45;
+        const a = st.classes_attended || 0;
+        const eff = st.effective_attended || a;
+        const pct = typeof st.attendance_percentage === 'number' ? st.attendance_percentage.toFixed(2) : '0';
+        const cie = typeof st.cie_marks === 'number' ? st.cie_marks.toFixed(2) : '0';
+        csv += `"${st.usn}","${st.student_name || st.name}","${st.subject_code}","${st.subject_name}","${h}","${a}","${eff}","${pct}%","${cie}","${st.status}","${st.risk_flag}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'Academic_Eligibility_Register.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
+

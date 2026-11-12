@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Department Announcements & Circulars</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Page Header -->
+        <div class="ws-card mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-1">
+                <i class="bi bi-megaphone text-primary me-2"></i>Department Circulars & Notices
+              </h5>
+              <div class="text-muted small">Stay informed with administrative broadcasts, academic deadlines, and institutional directives</div>
+            </div>
+            <div class="d-flex gap-2">
+              <input type="text" id="announcementSearch" class="form-control form-control-sm" placeholder="Search announcements..." oninput="filterAnnouncements()" style="width: 220px;">
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadAnnouncements()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pinned / High-Priority Hero Banner Container -->
+        <div id="pinnedNoticeSlot" class="mb-4"></div>
+
+        <!-- Announcements Feed -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-bell text-secondary me-2"></i>Official Broadcast Feed
+            </h6>
+            <span class="badge bg-light text-secondary border" id="feedCountBadge">0 notices</span>
+          </div>
+
+          <div class="p-4" id="announcementsList">
+            <div class="text-center py-5 text-muted">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+              Loading department announcements...
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap & Shell Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allAnnouncements = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Department Announcements',
+        subtitle: 'Faculty Circulars & Administrative Directives',
+        activeMenu: 'announcements',
+        allowedRoles: ['faculty', 'hod', 'admin']
+      });
+
+      await loadAnnouncements();
+    });
+
+    async function loadAnnouncements() {
+      try {
+        let res;
+        try {
+          res = await apiFetch('/faculty/me/announcements');
+        } catch (_) {
+          res = await apiFetch('/notifications/announcements');
+        }
+        allAnnouncements = res.data || [];
+        filterAnnouncements();
+      } catch (err) {
+        document.getElementById('announcementsList').innerHTML = `
+          <div class="text-center text-danger py-4">${escapeHtml(err.message)}</div>
+        `;
+      }
+    }
+
+    function filterAnnouncements() {
+      const term = (document.getElementById('announcementSearch').value || '').trim().toLowerCase();
+      let filtered = [...allAnnouncements];
+
+      if (term) {
+        filtered = filtered.filter(a =>
+          (a.title && a.title.toLowerCase().includes(term)) ||
+          (a.message && a.message.toLowerCase().includes(term)) ||
+          (a.target_audience && a.target_audience.toLowerCase().includes(term))
+        );
+      }
+
+      renderAnnouncements(filtered);
+    }
+
+    function renderAnnouncements(items) {
+      const pinnedSlot = document.getElementById('pinnedNoticeSlot');
+      const feedContainer = document.getElementById('announcementsList');
+      document.getElementById('feedCountBadge').textContent = `${items.length} notice${items.length === 1 ? '' : 's'}`;
+
+      if (items.length === 0) {
+        pinnedSlot.innerHTML = '';
+        feedContainer.innerHTML = `<div class="text-center py-5 text-muted">No announcements found.</div>`;
+        return;
+      }
+
+      // Check for pinned notice
+      const pinnedItem = items.find(a => a.is_pinned || a.priority === 'High' || (a.title && a.title.toLowerCase().includes('urgent')));
+      if (pinnedItem) {
+        pinnedSlot.innerHTML = `
+          <div class="alert alert-danger shadow-sm border-2 border-danger d-flex align-items-start gap-3 p-3 mb-0" role="alert">
+            <div class="fs-3 text-danger"><i class="bi bi-exclamation-octagon-fill"></i></div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                <span class="badge bg-danger text-uppercase fw-bold"><i class="bi bi-pin-angle-fill me-1"></i>Urgent Directive</span>
+                <span class="text-muted small"><i class="bi bi-clock me-1"></i>${formatDateTime(pinnedItem.published_at || pinnedItem.created_at)}</span>
+              </div>
+              <h6 class="fw-bold text-danger-emphasis mb-1">${escapeHtml(pinnedItem.title)}</h6>
+              <div class="text-dark small" style="white-space: pre-wrap;">${escapeHtml(pinnedItem.message)}</div>
+              <div class="mt-2 text-muted small">
+                <strong>Published By:</strong> ${escapeHtml(pinnedItem.published_by_name || 'Head of Department (HOD)')} &nbsp;|&nbsp;
+                <strong>Audience:</strong> <span class="badge bg-light text-secondary border">${escapeHtml(pinnedItem.target_audience || 'Faculty')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        pinnedSlot.innerHTML = '';
+      }
+
+      feedContainer.innerHTML = items.map(a => {
+        const isUrgent = a.is_pinned || a.priority === 'High';
+        const cardBorder = isUrgent ? 'border-danger' : 'border-light-subtle';
+        const audienceBadge = a.target_audience === 'All' 
+          ? '<span class="badge bg-secondary-subtle text-secondary">All Department</span>' 
+          : '<span class="badge bg-primary-subtle text-primary">Faculty Only</span>';
+
+        return `
+          <div class="p-3 mb-3 bg-white rounded border ${cardBorder} shadow-sm">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                ${isUrgent ? '<span class="badge bg-danger"><i class="bi bi-flag-fill me-1"></i>High Priority</span>' : ''}
+                ${audienceBadge}
+              </div>
+              <div class="text-muted small">
+                <i class="bi bi-calendar3 me-1"></i>${formatDateTime(a.published_at || a.created_at)}
+              </div>
+            </div>
+
+            <h6 class="fw-bold text-dark mb-2">${escapeHtml(a.title)}</h6>
+            <div class="text-muted small mb-3" style="white-space: pre-wrap; line-height: 1.6;">${escapeHtml(a.message)}</div>
+
+            <div class="pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+              <div>
+                <i class="bi bi-person-circle me-1"></i>${escapeHtml(a.published_by_name || 'Department Administration')}
+              </div>
+              <div>
+                <span class="badge bg-light text-dark border">Circular #${a.announcement_id}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatDateTime(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

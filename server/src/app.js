@@ -75,7 +75,15 @@ app.use('/api/hod', require('./routes/hod.routes'));
 // 4. Student & Profile Management Routes (including bulk CSV/Excel onboarding)
 app.use('/api/students', require('./routes/student.routes'));
 
-// 5. Faculty Overview Routes (Person 3 - Phase 2)
+// 5. Faculty Routes (Member 2 - Phase 1, 2 & 3: Attendance, CIE, Eligibility, Concessions, Mentoring, Timetable, Tasks, Meetings, Documents, Announcements)
+app.use('/api/faculty', require('./routes/attendance.routes'));
+app.use('/api/faculty', require('./routes/cie.routes'));
+app.use('/api/faculty', require('./routes/facultyAcademic.routes'));
+app.use('/api/faculty', require('./routes/mentoring.routes'));
+app.use('/api/faculty', require('./routes/facultyTask.routes'));
+app.use('/api/faculty', require('./routes/facultyMeeting.routes'));
+app.use('/api/faculty', require('./routes/facultyDocument.routes'));
+app.use('/api/faculty', require('./routes/facultyAnnouncement.routes'));
 app.use('/api/faculty', require('./routes/faculty.routes'));
 
 // 6. Student Self-Service Overview Routes (Person 3 - Phase 2, SEC-05)

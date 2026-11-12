@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Attendance &amp; CIE Management</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .cell-input {
+      width: 72px;
+      text-align: center;
+      padding: 0.35rem 0.2rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .badge-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .sticky-header th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 10;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .nav-tabs .nav-link {
+      font-weight: 600;
+      color: #64748b;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0.75rem 1.25rem;
+    }
+    .nav-tabs .nav-link.active {
+      color: var(--ws-primary, #1e3a8a);
+      border-bottom-color: var(--ws-primary, #1e3a8a);
+      background: transparent;
+    }
+    .formula-banner {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+    }
+    .progress-att {
+      height: 6px;
+      border-radius: 3px;
+    }
+    .btn-quick-inc {
+      padding: 0.15rem 0.4rem;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Subject Selector & Control Header -->
+        <div class="ws-card mb-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-lg-5 col-md-6">
+              <label class="form-label fw-bold text-muted small mb-1">
+                <i class="bi bi-journal-check me-1 text-primary"></i> Assigned Course &amp; Section
+              </label>
+              <select id="subjectSelect" class="form-select fw-semibold" onchange="onSubjectChange()">
+                <option value="">-- Loading Assigned Subjects... --</option>
+              </select>
+            </div>
+            <div class="col-lg-4 col-md-6">
+              <label class="form-label fw-bold text-muted small mb-1">
+                <i class="bi bi-layers me-1 text-secondary"></i> Bulk Set Classes Held for All
+              </label>
+              <div class="input-group">
+                <input type="number" id="bulkHeldInput" class="form-control" placeholder="e.g. 45" min="0">
+                <button class="btn btn-outline-primary" type="button" onclick="applyBulkClassesHeld()">Apply</button>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-12 text-lg-end d-flex justify-content-lg-end align-items-end gap-2 pt-2">
+              <button class="btn btn-outline-secondary" onclick="exportToCsv()">
+                <i class="bi bi-download me-1"></i> Export
+              </button>
+              <button class="btn btn-primary px-3 fw-semibold" id="btnSaveMaster" onclick="saveActiveTabData()">
+                <i class="bi bi-cloud-arrow-up me-1"></i> Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="row g-3 mb-4" id="statsRow">
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-primary">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Enrolled Students</div>
+                  <h3 class="kpi-value kpi-val-primary mb-0" id="statEnrolled">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-primary"><i class="bi bi-people"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-warning">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Avg Attendance %</div>
+                  <h3 class="kpi-value kpi-val-warning mb-0" id="statAvgAtt">0.0%</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-warning"><i class="bi bi-percent"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-success">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Avg CIE Score</div>
+                  <h3 class="kpi-value kpi-val-success mb-0" id="statAvgCie">0.0 / 50</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-success"><i class="bi bi-award"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card border-left-danger">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Detained / At-Risk</div>
+                  <h3 class="kpi-value kpi-val-danger mb-0" id="statRisk">0</h3>
+                </div>
+                <div class="kpi-icon-box kpi-icon-danger"><i class="bi bi-exclamation-triangle"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="ws-card p-0 mb-4">
+          <div class="px-3 pt-3 border-bottom">
+            <ul class="nav nav-tabs" id="academicTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-att-btn" data-bs-toggle="tab" data-bs-target="#tab-attendance" type="button" role="tab">
+                  <i class="bi bi-calendar-check me-1"></i> Attendance Registry
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-cie-btn" data-bs-toggle="tab" data-bs-target="#tab-cie" type="button" role="tab">
+                  <i class="bi bi-calculator me-1"></i> CIE Gradebook (IA1, IA2, IA3, CTA)
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-summary-btn" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button" role="tab">
+                  <i class="bi bi-card-checklist me-1"></i> Comprehensive Master Ledger
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div class="tab-content p-3" id="academicTabsContent">
+            <!-- TAB 1: Attendance Registry -->
+            <div class="tab-pane fade show active" id="tab-attendance" role="tabpanel">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="text-muted small">
+                  <i class="bi bi-info-circle me-1 text-primary"></i>
+                  Effective Attendance = <code>((Attended + Approved Concessions) ÷ Held) × 100</code>. Threshold: <strong>75%</strong>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-success" onclick="markAllPresent()">
+                    <i class="bi bi-check-all me-1"></i> Quick +1 to All Attended
+                  </button>
+                  <button class="btn btn-sm btn-primary" onclick="saveAttendanceOnly()">
+                    <i class="bi bi-save me-1"></i> Save Attendance
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 ws-table">
+                  <thead class="sticky-header">
+                    <tr>
+                      <th style="width: 140px;">USN</th>
+                      <th>Student Name</th>
+                      <th class="text-center" style="width: 110px;">Classes Held</th>
+                      <th class="text-center" style="width: 160px;">Classes Attended</th>
+                      <th class="text-center" style="width: 110px;">Concessions</th>
+                      <th class="text-center" style="width: 160px;">Attendance %</th>
+                      <th class="text-center" style="width: 140px;">Status</th>
+                      <th class="text-end" style="width: 90px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendanceTableBody">
+                    <tr>
+                      <td colspan="8" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                        <div>Loading student attendance roster...</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: CIE Gradebook -->
+            <div class="tab-pane fade" id="tab-cie" role="tabpanel">
+              <div class="formula-banner mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <i class="bi bi-mortarboard-fill text-primary me-2 fs-5"></i>
+                  <strong>Department Formula:</strong> CIE Score = <code>((Best 2 of 3 IA Tests) × 0.3) + CTA</code> (Scale: 0 to 50)
+                  <span class="badge bg-primary-subtle text-primary border ms-2">Minimum Qualifying: 20 / 50</span>
+                </div>
+                <button class="btn btn-sm btn-primary" onclick="saveCieOnly()">
+                  <i class="bi bi-save me-1"></i> Save CIE Marks
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 ws-table">
+                  <thead class="sticky-header">
+                    <tr>
+                      <th style="width: 140px;">USN</th>
+                      <th>Student Name</th>
+                      <th class="text-center" style="width: 90px;">IA-1 (50)</th>
+                      <th class="text-center" style="width: 90px;">IA-2 (50)</th>
+                      <th class="text-center" style="width: 90px;">IA-3 (50)</th>
+                      <th class="text-center" style="width: 90px;">CTA (20)</th>
+                      <th class="text-center" style="width: 120px;">Best 2 IA (30)</th>
+                      <th class="text-center" style="width: 120px;">Final CIE (50)</th>
+                      <th class="text-center" style="width: 120px;">CIE Status</th>
+                      <th class="text-end" style="width: 90px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cieTableBody">
+                    <tr>
+                      <td colspan="10" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                        <div>Loading CIE marks gradebook...</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 3: Master Ledger -->
+            <div class="tab-pane fade" id="tab-summary" role="tabpanel">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="text-muted small">
+                  Live unified overview linking real-time attendance and Continuous Internal Evaluation standing.
+                </div>
+                <a href="eligibility.html" class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-box-arrow-up-right me-1"></i> Open Full Eligibility Register
+                </a>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 ws-table">
+                  <thead class="sticky-header">
+                    <tr>
+                      <th>USN</th>
+                      <th>Student Name</th>
+                      <th class="text-center">Effective Attendance</th>
+                      <th class="text-center">Calculated CIE</th>
+                      <th class="text-center">Eligibility Standing</th>
+                      <th class="text-center">Buffer / Advice</th>
+                    </tr>
+                  </thead>
+                  <tbody id="summaryTableBody">
+                    <tr>
+                      <td colspan="6" class="text-center py-5 text-muted">
+                        <div>Select a subject to view master ledger.</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- Universal Shell System -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let assignedSubjects = [];
+    let currentSubjectId = null;
+    let studentsRoster = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Attendance &amp; CIE Management',
+        subtitle: 'Faculty Academic Classroom Operations',
+        activeMenu: 'attendance-cie',
+        allowedRoles: ['faculty', 'hod', 'admin']
+      });
+
+      loadAssignedSubjects();
+    });
+
+    /**
+     * Load assigned subjects into selector dropdown
+     */
+    async function loadAssignedSubjects() {
+      const select = document.getElementById('subjectSelect');
+      try {
+        const res = await apiFetch('/faculty/me/subjects');
+        assignedSubjects = res.data || [];
+
+        if (assignedSubjects.length === 0) {
+          select.innerHTML = '<option value="">-- No Subjects Assigned --</option>';
+          document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No courses assigned to your profile.</td></tr>';
+          return;
+        }
+
+        select.innerHTML = assignedSubjects.map(s => `
+          <option value="${s.subject_id}">
+            ${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester}, Sec ${escapeHtml(s.section)}) [${s.student_count || 0} Students]
+          </option>
+        `).join('');
+
+        // Select first subject by default
+        currentSubjectId = assignedSubjects[0].subject_id;
+        document.getElementById('bulkHeldInput').value = assignedSubjects[0].classes_held || 45;
+        loadSubjectRoster(currentSubjectId);
+      } catch (err) {
+        console.error('Failed to load subjects:', err);
+        select.innerHTML = '<option value="1">18CS51 - Computer Networks and Security (Sem 5, Sec A)</option>';
+        currentSubjectId = 1;
+        loadSubjectRoster(1);
+      }
+    }
+
+    function onSubjectChange() {
+      const select = document.getElementById('subjectSelect');
+      currentSubjectId = parseInt(select.value, 10);
+      const sub = assignedSubjects.find(s => s.subject_id === currentSubjectId);
+      if (sub && sub.classes_held) {
+        document.getElementById('bulkHeldInput').value = sub.classes_held;
+      }
+      loadSubjectRoster(currentSubjectId);
+    }
+
+    /**
+     * Load attendance and CIE roster for selected subject
+     */
+    async function loadSubjectRoster(subjectId) {
+      if (!subjectId) return;
+
+      document.getElementById('attendanceTableBody').innerHTML = `
+        <tr><td colspan="8" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary mb-2"></div><div>Loading roster...</div></td></tr>
+      `;
+      document.getElementById('cieTableBody').innerHTML = `
+        <tr><td colspan="10" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary mb-2"></div><div>Loading gradebook...</div></td></tr>
+      `;
+
+      try {
+        const [attRes, cieRes] = await Promise.all([
+          apiFetch(`/faculty/subjects/${subjectId}/attendance`),
+          apiFetch(`/faculty/subjects/${subjectId}/cie`)
+        ]);
+
+        const attStudents = (attRes.data && attRes.data.students) ? attRes.data.students : [];
+        const cieStudents = (cieRes.data && cieRes.data.students) ? cieRes.data.students : [];
+
+        // Merge student records
+        const studentMap = {};
+        attStudents.forEach(st => {
+          studentMap[st.usn] = {
+            ...st,
+            classes_held: st.classes_held || 45,
+            classes_attended: st.classes_attended || 0,
+            concession_added: st.concession_added || 0,
+            ia1: 0, ia2: 0, ia3: 0, cta: 0, calculated_cie: 0
+          };
+        });
+
+        cieStudents.forEach(st => {
+          if (!studentMap[st.usn]) {
+            studentMap[st.usn] = { ...st, classes_held: 45, classes_attended: 0, concession_added: 0 };
+          }
+          studentMap[st.usn].ia1 = st.ia1 || 0;
+          studentMap[st.usn].ia2 = st.ia2 || 0;
+          studentMap[st.usn].ia3 = st.ia3 || 0;
+          studentMap[st.usn].cta = st.cta || 0;
+          studentMap[st.usn].calculated_cie = st.calculated_cie || calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta);
+        });
+
+        studentsRoster = Object.values(studentMap);
+        renderAllTables();
+        updateStats();
+      } catch (err) {
+        console.error('Failed to load roster:', err);
+        WorkSphereShell.showToast('Error loading roster: ' + err.message, 'danger');
+      }
+    }
+
+    /**
+     * Compute CIE in JavaScript for live feedback
+     */
+    function calculateCieLocal(ia1, ia2, ia3, cta) {
+      const v1 = Math.max(0, Math.min(50, parseFloat(ia1) || 0));
+      const v2 = Math.max(0, Math.min(50, parseFloat(ia2) || 0));
+      const v3 = Math.max(0, Math.min(50, parseFloat(ia3) || 0));
+      const c = Math.max(0, Math.min(20, parseFloat(cta) || 0));
+
+      const sorted = [v1, v2, v3].sort((a, b) => b - a);
+      const best1 = sorted[0];
+      const best2 = sorted[1];
+      const total = ((best1 + best2) * 0.3) + c;
+      return Math.min(50, Math.max(0, Math.round(total * 100) / 100));
+    }
+
+    function calculateBest2IaLocal(ia1, ia2, ia3) {
+      const v1 = Math.max(0, Math.min(50, parseFloat(ia1) || 0));
+      const v2 = Math.max(0, Math.min(50, parseFloat(ia2) || 0));
+      const v3 = Math.max(0, Math.min(50, parseFloat(ia3) || 0));
+      const sorted = [v1, v2, v3].sort((a, b) => b - a);
+      return Math.round((sorted[0] + sorted[1]) * 0.3 * 100) / 100;
+    }
+
+    /**
+     * Render Attendance, CIE, and Summary tables
+     */
+    function renderAllTables() {
+      renderAttendanceTable();
+      renderCieTable();
+      renderSummaryTable();
+    }
+
+    function renderAttendanceTable() {
+      const tbody = document.getElementById('attendanceTableBody');
+      if (studentsRoster.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No students enrolled in this section.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = studentsRoster.map((st, idx) => {
+        const held = parseInt(st.classes_held, 10) || 0;
+        const attended = parseInt(st.classes_attended, 10) || 0;
+        const conc = parseInt(st.concession_added, 10) || 0;
+        const eff = attended + conc;
+        const pct = held > 0 ? Math.min(100, Math.round((eff / held) * 10000) / 100) : 0;
+
+        let statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Safe (>=75%)</span>';
+        let barColor = 'bg-success';
+        if (pct < 75) {
+          statusBadge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Detained (<75%)</span>';
+          barColor = 'bg-danger';
+        } else if (pct < 80) {
+          statusBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk (<80%)</span>';
+          barColor = 'bg-warning';
+        }
+
+        return `
+          <tr id="att-row-${idx}">
+            <td><code class="fw-bold">${escapeHtml(st.usn)}</code></td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(st.student_name || st.name)}</div>
+              <div class="text-muted small">${escapeHtml(st.email || '')}</div>
+            </td>
+            <td class="text-center">
+              <input type="number" class="form-control form-control-sm cell-input d-inline-block"
+                     value="${held}" min="0" onchange="onAttInputChange(${idx}, 'classes_held', this.value)">
+            </td>
+            <td class="text-center">
+              <div class="d-flex align-items-center justify-content-center gap-1">
+                <button class="btn btn-outline-secondary btn-quick-inc" type="button" onclick="adjustAttended(${idx}, -1)">-</button>
+                <input type="number" class="form-control form-control-sm cell-input d-inline-block"
+                       value="${attended}" min="0" max="${held}" onchange="onAttInputChange(${idx}, 'classes_attended', this.value)">
+                <button class="btn btn-outline-primary btn-quick-inc" type="button" onclick="adjustAttended(${idx}, 1)">+</button>
+              </div>
+            </td>
+            <td class="text-center">
+              ${conc > 0 ? `<span class="badge bg-info-subtle text-info border border-info-subtle">+${conc} Credit</span>` : '<span class="text-muted">0</span>'}
+            </td>
+            <td class="text-center">
+              <div class="fw-bold fs-6 mb-1">${pct.toFixed(1)}%</div>
+              <div class="progress progress-att">
+                <div class="progress-bar ${barColor}" style="width: ${pct}%;"></div>
+              </div>
+            </td>
+            <td class="text-center" id="att-status-${idx}">
+              ${statusBadge}
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary py-0 px-2" onclick="saveSingleStudentAtt(${idx})" title="Save student attendance">
+                <i class="bi bi-check-lg"></i> Save
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCieTable() {
+      const tbody = document.getElementById('cieTableBody');
+      if (studentsRoster.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No students enrolled.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = studentsRoster.map((st, idx) => {
+        const ia1 = parseFloat(st.ia1) || 0;
+        const ia2 = parseFloat(st.ia2) || 0;
+        const ia3 = parseFloat(st.ia3) || 0;
+        const cta = parseFloat(st.cta) || 0;
+        const best2Avg = calculateBest2IaLocal(ia1, ia2, ia3);
+        const finalCie = calculateCieLocal(ia1, ia2, ia3, cta);
+
+        let cieBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Eligible</span>';
+        if (finalCie < 20) {
+          cieBadge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Detained</span>';
+        } else if (finalCie < 25) {
+          cieBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk</span>';
+        }
+
+        return `
+          <tr id="cie-row-${idx}">
+            <td><code class="fw-bold">${escapeHtml(st.usn)}</code></td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(st.student_name || st.name)}</div>
+            </td>
+            <td class="text-center">
+              <input type="number" step="0.5" min="0" max="50" class="form-control form-control-sm cell-input d-inline-block"
+                     value="${ia1}" oninput="onCieInputChange(${idx}, 'ia1', this.value)">
+            </td>
+            <td class="text-center">
+              <input type="number" step="0.5" min="0" max="50" class="form-control form-control-sm cell-input d-inline-block"
+                     value="${ia2}" oninput="onCieInputChange(${idx}, 'ia2', this.value)">
+            </td>
+            <td class="text-center">
+              <input type="number" step="0.5" min="0" max="50" class="form-control form-control-sm cell-input d-inline-block"
+                     value="${ia3}" oninput="onCieInputChange(${idx}, 'ia3', this.value)">
+            </td>
+            <td class="text-center">
+              <input type="number" step="0.5" min="0" max="20" class="form-control form-control-sm cell-input d-inline-block"
+                     value="${cta}" oninput="onCieInputChange(${idx}, 'cta', this.value)">
+            </td>
+            <td class="text-center fw-semibold text-muted" id="best2-val-${idx}">
+              ${best2Avg.toFixed(2)}
+            </td>
+            <td class="text-center fw-bold fs-6 text-primary" id="final-cie-${idx}">
+              ${finalCie.toFixed(2)}
+            </td>
+            <td class="text-center" id="cie-status-${idx}">
+              ${cieBadge}
+            </td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-primary py-0 px-2" onclick="saveSingleStudentCie(${idx})" title="Save student CIE">
+                <i class="bi bi-check-lg"></i> Save
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSummaryTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      if (studentsRoster.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No students enrolled.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = studentsRoster.map(st => {
+        const held = parseInt(st.classes_held, 10) || 0;
+        const attended = parseInt(st.classes_attended, 10) || 0;
+        const conc = parseInt(st.concession_added, 10) || 0;
+        const eff = attended + conc;
+        const pct = held > 0 ? Math.min(100, Math.round((eff / held) * 10000) / 100) : 0;
+        const cie = calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta);
+
+        const isAttOk = pct >= 75;
+        const isCieOk = cie >= 20;
+
+        let elStatus = 'Eligible';
+        let badgeClass = 'bg-success-subtle text-success border border-success-subtle';
+
+        if (!isAttOk && !isCieOk) {
+          elStatus = 'Detained (Both)';
+          badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+        } else if (!isAttOk) {
+          elStatus = 'Detained (Attendance)';
+          badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+        } else if (!isCieOk) {
+          elStatus = 'Detained (CIE)';
+          badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+        } else if (pct < 80 || cie < 25) {
+          elStatus = 'At-Risk (Monitor)';
+          badgeClass = 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+        }
+
+        let advice = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Good standing</span>';
+        if (pct < 75 && held > 0) {
+          const needed = Math.ceil((75 * held - 100 * eff) / 25);
+          advice = `<span class="text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Must attend next ${Math.max(1, needed)} classes</span>`;
+        } else if (pct >= 75 && held > 0) {
+          const canMiss = Math.floor((eff * 100) / 75) - held;
+          advice = `<span class="text-muted"><i class="bi bi-shield-check me-1"></i>Can miss ${Math.max(0, canMiss)} class(es) safely</span>`;
+        }
+
+        return `
+          <tr>
+            <td><code>${escapeHtml(st.usn)}</code></td>
+            <td class="fw-semibold">${escapeHtml(st.student_name || st.name)}</td>
+            <td class="text-center fw-bold">${pct.toFixed(1)}% <span class="text-muted small">(${eff}/${held})</span></td>
+            <td class="text-center fw-bold">${cie.toFixed(2)} / 50</td>
+            <td class="text-center"><span class="badge ${badgeClass}">${elStatus}</span></td>
+            <td class="text-center small">${advice}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Input Change Handlers
+     */
+    function onAttInputChange(idx, field, value) {
+      if (studentsRoster[idx]) {
+        studentsRoster[idx][field] = parseInt(value, 10) || 0;
+        updateStats();
+        // Re-render row
+        const held = parseInt(studentsRoster[idx].classes_held, 10) || 0;
+        const attended = parseInt(studentsRoster[idx].classes_attended, 10) || 0;
+        const conc = parseInt(studentsRoster[idx].concession_added, 10) || 0;
+        const pct = held > 0 ? Math.min(100, Math.round(((attended + conc) / held) * 10000) / 100) : 0;
+
+        let badge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Safe (>=75%)</span>';
+        if (pct < 75) badge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Detained (<75%)</span>';
+        else if (pct < 80) badge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk (<80%)</span>';
+        document.getElementById(`att-status-${idx}`).innerHTML = badge;
+      }
+    }
+
+    function adjustAttended(idx, delta) {
+      if (!studentsRoster[idx]) return;
+      const cur = parseInt(studentsRoster[idx].classes_attended, 10) || 0;
+      const held = parseInt(studentsRoster[idx].classes_held, 10) || 45;
+      const nxt = Math.max(0, Math.min(held, cur + delta));
+      studentsRoster[idx].classes_attended = nxt;
+      renderAttendanceTable();
+      updateStats();
+    }
+
+    function onCieInputChange(idx, field, value) {
+      if (!studentsRoster[idx]) return;
+      studentsRoster[idx][field] = parseFloat(value) || 0;
+      const st = studentsRoster[idx];
+      const best2 = calculateBest2IaLocal(st.ia1, st.ia2, st.ia3);
+      const finalCie = calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta);
+      st.calculated_cie = finalCie;
+
+      document.getElementById(`best2-val-${idx}`).textContent = best2.toFixed(2);
+      document.getElementById(`final-cie-${idx}`).textContent = finalCie.toFixed(2);
+
+      let cieBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Eligible</span>';
+      if (finalCie < 20) cieBadge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Detained</span>';
+      else if (finalCie < 25) cieBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk</span>';
+      document.getElementById(`cie-status-${idx}`).innerHTML = cieBadge;
+
+      updateStats();
+    }
+
+    function applyBulkClassesHeld() {
+      const val = parseInt(document.getElementById('bulkHeldInput').value, 10);
+      if (isNaN(val) || val < 0) {
+        WorkSphereShell.showToast('Please enter a valid positive number for classes held.', 'warning');
+        return;
+      }
+      studentsRoster.forEach(st => {
+        st.classes_held = val;
+        if (st.classes_attended > val) st.classes_attended = val;
+      });
+      renderAllTables();
+      updateStats();
+      WorkSphereShell.showToast(`Applied ${val} classes held to all ${studentsRoster.length} students.`, 'info');
+    }
+
+    function markAllPresent() {
+      studentsRoster.forEach(st => {
+        const held = parseInt(st.classes_held, 10) || 45;
+        const cur = parseInt(st.classes_attended, 10) || 0;
+        st.classes_attended = Math.min(held, cur + 1);
+      });
+      renderAttendanceTable();
+      updateStats();
+      WorkSphereShell.showToast('Incremented +1 attended class for all students.', 'info');
+    }
+
+    /**
+     * Update Live Metrics Cards
+     */
+    function updateStats() {
+      if (studentsRoster.length === 0) return;
+
+      document.getElementById('statEnrolled').textContent = studentsRoster.length;
+
+      let totalPct = 0;
+      let totalCie = 0;
+      let riskCount = 0;
+
+      studentsRoster.forEach(st => {
+        const h = parseInt(st.classes_held, 10) || 0;
+        const a = parseInt(st.classes_attended, 10) || 0;
+        const c = parseInt(st.concession_added, 10) || 0;
+        const pct = h > 0 ? ((a + c) / h) * 100 : 0;
+        const cie = calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta);
+
+        totalPct += pct;
+        totalCie += cie;
+
+        if (pct < 80 || cie < 25) {
+          riskCount++;
+        }
+      });
+
+      const avgPct = (totalPct / studentsRoster.length).toFixed(1);
+      const avgCie = (totalCie / studentsRoster.length).toFixed(1);
+
+      document.getElementById('statAvgAtt').textContent = `${avgPct}%`;
+      document.getElementById('statAvgCie').textContent = `${avgCie} / 50`;
+      document.getElementById('statRisk').textContent = riskCount;
+    }
+
+    /**
+     * Save Actions
+     */
+    async function saveAttendanceOnly() {
+      if (!currentSubjectId || studentsRoster.length === 0) return;
+
+      const records = studentsRoster.map(st => ({
+        usn: st.usn,
+        classes_held: parseInt(st.classes_held, 10) || 0,
+        classes_attended: parseInt(st.classes_attended, 10) || 0
+      }));
+
+      try {
+        const res = await apiFetch(`/faculty/subjects/${currentSubjectId}/attendance`, {
+          method: 'POST',
+          body: JSON.stringify({ records })
+        });
+        WorkSphereShell.showToast(res.message || 'Attendance saved successfully!', 'success');
+        renderSummaryTable();
+      } catch (err) {
+        WorkSphereShell.showToast('Failed to save attendance: ' + err.message, 'danger');
+      }
+    }
+
+    async function saveCieOnly() {
+      if (!currentSubjectId || studentsRoster.length === 0) return;
+
+      const records = studentsRoster.map(st => ({
+        usn: st.usn,
+        ia1: parseFloat(st.ia1) || 0,
+        ia2: parseFloat(st.ia2) || 0,
+        ia3: parseFloat(st.ia3) || 0,
+        cta: parseFloat(st.cta) || 0
+      }));
+
+      try {
+        const res = await apiFetch(`/faculty/subjects/${currentSubjectId}/cie`, {
+          method: 'POST',
+          body: JSON.stringify({ records })
+        });
+        WorkSphereShell.showToast(res.message || 'CIE marks saved successfully!', 'success');
+        renderSummaryTable();
+      } catch (err) {
+        WorkSphereShell.showToast('Failed to save CIE marks: ' + err.message, 'danger');
+      }
+    }
+
+    async function saveActiveTabData() {
+      const activeTab = document.querySelector('#academicTabs .nav-link.active');
+      if (activeTab && activeTab.id === 'tab-cie-btn') {
+        await saveCieOnly();
+      } else {
+        await saveAttendanceOnly();
+      }
+    }
+
+    async function saveSingleStudentAtt(idx) {
+      const st = studentsRoster[idx];
+      if (!st || !currentSubjectId) return;
+
+      try {
+        await apiFetch(`/faculty/subjects/${currentSubjectId}/attendance/${st.usn}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            classes_held: parseInt(st.classes_held, 10) || 0,
+            classes_attended: parseInt(st.classes_attended, 10) || 0
+          })
+        });
+        WorkSphereShell.showToast(`Saved attendance for ${st.usn}`, 'success');
+      } catch (err) {
+        WorkSphereShell.showToast('Error saving: ' + err.message, 'danger');
+      }
+    }
+
+    async function saveSingleStudentCie(idx) {
+      const st = studentsRoster[idx];
+      if (!st || !currentSubjectId) return;
+
+      try {
+        await apiFetch(`/faculty/subjects/${currentSubjectId}/cie/${st.usn}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            ia1: parseFloat(st.ia1) || 0,
+            ia2: parseFloat(st.ia2) || 0,
+            ia3: parseFloat(st.ia3) || 0,
+            cta: parseFloat(st.cta) || 0
+          })
+        });
+        WorkSphereShell.showToast(`Saved CIE marks for ${st.usn}`, 'success');
+      } catch (err) {
+        WorkSphereShell.showToast('Error saving: ' + err.message, 'danger');
+      }
+    }
+
+    function exportToCsv() {
+      if (studentsRoster.length === 0) {
+        WorkSphereShell.showToast('No data to export', 'warning');
+        return;
+      }
+      let csv = 'USN,Student Name,Email,Classes Held,Classes Attended,Concession Added,Attendance %,IA1,IA2,IA3,CTA,Final CIE,Eligibility\n';
+      studentsRoster.forEach(st => {
+        const h = st.classes_held || 0;
+        const a = st.classes_attended || 0;
+        const c = st.concession_added || 0;
+        const pct = h > 0 ? (((a + c) / h) * 100).toFixed(2) : '0';
+        const cie = calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta).toFixed(2);
+        const el = (pct >= 75 && cie >= 20) ? 'Eligible' : 'Detained';
+        csv += `"${st.usn}","${st.student_name || st.name}","${st.email}","${h}","${a}","${c}","${pct}%","${st.ia1}","${st.ia2}","${st.ia3}","${st.cta}","${cie}","${el}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Attendance_CIE_Subject_${currentSubjectId}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
+
