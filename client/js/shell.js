@@ -353,9 +353,17 @@
         : (role === 'hod' ? 'HOD Portal' : (role === 'faculty' ? 'Faculty Portal' : 'Student Portal'));
 
       let brandIconClass = 'bi-mortarboard-fill';
-      if (role === 'faculty') brandIconClass = 'bi-person-workspace';
-      else if (role === 'hod') brandIconClass = 'bi-shield-check';
-      else if (role === 'admin') brandIconClass = 'bi-gear-wide-connected';
+      let brandIconInlineStyle = 'background: #2A9D8F; color: #264653;';
+      if (role === 'faculty') {
+        brandIconClass = 'bi-person-workspace';
+        brandIconInlineStyle = 'background: #237A72; color: #FFFFFF;';
+      } else if (role === 'hod') {
+        brandIconClass = 'bi-shield-check';
+        brandIconInlineStyle = 'background: #264653; border: 2px solid #FFB703; color: #FFB703;';
+      } else if (role === 'admin') {
+        brandIconClass = 'bi-gear-wide-connected';
+        brandIconInlineStyle = 'background: #264653; border: 2px solid #ABC5C9; color: #ABC5C9;';
+      }
 
       const menuItems = this.getMenuConfig(role);
 
@@ -402,7 +410,7 @@
         <aside class="ws-sidebar" id="wsSidebar">
           <div class="ws-sidebar-brand">
             <a href="${dashUrl}" class="d-flex align-items-center gap-2 text-decoration-none">
-              <div class="ws-brand-icon">
+              <div class="ws-brand-icon" style="${brandIconInlineStyle}">
                 <i class="bi ${brandIconClass}"></i>
               </div>
               <div>
@@ -434,19 +442,27 @@
       let badgeClass = 'badge-hod';
       let roleLabel = 'HOD / Admin';
       let roleIcon = 'bi-shield-lock-fill';
+      let headerBorder = '3px solid #FFB703';
+      let badgeStyle = 'background-color: #FFF6D8; color: #9A6700; border: 1px solid #FFE28A;';
 
       if (role === 'admin') {
         badgeClass = 'badge-admin';
         roleLabel = 'Department Office';
         roleIcon = 'bi-gear-fill';
+        headerBorder = '3px solid #ABC5C9';
+        badgeStyle = 'background-color: #F2F6F7; color: #264653; border: 1px solid #ABC5C9;';
       } else if (role === 'faculty') {
         badgeClass = 'badge-faculty';
         roleLabel = 'Faculty Member';
         roleIcon = 'bi-person-video3';
+        headerBorder = '3px solid #237A72';
+        badgeStyle = 'background-color: #E4F3F0; color: #237A72; border: 1px solid #B7DDD7;';
       } else if (role === 'student') {
         badgeClass = 'badge-student';
         roleLabel = 'Student';
         roleIcon = 'bi-mortarboard-fill';
+        headerBorder = '3px solid #2A9D8F';
+        badgeStyle = 'background-color: #E4F3F0; color: #215F59; border: 1px solid #C4E6E1;';
       }
 
       const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'User');
@@ -457,7 +473,7 @@
         : `<i class="bi ${roleIcon}" id="wsHeaderAvatarIcon"></i>`;
 
       return `
-        <header class="ws-header">
+        <header class="ws-header" style="border-bottom: ${headerBorder};">
           <div class="ws-header-left">
             <button class="ws-sidebar-toggle" onclick="WorkSphereShell.toggleMobileSidebar()">
               <i class="bi bi-list"></i>
@@ -477,7 +493,7 @@
                 ${avatarHtml}
               </div>
               <span class="fw-semibold text-dark text-truncate d-none d-sm-inline" style="max-width: 130px; font-size: 0.82rem;">${userName}</span>
-              <span class="ws-badge-role ${badgeClass} m-0" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">${roleLabel}</span>
+              <span class="ws-badge-role ${badgeClass} m-0" style="padding: 0.2rem 0.5rem; font-size: 0.7rem; ${badgeStyle}">${roleLabel}</span>
             </button>
             <span class="ws-session-pill d-none d-md-inline-flex">
               <span class="ws-status-dot"></span> Active Session

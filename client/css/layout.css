@@ -112,7 +112,11 @@
 }
 
 /* ==============================================================================
-   ROLE-SPECIFIC VISUAL EMPHASIS OVERRIDES
+   ROLE-SPECIFIC VISUAL EMPHASIS OVERRIDES (Sections 2, 3, 4 & 10)
+   One shared design system across the website, with distinct visual emphasis per portal:
+   - Student: Dominant #2A9D8F (Teal progress, friendly, clear)
+   - Faculty: Dominant #237A72 (Deeper teal work management) & #287D8C (Academic blue-teal)
+   - HOD: Dominant #264653 (Authority & deep slate structure) & #FFB703 (Approvals & pending decisions)
    ============================================================================== */
 
 /* --- 1. Student Portal Theme (Friendly, clear, progress-oriented) --- */
@@ -130,6 +134,74 @@ body.portal-student {
   --ws-role-header-border: #2A9D8F;
 }
 
+[data-portal-role="student"] .ws-header,
+body.portal-student .ws-header {
+  border-bottom: 3px solid #2A9D8F !important;
+}
+
+[data-portal-role="student"] .ws-sidebar-brand .ws-brand-icon,
+body.portal-student .ws-sidebar-brand .ws-brand-icon {
+  background: #2A9D8F !important;
+  color: #264653 !important;
+  box-shadow: 0 2px 8px rgba(42, 157, 143, 0.3) !important;
+  border: none !important;
+}
+
+[data-portal-role="student"] .ws-nav-link.active,
+body.portal-student .ws-nav-link.active {
+  background-color: #2A9D8F !important;
+  color: #264653 !important;
+  font-weight: 600 !important;
+}
+[data-portal-role="student"] .ws-nav-link.active i,
+body.portal-student .ws-nav-link.active i {
+  color: #264653 !important;
+}
+
+[data-portal-role="student"] .btn-primary,
+[data-portal-role="student"] .ws-btn-primary,
+body.portal-student .btn-primary,
+body.portal-student .ws-btn-primary {
+  background-color: #2A9D8F !important;
+  border-color: #2A9D8F !important;
+  color: #264653 !important;
+  font-weight: 600 !important;
+}
+
+[data-portal-role="student"] .btn-primary:hover,
+[data-portal-role="student"] .ws-btn-primary:hover,
+body.portal-student .btn-primary:hover,
+body.portal-student .ws-btn-primary:hover {
+  background-color: #237A72 !important;
+  border-color: #237A72 !important;
+  color: #FFFFFF !important;
+}
+
+[data-portal-role="student"] .btn-secondary,
+[data-portal-role="student"] .ws-btn-secondary,
+body.portal-student .btn-secondary,
+body.portal-student .ws-btn-secondary {
+  background-color: #FFFFFF !important;
+  border: 1px solid #ABC5C9 !important;
+  color: #264653 !important;
+}
+
+[data-portal-role="student"] .btn-warning,
+body.portal-student .btn-warning {
+  background-color: #FFD166 !important;
+  border-color: #FFD166 !important;
+  color: #264653 !important;
+  font-weight: 600 !important;
+}
+
+[data-portal-role="student"] .btn-danger,
+body.portal-student .btn-danger {
+  background-color: #FF6F61 !important;
+  border-color: #FF6F61 !important;
+  color: #264653 !important;
+  font-weight: 600 !important;
+}
+
 /* --- 2. Faculty Portal Theme (Work management area, deeper professional teal) --- */
 [data-portal-role="faculty"],
 body.portal-faculty {
@@ -143,6 +215,62 @@ body.portal-faculty {
   --ws-sidebar-active-icon: #FFFFFF;
   --ws-sidebar-active-indicator: transparent;
   --ws-role-header-border: #237A72;
+}
+
+[data-portal-role="faculty"] .ws-header,
+body.portal-faculty .ws-header {
+  border-bottom: 3px solid #237A72 !important;
+}
+
+[data-portal-role="faculty"] .ws-sidebar-brand .ws-brand-icon,
+body.portal-faculty .ws-sidebar-brand .ws-brand-icon {
+  background: #237A72 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(35, 122, 114, 0.3) !important;
+  border: none !important;
+}
+
+[data-portal-role="faculty"] .ws-nav-link.active,
+body.portal-faculty .ws-nav-link.active {
+  background-color: #237A72 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+[data-portal-role="faculty"] .ws-nav-link.active i,
+body.portal-faculty .ws-nav-link.active i {
+  color: #FFFFFF !important;
+}
+
+[data-portal-role="faculty"] .btn-primary,
+[data-portal-role="faculty"] .ws-btn-primary,
+body.portal-faculty .btn-primary,
+body.portal-faculty .ws-btn-primary {
+  background-color: #237A72 !important;
+  border-color: #237A72 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+[data-portal-role="faculty"] .btn-primary:hover,
+[data-portal-role="faculty"] .ws-btn-primary:hover,
+body.portal-faculty .btn-primary:hover,
+body.portal-faculty .ws-btn-primary:hover {
+  background-color: #1D665F !important;
+  border-color: #1D665F !important;
+  color: #FFFFFF !important;
+}
+
+/* Faculty specific academic management elements */
+.btn-faculty-academic {
+  background-color: #287D8C !important;
+  border-color: #287D8C !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+.btn-faculty-academic:hover {
+  background-color: #1F6370 !important;
+  border-color: #1F6370 !important;
+  color: #FFFFFF !important;
 }
 
 /* --- 3. HOD & Office Portal Theme (Control center, authority, pending decisions) --- */
@@ -160,6 +288,129 @@ body.portal-admin {
   --ws-sidebar-active-icon: #264653;
   --ws-sidebar-active-indicator: #FFD166;
   --ws-role-header-border: #FFB703;
+}
+
+[data-portal-role="hod"] .ws-header,
+body.portal-hod .ws-header,
+[data-portal-role="admin"] .ws-header,
+body.portal-admin .ws-header {
+  border-bottom: 3px solid #FFB703 !important;
+}
+
+[data-portal-role="hod"] .ws-sidebar-brand .ws-brand-icon,
+body.portal-hod .ws-sidebar-brand .ws-brand-icon,
+[data-portal-role="admin"] .ws-sidebar-brand .ws-brand-icon,
+body.portal-admin .ws-sidebar-brand .ws-brand-icon {
+  background: #264653 !important;
+  border: 2px solid #FFB703 !important;
+  color: #FFB703 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+[data-portal-role="hod"] .ws-nav-link.active,
+body.portal-hod .ws-nav-link.active,
+[data-portal-role="admin"] .ws-nav-link.active,
+body.portal-admin .ws-nav-link.active {
+  background-color: #2A9D8F !important;
+  color: #264653 !important;
+  font-weight: 600 !important;
+  position: relative !important;
+}
+[data-portal-role="hod"] .ws-nav-link.active i,
+body.portal-hod .ws-nav-link.active i,
+[data-portal-role="admin"] .ws-nav-link.active i,
+body.portal-admin .ws-nav-link.active i {
+  color: #264653 !important;
+}
+
+/* HOD 3px Soft Yellow Active Indicator */
+[data-portal-role="hod"] .ws-nav-link.active::before,
+body.portal-hod .ws-nav-link.active::before,
+[data-portal-role="admin"] .ws-nav-link.active::before,
+body.portal-admin .ws-nav-link.active::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 4px !important;
+  background-color: #FFD166 !important;
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+}
+
+[data-portal-role="hod"] .btn-primary,
+[data-portal-role="hod"] .ws-btn-primary,
+body.portal-hod .btn-primary,
+body.portal-hod .ws-btn-primary {
+  background-color: #264653 !important;
+  border-color: #264653 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+[data-portal-role="hod"] .btn-primary:hover,
+[data-portal-role="hod"] .ws-btn-primary:hover,
+body.portal-hod .btn-primary:hover,
+body.portal-hod .ws-btn-primary:hover {
+  background-color: #1F3842 !important;
+  border-color: #1F3842 !important;
+  color: #FFFFFF !important;
+}
+
+/* HOD Approval Action Button (Goldenrod per Section 4 & 10) */
+.btn-hod-approval,
+.btn-approval,
+[data-portal-role="hod"] .btn-approval {
+  background-color: #FFB703 !important;
+  border-color: #FFB703 !important;
+  color: #264653 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(255, 183, 3, 0.25);
+  transition: all 0.16s ease;
+}
+.btn-hod-approval:hover,
+.btn-approval:hover,
+[data-portal-role="hod"] .btn-approval:hover {
+  background-color: #E5A502 !important;
+  border-color: #E5A502 !important;
+  color: #264653 !important;
+  box-shadow: 0 4px 10px rgba(255, 183, 3, 0.35);
+}
+
+/* HOD Soft Blue-Gray Analytics Panels (Section 4) */
+.ws-panel-analytics,
+[data-portal-role="hod"] .ws-panel-analytics {
+  background-color: #F2F6F7 !important;
+  border: 1px solid #D7E2E3 !important;
+}
+
+/* ------------------------------------------------------------------------------
+   ROLE-SPECIFIC HERO BANNERS
+   ------------------------------------------------------------------------------ */
+.ws-hero-student {
+  background: linear-gradient(135deg, #E4F3F0 0%, #FFFFFF 100%);
+  border: 1px solid #C4E6E1;
+  border-left: 5px solid #2A9D8F;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(42, 157, 143, 0.08);
+}
+
+.ws-hero-faculty {
+  background: linear-gradient(135deg, #E4F3F0 0%, #F2F6F7 100%);
+  border: 1px solid #D7E2E3;
+  border-left: 5px solid #237A72;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(35, 122, 114, 0.08);
+}
+
+.ws-hero-hod {
+  background: linear-gradient(135deg, #264653 0%, #1A343E 100%);
+  color: #FFFFFF;
+  border: 1px solid #1F3842;
+  border-left: 6px solid #FFB703;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(38, 70, 83, 0.22);
 }
 
 /* ==============================================================================
@@ -301,20 +552,7 @@ a:hover {
   transition: background-color 0.2s ease;
 }
 
-[data-portal-role="faculty"] .ws-brand-icon,
-body.portal-faculty .ws-brand-icon {
-  background: var(--ws-darker-teal);
-  color: #FFFFFF;
-}
-
-[data-portal-role="hod"] .ws-brand-icon,
-body.portal-hod .ws-brand-icon,
-[data-portal-role="admin"] .ws-brand-icon,
-body.portal-admin .ws-brand-icon {
-  background: var(--ws-deep-slate-teal);
-  border: 2px solid var(--ws-soft-yellow);
-  color: var(--ws-soft-yellow);
-}
+/* Brand icon overrides are now applied via inline styles in shell.js renderSidebarHtml() */
 
 .ws-brand-name {
   font-size: 1.1rem;
@@ -421,22 +659,7 @@ body.portal-admin .ws-brand-icon {
   color: var(--ws-sidebar-active-icon) !important;
 }
 
-/* HOD Yellow Active Indicator (3px vertical line per Section 7) */
-[data-portal-role="hod"] .ws-nav-link.active::before,
-body.portal-hod .ws-nav-link.active::before,
-[data-portal-role="admin"] .ws-nav-link.active::before,
-body.portal-admin .ws-nav-link.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background-color: var(--ws-soft-yellow);
-  /* #FFD166 */
-  border-top-left-radius: 8px;
-  border-bottom-left-radius: 8px;
-}
+/* (HOD Yellow Active Indicator is now in the Role-Specific Emphasis section above) */
 
 /* Sidebar Footer & Sign Out */
 .ws-sidebar-footer {
@@ -487,7 +710,7 @@ body.portal-admin .ws-nav-link.active::before {
 .ws-header {
   height: var(--ws-header-height);
   background-color: var(--ws-white);
-  border-bottom: 1px solid var(--ws-border);
+  border-bottom: 3px solid var(--ws-role-header-border, var(--ws-border));
   padding: 0 1.75rem;
   display: flex;
   align-items: center;

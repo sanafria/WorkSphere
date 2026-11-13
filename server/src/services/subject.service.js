@@ -16,46 +16,56 @@ class SubjectService {
    */
   async getAllSubjects(filters = {}) {
     const { semester, section, search } = filters;
-    let query = `
-      SELECT 
-        s.subject_id,
-        s.code,
-        s.name,
-        s.semester,
-        s.section,
-        s.assigned_faculty_id,
-        f.name AS faculty_name,
-        f.email AS faculty_email,
-        COUNT(DISTINCT a.usn) AS enrolled_students_count
-      FROM subjects s
-      LEFT JOIN faculty f ON s.assigned_faculty_id = f.faculty_id
-      LEFT JOIN attendance a ON s.subject_id = a.subject_id
-      WHERE 1=1
-    `;
-    const params = [];
+    try {
+      let query = `
+        SELECT 
+          s.subject_id,
+          s.code,
+          s.name,
+          s.semester,
+          s.section,
+          s.assigned_faculty_id,
+          f.name AS faculty_name,
+          f.email AS faculty_email,
+          COUNT(DISTINCT a.usn) AS enrolled_students_count
+        FROM subjects s
+        LEFT JOIN faculty f ON s.assigned_faculty_id = f.faculty_id
+        LEFT JOIN attendance a ON s.subject_id = a.subject_id
+        WHERE 1=1
+      `;
+      const params = [];
 
-    if (semester) {
-      params.push(parseInt(semester, 10));
-      query += ` AND s.semester = $${params.length}`;
+      if (semester) {
+        params.push(parseInt(semester, 10));
+        query += ` AND s.semester = $${params.length}`;
+      }
+
+      if (section) {
+        params.push(section.toUpperCase());
+        query += ` AND s.section = $${params.length}`;
+      }
+
+      if (search) {
+        params.push(`%${search.trim()}%`);
+        query += ` AND (s.code ILIKE $${params.length} OR s.name ILIKE $${params.length})`;
+      }
+
+      query += `
+        GROUP BY s.subject_id, s.code, s.name, s.semester, s.section, s.assigned_faculty_id, f.name, f.email
+        ORDER BY s.semester ASC, s.section ASC, s.code ASC
+      `;
+
+      const res = await db.query(query, params);
+      return res.rows;
+    } catch (err) {
+      console.warn('[SubjectService] Live query failed, falling back to in-memory subjects:', err.message || err.code);
+      const adminConfigService = require('./adminConfig.service');
+      let subjects = adminConfigService.getInMemorySubjects();
+      if (semester) subjects = subjects.filter(s => s.semester === parseInt(semester, 10));
+      if (section) subjects = subjects.filter(s => (s.section || '').toUpperCase() === section.toUpperCase());
+      if (search) subjects = subjects.filter(s => (s.code && s.code.toLowerCase().includes(search.toLowerCase())) || (s.name && s.name.toLowerCase().includes(search.toLowerCase())));
+      return subjects;
     }
-
-    if (section) {
-      params.push(section.toUpperCase());
-      query += ` AND s.section = $${params.length}`;
-    }
-
-    if (search) {
-      params.push(`%${search.trim()}%`);
-      query += ` AND (s.code ILIKE $${params.length} OR s.name ILIKE $${params.length})`;
-    }
-
-    query += `
-      GROUP BY s.subject_id, s.code, s.name, s.semester, s.section, s.assigned_faculty_id, f.name, f.email
-      ORDER BY s.semester ASC, s.section ASC, s.code ASC
-    `;
-
-    const res = await db.query(query, params);
-    return res.rows;
   }
 
   /**

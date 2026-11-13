@@ -10,7 +10,7 @@
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
 </head>
-<body>
+<body class="portal-hod" data-portal-role="hod">
   <div class="app-shell">
     <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
     <div id="sidebarSlot"></div>
@@ -22,18 +22,25 @@
 
       <!-- Dashboard Content Body (Figure 8.2 compliant) -->
       <main class="ws-content">
-        <!-- Breadcrumb / Header Title with HOD Administrative Actions -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <!-- HOD Executive Control Center Hero Banner (Section 4 - Control Center, Deep Slate Authority & Goldenrod Approvals) -->
+        <div class="ws-hero-hod mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <h4 class="fw-bold mb-1" style="color: #264653;">Department Academic Overview & Control Center</h4>
-            <div class="small" style="color: #526B73;">Department of Information Science & Engineering · Academic Year 2026-2027</div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge" style="background-color: #FFB703; color: #264653; font-weight: 700;">Executive Decision Center</span>
+              <span class="badge" style="background-color: rgba(255, 255, 255, 0.15); color: #D8E5E6; border: 1px solid rgba(255, 255, 255, 0.25);"><i class="bi bi-shield-check me-1"></i>HOD Authority</span>
+            </div>
+            <h4 class="fw-bold mb-1 text-white">Department Academic Overview &amp; Control Center</h4>
+            <p class="mb-0 text-white-50 small">Department of Information Science &amp; Engineering · Academic Year 2026-2027 · Head of Department</p>
           </div>
-          <div class="d-flex gap-2 mt-2 mt-sm-0">
-            <a href="concessions.html" class="btn btn-sm fw-semibold" style="background-color: #FFB703; color: #264653; border: 1px solid #FFB703;">
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="concessions.html" class="btn btn-sm btn-hod-approval">
               <i class="bi bi-heart-pulse me-1"></i> Review Concessions
             </a>
-            <a href="subject-allocation.html" class="btn btn-sm fw-semibold text-white" style="background-color: #264653; border: 1px solid #264653;">
+            <a href="subject-allocation.html" class="btn btn-sm text-white" style="background-color: #237A72; border: 1px solid #2A9D8F;">
               <i class="bi bi-journal-bookmark me-1"></i> Allocate Subjects
+            </a>
+            <a href="reports.html" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-file-earmark-bar-graph me-1"></i> Reports
             </a>
           </div>
         </div>
@@ -121,9 +128,9 @@
 
         <!-- Row: Tasks by Status & Recent Announcements -->
         <div class="row g-3 mb-4">
-          <!-- Tasks by Status Breakdown -->
+          <!-- Tasks by Status Breakdown (Section 4 - Analytics panels #F2F6F7) -->
           <div class="col-lg-7">
-            <div class="ws-card h-100">
+            <div class="ws-card ws-panel-analytics h-100">
               <div class="ws-card-header d-flex justify-content-between align-items-center">
                 <h6 class="ws-card-title mb-0">Department Tasks by Status</h6>
                 <span class="badge bg-primary text-white" id="tasksTotalBadge">0 Total</span>

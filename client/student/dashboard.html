@@ -10,7 +10,7 @@
   <!-- Universal Layout & Shell Stylesheet (Person 2 - Unified Theme) -->
   <link rel="stylesheet" href="../css/layout.css">
 </head>
-<body>
+<body class="portal-student" data-portal-role="student">
   <div class="app-shell">
     <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
     <div id="sidebarSlot"></div>
@@ -22,6 +22,26 @@
 
       <!-- Dashboard Content Body (Complies with Fig 8.4) -->
       <main class="ws-content">
+        <!-- Student Friendly Progress Hero Banner (Section 2 - Friendly, Clear, Progress-Oriented) -->
+        <div class="ws-hero-student mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge" style="background-color: #2A9D8F; color: #264653; font-weight: 600;">Student Academic Portal</span>
+              <span class="badge" style="background-color: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0;"><i class="bi bi-mortarboard-fill me-1"></i>Term Standing: Active</span>
+            </div>
+            <h4 class="fw-bold mb-1" style="color: #264653;" id="studentWelcomeHeading">Welcome to Your Academic Dashboard</h4>
+            <p class="mb-0 text-secondary small">Track your real-time course attendance, CIE internal assessment marks, and exam eligibility standing.</p>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <button class="btn btn-sm btn-primary" onclick="handleNewConcession()">
+              <i class="bi bi-file-earmark-medical me-1"></i> Apply for Concession
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('marksTableBody').scrollIntoView({behavior: 'smooth'})">
+              <i class="bi bi-award me-1"></i> View CIE Marks
+            </button>
+          </div>
+        </div>
+
         <!-- 4 Top KPI Stat Cards with Coloured Left Borders -->
         <div class="row g-3 mb-4">
           <!-- KPI 1: Overall Attendance % -->
@@ -196,7 +216,7 @@
               <div class="ws-card-header">
                 <div>
                   <h5 class="ws-card-title">
-                    <i class="bi bi-person-badge text-burgundy" style="color: var(--ws-deep-burgundy);"></i> Faculty Mentor
+                    <i class="bi bi-person-badge" style="color: #237A72;"></i> Faculty Mentor
                   </h5>
                   <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
                     Academic counselor &amp; guide
@@ -207,7 +227,7 @@
               <div class="p-3">
                 <div class="d-flex align-items-center gap-3 mb-3">
                   <div class="rounded-circle d-flex align-items-center justify-content-center text-white" 
-                       style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--ws-plum-velvet) 0%, var(--ws-deep-burgundy) 100%); font-size: 1.4rem;">
+                       style="width: 48px; height: 48px; background: linear-gradient(135deg, #2A9D8F 0%, #237A72 100%); font-size: 1.4rem;">
                     <i class="bi bi-person-fill"></i>
                   </div>
                   <div>

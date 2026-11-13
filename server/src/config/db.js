@@ -35,6 +35,8 @@ pool.on('error', (err) => {
   // Don't exit — let services fall back to in-memory data
 });
 
+let dbOfflineLogged = false;
+
 /**
  * Helper function to run queries with error logging
  * @param {string} text - SQL query string
@@ -51,7 +53,22 @@ const query = async (text, params) => {
     }
     return res;
   } catch (error) {
-    console.error('Database query error:', { text, error: error.message });
+    const errorDetails = error.message ||
+      (Array.isArray(error.errors) ? error.errors.map(e => e.message || e.code).join('; ') : '') ||
+      error.code ||
+      String(error);
+
+    const isConnRefused = errorDetails.includes('ECONNREFUSED') ||
+      (Array.isArray(error.errors) && error.errors.some(e => e.code === 'ECONNREFUSED' || (e.message && e.message.includes('ECONNREFUSED'))));
+
+    if (isConnRefused) {
+      if (!dbOfflineLogged) {
+        console.warn(`[DB] Notice: PostgreSQL is unreachable on ${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || '5432'} (${errorDetails}). Application is operating in resilient in-memory / seed fallback mode.`);
+        dbOfflineLogged = true;
+      }
+    } else {
+      console.error('Database query error:', { text, error: errorDetails });
+    }
     throw error;
   }
 };

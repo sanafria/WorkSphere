@@ -10,7 +10,7 @@
   <!-- Universal Layout & Shell Stylesheet (Person 2 - Unified Theme) -->
   <link rel="stylesheet" href="../css/layout.css">
 </head>
-<body>
+<body class="portal-faculty" data-portal-role="faculty">
   <div class="app-shell">
     <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
     <div id="sidebarSlot"></div>
@@ -22,6 +22,29 @@
 
       <!-- Dashboard Content Body (Complies with Fig 8.3) -->
       <main class="ws-content">
+        <!-- Faculty Work Management Console Hero Banner (Section 3 - Work Management, Deeper Professional Teal) -->
+        <div class="ws-hero-faculty mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge" style="background-color: #237A72; color: #FFFFFF; font-weight: 600;">Faculty &amp; Mentor Console</span>
+              <span class="badge" style="background-color: #E4F3F0; color: #287D8C; border: 1px solid #B7DDD7;"><i class="bi bi-briefcase-fill me-1"></i>Work Management Area</span>
+            </div>
+            <h4 class="fw-bold mb-1" style="color: #264653;" id="facultyWelcomeHeading">Faculty Workflow &amp; Academic Management</h4>
+            <p class="mb-0 text-secondary small">Manage daily attendance logging, CIE evaluation, mentee advising, and departmental tasks delegated by HOD.</p>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="attendance-cie.html" class="btn btn-sm text-white" style="background-color: #237A72; border-color: #237A72;">
+              <i class="bi bi-calendar2-check me-1"></i> Mark Attendance
+            </a>
+            <a href="marks-entry.html" class="btn btn-sm btn-faculty-academic text-white">
+              <i class="bi bi-pencil-square me-1"></i> Enter CIE Marks
+            </a>
+            <a href="mentees.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-people me-1"></i> View Mentees
+            </a>
+          </div>
+        </div>
+
         <!-- 4 Top KPI Stat Cards with Faculty Visual Emphasis -->
         <div class="row g-3 mb-4">
           <!-- KPI 1: Assigned Tasks -->
@@ -142,7 +165,7 @@
               <div class="ws-card-header">
                 <div>
                   <h5 class="ws-card-title">
-                    <i class="bi bi-people-fill text-burgundy" style="color: var(--ws-deep-burgundy);"></i> Student Mentorship Portfolio
+                    <i class="bi bi-people-fill" style="color: #287D8C;"></i> Student Mentorship Portfolio
                   </h5>
                   <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
                     Students allocated under your mentorship

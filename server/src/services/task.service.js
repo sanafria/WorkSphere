@@ -75,53 +75,59 @@ class TaskService {
    */
   async getTasks(filters = {}) {
     const { facultyId, status, priority, search } = filters;
-    let query = `
-      SELECT 
-        t.*,
-        f.name AS faculty_name,
-        f.email AS faculty_email,
-        (CURRENT_DATE > t.deadline AND t.status != 'Completed') AS is_overdue,
-        sub.submission_id,
-        sub.remarks AS latest_remarks,
-        sub.attachment_path,
-        sub.reviewer_comment,
-        sub.decision,
-        sub.submitted_at
-      FROM tasks t
-      JOIN faculty f ON t.assigned_faculty_id = f.faculty_id
-      LEFT JOIN LATERAL (
-        SELECT * FROM task_submissions 
-        WHERE task_id = t.task_id 
-        ORDER BY submitted_at DESC LIMIT 1
-      ) sub ON true
-      WHERE 1=1
-    `;
-    const params = [];
+    try {
+      let query = `
+        SELECT 
+          t.*,
+          f.name AS faculty_name,
+          f.email AS faculty_email,
+          (CURRENT_DATE > t.deadline AND t.status != 'Completed') AS is_overdue,
+          sub.submission_id,
+          sub.remarks AS latest_remarks,
+          sub.attachment_path,
+          sub.reviewer_comment,
+          sub.decision,
+          sub.submitted_at
+        FROM tasks t
+        JOIN faculty f ON t.assigned_faculty_id = f.faculty_id
+        LEFT JOIN LATERAL (
+          SELECT * FROM task_submissions 
+          WHERE task_id = t.task_id 
+          ORDER BY submitted_at DESC LIMIT 1
+        ) sub ON true
+        WHERE 1=1
+      `;
+      const params = [];
 
-    if (facultyId) {
-      params.push(facultyId);
-      query += ` AND t.assigned_faculty_id = $${params.length}`;
+      if (facultyId) {
+        params.push(facultyId);
+        query += ` AND t.assigned_faculty_id = $${params.length}`;
+      }
+
+      if (status && status !== 'ALL') {
+        params.push(status);
+        query += ` AND t.status = $${params.length}`;
+      }
+
+      if (priority && priority !== 'ALL') {
+        params.push(priority);
+        query += ` AND t.priority = $${params.length}`;
+      }
+
+      if (search) {
+        params.push(`%${search.trim()}%`);
+        query += ` AND (t.title ILIKE $${params.length} OR f.name ILIKE $${params.length})`;
+      }
+
+      query += ` ORDER BY t.deadline ASC, t.created_at DESC`;
+
+      const res = await db.query(query, params);
+      return res.rows;
+    } catch (err) {
+      console.warn('[TaskService] Live query failed, falling back to mock tasks:', err.message || err.code);
+      const hodTaskService = require('./hodTask.service');
+      return await hodTaskService.getAllTasks({ status, priority, search });
     }
-
-    if (status && status !== 'ALL') {
-      params.push(status);
-      query += ` AND t.status = $${params.length}`;
-    }
-
-    if (priority && priority !== 'ALL') {
-      params.push(priority);
-      query += ` AND t.priority = $${params.length}`;
-    }
-
-    if (search) {
-      params.push(`%${search.trim()}%`);
-      query += ` AND (t.title ILIKE $${params.length} OR f.name ILIKE $${params.length})`;
-    }
-
-    query += ` ORDER BY t.deadline ASC, t.created_at DESC`;
-
-    const res = await db.query(query, params);
-    return res.rows;
   }
 
   /**
