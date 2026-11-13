@@ -16,6 +16,7 @@ const adminImportController = require('../controllers/adminImport.controller');
 const adminDepartmentController = require('../controllers/adminDepartment.controller');
 const adminConfigController = require('../controllers/adminConfig.controller');
 const adminReportController = require('../controllers/adminReport.controller');
+const graduatedStudentController = require('../controllers/graduatedStudent.controller');
 
 // Enforce authentication and strict 'admin' role across all /api/admin routes
 router.use(auth, roleCheck('admin'));
@@ -31,6 +32,8 @@ router.patch('/users/:userId/status', adminController.updateUserStatus);
 
 // --- Student Management ---
 router.get('/students', adminStudentController.getAllStudents);
+router.get('/students/progression-preview', graduatedStudentController.getProgressionPreview);
+router.post('/students/progress-academic-year', graduatedStudentController.progressAcademicYear);
 router.get('/students/:usn', adminStudentController.getStudentByUsn);
 router.post('/students', adminStudentController.createStudent);
 router.put('/students/:usn', adminStudentController.updateStudent);
@@ -40,6 +43,15 @@ router.post('/students/delete-all', adminStudentController.deleteAllStudents);
 router.post('/students/bulk-delete', adminStudentController.bulkDeleteStudents);
 router.delete('/students', adminStudentController.bulkDeleteStudents);
 router.delete('/students/:usn', adminStudentController.deleteStudent);
+
+// --- Graduated Students Archive (Alumni Directory) ---
+router.get('/graduated-students', graduatedStudentController.getGraduatedStudents);
+router.get('/graduated-students/stats', graduatedStudentController.getGraduationStats);
+router.get('/graduated-students/progression-preview', graduatedStudentController.getProgressionPreview);
+router.post('/graduated-students/progress-academic-year', graduatedStudentController.progressAcademicYear);
+router.get('/graduated-students/:usn', graduatedStudentController.getGraduatedStudentByUsn);
+router.post('/graduated-students/:usn/restore', graduatedStudentController.restoreGraduatedStudent);
+router.delete('/graduated-students/:usn', graduatedStudentController.deleteGraduatedStudent);
 
 // --- Faculty Management ---
 router.get('/faculty', adminFacultyController.getAllFaculty);

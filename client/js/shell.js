@@ -195,6 +195,7 @@
           { id: 'dashboard', label: 'Office Dashboard', icon: 'bi-speedometer2', href: this.resolvePath('admin', 'dashboard.html'), built: true },
           { section: 'Data Entries & Records' },
           { id: 'students', label: 'Student Management', icon: 'bi-mortarboard', href: this.resolvePath('admin', 'students.html'), built: true },
+          { id: 'graduated-students', label: 'Graduated Students', icon: 'bi-mortarboard-fill', href: this.resolvePath('admin', 'graduated-students.html'), built: true },
           { id: 'faculty', label: 'Faculty Management', icon: 'bi-person-video3', href: this.resolvePath('admin', 'faculty.html'), built: true },
           { id: 'subjects-config', label: 'Subjects & Curriculum', icon: 'bi-journal-bookmark', href: this.resolvePath('admin', 'subjects-config.html'), built: true },
           { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: this.resolvePath('admin', 'bulk-import.html'), built: true },
