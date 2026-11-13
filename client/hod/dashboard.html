@@ -22,88 +22,98 @@
 
       <!-- Dashboard Content Body (Figure 8.2 compliant) -->
       <main class="ws-content">
-        <!-- Breadcrumb / Header Title -->
+        <!-- Breadcrumb / Header Title with HOD Administrative Actions -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
           <div>
-            <h4 class="fw-bold mb-1 text-slate-800">Department Academic Overview</h4>
-            <div class="text-muted small">Department of Information Science & Engineering · Academic Year 2026-2027</div>
+            <h4 class="fw-bold mb-1" style="color: #264653;">Department Academic Overview & Control Center</h4>
+            <div class="small" style="color: #526B73;">Department of Information Science & Engineering · Academic Year 2026-2027</div>
           </div>
           <div class="d-flex gap-2 mt-2 mt-sm-0">
-            <a href="concessions.html" class="btn btn-outline-warning btn-sm"><i class="bi bi-heart-pulse me-1"></i> Review Concessions</a>
-            <a href="subject-allocation.html" class="btn btn-primary btn-sm"><i class="bi bi-journal-bookmark me-1"></i> Allocate Subjects</a>
+            <a href="concessions.html" class="btn btn-sm fw-semibold" style="background-color: #FFB703; color: #264653; border: 1px solid #FFB703;">
+              <i class="bi bi-heart-pulse me-1"></i> Review Concessions
+            </a>
+            <a href="subject-allocation.html" class="btn btn-sm fw-semibold text-white" style="background-color: #264653; border: 1px solid #264653;">
+              <i class="bi bi-journal-bookmark me-1"></i> Allocate Subjects
+            </a>
           </div>
         </div>
 
         <!-- 4 Top KPI Stat Cards -->
         <div class="row g-3 mb-4">
-          <!-- KPI 1: Pending Concessions -->
+          <!-- KPI 1: Pending Concessions (Section 4) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-warning">
+            <div class="kpi-card" id="kpiPendingConcessionsCard" style="border-left: 4px solid #FFB703;">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">Pending Concessions</div>
-                  <h2 class="kpi-value kpi-val-warning" id="kpiPendingConcessions">--</h2>
+                  <h2 class="kpi-value" id="kpiPendingConcessions" style="color: #264653;">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-warning">
+                <div class="kpi-icon-box" id="kpiPendingConcessionsIconBox" style="background-color: #FFF6D8; color: #FFB703;">
                   <i class="bi bi-file-medical"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-clock-history me-1"></i> Awaiting HOD review
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="small fw-semibold" id="kpiPendingConcessionsStatus" style="color: #9A6700;">
+                  <i class="bi bi-clock-history me-1"></i> Awaiting decisions
+                </span>
+                <a href="concessions.html" id="kpiPendingConcessionsBtn" class="btn btn-xs fw-semibold px-2 py-0" style="background-color: #FFB703; color: #264653; font-size: 0.72rem; border-radius: 4px;">Review</a>
               </div>
             </div>
           </div>
 
           <!-- KPI 2: Tasks in Progress -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-primary">
+            <div class="kpi-card" style="border-left: 4px solid #2A9D8F;">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">Tasks in Progress</div>
-                  <h2 class="kpi-value kpi-val-primary" id="kpiTasksInProgress">--</h2>
+                  <h2 class="kpi-value" id="kpiTasksInProgress" style="color: #264653;">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-primary">
+                <div class="kpi-icon-box" style="background-color: #E4F3F0; color: #2A9D8F;">
                   <i class="bi bi-list-task"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-kanban me-1"></i> Active faculty assignments
+              <div class="small mt-2" style="color: #526B73;">
+                <i class="bi bi-kanban me-1" style="color: #2A9D8F;"></i> Active faculty assignments
               </div>
             </div>
           </div>
 
-          <!-- KPI 3: Overdue Tasks -->
+          <!-- KPI 3: Overdue Tasks (Section 4: coral top border & icon bg, not full coral) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-danger">
+            <div class="kpi-card" style="border-top: 3px solid #FF6F61; border-left: 1px solid #D7E2E3;">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">Overdue Tasks</div>
-                  <h2 class="kpi-value kpi-val-danger" id="kpiOverdueTasks">--</h2>
+                  <h2 class="kpi-value" id="kpiOverdueTasks" style="color: #C94B43;">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-danger">
+                <div class="kpi-icon-box" style="background-color: #FFF0ED; color: #FF6F61;">
                   <i class="bi bi-hourglass-bottom"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-exclamation-circle me-1"></i> Past assigned deadline
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="small" style="color: #8E3B35;">
+                  <i class="bi bi-exclamation-circle me-1"></i> Action required
+                </span>
+                <a href="tasks.html?filter=overdue" class="small fw-semibold text-decoration-none" style="color: #C94B43; font-size: 0.74rem;">View overdue <i class="bi bi-arrow-right"></i></a>
               </div>
             </div>
           </div>
 
-          <!-- KPI 4: At-Risk / Detained Students -->
+          <!-- KPI 4: At-Risk / Detained Students (Section 4) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-danger">
+            <div class="kpi-card" style="border-left: 4px solid #FF6F61;">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">At-Risk / Detained</div>
-                  <h2 class="kpi-value kpi-val-danger" id="kpiDetainedStudents">--</h2>
+                  <h2 class="kpi-value" id="kpiDetainedStudents" style="color: #C94B43;">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-danger">
+                <div class="kpi-icon-box" style="background-color: #FFF0ED; color: #FF6F61;">
                   <i class="bi bi-exclamation-triangle"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-person-x me-1"></i> Attendance or CIE shortage
+              <div class="small mt-2" style="color: #526B73;">
+                <i class="bi bi-person-x me-1" style="color: #FF6F61;"></i> Attendance or CIE shortage
               </div>
             </div>
           </div>
@@ -193,27 +203,60 @@
 
         const { kpis, tasks_total, tasks_by_status, recent_announcements, pending_concessions } = res.data;
 
-        // KPIs
-        document.getElementById('kpiPendingConcessions').textContent = kpis.pending_concessions ?? 0;
+        // KPIs (Section 4: Calm zero state for pending concessions)
+        const pendingCon = kpis.pending_concessions ?? 0;
+        const pendingConEl = document.getElementById('kpiPendingConcessions');
+        const pendingConIconBox = document.getElementById('kpiPendingConcessionsIconBox');
+        const pendingConStatus = document.getElementById('kpiPendingConcessionsStatus');
+        const pendingConBtn = document.getElementById('kpiPendingConcessionsBtn');
+        const pendingConCard = document.getElementById('kpiPendingConcessionsCard');
+
+        pendingConEl.textContent = pendingCon;
+        if (pendingCon === 0) {
+          pendingConIconBox.style.backgroundColor = '#E8F5ED';
+          pendingConIconBox.style.color = '#2E8B57';
+          pendingConIconBox.innerHTML = '<i class="bi bi-check2-circle"></i>';
+          pendingConStatus.style.color = '#2E8B57';
+          pendingConStatus.innerHTML = '<i class="bi bi-check2 me-1"></i> No pending approvals';
+          if (pendingConBtn) pendingConBtn.style.display = 'none';
+          if (pendingConCard) pendingConCard.style.borderLeft = '4px solid #2E8B57';
+        } else {
+          pendingConIconBox.style.backgroundColor = '#FFF6D8';
+          pendingConIconBox.style.color = '#FFB703';
+          pendingConIconBox.innerHTML = '<i class="bi bi-file-medical"></i>';
+          pendingConStatus.style.color = '#9A6700';
+          pendingConStatus.innerHTML = '<i class="bi bi-clock-history me-1"></i> Awaiting decisions';
+          if (pendingConBtn) pendingConBtn.style.display = 'inline-block';
+          if (pendingConCard) pendingConCard.style.borderLeft = '4px solid #FFB703';
+        }
+
         document.getElementById('kpiTasksInProgress').textContent = kpis.tasks_in_progress ?? 0;
         document.getElementById('kpiOverdueTasks').textContent = kpis.overdue_tasks ?? 0;
         document.getElementById('kpiDetainedStudents').textContent = kpis.detained_students ?? 0;
 
-        // Tasks Breakdown
+        // Tasks Breakdown (Section 4 & 6: semantic progress bar colors)
         document.getElementById('tasksTotalBadge').textContent = `${tasks_total || 0} Total`;
         const taskBox = document.getElementById('tasksStatusContainer');
         if (tasks_by_status && tasks_by_status.length > 0) {
-          taskBox.innerHTML = tasks_by_status.map(item => `
-            <div class="mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-1 small">
-                <span class="fw-semibold text-dark">${item.status}</span>
-                <span class="text-muted fw-bold">${item.count} (${item.percentage}%)</span>
+          taskBox.innerHTML = tasks_by_status.map(item => {
+            let barColor = '#2A9D8F';
+            const s = (item.status || '').toLowerCase();
+            if (s.includes('completed') || s.includes('done')) barColor = '#2E8B57';
+            else if (s.includes('overdue')) barColor = '#FF6F61';
+            else if (s.includes('pending') || s.includes('review')) barColor = '#FFB703';
+
+            return `
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1 small">
+                  <span class="fw-semibold" style="color: #264653;">${item.status}</span>
+                  <span class="fw-bold" style="color: #526B73;">${item.count} (${item.percentage}%)</span>
+                </div>
+                <div class="progress" style="height: 8px; background-color: #E3EAEB;">
+                  <div class="progress-bar" role="progressbar" style="width: ${item.percentage}%; background-color: ${barColor};"></div>
+                </div>
               </div>
-              <div class="progress" style="height: 8px;">
-                <div class="progress-bar ${item.color_class || 'bg-primary'}" role="progressbar" style="width: ${item.percentage}%;"></div>
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         } else {
           taskBox.innerHTML = '<div class="text-muted text-center py-3">No active task status data</div>';
         }
@@ -222,40 +265,42 @@
         const annList = document.getElementById('announcementsList');
         if (recent_announcements && recent_announcements.length > 0) {
           annList.innerHTML = recent_announcements.map(a => `
-            <div class="p-2 mb-2 border rounded bg-light">
+            <div class="p-2 mb-2 border rounded" style="background-color: #FDFBF7;">
               <div class="d-flex justify-content-between align-items-center">
-                <strong class="text-dark small">${a.title}</strong>
+                <strong class="small" style="color: #264653;">${a.title}</strong>
                 <span class="badge bg-secondary-subtle text-secondary small">${a.formatted_date || a.published_at || '-'}</span>
               </div>
-              <div class="text-muted small mt-1 text-truncate">${a.message}</div>
-              <div class="mt-1"><span class="badge bg-primary-subtle text-primary" style="font-size: 0.7rem;">${a.target_audience}</span></div>
+              <div class="small mt-1 text-truncate" style="color: #526B73;">${a.message}</div>
+              <div class="mt-1"><span class="badge" style="background-color: #E4F3F0; color: #215F59; font-size: 0.7rem;">${a.target_audience}</span></div>
             </div>
           `).join('');
         } else {
           annList.innerHTML = '<div class="text-muted text-center py-3">No recent circulars</div>';
         }
 
-        // Concessions
+        // Concessions Table (Section 4: Approval actions)
         const conTbody = document.getElementById('concessionsTableBody');
         if (pending_concessions && pending_concessions.length > 0) {
           conTbody.innerHTML = pending_concessions.map(c => `
             <tr>
-              <td><span class="badge bg-light text-primary font-monospace fw-bold border">${c.usn}</span></td>
-              <td><strong>${c.student_name}</strong></td>
-              <td><span class="badge bg-info-subtle text-info">${c.subject_code}</span></td>
-              <td class="small text-muted">${c.period || (c.from_date + ' to ' + c.to_date)}</td>
+              <td><span class="badge font-monospace fw-bold" style="background-color: #F2F6F7; color: #264653; border: 1px solid #ABC5C9;">${c.usn}</span></td>
+              <td><strong style="color: #264653;">${c.student_name}</strong></td>
+              <td><span class="badge" style="background-color: #E4F3F0; color: #237A72;">${c.subject_code}</span></td>
+              <td class="small" style="color: #526B73;">${c.period || (c.from_date + ' to ' + c.to_date)}</td>
               <td class="text-center">
                 <a href="${c.certificate_path || '#'}" target="_blank" class="btn btn-outline-secondary btn-sm" onclick="if(this.getAttribute('href')==='#') { event.preventDefault(); showToast('info', 'Supporting justification document verified.', 'Document Verified'); }">
                   <i class="bi bi-file-earmark-pdf text-danger me-1"></i> View Doc
                 </a>
               </td>
               <td class="text-center">
-                <a href="concessions.html?req=${c.request_id}" class="btn btn-warning btn-sm">Review</a>
+                <a href="concessions.html?req=${c.request_id}" class="btn btn-sm fw-semibold" style="background-color: #FFB703; color: #264653; border: 1px solid #FFB703;">
+                  Review &amp; Grant
+                </a>
               </td>
             </tr>
           `).join('');
         } else {
-          conTbody.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted">No pending concession requests</td></tr>';
+          conTbody.innerHTML = '<tr><td colspan="6" class="text-center py-3" style="color: #526B73;">No pending concession requests</td></tr>';
         }
 
       } catch (err) {

@@ -26,7 +26,7 @@
         <div class="row g-3 mb-4">
           <!-- KPI 1: Overall Attendance % -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-primary">
+            <div class="kpi-card border-left-primary" id="kpiAttendanceCard">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">Overall Attendance</div>
@@ -36,49 +36,62 @@
                   <i class="bi bi-calendar2-check"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-shield-check me-1"></i> Min 75% required
+              <div class="mt-2">
+                <div class="ws-progress-bar mb-1" style="height: 6px; background-color: #DDEBE9;">
+                  <div class="ws-progress-fill" id="kpiAttendanceBar" style="width: 0%; background-color: #2A9D8F;"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center" style="font-size: 0.74rem;">
+                  <span id="kpiAttendanceStatus" class="fw-semibold" style="color: #2E8B57;">Eligible</span>
+                  <span class="text-secondary">Min 75% required</span>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- KPI 2: Average CIE Marks -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-success">
+            <div class="kpi-card" style="border-left: 4px solid #2A9D8F;" id="kpiCieCard">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">Average CIE Marks</div>
-                  <h2 class="kpi-value kpi-val-success" id="kpiCie">--</h2>
+                  <h2 class="kpi-value" style="color: #264653;" id="kpiCie">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-success">
+                <div class="kpi-icon-box" style="background-color: #FFF6D8; color: #FFB703;">
                   <i class="bi bi-award"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-check2-circle me-1"></i> Out of 50 (Min 20)
+              <div class="mt-2">
+                <div class="ws-progress-bar mb-1" style="height: 6px; background-color: #DDEBE9;">
+                  <div class="ws-progress-fill" id="kpiCieBar" style="width: 76%; background-color: #2A9D8F;"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center" style="font-size: 0.74rem;">
+                  <span class="fw-semibold" style="color: #2E8B57;" id="kpiCieImprovement"><i class="bi bi-graph-up-arrow me-1"></i>Good standing</span>
+                  <span class="text-secondary">Out of 50 (Min 20)</span>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- KPI 3: Academic Eligibility -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-burgundy">
+            <div class="kpi-card" id="kpiEligibilityCard" style="border-left: 3px solid #2E8B57;">
               <div class="kpi-card-header">
                 <div>
                   <div class="kpi-title">Exam Eligibility</div>
-                  <h2 class="kpi-value kpi-val-burgundy" id="kpiEligibility" style="font-size: 1.6rem; margin-top: 0.35rem;">--</h2>
+                  <h2 class="kpi-value" id="kpiEligibility" style="font-size: 1.6rem; margin-top: 0.35rem; color: #2E8B57;">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-burgundy">
+                <div class="kpi-icon-box" id="kpiEligibilityIconBox" style="background-color: #E8F5ED; color: #2E8B57;">
                   <i class="bi bi-mortarboard"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-info-circle me-1"></i> Semester 5 Standing
+              <div class="text-secondary small mt-2 d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-info-circle me-1"></i>Semester 5 Standing</span>
+                <span class="badge bg-light text-dark border" style="font-size: 0.7rem;" id="kpiEligibilitySub">Verified</span>
               </div>
             </div>
           </div>
 
-          <!-- KPI 4: Pending Concessions -->
+          <!-- KPI 4: Medical Concessions -->
           <div class="col-sm-6 col-xl-3">
             <div class="kpi-card border-left-warning">
               <div class="kpi-card-header">
@@ -86,12 +99,12 @@
                   <div class="kpi-title">Medical Concessions</div>
                   <h2 class="kpi-value kpi-val-warning" id="kpiConcessions">--</h2>
                 </div>
-                <div class="kpi-icon-box kpi-icon-warning">
+                <div class="kpi-icon-box" style="background-color: #FFF6D8; color: #FFB703;">
                   <i class="bi bi-hospital"></i>
                 </div>
               </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-clock-history me-1"></i> Under HOD Review
+              <div class="text-secondary small mt-2">
+                <i class="bi bi-clock-history me-1" style="color: #805B00;"></i> Under HOD Review
               </div>
             </div>
           </div>
@@ -338,65 +351,126 @@
         const announcements = data.announcements || DEFAULT_STUDENT_DATA.announcements;
 
         // 1. KPIs
-        document.getElementById('kpiAttendance').textContent = `${kpis.overall_attendance_pct ?? 82}%`;
-        document.getElementById('kpiCie').textContent = `${kpis.average_cie ?? 38} / 50`;
+        const overallAtt = parseFloat(kpis.overall_attendance_pct ?? 82);
+        document.getElementById('kpiAttendance').textContent = `${overallAtt}%`;
+        const attBar = document.getElementById('kpiAttendanceBar');
+        const attStatus = document.getElementById('kpiAttendanceStatus');
+        if (attBar) attBar.style.width = `${Math.min(overallAtt, 100)}%`;
+        if (attStatus) {
+          if (overallAtt >= 75) {
+            attStatus.textContent = 'Eligible';
+            attStatus.style.color = '#2E8B57';
+          } else {
+            attStatus.textContent = 'Shortage';
+            attStatus.style.color = '#FF6F61';
+          }
+        }
+
+        const cieAvg = parseFloat(kpis.average_cie ?? 38);
+        document.getElementById('kpiCie').textContent = `${cieAvg} / 50`;
+        const cieBar = document.getElementById('kpiCieBar');
+        if (cieBar) cieBar.style.width = `${Math.min((cieAvg / 50) * 100, 100)}%`;
         
         const elText = kpis.eligibility_status || 'Eligible';
         const elEl = document.getElementById('kpiEligibility');
+        const elCard = document.getElementById('kpiEligibilityCard');
+        const elIcon = document.getElementById('kpiEligibilityIconBox');
         elEl.textContent = elText;
-        if (elText === 'Eligible') {
-          elEl.className = 'kpi-value kpi-val-success';
+
+        if (elText.toLowerCase().includes('eligible') && !elText.toLowerCase().includes('not') && !elText.toLowerCase().includes('conditional')) {
+          elEl.style.color = '#2E8B57';
+          if (elCard) elCard.style.borderLeft = '3px solid #2E8B57';
+          if (elIcon) { elIcon.style.backgroundColor = '#E8F5ED'; elIcon.style.color = '#2E8B57'; }
+        } else if (elText.toLowerCase().includes('conditional')) {
+          elEl.style.color = '#9A6700';
+          if (elCard) elCard.style.borderLeft = '3px solid #FFB703';
+          if (elIcon) { elIcon.style.backgroundColor = '#FFF6D8'; elIcon.style.color = '#FFB703'; }
+        } else if (elText.toLowerCase().includes('not') || elText.toLowerCase().includes('detained') || elText.toLowerCase().includes('shortage')) {
+          elEl.style.color = '#C94B43';
+          if (elCard) elCard.style.borderLeft = '3px solid #FF6F61';
+          if (elIcon) { elIcon.style.backgroundColor = '#FFF0ED'; elIcon.style.color = '#FF6F61'; }
         } else {
-          elEl.className = 'kpi-value kpi-val-danger';
+          elEl.style.color = '#526B73';
+          if (elCard) elCard.style.borderLeft = '3px solid #ABC5C9';
+          if (elIcon) { elIcon.style.backgroundColor = '#F2F6F7'; elIcon.style.color = '#526B73'; }
         }
 
-        document.getElementById('kpiConcessions').textContent = `${kpis.pending_concession_count ?? concessions.filter(c => c.status === 'Pending').length} Pending`;
+        const pendingCount = kpis.pending_concession_count ?? concessions.filter(c => c.status === 'Pending').length;
+        document.getElementById('kpiConcessions').textContent = `${pendingCount} Pending`;
 
-        // 2. Render Attendance Table
+        // 2. Render Attendance Table (Section 2 - 4 tiers with labels)
         const attBody = document.getElementById('attendanceTableBody');
         if (subjects.length === 0) {
           attBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted"><i class="bi bi-calendar-x fs-4 d-block mb-1"></i>No attendance data recorded.</td></tr>`;
         } else {
           attBody.innerHTML = subjects.map(s => {
             const pct = parseFloat(s.attendance_pct || 0);
-            let barColor = 'bg-success';
-            let statusPill = `<span class="status-pill status-eligible"><i class="bi bi-check2"></i> Safe</span>`;
+            let barColor = '#2E8B57';
+            let statusLabel = 'Safe';
+            let pillBg = '#E8F5ED';
+            let pillText = '#2E8B57';
+            let pillBorder = '#C3E6D0';
+            let pillIcon = 'bi-check2';
 
-            if (pct < 75) {
-              barColor = 'bg-danger';
-              statusPill = `<span class="status-pill status-detained"><i class="bi bi-exclamation-triangle"></i> Low Attendance</span>`;
-            } else if (pct < 80) {
-              barColor = 'bg-warning';
-              statusPill = `<span class="status-pill status-pending"><i class="bi bi-shield"></i> Warning</span>`;
+            if (pct >= 85) {
+              barColor = '#2E8B57';
+              statusLabel = 'Safe';
+              pillBg = '#E8F5ED';
+              pillText = '#2E8B57';
+              pillBorder = '#C3E6D0';
+            } else if (pct >= 75) {
+              barColor = '#2A9D8F';
+              statusLabel = 'Safe';
+              pillBg = '#E4F3F0';
+              pillText = '#215F59';
+              pillBorder = '#C4E6E1';
+            } else if (pct >= 65) {
+              barColor = '#FFB703';
+              statusLabel = 'Watch';
+              pillBg = '#FFF6D8';
+              pillText = '#805B00';
+              pillBorder = '#FFE699';
+              pillIcon = 'bi-exclamation-circle';
+            } else {
+              barColor = '#FF6F61';
+              statusLabel = 'Shortage';
+              pillBg = '#FFF0ED';
+              pillText = '#8E3B35';
+              pillBorder = '#FFD3CB';
+              pillIcon = 'bi-exclamation-triangle';
             }
 
             return `
               <tr>
                 <td>
-                  <div class="fw-bold text-dark mb-0">${escapeHtml(s.course_code)}</div>
-                  <div class="text-muted small">${escapeHtml(s.course_name || '')}</div>
+                  <div class="fw-bold mb-0" style="color: #264653;">${escapeHtml(s.course_code)}</div>
+                  <div class="small" style="color: #526B73;">${escapeHtml(s.course_name || '')}</div>
                 </td>
                 <td class="text-center">${s.held}</td>
                 <td class="text-center">
                   <strong>${s.attended}</strong>
-                  ${s.concession > 0 ? `<span class="badge bg-light text-success ms-1">+${s.concession} con.</span>` : ''}
+                  ${s.concession > 0 ? `<span class="badge ms-1" style="background-color: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0;">+${s.concession} con.</span>` : ''}
                 </td>
                 <td>
                   <div class="d-flex justify-content-between small fw-bold mb-1">
-                    <span>${pct}%</span>
-                    <span class="text-muted" style="font-size: 0.72rem;">Min 75%</span>
+                    <span style="color: ${barColor};">${pct}%</span>
+                    <span style="font-size: 0.72rem; color: #71858A;">Min 75%</span>
                   </div>
-                  <div class="ws-progress-bar">
-                    <div class="ws-progress-fill ${barColor}" style="width: ${Math.min(pct, 100)}%;"></div>
+                  <div class="ws-progress-bar" style="height: 7px; background-color: #DDEBE9;">
+                    <div class="ws-progress-fill" style="width: ${Math.min(pct, 100)}%; background-color: ${barColor};"></div>
                   </div>
                 </td>
-                <td class="text-end">${statusPill}</td>
+                <td class="text-end">
+                  <span class="status-pill" style="background-color: ${pillBg}; color: ${pillText}; border: 1px solid ${pillBorder};">
+                    <i class="bi ${pillIcon}"></i> ${statusLabel}
+                  </span>
+                </td>
               </tr>
             `;
           }).join('');
         }
 
-        // 3. Render Marks Table
+        // 3. Render Marks Table with assessment color chips (Section 2)
         const marksBody = document.getElementById('marksTableBody');
         if (marks.length === 0) {
           marksBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-bar-chart fs-4 d-block mb-1"></i>No marks entered yet.</td></tr>`;
@@ -417,14 +491,14 @@
             return `
               <tr>
                 <td>
-                  <div class="fw-bold text-dark mb-0">${escapeHtml(m.course_code)}</div>
-                  <div class="text-muted small">${escapeHtml(m.course_name || '')}</div>
+                  <div class="fw-bold mb-0" style="color: #264653;">${escapeHtml(m.course_code)}</div>
+                  <div class="small" style="color: #526B73;">${escapeHtml(m.course_name || '')}</div>
                 </td>
-                <td class="text-center">${ia1}</td>
-                <td class="text-center">${ia2}</td>
-                <td class="text-center">${ia3}</td>
-                <td class="text-center">${cta}</td>
-                <td class="text-center"><strong class="fs-6 ${isEligible ? 'text-dark' : 'text-danger'}">${total}</strong> <span class="text-muted small">/50</span></td>
+                <td class="text-center"><span class="badge" style="background-color: #E4F3F0; color: #215F59; border: 1px solid #C4E6E1;">${ia1}</span></td>
+                <td class="text-center"><span class="badge" style="background-color: #E4F3F0; color: #237A72; border: 1px solid #B7DDD7;">${ia2}</span></td>
+                <td class="text-center"><span class="badge" style="background-color: #FFF6D8; color: #805B00; border: 1px solid #FFE699;">${ia3}</span></td>
+                <td class="text-center"><span class="badge" style="background-color: #F2F6F7; color: #526B73; border: 1px solid #ABC5C9;">${cta}</span></td>
+                <td class="text-center"><strong class="fs-6" style="color: ${isEligible ? '#264653' : '#C94B43'};">${total}</strong> <span class="small" style="color: #71858A;">/50</span></td>
                 <td class="text-end">
                   ${isEligible 
                     ? '<span class="status-pill status-eligible"><i class="bi bi-check2"></i> Eligible</span>' 
@@ -439,22 +513,29 @@
         document.getElementById('mentorName').textContent = profile.mentor_name || 'Dr. Varsha S. Jadhav';
         document.getElementById('mentorEmail').textContent = profile.mentor_email || 'faculty@sdmcet.ac.in';
 
-        // 5. Render Concession Requests
+        // 5. Render Concession Requests with exact status colors (Section 2)
         const conContainer = document.getElementById('concessionContainer');
         if (concessions.length === 0) {
-          conContainer.innerHTML = `<div class="empty-state py-4 text-center text-muted"><i class="bi bi-clipboard-check fs-4 d-block mb-1"></i>No active concession requests.</div>`;
+          conContainer.innerHTML = `<div class="empty-state py-4 text-center" style="background-color: #F2F6F7; color: #526B73;"><i class="bi bi-clipboard-check fs-4 d-block mb-1"></i>No active concession requests.</div>`;
         } else {
           conContainer.innerHTML = concessions.map(c => {
             let statusPill = `<span class="status-pill status-pending"><i class="bi bi-clock"></i> Pending</span>`;
-            if (c.status === 'Approved') statusPill = `<span class="status-pill status-eligible"><i class="bi bi-check2"></i> Approved</span>`;
-            else if (c.status === 'Rejected') statusPill = `<span class="status-pill status-detained"><i class="bi bi-x"></i> Rejected</span>`;
+            if (c.status === 'Approved') {
+              statusPill = `<span class="status-pill status-eligible"><i class="bi bi-check2"></i> Approved</span>`;
+            } else if (c.status === 'Rejected') {
+              statusPill = `<span class="status-pill status-detained"><i class="bi bi-x"></i> Rejected</span>`;
+            } else if (c.status === 'Returned for correction') {
+              statusPill = `<span class="status-pill status-correction-required"><i class="bi bi-arrow-counterclockwise"></i> Returned</span>`;
+            } else if (c.status === 'Draft') {
+              statusPill = `<span class="status-pill status-draft"><i class="bi bi-pencil"></i> Draft</span>`;
+            }
 
             return `
               <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
                 <div>
-                  <div class="fw-bold text-dark small mb-0">${escapeHtml(c.course_code || 'General')}</div>
-                  <div class="text-muted" style="font-size: 0.72rem;">${formatDate(c.from_date)} to ${formatDate(c.to_date)}</div>
-                  <div class="text-muted small mt-1" style="font-size: 0.74rem;">${escapeHtml(c.reason || '')}</div>
+                  <div class="fw-bold small mb-0" style="color: #264653;">${escapeHtml(c.course_code || 'General')}</div>
+                  <div style="font-size: 0.72rem; color: #526B73;">${formatDate(c.from_date)} to ${formatDate(c.to_date)}</div>
+                  <div class="mt-1" style="font-size: 0.74rem; color: #71858A;">${escapeHtml(c.reason || '')}</div>
                 </div>
                 <div>${statusPill}</div>
               </div>

@@ -1,46 +1,244 @@
 /* ==============================================================================
    WorkSphere - Departmental Workflow Management System
-   Universal Layout & Shell Stylesheet (Person 2 - Shared Shell System)
-   Complies with IEEE SRS & System Design Specification (Fig 8.1 - 8.4)
+   Universal Layout & Shared Design System Stylesheet
+   Role-Specific Visual Emphasis: Student, Faculty, HOD & Office Portals
+   Complies with IEEE SRS & System Design Specification
    ============================================================================== */
 
 :root {
-  /* Dark-blue sidebar tokens */
-  --ws-sidebar-bg: #0f172a;          /* Deep dark slate / navy blue */
-  --ws-sidebar-hover: #1e293b;       /* Subtle lighter slate */
-  --ws-sidebar-text: #94a3b8;        /* Slate text */
-  --ws-sidebar-text-bright: #f8fafc; /* Crisp white */
-  --ws-sidebar-active: #3b82f6;      /* Accent blue */
+  /* ----------------------------------------------------------------------------
+     1. Shared Base Palette Tokens (Universal)
+     ---------------------------------------------------------------------------- */
+  --ws-deep-slate-teal: #264653;
+  /* Main text, sidebar, headings, structural elements */
+  --ws-muted-teal: #2A9D8F;
+  /* Primary actions, progress, active states */
+  --ws-coral: #FF6F61;
+  /* Critical alerts, overdue items, urgent attention */
+  --ws-goldenrod: #FFB703;
+  /* Pending, in-progress, due-soon states */
+  --ws-soft-yellow: #FFD166;
+  /* Warning backgrounds, information highlights */
+  --ws-blue-gray: #ABC5C9;
+  /* Borders, neutral surfaces, disabled elements */
+  --ws-warm-ivory: #FDFBF7;
+  /* Main page background */
+  --ws-white: #FFFFFF;
+  /* Cards, tables, forms */
+  --ws-darker-teal: #237A72;
+  /* Hover and pressed states */
+  --ws-soft-teal: #E4F3F0;
+  /* Teal-tinted backgrounds */
+  --ws-soft-coral: #FFF0ED;
+  /* Critical alert backgrounds */
+  --ws-soft-gold: #FFF6D8;
+  /* Pending and warning backgrounds */
+  --ws-soft-blue-gray: #F2F6F7;
+  /* Neutral panels and empty states */
+
+  /* Text Colors */
+  --ws-text-primary: #264653;
+  /* Primary text */
+  --ws-text-secondary: #526B73;
+  /* Secondary text */
+  --ws-text-muted: #71858A;
+  /* Muted text */
+
+  /* Semantic State Colors */
+  --ws-success-green: #2E8B57;
+  /* Eligible, approved, completed, safe */
+  --ws-soft-green: #E8F5ED;
+  /* Success backgrounds */
+  --ws-text-success: #245C3A;
+  /* Success text */
+  --ws-text-info: #215F59;
+  /* Info text */
+  --ws-text-warning: #805B00;
+  /* Warning text */
+  --ws-text-warning-dark: #9A6700;
+  /* Deeper warning text */
+  --ws-text-danger: #8E3B35;
+  /* Danger text */
+  --ws-text-danger-dark: #C94B43;
+  /* Highlighted critical text */
+  --ws-faculty-accent: #287D8C;
+  /* Secondary blue-teal for course/academic management */
+  --ws-faculty-hover: #1D665F;
+  /* Faculty button hover */
+  --ws-workload-high: #FF8A65;
+  /* 91-100% workload warning */
+
+  /* Sidebar Tokens (Universal default) */
+  --ws-sidebar-bg: var(--ws-deep-slate-teal);
+  /* Deep Slate Teal #264653 */
+  --ws-sidebar-hover: #315A63;
+  /* Hover background #315A63 */
+  --ws-sidebar-text: #D8E5E6;
+  /* Default item text #D8E5E6 */
+  --ws-sidebar-text-bright: #FFFFFF;
+  --ws-sidebar-icon: var(--ws-blue-gray);
+  /* Default icon #ABC5C9 */
+  --ws-sidebar-active-bg: var(--ws-muted-teal);
+  /* #2A9D8F */
+  --ws-sidebar-active-text: var(--ws-deep-slate-teal);
+  /* Dark slate text #264653 */
+  --ws-sidebar-active-icon: var(--ws-deep-slate-teal);
+  /* Dark slate icon #264653 */
+  --ws-sidebar-active-indicator: transparent;
   --ws-sidebar-width: 260px;
   --ws-header-height: 64px;
 
-  /* Brand and Accent Colors */
-  --ws-plum-velvet: #6b435e;
-  --ws-deep-burgundy: #741b28;
-  --ws-terra-coral: #d38a73;
-  --ws-sage-dream: #b2c5b2;
-  --ws-aqua-air: #92ccd2;
+  /* Surfaces & Structural Elements */
+  --ws-body-bg: var(--ws-warm-ivory);
+  /* Warm Ivory #FDFBF7 */
+  --ws-card-bg: var(--ws-white);
+  /* White #FFFFFF */
+  --ws-panel-bg: var(--ws-soft-blue-gray);
+  /* Soft Blue-Gray #F2F6F7 */
+  --ws-border: #D7E2E3;
+  /* Borders */
+  --ws-border-neutral: var(--ws-blue-gray);
+  /* #ABC5C9 */
+  --ws-progress-track: #DDEBE9;
+  /* Progress bar track */
 
-  /* Surface and Body */
-  --ws-body-bg: #f8fafc;
-  --ws-card-bg: #ffffff;
-  --ws-text-main: #1e293b;
-  --ws-text-muted: #64748b;
-  --ws-border: #e2e8f0;
+  /* Role-specific dynamic emphasis defaults (Student / Muted Teal) */
+  --ws-role-dominant: var(--ws-muted-teal);
+  --ws-role-structure: var(--ws-deep-slate-teal);
+  --ws-role-primary-btn-bg: var(--ws-muted-teal);
+  --ws-role-primary-btn-hover: var(--ws-darker-teal);
+  --ws-role-primary-btn-text: var(--ws-deep-slate-teal);
+  --ws-role-header-border: var(--ws-muted-teal);
 }
 
+/* ==============================================================================
+   ROLE-SPECIFIC VISUAL EMPHASIS OVERRIDES
+   ============================================================================== */
+
+/* --- 1. Student Portal Theme (Friendly, clear, progress-oriented) --- */
+[data-portal-role="student"],
+body.portal-student {
+  --ws-role-dominant: #2A9D8F;
+  --ws-role-structure: #264653;
+  --ws-role-primary-btn-bg: #2A9D8F;
+  --ws-role-primary-btn-hover: #237A72;
+  --ws-role-primary-btn-text: #264653;
+  --ws-sidebar-active-bg: #2A9D8F;
+  --ws-sidebar-active-text: #264653;
+  --ws-sidebar-active-icon: #264653;
+  --ws-sidebar-active-indicator: transparent;
+  --ws-role-header-border: #2A9D8F;
+}
+
+/* --- 2. Faculty Portal Theme (Work management area, deeper professional teal) --- */
+[data-portal-role="faculty"],
+body.portal-faculty {
+  --ws-role-dominant: #237A72;
+  --ws-role-structure: #264653;
+  --ws-role-primary-btn-bg: #237A72;
+  --ws-role-primary-btn-hover: #1D665F;
+  --ws-role-primary-btn-text: #FFFFFF;
+  --ws-sidebar-active-bg: #237A72;
+  --ws-sidebar-active-text: #FFFFFF;
+  --ws-sidebar-active-icon: #FFFFFF;
+  --ws-sidebar-active-indicator: transparent;
+  --ws-role-header-border: #237A72;
+}
+
+/* --- 3. HOD & Office Portal Theme (Control center, authority, pending decisions) --- */
+[data-portal-role="hod"],
+body.portal-hod,
+[data-portal-role="admin"],
+body.portal-admin {
+  --ws-role-dominant: #264653;
+  --ws-role-structure: #264653;
+  --ws-role-primary-btn-bg: #264653;
+  --ws-role-primary-btn-hover: #1F3842;
+  --ws-role-primary-btn-text: #FFFFFF;
+  --ws-sidebar-active-bg: #2A9D8F;
+  --ws-sidebar-active-text: #264653;
+  --ws-sidebar-active-icon: #264653;
+  --ws-sidebar-active-indicator: #FFD166;
+  --ws-role-header-border: #FFB703;
+}
+
+/* ==============================================================================
+   GLOBAL BASE & TYPOGRAPHY
+   ============================================================================== */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background-color: var(--ws-body-bg);
-  color: var(--ws-text-main);
+  color: var(--ws-text-primary);
   min-height: 100vh;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+  color: var(--ws-deep-slate-teal);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+p,
+span,
+div {
+  color: inherit;
+}
+
+.text-primary {
+  color: var(--ws-muted-teal) !important;
+}
+
+.text-secondary {
+  color: var(--ws-text-secondary) !important;
+}
+
+.text-muted {
+  color: var(--ws-text-muted) !important;
+}
+
+.text-slate {
+  color: var(--ws-deep-slate-teal) !important;
+}
+
+.text-coral {
+  color: var(--ws-coral) !important;
+}
+
+.text-goldenrod {
+  color: var(--ws-goldenrod) !important;
+}
+
+.text-forest {
+  color: var(--ws-success-green) !important;
+}
+
+a {
+  color: var(--ws-darker-teal);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--ws-faculty-hover);
+  text-decoration: underline;
+}
+
 /* ==============================================================================
-   1. Universal App Shell Layout
+   1. UNIVERSAL APP SHELL LAYOUT
    ============================================================================== */
 .app-shell {
   display: flex;
@@ -49,7 +247,7 @@ body {
 }
 
 /* ------------------------------------------------------------------------------
-   Dark-Blue Sidebar
+   Deep Slate Teal Sidebar
    ------------------------------------------------------------------------------ */
 .ws-sidebar {
   width: var(--ws-sidebar-width);
@@ -67,7 +265,7 @@ body {
   overflow: hidden;
   z-index: 1030;
   transition: transform 0.25s ease-in-out;
-  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 2px 0 12px rgba(38, 70, 83, 0.25);
 }
 
 /* Brand Section */
@@ -77,212 +275,175 @@ body {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: rgba(0, 0, 0, 0.15);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-decoration: none;
-  color: #ffffff;
+  color: #FFFFFF;
   flex-shrink: 0;
 }
 
 .ws-sidebar-brand:hover {
-  color: #ffffff;
+  color: #FFFFFF;
+  text-decoration: none;
 }
 
 .ws-brand-icon {
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--ws-plum-velvet) 0%, var(--ws-deep-burgundy) 100%);
+  background: var(--ws-role-dominant);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.ws-brand-title,
-.ws-brand-name {
-  display: block;
   font-size: 1.15rem;
+  color: var(--ws-deep-slate-teal);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: background-color 0.2s ease;
+}
+
+[data-portal-role="faculty"] .ws-brand-icon,
+body.portal-faculty .ws-brand-icon {
+  background: var(--ws-darker-teal);
+  color: #FFFFFF;
+}
+
+[data-portal-role="hod"] .ws-brand-icon,
+body.portal-hod .ws-brand-icon,
+[data-portal-role="admin"] .ws-brand-icon,
+body.portal-admin .ws-brand-icon {
+  background: var(--ws-deep-slate-teal);
+  border: 2px solid var(--ws-soft-yellow);
+  color: var(--ws-soft-yellow);
+}
+
+.ws-brand-name {
+  font-size: 1.1rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 0;
-  line-height: 1.2;
-  color: #ffffff;
+  line-height: 1.15;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
 }
 
-.ws-brand-subtitle,
 .ws-brand-portal {
-  display: block;
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 0.72rem;
+  color: #D8E5E6;
   font-weight: 500;
-  letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin: 0;
+  letter-spacing: 0.06em;
+  display: block;
 }
 
-/* Sidebar Role Tag */
+/* Section Header in Sidebar */
 .ws-sidebar-role {
-  padding: 0.75rem 1.25rem 0.25rem;
+  padding: 1rem 1.25rem 0.35rem 1.25rem;
   font-size: 0.68rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-weight: 700;
-  color: #64748b;
+  color: #ABC5C9;
 }
 
-/* Navigation List (Scrollable) */
+/* Navigation Menu */
 .ws-nav,
 .ws-sidebar-menu {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 0.5rem 0.75rem;
   list-style: none;
   margin: 0;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 0.75rem;
+  flex: 1;
+  overflow-y: auto;
 }
 
 .ws-nav::-webkit-scrollbar,
 .ws-sidebar-menu::-webkit-scrollbar {
   width: 5px;
 }
+
 .ws-nav::-webkit-scrollbar-track,
 .ws-sidebar-menu::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .ws-nav::-webkit-scrollbar-thumb,
 .ws-sidebar-menu::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(171, 197, 201, 0.25);
   border-radius: 4px;
 }
+
 .ws-nav::-webkit-scrollbar-thumb:hover,
 .ws-sidebar-menu::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(171, 197, 201, 0.45);
 }
 
 .ws-nav-item {
-  margin-bottom: 0.2rem;
+  margin-bottom: 0.25rem;
 }
 
 .ws-nav-link {
   display: flex;
   align-items: center;
-  padding: 0.625rem 0.875rem;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
   color: var(--ws-sidebar-text);
-  text-decoration: none;
   font-size: 0.86rem;
   font-weight: 500;
-  border-radius: 6px;
-  transition: all 0.15s ease-in-out;
+  text-decoration: none;
+  transition: all 0.16s ease;
   position: relative;
 }
 
 .ws-nav-link i {
   font-size: 1.1rem;
-  width: 24px;
-  margin-right: 0.75rem;
+  color: var(--ws-sidebar-icon);
+  transition: color 0.16s ease;
+  width: 20px;
   text-align: center;
-  color: #94a3b8;
-  transition: color 0.15s ease;
 }
 
 .ws-nav-link:hover {
   background-color: var(--ws-sidebar-hover);
-  color: var(--ws-sidebar-text-bright);
+  color: #FFFFFF;
+  text-decoration: none;
 }
 
 .ws-nav-link:hover i {
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 /* Active Nav Item */
 .ws-nav-link.active {
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, rgba(59, 130, 246, 0.05) 100%);
-  color: #60a5fa;
+  background-color: var(--ws-sidebar-active-bg) !important;
+  color: var(--ws-sidebar-active-text) !important;
   font-weight: 600;
-  border-left: 3px solid #3b82f6;
 }
 
 .ws-nav-link.active i {
-  color: #60a5fa;
+  color: var(--ws-sidebar-active-icon) !important;
 }
 
-/* Coming Soon (Unbuilt Modules) */
-.ws-nav-link.coming-soon {
-  opacity: 0.5;
-  cursor: not-allowed;
+/* HOD Yellow Active Indicator (3px vertical line per Section 7) */
+[data-portal-role="hod"] .ws-nav-link.active::before,
+body.portal-hod .ws-nav-link.active::before,
+[data-portal-role="admin"] .ws-nav-link.active::before,
+body.portal-admin .ws-nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--ws-soft-yellow);
+  /* #FFD166 */
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
 }
 
-.ws-nav-link.coming-soon:hover {
-  background-color: transparent;
-  color: var(--ws-sidebar-text);
-}
-
-.ws-nav-link .badge-coming-soon {
-  margin-left: auto;
-  font-size: 0.6rem;
-  font-weight: 600;
-  padding: 0.2rem 0.45rem;
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-/* Sidebar Footer (Pinned at bottom) */
+/* Sidebar Footer & Sign Out */
 .ws-sidebar-footer {
-  flex-shrink: 0;
-  margin-top: auto;
-  padding: 0.875rem 1rem;
-  background-color: rgba(0, 0, 0, 0.25);
+  padding: 0.85rem 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.ws-user-brief {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-}
-
-.ws-user-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 0.95rem;
-}
-
-.ws-user-info {
-  line-height: 1.2;
-  overflow: hidden;
-}
-
-.ws-user-name {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ws-user-role-text {
-  font-size: 0.7rem;
-  color: #94a3b8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background-color: rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
 }
 
 .ws-btn-logout,
@@ -292,42 +453,40 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  padding: 0.45rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.82rem;
+  padding: 0.6rem;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #D8E5E6;
+  font-size: 0.84rem;
   font-weight: 500;
-  transition: all 0.15s ease;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
 .ws-btn-logout:hover,
 .ws-logout-btn:hover {
-  background: #ef4444;
-  color: #ffffff;
-  border-color: #ef4444;
+  background-color: var(--ws-coral);
+  border-color: var(--ws-coral);
+  color: var(--ws-deep-slate-teal);
+  font-weight: 600;
 }
 
 /* ------------------------------------------------------------------------------
-   Main App Content Area
+   Main Wrapper & Top Header Bar
    ------------------------------------------------------------------------------ */
 .ws-main-wrapper {
   flex: 1;
   margin-left: var(--ws-sidebar-width);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
   background-color: var(--ws-body-bg);
 }
 
-/* ------------------------------------------------------------------------------
-   Top Header Bar
-   ------------------------------------------------------------------------------ */
 .ws-header {
   height: var(--ws-header-height);
-  background-color: #ffffff;
+  background-color: var(--ws-white);
   border-bottom: 1px solid var(--ws-border);
   padding: 0 1.75rem;
   display: flex;
@@ -336,7 +495,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 1020;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 1px 3px rgba(38, 70, 83, 0.04);
 }
 
 .ws-header-left {
@@ -348,14 +507,14 @@ body {
 .ws-header-title {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--ws-text-main);
+  color: var(--ws-deep-slate-teal);
   margin: 0;
   line-height: 1.2;
 }
 
 .ws-header-subtitle {
-  font-size: 0.75rem;
-  color: var(--ws-text-muted);
+  font-size: 0.76rem;
+  color: var(--ws-text-secondary);
   margin: 0;
 }
 
@@ -365,42 +524,48 @@ body {
   gap: 1rem;
 }
 
-/* Role Badges */
+/* Role Badges in Header */
 .ws-badge-role {
-  padding: 0.35rem 0.75rem;
-  border-radius: 20px;
   font-size: 0.76rem;
   font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
 }
 
-.ws-badge-role.badge-hod {
-  background-color: rgba(107, 67, 94, 0.12);
-  color: var(--ws-plum-velvet);
-  border: 1px solid rgba(107, 67, 94, 0.25);
+.ws-badge-role.badge-student {
+  background-color: var(--ws-soft-teal);
+  color: var(--ws-text-info);
+  border: 1px solid #C4E6E1;
 }
 
 .ws-badge-role.badge-faculty {
-  background-color: rgba(59, 130, 246, 0.12);
-  color: #2563eb;
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background-color: var(--ws-soft-teal);
+  color: var(--ws-darker-teal);
+  border: 1px solid #B7DDD7;
 }
 
-.ws-badge-role.badge-student {
-  background-color: rgba(16, 185, 129, 0.12);
-  color: #059669;
-  border: 1px solid rgba(16, 185, 129, 0.25);
+.ws-badge-role.badge-hod {
+  background-color: var(--ws-soft-gold);
+  color: var(--ws-text-warning-dark);
+  border: 1px solid #FFE28A;
 }
 
-/* Active Session Badge */
+.ws-badge-role.badge-admin {
+  background-color: var(--ws-soft-blue-gray);
+  color: var(--ws-deep-slate-teal);
+  border: 1px solid var(--ws-blue-gray);
+}
+
+/* Active Session Pill */
 .ws-session-pill {
   font-size: 0.72rem;
   padding: 0.3rem 0.65rem;
   border-radius: 20px;
-  background-color: #f1f5f9;
-  color: #475569;
+  background-color: var(--ws-soft-blue-gray);
+  color: var(--ws-text-secondary);
   border: 1px solid var(--ws-border);
   display: inline-flex;
   align-items: center;
@@ -411,12 +576,10 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #10b981;
+  background-color: var(--ws-success-green);
 }
 
-/* ------------------------------------------------------------------------------
-   Content Container
-   ------------------------------------------------------------------------------ */
+/* Content Container */
 .ws-content {
   flex: 1;
   padding: 1.75rem;
@@ -427,49 +590,258 @@ body {
   display: none;
   background: transparent;
   border: none;
-  font-size: 1.25rem;
-  color: var(--ws-text-main);
+  font-size: 1.35rem;
+  color: var(--ws-deep-slate-teal);
   padding: 0.25rem 0.5rem;
   cursor: pointer;
 }
 
 /* ==============================================================================
-   2. Shared KPI Card Styles (Fig 8.2)
+   2. BUTTON SYSTEM (Section 2, 3, 4)
+   "Use dark slate text on #2A9D8F, #FF6F61, #FFB703, and #FFD166 whenever possible"
+   ============================================================================== */
+
+/* Primary Button */
+.btn-primary,
+.ws-btn-primary {
+  background-color: var(--ws-role-primary-btn-bg) !important;
+  border-color: var(--ws-role-primary-btn-bg) !important;
+  color: var(--ws-role-primary-btn-text) !important;
+  font-weight: 600;
+  transition: all 0.18s ease;
+  box-shadow: 0 1px 2px rgba(38, 70, 83, 0.08);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.ws-btn-primary:hover {
+  background-color: var(--ws-role-primary-btn-hover) !important;
+  border-color: var(--ws-role-primary-btn-hover) !important;
+  color: var(--ws-role-primary-btn-text) !important;
+  box-shadow: 0 2px 6px rgba(38, 70, 83, 0.16);
+}
+
+/* Role-specific button classes */
+.btn-student-primary {
+  background-color: var(--ws-muted-teal) !important;
+  border-color: var(--ws-muted-teal) !important;
+  color: var(--ws-deep-slate-teal) !important;
+  font-weight: 600;
+}
+
+.btn-student-primary:hover {
+  background-color: var(--ws-darker-teal) !important;
+  border-color: var(--ws-darker-teal) !important;
+  color: var(--ws-deep-slate-teal) !important;
+}
+
+.btn-faculty-primary {
+  background-color: var(--ws-darker-teal) !important;
+  border-color: var(--ws-darker-teal) !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+.btn-faculty-primary:hover {
+  background-color: var(--ws-faculty-hover) !important;
+  border-color: var(--ws-faculty-hover) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-hod-primary {
+  background-color: var(--ws-deep-slate-teal) !important;
+  border-color: var(--ws-deep-slate-teal) !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+.btn-hod-primary:hover {
+  background-color: #1F3842 !important;
+  border-color: #1F3842 !important;
+  color: #FFFFFF !important;
+}
+
+/* Secondary Button */
+.btn-secondary,
+.ws-btn-secondary {
+  background-color: var(--ws-white) !important;
+  border: 1px solid var(--ws-blue-gray) !important;
+  color: var(--ws-deep-slate-teal) !important;
+  font-weight: 500;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus,
+.ws-btn-secondary:hover {
+  background-color: var(--ws-soft-blue-gray) !important;
+  border-color: var(--ws-text-muted) !important;
+  color: var(--ws-deep-slate-teal) !important;
+}
+
+/* Warning Button */
+.btn-warning,
+.ws-btn-warning {
+  background-color: var(--ws-soft-yellow) !important;
+  border-color: var(--ws-soft-yellow) !important;
+  color: var(--ws-deep-slate-teal) !important;
+  font-weight: 600;
+}
+
+.btn-warning:hover,
+.btn-warning:focus,
+.ws-btn-warning:hover {
+  background-color: var(--ws-goldenrod) !important;
+  border-color: var(--ws-goldenrod) !important;
+  color: var(--ws-deep-slate-teal) !important;
+}
+
+/* Urgent / Danger Button */
+.btn-danger,
+.btn-urgent,
+.ws-btn-urgent {
+  background-color: var(--ws-coral) !important;
+  border-color: var(--ws-coral) !important;
+  color: var(--ws-deep-slate-teal) !important;
+  font-weight: 600;
+}
+
+.btn-danger:hover,
+.btn-urgent:hover,
+.ws-btn-urgent:hover {
+  background-color: #F85A4B !important;
+  border-color: #F85A4B !important;
+  color: var(--ws-deep-slate-teal) !important;
+}
+
+/* Success Button */
+.btn-success,
+.ws-btn-success {
+  background-color: var(--ws-success-green) !important;
+  border-color: var(--ws-success-green) !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+.btn-success:hover,
+.ws-btn-success:hover {
+  background-color: #247346 !important;
+  border-color: #247346 !important;
+  color: #FFFFFF !important;
+}
+
+/* Outlined Semantic Buttons */
+.btn-outline-primary,
+.btn-outline-teal {
+  background-color: transparent !important;
+  border: 1px solid var(--ws-muted-teal) !important;
+  color: var(--ws-muted-teal) !important;
+  font-weight: 600;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-teal:hover {
+  background-color: var(--ws-muted-teal) !important;
+  color: var(--ws-deep-slate-teal) !important;
+}
+
+.btn-outline-secondary,
+.btn-outline-slate {
+  background-color: transparent !important;
+  border: 1px solid var(--ws-deep-slate-teal) !important;
+  color: var(--ws-deep-slate-teal) !important;
+  font-weight: 500;
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-slate:hover {
+  background-color: var(--ws-deep-slate-teal) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-outline-warning,
+.btn-outline-goldenrod {
+  background-color: transparent !important;
+  border: 1px solid var(--ws-goldenrod) !important;
+  color: var(--ws-text-warning) !important;
+  font-weight: 600;
+}
+
+.btn-outline-warning:hover,
+.btn-outline-goldenrod:hover {
+  background-color: var(--ws-soft-gold) !important;
+  color: var(--ws-text-warning) !important;
+}
+
+.btn-outline-danger,
+.btn-outline-coral {
+  background-color: transparent !important;
+  border: 1px solid var(--ws-coral) !important;
+  color: var(--ws-text-danger) !important;
+  font-weight: 600;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-coral:hover {
+  background-color: var(--ws-soft-coral) !important;
+  color: var(--ws-text-danger) !important;
+}
+
+/* ==============================================================================
+   3. SHARED KPI STAT CARDS (Section 2, 3, 4)
    ============================================================================== */
 .kpi-card {
   background: var(--ws-card-bg);
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--ws-border);
-  padding: 1.25rem 1.25rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(38, 70, 83, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
   height: 100%;
+  position: relative;
 }
 
 .kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 16px rgba(38, 70, 83, 0.09);
 }
 
-/* Left-Border Accents */
-.kpi-card.border-left-warning {
-  border-left: 4px solid #f59e0b !important;
-}
-
+/* Left-Border Accents per Specification */
 .kpi-card.border-left-primary {
-  border-left: 4px solid #3b82f6 !important;
+  border-left: 4px solid var(--ws-muted-teal) !important;
 }
 
-.kpi-card.border-left-danger {
-  border-left: 4px solid #ef4444 !important;
+.kpi-card.border-left-faculty {
+  border-left: 4px solid var(--ws-darker-teal) !important;
 }
 
-.kpi-card.border-left-burgundy {
-  border-left: 4px solid var(--ws-deep-burgundy) !important;
+.kpi-card.border-left-hod {
+  border-left: 4px solid var(--ws-deep-slate-teal) !important;
 }
 
 .kpi-card.border-left-success {
-  border-left: 4px solid #10b981 !important;
+  border-left: 4px solid var(--ws-success-green) !important;
+}
+
+.kpi-card.border-left-warning {
+  border-left: 4px solid var(--ws-goldenrod) !important;
+}
+
+.kpi-card.border-left-danger {
+  border-left: 4px solid var(--ws-coral) !important;
+}
+
+.kpi-card.border-left-neutral {
+  border-left: 4px solid var(--ws-blue-gray) !important;
+}
+
+/* Backward compatibility */
+.kpi-card.border-left-burgundy {
+  border-left: 4px solid var(--ws-darker-teal) !important;
+}
+
+/* Top-border accent for HOD overdue card (Section 4) */
+.kpi-card.border-top-coral {
+  border-top: 3px solid var(--ws-coral) !important;
 }
 
 .kpi-card-header {
@@ -480,18 +852,19 @@ body {
 
 .kpi-title {
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ws-text-muted);
+  color: var(--ws-text-secondary);
   margin-bottom: 0.35rem;
 }
 
 .kpi-value {
   font-size: 2.1rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
   margin: 0;
+  color: var(--ws-deep-slate-teal);
 }
 
 .kpi-icon-box {
@@ -505,54 +878,84 @@ body {
 }
 
 /* KPI Color Variants */
-.kpi-icon-warning {
-  background-color: rgba(245, 158, 11, 0.12);
-  color: #d97706;
-}
-.kpi-val-warning {
-  color: #d97706;
-}
-
+.kpi-icon-teal,
 .kpi-icon-primary {
-  background-color: rgba(59, 130, 246, 0.12);
-  color: #2563eb;
-}
-.kpi-val-primary {
-  color: #2563eb;
+  background-color: var(--ws-soft-teal);
+  color: var(--ws-muted-teal);
 }
 
+.kpi-val-primary,
+.kpi-val-teal {
+  color: var(--ws-deep-slate-teal);
+}
+
+.kpi-icon-darkteal,
+.kpi-icon-faculty {
+  background-color: var(--ws-soft-teal);
+  color: var(--ws-darker-teal);
+}
+
+.kpi-icon-slate,
+.kpi-icon-hod {
+  background-color: var(--ws-soft-blue-gray);
+  color: var(--ws-deep-slate-teal);
+}
+
+.kpi-icon-gold,
+.kpi-icon-warning {
+  background-color: var(--ws-soft-gold);
+  color: var(--ws-goldenrod);
+}
+
+.kpi-val-warning {
+  color: var(--ws-text-warning-dark);
+}
+
+.kpi-icon-coral,
 .kpi-icon-danger {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
+  background-color: var(--ws-soft-coral);
+  color: var(--ws-coral);
 }
+
 .kpi-val-danger {
-  color: #dc2626;
+  color: var(--ws-text-danger-dark);
 }
 
-.kpi-icon-burgundy {
-  background-color: rgba(116, 27, 40, 0.12);
-  color: var(--ws-deep-burgundy);
-}
-.kpi-val-burgundy {
-  color: var(--ws-deep-burgundy);
-}
-
+.kpi-icon-green,
 .kpi-icon-success {
-  background-color: rgba(16, 185, 129, 0.12);
-  color: #059669;
+  background-color: var(--ws-soft-green);
+  color: var(--ws-success-green);
 }
+
 .kpi-val-success {
-  color: #059669;
+  color: var(--ws-success-green);
+}
+
+.kpi-icon-neutral {
+  background-color: var(--ws-soft-blue-gray);
+  color: var(--ws-blue-gray);
+}
+
+/* Backward compatibility */
+.kpi-icon-burgundy {
+  background-color: var(--ws-soft-teal);
+  color: var(--ws-darker-teal);
+}
+
+.kpi-val-burgundy {
+  color: var(--ws-deep-slate-teal);
 }
 
 /* ==============================================================================
-   3. Shared Status Pills & Badges
+   4. BADGE AND PILL COMBINATIONS (Section 8)
+   "Use light backgrounds with dark text. Avoid full saturated colors as large pill backgrounds."
    ============================================================================== */
-.status-pill {
+.status-pill,
+.badge-status {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
+  padding: 0.3rem 0.65rem;
   border-radius: 20px;
   font-size: 0.74rem;
   font-weight: 600;
@@ -560,115 +963,244 @@ body {
   line-height: 1.2;
 }
 
-.status-pill.status-pending {
-  background-color: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
-}
-
-.status-pill.status-in-progress {
-  background-color: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #bae6fd;
-}
-
-.status-pill.status-submitted,
-.status-pill.status-under-review {
-  background-color: #ede9fe;
-  color: #6d28d9;
-  border: 1px solid #ddd6fe;
-}
-
+/* Eligible / Approved / Completed / Safe */
+.status-pill.status-eligible,
 .status-pill.status-approved,
 .status-pill.status-completed,
-.status-pill.status-eligible {
-  background-color: #d1fae5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
+.status-pill.status-safe,
+.badge-eligible {
+  background-color: var(--ws-soft-green) !important;
+  color: var(--ws-success-green) !important;
+  border: 1px solid #C3E6D0 !important;
 }
 
-.status-pill.status-correction-required,
-.status-pill.status-revision {
-  background-color: #ffedd5;
-  color: #c2410c;
-  border: 1px solid #fed7aa;
+/* In Progress */
+.status-pill.status-in-progress,
+.status-pill.status-new,
+.badge-in-progress {
+  background-color: var(--ws-soft-teal) !important;
+  color: var(--ws-darker-teal) !important;
+  border: 1px solid #C4E6E1 !important;
 }
 
+/* Pending / Due Soon / Watch / Follow-up */
+.status-pill.status-pending,
+.status-pill.status-due-soon,
+.status-pill.status-watch,
+.status-pill.status-follow-up,
+.status-pill.status-conditional,
+.status-pill.status-under-review,
+.status-pill.status-submitted,
+.badge-pending {
+  background-color: var(--ws-soft-gold) !important;
+  color: var(--ws-text-warning) !important;
+  border: 1px solid #FFE699 !important;
+}
+
+/* Overdue / Rejected / Shortage / Critical / Detained */
+.status-pill.status-overdue,
 .status-pill.status-rejected,
+.status-pill.status-shortage,
 .status-pill.status-detained,
-.status-pill.status-overdue {
-  background-color: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
+.status-pill.status-critical,
+.status-pill.status-correction-required,
+.status-pill.status-revision,
+.badge-detained {
+  background-color: var(--ws-soft-coral) !important;
+  color: var(--ws-text-danger) !important;
+  border: 1px solid #FFD3CB !important;
+}
+
+/* Draft / Locked / Neutral / Archived */
+.status-pill.status-draft,
+.status-pill.status-locked,
+.status-pill.status-archived,
+.status-pill.status-neutral {
+  background-color: var(--ws-soft-blue-gray) !important;
+  color: var(--ws-text-secondary) !important;
+  border: 1px solid var(--ws-blue-gray) !important;
+}
+
+/* Bootstrap subtle badge overrides for palette consistency */
+.badge.bg-primary-subtle {
+  background-color: var(--ws-soft-teal) !important;
+  color: var(--ws-text-info) !important;
+}
+
+.badge.bg-success-subtle {
+  background-color: var(--ws-soft-green) !important;
+  color: var(--ws-success-green) !important;
+}
+
+.badge.bg-warning-subtle {
+  background-color: var(--ws-soft-gold) !important;
+  color: var(--ws-text-warning) !important;
+}
+
+.badge.bg-danger-subtle {
+  background-color: var(--ws-soft-coral) !important;
+  color: var(--ws-text-danger) !important;
+}
+
+.badge.bg-secondary-subtle {
+  background-color: var(--ws-soft-blue-gray) !important;
+  color: var(--ws-text-secondary) !important;
+}
+
+.badge.bg-info-subtle {
+  background-color: var(--ws-soft-teal) !important;
+  color: var(--ws-darker-teal) !important;
 }
 
 /* ==============================================================================
-   4. Shared Card & Table Styles
+   5. SHARED ALERT SYSTEM (Section 5)
    ============================================================================== */
-.ws-card {
-  background: var(--ws-card-bg);
+.alert,
+.ws-alert {
   border-radius: 10px;
-  border: 1px solid var(--ws-border);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 0.875rem 1.15rem;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid transparent;
+}
+
+/* Success Alert */
+.alert-success,
+.ws-alert-success {
+  background-color: var(--ws-soft-green) !important;
+  border-color: var(--ws-success-green) !important;
+  color: var(--ws-text-success) !important;
+}
+
+.alert-success i,
+.ws-alert-success i {
+  color: var(--ws-success-green);
+}
+
+/* Info Alert */
+.alert-info,
+.ws-alert-info {
+  background-color: var(--ws-soft-teal) !important;
+  border-color: var(--ws-muted-teal) !important;
+  color: var(--ws-text-info) !important;
+}
+
+.alert-info i,
+.ws-alert-info i {
+  color: var(--ws-muted-teal);
+}
+
+/* Pending / Warning Alert */
+.alert-warning,
+.ws-alert-warning {
+  background-color: var(--ws-soft-gold) !important;
+  border-color: var(--ws-goldenrod) !important;
+  color: var(--ws-text-warning) !important;
+}
+
+.alert-warning i,
+.ws-alert-warning i {
+  color: var(--ws-goldenrod);
+}
+
+/* Critical / Error Alert */
+.alert-danger,
+.ws-alert-danger {
+  background-color: var(--ws-soft-coral) !important;
+  border-color: var(--ws-coral) !important;
+  color: var(--ws-text-danger) !important;
+}
+
+.alert-danger i,
+.ws-alert-danger i {
+  color: var(--ws-coral);
+}
+
+/* Neutral Alert */
+.alert-secondary,
+.ws-alert-neutral {
+  background-color: var(--ws-soft-blue-gray) !important;
+  border-color: var(--ws-blue-gray) !important;
+  color: var(--ws-text-secondary) !important;
+}
+
+/* ==============================================================================
+   6. PROGRESS BARS (Section 6 & Section 4)
+   "Progress bars should not use random colors. Completion vs Risk-based."
+   ============================================================================== */
+.progress,
+.ws-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--ws-progress-track);
   overflow: hidden;
 }
 
-.ws-card-header {
-  padding: 1rem 1.25rem;
-  background-color: #ffffff;
-  border-bottom: 1px solid var(--ws-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.progress-bar,
+.ws-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
 }
 
-.ws-card-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ws-text-main);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+/* Completion-Based Colors */
+.progress-fill-low,
+.ws-progress-fill.fill-0-30 {
+  background-color: var(--ws-blue-gray) !important;
 }
 
-.ws-card-body {
-  padding: 1.25rem;
+.progress-fill-med,
+.ws-progress-fill.fill-31-70 {
+  background-color: var(--ws-muted-teal) !important;
 }
 
-/* Custom Data Table */
-.ws-table {
-  width: 100%;
-  margin-bottom: 0;
-  font-size: 0.86rem;
-  border-collapse: separate;
-  border-spacing: 0;
+.progress-fill-high,
+.ws-progress-fill.fill-71-99 {
+  background-color: var(--ws-darker-teal) !important;
 }
 
-.ws-table th {
-  background-color: #f8fafc;
-  color: #64748b;
-  font-weight: 600;
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--ws-border);
+.progress-fill-complete,
+.ws-progress-fill.fill-100 {
+  background-color: var(--ws-success-green) !important;
 }
 
-.ws-table td {
-  padding: 0.875rem 1rem;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--ws-border);
-  color: var(--ws-text-main);
+/* Risk-Based Colors (Attendance & Workload) */
+.progress-fill-safe,
+.progress-bar.bg-success,
+.ws-progress-fill.bg-success {
+  background-color: var(--ws-success-green) !important;
 }
 
-.ws-table tbody tr:last-child td {
-  border-bottom: none;
+.progress-fill-watch,
+.progress-bar.bg-warning,
+.ws-progress-fill.bg-warning {
+  background-color: var(--ws-goldenrod) !important;
 }
 
-.ws-table tbody tr:hover {
-  background-color: #f8fafc;
+.progress-fill-shortage,
+.progress-bar.bg-danger,
+.ws-progress-fill.bg-danger {
+  background-color: var(--ws-coral) !important;
+}
+
+/* Workload Progress Tiers */
+.progress-workload-safe {
+  background-color: var(--ws-muted-teal) !important;
+}
+
+.progress-workload-warning {
+  background-color: var(--ws-goldenrod) !important;
+}
+
+.progress-workload-high {
+  background-color: var(--ws-workload-high) !important;
+}
+
+.progress-workload-overload {
+  background-color: var(--ws-coral) !important;
 }
 
 /* Progress bar helpers */
@@ -688,36 +1220,141 @@ body {
   margin-bottom: 0.35rem;
 }
 
-.ws-progress-bar {
-  height: 8px;
-  border-radius: 4px;
-  background-color: #e2e8f0;
+/* ==============================================================================
+   7. SHARED CARD & DATA TABLE STYLES
+   ============================================================================== */
+.ws-card,
+.card {
+  background: var(--ws-card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--ws-border);
+  box-shadow: 0 1px 3px rgba(38, 70, 83, 0.04);
   overflow: hidden;
 }
 
-.ws-progress-fill {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 0.4s ease;
-}
-
-/* Announcement Feed */
-.ws-announcement-item {
+.ws-card-header,
+.card-header {
   padding: 1rem 1.25rem;
+  background-color: var(--ws-white);
   border-bottom: 1px solid var(--ws-border);
-  transition: background-color 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.ws-announcement-item:last-child {
+.ws-card-title,
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ws-deep-slate-teal);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ws-card-subtitle {
+  font-size: 0.78rem;
+  color: var(--ws-text-secondary);
+  margin-top: 0.15rem;
+}
+
+.ws-card-body,
+.card-body {
+  padding: 1.25rem;
+}
+
+/* Data Table */
+.ws-table,
+.table {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 0.86rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--ws-deep-slate-teal);
+}
+
+.ws-table th,
+.table th,
+.table thead th {
+  background-color: var(--ws-panel-bg);
+  color: var(--ws-text-secondary);
+  font-weight: 700;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-table td,
+.table td {
+  padding: 0.875rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--ws-border);
+  color: var(--ws-deep-slate-teal);
+}
+
+.ws-table tbody tr:last-child td,
+.table tbody tr:last-child td {
   border-bottom: none;
 }
 
-.ws-announcement-item:hover {
-  background-color: #f8fafc;
+.ws-table tbody tr:hover,
+.table-hover tbody tr:hover {
+  background-color: var(--ws-soft-blue-gray);
+}
+
+/* Exam Eligibility Border Variant (Section 2) */
+.eligibility-box-eligible {
+  border-left: 3px solid var(--ws-success-green) !important;
+  background-color: var(--ws-soft-green);
+  color: var(--ws-success-green);
+}
+
+.eligibility-box-conditional {
+  border-left: 3px solid var(--ws-goldenrod) !important;
+  background-color: var(--ws-soft-gold);
+  color: var(--ws-text-warning-dark);
+}
+
+.eligibility-box-not-eligible {
+  border-left: 3px solid var(--ws-coral) !important;
+  background-color: var(--ws-soft-coral);
+  color: var(--ws-text-danger-dark);
+}
+
+.eligibility-box-under-review {
+  border-left: 3px solid var(--ws-blue-gray) !important;
+  background-color: var(--ws-soft-blue-gray);
+  color: var(--ws-text-secondary);
+}
+
+/* Empty States & Neutral Panels */
+.empty-state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--ws-text-muted);
+  background-color: var(--ws-panel-bg);
+  border-radius: 8px;
+}
+
+.empty-state i {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  display: block;
+  opacity: 0.5;
+  color: var(--ws-blue-gray);
+}
+
+.notif-unread {
+  border-left: 3px solid var(--ws-muted-teal) !important;
+  background-color: var(--ws-soft-teal) !important;
 }
 
 /* ==============================================================================
-   5. Responsive Behavior
+   8. RESPONSIVE BEHAVIOR
    ============================================================================== */
 @media (max-width: 991.98px) {
   .ws-sidebar {
@@ -742,7 +1379,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(38, 70, 83, 0.6);
     z-index: 1025;
     display: none;
   }
@@ -752,65 +1389,8 @@ body {
   }
 }
 
-
 /* ==============================================================================
-   6. Universal Utility Styles for Faculty & Student Dashboards
-   ============================================================================== */
-.badge-eligible {
-  background-color: #d1fae5 !important;
-  color: #065f46 !important;
-  border: 1px solid #a7f3d0 !important;
-}
-
-.badge-detained {
-  background-color: #fee2e2 !important;
-  color: #991b1b !important;
-  border: 1px solid #fecaca !important;
-}
-
-.badge-pending {
-  background-color: #fef3c7 !important;
-  color: #92400e !important;
-  border: 1px solid #fde68a !important;
-}
-
-.notif-unread {
-  border-left: 3px solid #3b82f6 !important;
-  background-color: #f0f9ff !important;
-}
-
-.empty-state {
-  padding: 2.5rem 1rem;
-  text-align: center;
-  color: var(--ws-text-muted);
-}
-
-.empty-state i {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-  display: block;
-  opacity: 0.45;
-}
-
-.skeleton {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-  border-radius: 4px;
-}
-
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-.progress-sm {
-  height: 6px;
-  border-radius: 999px;
-}
-
-/* ==============================================================================
-   HIGH-END MODERN TOAST NOTIFICATION SYSTEM
+   9. HIGH-END TOAST NOTIFICATION SYSTEM
    ============================================================================== */
 .ws-toast-container {
   position: fixed;
@@ -829,28 +1409,27 @@ body {
   pointer-events: auto;
   position: relative;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--ws-white);
   border-radius: 12px;
   padding: 0.875rem 1rem 1rem 1rem;
   display: flex;
   align-items: flex-start;
   gap: 0.85rem;
-  box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
-  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -3px rgba(38, 70, 83, 0.15), 0 4px 6px -4px rgba(38, 70, 83, 0.08);
+  border: 1px solid var(--ws-border);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   animation: wsToastSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .ws-toast:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 28px -4px rgba(15, 23, 42, 0.16), 0 6px 10px -4px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 14px 28px -4px rgba(38, 70, 83, 0.2), 0 6px 10px -4px rgba(38, 70, 83, 0.1);
 }
 
 .ws-toast.ws-toast-hiding {
   animation: wsToastSlideOut 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Icon badges */
 .ws-toast-icon-wrap {
   flex-shrink: 0;
   width: 36px;
@@ -870,8 +1449,8 @@ body {
 
 .ws-toast-title {
   font-size: 0.875rem;
-  font-weight: 600;
-  color: #0f172a;
+  font-weight: 700;
+  color: var(--ws-deep-slate-teal);
   margin-bottom: 0.2rem;
   display: flex;
   align-items: center;
@@ -880,7 +1459,7 @@ body {
 
 .ws-toast-msg {
   font-size: 0.8125rem;
-  color: #475569;
+  color: var(--ws-text-secondary);
   line-height: 1.45;
   word-break: break-word;
 }
@@ -888,7 +1467,7 @@ body {
 .ws-toast-close {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--ws-text-muted);
   padding: 2px 4px;
   cursor: pointer;
   border-radius: 6px;
@@ -899,71 +1478,77 @@ body {
 }
 
 .ws-toast-close:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--ws-deep-slate-teal);
+  background: var(--ws-soft-blue-gray);
 }
 
-/* Color Themes */
-/* Success */
+/* Toast Color Themes */
 .ws-toast-success {
-  border-left: 4px solid #10b981;
+  border-left: 4px solid var(--ws-success-green);
 }
+
 .ws-toast-success .ws-toast-icon-wrap {
-  background: #ecfdf5;
-  color: #059669;
-  border: 1px solid #a7f3d0;
+  background: var(--ws-soft-green);
+  color: var(--ws-success-green);
+  border: 1px solid #C3E6D0;
 }
+
 .ws-toast-success .ws-toast-progress-bar {
-  background: linear-gradient(90deg, #10b981, #059669);
+  background: linear-gradient(90deg, var(--ws-success-green), #247346);
 }
 
-/* Error / Danger */
-.ws-toast-error, .ws-toast-danger {
-  border-left: 4px solid #ef4444;
-}
-.ws-toast-error .ws-toast-icon-wrap, .ws-toast-danger .ws-toast-icon-wrap {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
-}
-.ws-toast-error .ws-toast-progress-bar, .ws-toast-danger .ws-toast-progress-bar {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+.ws-toast-error,
+.ws-toast-danger {
+  border-left: 4px solid var(--ws-coral);
 }
 
-/* Warning */
+.ws-toast-error .ws-toast-icon-wrap,
+.ws-toast-danger .ws-toast-icon-wrap {
+  background: var(--ws-soft-coral);
+  color: var(--ws-text-danger);
+  border: 1px solid #FFD3CB;
+}
+
+.ws-toast-error .ws-toast-progress-bar,
+.ws-toast-danger .ws-toast-progress-bar {
+  background: linear-gradient(90deg, var(--ws-coral), #C94B43);
+}
+
 .ws-toast-warning {
-  border-left: 4px solid #f59e0b;
+  border-left: 4px solid var(--ws-goldenrod);
 }
+
 .ws-toast-warning .ws-toast-icon-wrap {
-  background: #fffbeb;
-  color: #d97706;
-  border: 1px solid #fde68a;
+  background: var(--ws-soft-gold);
+  color: var(--ws-text-warning);
+  border: 1px solid #FFE699;
 }
+
 .ws-toast-warning .ws-toast-progress-bar {
-  background: linear-gradient(90deg, #f59e0b, #d97706);
+  background: linear-gradient(90deg, var(--ws-goldenrod), #E5A500);
 }
 
-/* Info */
 .ws-toast-info {
-  border-left: 4px solid #3b82f6;
-}
-.ws-toast-info .ws-toast-icon-wrap {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
-}
-.ws-toast-info .ws-toast-progress-bar {
-  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  border-left: 4px solid var(--ws-muted-teal);
 }
 
-/* Animated Progress Bar */
+.ws-toast-info .ws-toast-icon-wrap {
+  background: var(--ws-soft-teal);
+  color: var(--ws-muted-teal);
+  border: 1px solid #C4E6E1;
+}
+
+.ws-toast-info .ws-toast-progress-bar {
+  background: linear-gradient(90deg, var(--ws-muted-teal), var(--ws-darker-teal));
+}
+
 .ws-toast-progress {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
   height: 3px;
-  background: #f1f5f9;
+  background: var(--ws-soft-blue-gray);
 }
 
 .ws-toast-progress-bar {
@@ -977,6 +1562,7 @@ body {
     opacity: 0;
     transform: translateX(30px) scale(0.96);
   }
+
   to {
     opacity: 1;
     transform: translateX(0) scale(1);
@@ -990,6 +1576,7 @@ body {
     max-height: 120px;
     margin-bottom: 0.75rem;
   }
+
   to {
     opacity: 0;
     transform: translateX(40px) scale(0.92);
@@ -1001,12 +1588,12 @@ body {
 }
 
 /* ==============================================================================
-   HIGH-END MODERN CONFIRMATION DIALOG (Replaces native browser confirm)
+   10. HIGH-END CONFIRMATION DIALOG
    ============================================================================== */
 .ws-confirm-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(38, 70, 83, 0.65);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   z-index: 10600;
@@ -1025,11 +1612,11 @@ body {
 }
 
 .ws-confirm-card {
-  background: #ffffff;
+  background: var(--ws-white);
   border-radius: 16px;
   width: 100%;
   max-width: 440px;
-  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(226, 232, 240, 0.9);
+  box-shadow: 0 25px 50px -12px rgba(38, 70, 83, 0.3), 0 0 0 1px rgba(171, 197, 201, 0.4);
   overflow: hidden;
   transform: scale(0.94) translateY(8px);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1058,21 +1645,21 @@ body {
 }
 
 .ws-confirm-danger .ws-confirm-icon-wrap {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
+  background: var(--ws-soft-coral);
+  color: var(--ws-text-danger);
+  border: 1px solid #FFD3CB;
 }
 
 .ws-confirm-warning .ws-confirm-icon-wrap {
-  background: #fffbeb;
-  color: #d97706;
-  border: 1px solid #fde68a;
+  background: var(--ws-soft-gold);
+  color: var(--ws-text-warning);
+  border: 1px solid #FFE699;
 }
 
 .ws-confirm-primary .ws-confirm-icon-wrap {
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  background: var(--ws-soft-teal);
+  color: var(--ws-muted-teal);
+  border: 1px solid #C4E6E1;
 }
 
 .ws-confirm-details {
@@ -1083,21 +1670,21 @@ body {
 .ws-confirm-title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ws-deep-slate-teal);
   margin-bottom: 0.35rem;
 }
 
 .ws-confirm-text {
   font-size: 0.875rem;
-  color: #475569;
+  color: var(--ws-text-secondary);
   line-height: 1.5;
   margin: 0;
 }
 
 .ws-confirm-footer {
   padding: 0.875rem 1.5rem;
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
+  background: var(--ws-soft-blue-gray);
+  border-top: 1px solid var(--ws-border);
   display: flex;
   justify-content: flex-end;
   gap: 0.65rem;
@@ -1117,30 +1704,32 @@ body {
 }
 
 .ws-confirm-btn-cancel {
-  background: #ffffff;
-  color: #475569;
-  border-color: #cbd5e1;
+  background: var(--ws-white);
+  color: var(--ws-deep-slate-teal);
+  border-color: var(--ws-blue-gray);
 }
 
 .ws-confirm-btn-cancel:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--ws-soft-blue-gray);
+  color: var(--ws-deep-slate-teal);
 }
 
 .ws-confirm-btn-primary {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--ws-muted-teal);
+  color: var(--ws-deep-slate-teal);
 }
 
 .ws-confirm-btn-primary:hover {
-  background: #1d4ed8;
+  background: var(--ws-darker-teal);
+  color: #FFFFFF;
 }
 
 .ws-confirm-btn-danger {
-  background: #ef4444;
-  color: #ffffff;
+  background: var(--ws-coral);
+  color: var(--ws-deep-slate-teal);
 }
 
 .ws-confirm-btn-danger:hover {
-  background: #dc2626;
+  background: #F85A4B;
+  color: #FFFFFF;
 }

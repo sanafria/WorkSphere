@@ -14,9 +14,73 @@
 (function (global) {
   'use strict';
 
+  // ----------------------------------------------------------------------------
+  // Auto-detect portal role from URL path and apply data-portal-role attribute
+  // ----------------------------------------------------------------------------
+  function detectRoleFromPath() {
+    const path = window.location.pathname.toLowerCase();
+    if (path.includes('/student/')) return 'student';
+    if (path.includes('/faculty/')) return 'faculty';
+    if (path.includes('/admin/')) return 'admin';
+    if (path.includes('/hod/')) return 'hod';
+    return 'student';
+  }
+
+  function applyPortalTheme(role) {
+    const r = (role || detectRoleFromPath()).toLowerCase();
+    document.documentElement.setAttribute('data-portal-role', r);
+    if (document.body) {
+      document.body.setAttribute('data-portal-role', r);
+      document.body.classList.remove('portal-student', 'portal-faculty', 'portal-hod', 'portal-admin');
+      document.body.classList.add('portal-' + r);
+    }
+  }
+
+  // Immediately apply attribute to documentElement
+  applyPortalTheme();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => applyPortalTheme());
+  }
+
   const WorkSphereShell = {
     // Current user state
     currentUser: null,
+    applyPortalTheme: applyPortalTheme,
+
+    /**
+     * Design system helper: format attendance badge per Section 2
+     * >=85%: Safe (#2E8B57)
+     * 75-84%: Safe (#2A9D8F)
+     * 65-74%: Watch (#FFB703)
+     * <65%: Shortage (#FF6F61)
+     */
+    getAttendanceBadge: function (percentage) {
+      const pct = parseFloat(percentage) || 0;
+      if (pct >= 85) {
+        return { label: 'Safe', color: '#2E8B57', pillClass: 'status-eligible', barFill: 'bg-success' };
+      } else if (pct >= 75) {
+        return { label: 'Safe', color: '#2A9D8F', pillClass: 'status-in-progress', barFill: 'progress-fill-med' };
+      } else if (pct >= 65) {
+        return { label: 'Watch', color: '#FFB703', pillClass: 'status-pending', barFill: 'bg-warning' };
+      } else {
+        return { label: 'Shortage', color: '#FF6F61', pillClass: 'status-detained', barFill: 'bg-danger' };
+      }
+    },
+
+    /**
+     * Design system helper: get eligibility styling per Section 2
+     */
+    getEligibilityCardClass: function (status) {
+      const s = (status || '').toLowerCase();
+      if (s.includes('eligible') && !s.includes('not') && !s.includes('conditional')) {
+        return 'eligibility-box-eligible';
+      } else if (s.includes('conditional')) {
+        return 'eligibility-box-conditional';
+      } else if (s.includes('detained') || s.includes('not') || s.includes('shortage')) {
+        return 'eligibility-box-not-eligible';
+      }
+      return 'eligibility-box-under-review';
+    },
 
     /**
      * Format a date string or Date object into DD-MM-YYYY per SRS specification
@@ -280,6 +344,11 @@
         ? 'ISE Department Office (Clerk)'
         : (role === 'hod' ? 'HOD Portal' : (role === 'faculty' ? 'Faculty Portal' : 'Student Portal'));
 
+      let brandIconClass = 'bi-mortarboard-fill';
+      if (role === 'faculty') brandIconClass = 'bi-person-workspace';
+      else if (role === 'hod') brandIconClass = 'bi-shield-check';
+      else if (role === 'admin') brandIconClass = 'bi-gear-wide-connected';
+
       const menuItems = this.getMenuConfig(role);
 
       const currentFilename = window.location.pathname.split('/').pop().toLowerCase();
@@ -326,7 +395,7 @@
           <div class="ws-sidebar-brand">
             <a href="${dashUrl}" class="d-flex align-items-center gap-2 text-decoration-none">
               <div class="ws-brand-icon">
-                <i class="bi bi-mortarboard-fill"></i>
+                <i class="bi ${brandIconClass}"></i>
               </div>
               <div>
                 <span class="ws-brand-name">WorkSphere</span>
@@ -474,6 +543,9 @@
 
       const user = await this.guardPage(allowedRoles);
       if (!user) return;
+
+      const userRole = (user && user.role) ? user.role.toLowerCase() : (allowedRoles[0] || 'student');
+      applyPortalTheme(userRole);
 
       let sidebarContainer = document.getElementById('sidebarSlot');
       if (!sidebarContainer) {
