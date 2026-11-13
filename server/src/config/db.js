@@ -92,6 +92,9 @@ const ensureSchemaColumns = async () => {
       ALTER TABLE faculty ADD COLUMN IF NOT EXISTS designation VARCHAR(100) DEFAULT 'Assistant Professor';
       ALTER TABLE faculty ADD COLUMN IF NOT EXISTS qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D';
       ALTER TABLE faculty ADD COLUMN IF NOT EXISTS experience_years INT DEFAULT 5;
+      ALTER TABLE subjects ADD COLUMN IF NOT EXISTS hours_per_week INT;
+      ALTER TABLE subjects ADD COLUMN IF NOT EXISTS credits INT DEFAULT 4;
+      ALTER TABLE subjects ADD COLUMN IF NOT EXISTS academic_year VARCHAR(50) DEFAULT '2026-2027';
 
       CREATE TABLE IF NOT EXISTS graduated_students (
         id SERIAL PRIMARY KEY,

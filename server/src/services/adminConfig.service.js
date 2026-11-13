@@ -32,6 +32,7 @@ const getSubjects = async (filters = {}) => {
       sub.semester,
       sub.section,
       COALESCE(sub.credits, 4) AS credits,
+      COALESCE(sub.hours_per_week, sub.credits, 4) AS hours_per_week,
       COALESCE(sub.academic_year, '2026-2027') AS academic_year,
       sub.assigned_faculty_id,
       f.name AS assigned_faculty_name
@@ -93,6 +94,7 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   const semNum = parseInt(semester, 10);
   const cleanSec = section.trim().toUpperCase();
   const credNum = parseInt(credits, 10) || 4;
+  const hoursNum = parseInt(data.weekly_hours || data.hours_per_week || credNum, 10) || credNum;
 
   const newSub = {
     subject_id: inMemorySubjects.length + 1,
@@ -101,7 +103,7 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
     semester: semNum,
     section: cleanSec,
     credits: credNum,
-    weekly_hours: credNum,
+    hours_per_week: hoursNum,
     academic_year,
     assigned_faculty_id: null,
     assigned_faculty_name: null
@@ -120,10 +122,10 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
     }
 
     const res = await db.query(
-      `INSERT INTO subjects (code, name, semester, section, credits, academic_year)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [cleanCode, cleanName, semNum, cleanSec, credNum, academic_year]
+      [cleanCode, cleanName, semNum, cleanSec, credNum, hoursNum, academic_year]
     );
 
     if (res && res.rows && res.rows[0]) {
@@ -157,6 +159,7 @@ const updateSubject = async (subjectId, data, adminIdentifier = 'admin') => {
   const semester = data.semester ? parseInt(data.semester, 10) : current.semester;
   const section = (data.section || current.section).trim().toUpperCase();
   const credits = data.credits ? parseInt(data.credits, 10) : (current.credits || 4);
+  const hours_per_week = data.hours_per_week ? parseInt(data.hours_per_week, 10) : (data.weekly_hours ? parseInt(data.weekly_hours, 10) : (data.credits ? parseInt(data.credits, 10) : (current.hours_per_week || credits)));
   const academic_year = data.academic_year || current.academic_year || inMemoryConfig.academic_year || '2026-2027';
 
   const updatedObj = {
@@ -167,16 +170,17 @@ const updateSubject = async (subjectId, data, adminIdentifier = 'admin') => {
     semester,
     section,
     credits,
+    hours_per_week,
     academic_year
   };
 
   try {
     const res = await db.query(
       `UPDATE subjects
-       SET code = $1, name = $2, semester = $3, section = $4, credits = $5, academic_year = $6
-       WHERE subject_id = $7
+       SET code = $1, name = $2, semester = $3, section = $4, credits = $5, hours_per_week = $6, academic_year = $7
+       WHERE subject_id = $8
        RETURNING *`,
-      [code, name, semester, section, credits, academic_year, subjectId]
+      [code, name, semester, section, credits, hours_per_week, academic_year, subjectId]
     );
     if (res && res.rows && res.rows.length > 0) Object.assign(updatedObj, res.rows[0]);
   } catch (err) {

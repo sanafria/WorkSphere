@@ -24,9 +24,14 @@
             <h4 class="fw-bold mb-1 text-slate-800">Subjects & System Configuration</h4>
             <div class="text-muted small">Course catalog definitions, credit weights, semester parameters, and institutional criteria.</div>
           </div>
-          <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSubjectModal">
-            <i class="bi bi-plus-circle me-1"></i> Add Course Subject
-          </button>
+          <div class="d-flex gap-2">
+            <a href="bulk-import.html?tab=subjects" class="btn btn-outline-success btn-sm">
+              <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk Import Subjects
+            </a>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addSubjectModal">
+              <i class="bi bi-plus-circle me-1"></i> Add Course Subject
+            </button>
+          </div>
         </div>
 
         <!-- System Parameters Card -->
@@ -142,11 +147,11 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-semibold">Credits *</label>
-                <input type="number" name="credits" class="form-control" value="4" min="1" max="8" required>
+                <input type="number" name="credits" id="addSubjectCredits" class="form-control" value="4" min="1" max="8" required>
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-semibold">Weekly Hours</label>
-                <input type="number" name="weekly_hours" class="form-control" value="4" min="1" max="10">
+                <input type="number" name="weekly_hours" id="addSubjectHours" class="form-control" value="4" min="1" max="10">
               </div>
             </div>
             <div class="mb-3">
@@ -243,6 +248,23 @@
       loadSubjects();
 
       document.getElementById('filterSem').addEventListener('change', loadSubjects);
+
+      // Auto-sync weekly hours to match credits (Hours per week will be same as credits)
+      const addCreditsInput = document.getElementById('addSubjectCredits');
+      const addHoursInput = document.getElementById('addSubjectHours');
+      if (addCreditsInput && addHoursInput) {
+        addCreditsInput.addEventListener('input', (e) => {
+          addHoursInput.value = e.target.value;
+        });
+      }
+
+      const editCreditsInput = document.getElementById('editSubjectCredits');
+      const editHoursInput = document.getElementById('editSubjectHours');
+      if (editCreditsInput && editHoursInput) {
+        editCreditsInput.addEventListener('input', (e) => {
+          editHoursInput.value = e.target.value;
+        });
+      }
 
       // Save Config
       document.getElementById('saveConfigBtn').addEventListener('click', async () => {
@@ -363,7 +385,7 @@
             <td><strong>${s.name}</strong></td>
             <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester}</span></td>
             <td class="text-center fw-bold text-success">${s.credits || 4}</td>
-            <td class="text-center text-secondary">${s.weekly_hours || 4} hrs/wk</td>
+            <td class="text-center text-secondary">${s.hours_per_week || s.weekly_hours || s.credits || 4} hrs/wk</td>
             <td>${s.academic_year || '2026-2027'}</td>
             <td class="text-end">
               <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${s.subject_id}')" title="Edit">
@@ -387,7 +409,7 @@
       document.getElementById('editSubjectName').value = s.name;
       document.getElementById('editSubjectSem').value = s.semester;
       document.getElementById('editSubjectCredits').value = s.credits || 4;
-      document.getElementById('editSubjectHours').value = s.weekly_hours || 4;
+      document.getElementById('editSubjectHours').value = s.hours_per_week || s.weekly_hours || s.credits || 4;
       document.getElementById('editSubjectYear').value = s.academic_year || '2026-2027';
 
       editModal.show();

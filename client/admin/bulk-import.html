@@ -57,6 +57,7 @@
               <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleExcel('students')"><i class="bi bi-mortarboard me-2 text-primary"></i>Student Cohort Template (.xlsx)</a></li>
                 <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleExcel('faculty')"><i class="bi bi-person-video3 me-2 text-info"></i>Faculty Roster Template (.xlsx)</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleExcel('subjects')"><i class="bi bi-journal-bookmark me-2 text-warning"></i>Subject Catalog Template (.xlsx)</a></li>
               </ul>
             </div>
             <div class="dropdown">
@@ -66,8 +67,12 @@
               <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleCsv('students')"><i class="bi bi-mortarboard me-2"></i>Student CSV Sample</a></li>
                 <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleCsv('faculty')"><i class="bi bi-person-video3 me-2"></i>Faculty CSV Sample</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="downloadSampleCsv('subjects')"><i class="bi bi-journal-bookmark me-2 text-warning"></i>Subject CSV Sample</a></li>
               </ul>
             </div>
+            <a href="subjects-config.html" class="btn btn-outline-warning btn-sm">
+              <i class="bi bi-journal-bookmark me-1"></i> Subjects Catalog
+            </a>
             <a href="students.html" class="btn btn-outline-primary btn-sm">
               <i class="bi bi-people me-1"></i> Student Directory
             </a>
@@ -84,6 +89,11 @@
           <li class="nav-item">
             <button class="nav-link" id="faculty-tab" data-bs-toggle="pill" data-bs-target="#faculty-pane">
               <i class="bi bi-person-video3 me-2"></i>Faculty Onboarding
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="subjects-tab" data-bs-toggle="pill" data-bs-target="#subjects-pane">
+              <i class="bi bi-journal-bookmark me-2"></i>Subject Catalog Onboarding
             </button>
           </li>
           <li class="nav-item">
@@ -262,6 +272,100 @@
             </div>
           </div>
 
+          <!-- Subject Import Tab -->
+          <div class="tab-pane fade" id="subjects-pane">
+            <div class="ws-card mb-4">
+              <div class="ws-card-body p-4">
+                <!-- Target Options -->
+                <div class="p-3 bg-light rounded border mb-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                      <strong class="text-dark small d-block mb-1"><i class="bi bi-sliders me-1 text-warning"></i>Subject Import Configuration:</strong>
+                      <span class="text-muted small"><strong>Hours per week</strong> will automatically be set equal to <strong>credits</strong>. Select default semester & section below if not present in file columns.</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                      <select id="subjectTargetSemester" class="form-select form-select-sm" style="width: 230px;" onchange="recalculateSubjectPreview()">
+                        <option value="">Auto-Detect from Course Code</option>
+                        <option value="1">Semester 1 (1st Year)</option>
+                        <option value="2">Semester 2 (1st Year)</option>
+                        <option value="3">Semester 3 (2nd Year)</option>
+                        <option value="4">Semester 4 (2nd Year)</option>
+                        <option value="5" selected>Semester 5 (3rd Year)</option>
+                        <option value="6">Semester 6 (3rd Year)</option>
+                        <option value="7">Semester 7 (4th Year)</option>
+                        <option value="8">Semester 8 (4th Year)</option>
+                      </select>
+                      <select id="subjectTargetSection" class="form-select form-select-sm" style="width: 130px;" onchange="recalculateSubjectPreview()">
+                        <option value="A" selected>Section A</option>
+                        <option value="B">Section B</option>
+                      </select>
+                      <a href="subjects-config.html" class="btn btn-outline-warning btn-sm" title="View Subjects Catalog">
+                        <i class="bi bi-journal-bookmark me-1"></i> Subjects Catalog
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dropzone for Excel & CSV -->
+                <div class="upload-zone" id="subjectDropzone" onclick="document.getElementById('subjectFileInput').click()">
+                  <div class="d-flex justify-content-center gap-3 mb-2">
+                    <i class="bi bi-file-earmark-excel text-success fs-1"></i>
+                    <i class="bi bi-journal-bookmark-fill text-warning fs-1"></i>
+                    <i class="bi bi-filetype-csv text-danger fs-1"></i>
+                  </div>
+                  <h6 class="fw-bold text-dark mb-1">Click to browse or drop Subjects Excel Sheet (.xlsx, .xls) or CSV here</h6>
+                  <p class="text-muted small mb-2">
+                    Accepts: <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>. Auto-fetches matching field names regardless of casing or format.
+                  </p>
+                  <div class="small text-secondary">
+                    Recognized headers: <strong>Course Code / Code</strong>, <strong>Course Title / Title / Name</strong>, <strong>Credits</strong>, <strong>Hours per Week (Defaults to Credits)</strong>, <strong>Semester</strong>, <strong>Section</strong>
+                  </div>
+                  <input type="file" id="subjectFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+                </div>
+
+                <!-- Preview Area -->
+                <div id="subjectPreviewArea" class="mt-4 d-none">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                      <h6 class="fw-bold mb-0">
+                        <i class="bi bi-eye me-1 text-warning"></i>Parsed Subjects Preview (<span id="subjectRecordCount" class="text-warning fw-bold">0</span> rows)
+                      </h6>
+                      <div class="text-muted small" id="subjectFileLoadedBadge"></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-outline-secondary btn-sm" onclick="clearSubjectPreview()">
+                        <i class="bi bi-trash me-1"></i> Clear
+                      </button>
+                      <button class="btn btn-warning btn-sm text-dark fw-bold px-3" id="confirmSubjectImportBtn">
+                        <i class="bi bi-check2-circle me-1"></i> Commit Subjects to Catalog
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead class="table-light small sticky-top">
+                        <tr>
+                          <th>#</th>
+                          <th>Course Code</th>
+                          <th>Course Title</th>
+                          <th class="text-center">Credits</th>
+                          <th class="text-center">Hours / Week</th>
+                          <th class="text-center">Semester & Section</th>
+                          <th>Academic Year</th>
+                          <th class="text-center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="subjectPreviewTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Result Summary Alert -->
+                <div id="subjectResultArea" class="mt-4 d-none"></div>
+              </div>
+            </div>
+          </div>
+
           <!-- History Tab -->
           <div class="tab-pane fade" id="history-pane">
             <div class="ws-card">
@@ -314,6 +418,10 @@
     let parsedFacultyRecords = [];
     let currentFacultyFilename = '';
 
+    let rawSubjectRows = [];
+    let parsedSubjectRecords = [];
+    let currentSubjectFilename = '';
+
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         activeMenuId: 'bulk-import',
@@ -324,6 +432,13 @@
       setupDragAndDrop();
       setupFileInputs();
       loadImportHistory();
+
+      // Check query parameter ?tab=subjects
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('tab') === 'subjects') {
+        const subTab = document.getElementById('subjects-tab');
+        if (subTab) bootstrap.Tab.getOrCreateInstance(subTab).show();
+      }
     });
 
     /**
@@ -395,6 +510,10 @@
 
       if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
       if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+      if (cleaned.includes('coursecode') || cleaned.includes('subjectcode') || cleaned === 'subcode' || cleaned === 'code') return 'code';
+      if (cleaned.includes('title') || cleaned.includes('coursetitle') || cleaned.includes('subjecttitle') || cleaned.includes('coursename') || cleaned.includes('subjectname')) return 'name';
+      if (cleaned.includes('credit')) return 'credits';
+      if (cleaned.includes('hour') || cleaned.includes('weeklyhour') || cleaned.includes('hoursperweek') || cleaned === 'hpw') return 'hours_per_week';
       if (cleaned.includes('name')) return 'name';
       if (cleaned.includes('email') || cleaned.includes('mail')) return 'email';
       if (cleaned.includes('phone') || cleaned.includes('mobile') || cleaned.includes('contact') || cleaned.includes('cell')) return 'phone';
@@ -412,8 +531,9 @@
     }
 
     function setupDragAndDrop() {
-      ['studentDropzone', 'facultyDropzone'].forEach(id => {
+      ['studentDropzone', 'facultyDropzone', 'subjectDropzone'].forEach(id => {
         const zone = document.getElementById(id);
+        if (!zone) return;
         ['dragenter', 'dragover'].forEach(eventName => {
           zone.addEventListener(eventName, (e) => {
             e.preventDefault();
@@ -430,15 +550,29 @@
         });
       });
 
-      document.getElementById('studentDropzone').addEventListener('drop', (e) => {
-        const file = e.dataTransfer.files[0];
-        if (file) handleStudentFile(file);
-      });
+      const sZone = document.getElementById('studentDropzone');
+      if (sZone) {
+        sZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer.files[0];
+          if (file) handleStudentFile(file);
+        });
+      }
 
-      document.getElementById('facultyDropzone').addEventListener('drop', (e) => {
-        const file = e.dataTransfer.files[0];
-        if (file) handleFacultyFile(file);
-      });
+      const fZone = document.getElementById('facultyDropzone');
+      if (fZone) {
+        fZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer.files[0];
+          if (file) handleFacultyFile(file);
+        });
+      }
+
+      const subZone = document.getElementById('subjectDropzone');
+      if (subZone) {
+        subZone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer.files[0];
+          if (file) handleSubjectFile(file);
+        });
+      }
     }
 
     function setupFileInputs() {
@@ -451,10 +585,21 @@
 
       // Faculty
       const facultyInput = document.getElementById('facultyFileInput');
-      facultyInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) handleFacultyFile(file);
-      });
+      if (facultyInput) {
+        facultyInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) handleFacultyFile(file);
+        });
+      }
+
+      // Subjects
+      const subjectInput = document.getElementById('subjectFileInput');
+      if (subjectInput) {
+        subjectInput.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) handleSubjectFile(file);
+        });
+      }
 
       // Commit Students
       document.getElementById('confirmStudentImportBtn').addEventListener('click', async () => {
@@ -550,6 +695,57 @@
           btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Commit Faculty Roster';
         }
       });
+
+      // Commit Subjects
+      const confirmSubBtn = document.getElementById('confirmSubjectImportBtn');
+      if (confirmSubBtn) {
+        confirmSubBtn.addEventListener('click', async () => {
+          if (!parsedSubjectRecords || parsedSubjectRecords.length === 0) {
+            showToast('warning', 'No parsed subject records to commit.', 'Attention Required');
+            return;
+          }
+
+          confirmSubBtn.disabled = true;
+          confirmSubBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+
+          try {
+            const res = await apiRequest('/admin/import/subjects', 'POST', {
+              records: parsedSubjectRecords,
+              filename: currentSubjectFilename,
+              target_semester: document.getElementById('subjectTargetSemester').value || null,
+              target_section: document.getElementById('subjectTargetSection').value || 'A'
+            });
+
+            const resArea = document.getElementById('subjectResultArea');
+            resArea.classList.remove('d-none');
+            if (res && res.success) {
+              resArea.innerHTML = `
+                <div class="alert alert-success d-flex align-items-center">
+                  <i class="bi bi-check-circle-fill fs-3 me-3 text-success"></i>
+                  <div>
+                    <h6 class="fw-bold mb-1">Subject Catalog Onboarding Complete!</h6>
+                    <div>${res.message}</div>
+                    <div class="mt-2">
+                      <a href="subjects-config.html" class="btn btn-warning btn-sm text-dark fw-bold"><i class="bi bi-journal-bookmark me-1"></i> View Subjects & Curriculum</a>
+                    </div>
+                  </div>
+                </div>
+              `;
+              showToast('success', res.message, 'Import Successful');
+              loadImportHistory();
+            } else {
+              resArea.innerHTML = `<div class="alert alert-danger">${res?.message || 'Import failed'}</div>`;
+              showToast('error', res?.message || 'Import failed', 'Error');
+            }
+          } catch (err) {
+            document.getElementById('subjectResultArea').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+            showToast('error', err.message, 'Error');
+          } finally {
+            confirmSubBtn.disabled = false;
+            confirmSubBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Commit Subjects to Catalog';
+          }
+        });
+      }
     }
 
     /**
@@ -794,6 +990,120 @@
     }
 
     /**
+     * Read and process Subject File (Excel or CSV)
+     */
+    function handleSubjectFile(file) {
+      currentSubjectFilename = file.name;
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          if (!rawRows || rawRows.length === 0) {
+            showToast('warning', 'The selected file is empty or has no recognizable data rows.', 'Empty File');
+            return;
+          }
+
+          rawSubjectRows = rawRows;
+          recalculateSubjectPreview();
+          showToast('success', `Loaded ${rawRows.length} subject rows from ${file.name}`, 'Subject Sheet Loaded');
+        } catch (err) {
+          showToast('error', `Failed to read file: ${err.message}`, 'Parse Error');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function recalculateSubjectPreview() {
+      if (!rawSubjectRows || rawSubjectRows.length === 0) return;
+
+      const targetSemester = document.getElementById('subjectTargetSemester').value;
+      const targetSection = document.getElementById('subjectTargetSection').value || 'A';
+
+      parsedSubjectRecords = rawSubjectRows.map((row, idx) => {
+        const cleaned = {};
+        for (const [k, v] of Object.entries(row)) {
+          const normKey = normalizeHeaderKey(k);
+          const valStr = (v !== null && v !== undefined) ? String(v).trim() : '';
+          if (valStr || !cleaned[normKey]) {
+            cleaned[normKey] = valStr;
+          }
+        }
+
+        const code = String(cleaned.code || cleaned.course_code || cleaned.subject_code || '').toUpperCase().trim();
+        const name = String(cleaned.name || cleaned.title || cleaned.course_title || cleaned.subject_name || '').trim();
+
+        // Credits
+        const credits = parseInt(cleaned.credits || cleaned.credit, 10) || 4;
+
+        // Hours per week: same as credits per requirement
+        const hours_per_week = parseInt(cleaned.hours_per_week || cleaned.weekly_hours || credits, 10) || credits;
+
+        // Semester: from file, target option, or auto-detect from course code
+        let semester = parseInt(cleaned.semester || cleaned.sem, 10);
+        if (!semester || isNaN(semester) || semester < 1 || semester > 8) {
+          if (targetSemester) {
+            semester = parseInt(targetSemester, 10);
+          } else {
+            const match = code.match(/[A-Z]+(\d)[0-9]/i);
+            semester = (match && match[1]) ? parseInt(match[1], 10) : 5;
+          }
+        }
+
+        const section = String(cleaned.section || targetSection).toUpperCase().trim().slice(0, 1) || 'A';
+        const academic_year = String(cleaned.academic_year || '2026-2027').trim();
+
+        return {
+          code,
+          name,
+          credits,
+          hours_per_week,
+          semester,
+          section,
+          academic_year,
+          isValid: Boolean(code && name)
+        };
+      });
+
+      document.getElementById('subjectRecordCount').textContent = parsedSubjectRecords.length;
+      document.getElementById('subjectFileLoadedBadge').textContent = `File: ${currentSubjectFilename} | Default: Sem ${targetSemester || 'Auto'} - Sec ${targetSection}`;
+      document.getElementById('subjectPreviewArea').classList.remove('d-none');
+
+      const tbody = document.getElementById('subjectPreviewTbody');
+      tbody.innerHTML = parsedSubjectRecords.map((s, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.code || '<span class="text-danger">Missing</span>'}</span></td>
+          <td><strong>${s.name || '<span class="text-danger">Missing</span>'}</strong></td>
+          <td class="text-center fw-bold text-success">${s.credits}</td>
+          <td class="text-center"><span class="badge bg-primary-subtle text-primary font-monospace fw-bold">${s.hours_per_week} hrs/wk</span></td>
+          <td class="text-center"><span class="badge bg-light text-dark border">Sem ${s.semester} - Sec ${s.section}</span></td>
+          <td><span class="small text-muted">${s.academic_year}</span></td>
+          <td class="text-center">
+            <span class="badge ${s.isValid ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
+              ${s.isValid ? 'Valid' : 'Incomplete'}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function clearSubjectPreview() {
+      rawSubjectRows = [];
+      parsedSubjectRecords = [];
+      currentSubjectFilename = '';
+      const input = document.getElementById('subjectFileInput');
+      if (input) input.value = '';
+      document.getElementById('subjectPreviewArea').classList.add('d-none');
+      document.getElementById('subjectResultArea').classList.add('d-none');
+    }
+
+    /**
      * Load Import History Log
      */
     async function loadImportHistory() {
@@ -812,7 +1122,7 @@
           <tr>
             <td><span class="font-monospace text-muted">#${item.import_id}</span></td>
             <td>
-              <span class="badge ${item.import_type === 'students' ? 'bg-primary-subtle text-primary' : 'bg-info-subtle text-info'} text-capitalize">
+              <span class="badge ${item.import_type === 'students' ? 'bg-primary-subtle text-primary' : (item.import_type === 'faculty' ? 'bg-info-subtle text-info' : 'bg-warning-subtle text-warning-emphasis')} text-capitalize">
                 ${item.import_type}
               </span>
             </td>
@@ -858,6 +1168,20 @@
         XLSX.utils.book_append_sheet(wb, ws, 'ISE_Students');
         XLSX.writeFile(wb, 'WorkSphere_Students_Sample.xlsx');
         showToast('info', 'Downloaded WorkSphere_Students_Sample.xlsx with 1st, 2nd, 3rd, and 4th Year examples', 'Sample Downloaded');
+      } else if (type === 'subjects') {
+        const data = [
+          { 'Course Code': '18CS51', 'Course Title': 'Management and Entrepreneurship for IT Industry', 'Credits': 4, 'Hours Per Week': 4, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' },
+          { 'Course Code': '18CS52', 'Course Title': 'Computer Networks and Security', 'Credits': 4, 'Hours Per Week': 4, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' },
+          { 'Course Code': '18CS53', 'Course Title': 'Database Management System', 'Credits': 4, 'Hours Per Week': 4, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' },
+          { 'Course Code': '18CS54', 'Course Title': 'Automata Theory and Computability', 'Credits': 3, 'Hours Per Week': 3, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' },
+          { 'Course Code': '18CS55', 'Course Title': 'Application Development using Python', 'Credits': 3, 'Hours Per Week': 3, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' },
+          { 'Course Code': '18CSL57', 'Course Title': 'Computer Network Laboratory', 'Credits': 2, 'Hours Per Week': 2, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' },
+          { 'Course Code': '18CSL58', 'Course Title': 'DBMS Laboratory with mini project', 'Credits': 2, 'Hours Per Week': 2, 'Semester': 5, 'Section': 'A', 'Academic Year': '2026-2027' }
+        ];
+        const ws = XLSX.utils.json_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, 'ISE_Subjects');
+        XLSX.writeFile(wb, 'WorkSphere_Subjects_Sample.xlsx');
+        showToast('info', 'Downloaded WorkSphere_Subjects_Sample.xlsx with Course Code, Title, Credits, and equal Hours per Week', 'Sample Downloaded');
       } else {
         const data = [
           { 'Employee ID': 'FAC-01', 'Name': 'Dr. Varsha S. Jadhav', 'Email': 'faculty@sdmcet.ac.in', 'Phone': '9876543210', 'Date of Birth': '12-05-1980', 'Date of Joining': '01-08-2010', 'Department': 'Information Science & Engineering', 'Designation': 'Associate Professor', 'Qualification': 'Ph.D in Image Processing', 'Experience': 15 },
@@ -884,6 +1208,16 @@
                   '2SD24IS046,Shriya Daddikar,shriya.d@sdmcet.ac.in,9876543210,10-09-2004,3rd Year,5,A,2026-2027,Information Science & Engineering\n' +
                   '2SD23IS020,Vikram Joshi,vikram.j@sdmcet.ac.in,9876504020,05-01-2003,4th Year,7,A,2026-2027,Information Science & Engineering';
         filename = 'WorkSphere_Students_Sample.csv';
+      } else if (type === 'subjects') {
+        content = 'Course Code,Course Title,Credits,Hours Per Week,Semester,Section,Academic Year\n' +
+                  '18CS51,Management and Entrepreneurship for IT Industry,4,4,5,A,2026-2027\n' +
+                  '18CS52,Computer Networks and Security,4,4,5,A,2026-2027\n' +
+                  '18CS53,Database Management System,4,4,5,A,2026-2027\n' +
+                  '18CS54,Automata Theory and Computability,3,3,5,A,2026-2027\n' +
+                  '18CS55,Application Development using Python,3,3,5,A,2026-2027\n' +
+                  '18CSL57,Computer Network Laboratory,2,2,5,A,2026-2027\n' +
+                  '18CSL58,DBMS Laboratory with mini project,2,2,5,A,2026-2027';
+        filename = 'WorkSphere_Subjects_Sample.csv';
       } else {
         content = 'Employee ID,Name,Email,Phone,Date of Birth,Date of Joining,Department,Designation,Qualification,Experience\n' +
                   'FAC-01,Dr. Varsha S. Jadhav,faculty@sdmcet.ac.in,9876543210,12-05-1980,01-08-2010,Information Science & Engineering,Associate Professor,Ph.D,15\n' +

@@ -68,6 +68,7 @@ router.delete('/faculty/:facultyId', adminFacultyController.deleteFaculty);
 // --- Bulk Import ---
 router.post('/import/students', adminImportController.importStudents);
 router.post('/import/faculty', adminImportController.importFaculty);
+router.post('/import/subjects', adminImportController.importSubjects);
 router.get('/import/history', adminImportController.getImportHistory);
 router.get('/import/:importId', adminImportController.getImportById);
 

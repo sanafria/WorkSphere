@@ -65,6 +65,38 @@ const importFaculty = async (req, res, next) => {
   }
 };
 
+const importSubjects = async (req, res, next) => {
+  try {
+    const { csv_content, filename, records, target_semester, target_section, academic_year } = req.body;
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+
+    const payload = (Array.isArray(records) && records.length > 0) ? records : csv_content;
+
+    if (!payload) {
+      return res.status(400).json({ success: false, message: 'File data or records array is required' });
+    }
+
+    const result = await adminImportService.importSubjects(
+      payload,
+      filename || 'subjects_upload.xlsx',
+      adminUser,
+      {
+        targetSemester: target_semester,
+        targetSection: target_section,
+        academicYear: academic_year
+      }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `Processed ${result.total_rows} subject records. Success: ${result.success_count}, Errors: ${result.failure_count}`,
+      data: result
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 const getImportHistory = async (req, res, next) => {
   try {
     const data = await adminImportService.getImportHistory();
@@ -90,6 +122,7 @@ const getImportById = async (req, res, next) => {
 module.exports = {
   importStudents,
   importFaculty,
+  importSubjects,
   getImportHistory,
   getImportById
 };

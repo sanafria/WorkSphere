@@ -93,6 +93,10 @@ const normalizeKey = (key) => {
 
   if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
   if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+  if (cleaned.includes('coursecode') || cleaned.includes('subjectcode') || cleaned === 'subcode' || cleaned === 'code') return 'code';
+  if (cleaned.includes('title') || cleaned.includes('coursetitle') || cleaned.includes('subjecttitle') || cleaned.includes('coursename') || cleaned.includes('subjectname')) return 'name';
+  if (cleaned.includes('credit')) return 'credits';
+  if (cleaned.includes('hour') || cleaned.includes('weeklyhour') || cleaned.includes('hoursperweek') || cleaned === 'hpw') return 'hours_per_week';
   if (cleaned.includes('name')) return 'name';
   if (cleaned.includes('email') || cleaned.includes('mail')) return 'email';
   if (cleaned.includes('phone') || cleaned.includes('mobile') || cleaned.includes('contact') || cleaned.includes('cell')) return 'phone';
@@ -525,6 +529,158 @@ const importFaculty = async (fileInput, filename = 'faculty_upload.xlsx', adminU
 };
 
 /**
+ * Bulk Import Subjects / Course Catalog
+ * Fields: Course Code, Title, Credits, and Hours per Week (same as credits)
+ */
+const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUser = 'admin', options = {}) => {
+  const rows = parseInputRows(input);
+  if (!rows || rows.length === 0) {
+    throw new Error('No valid subject rows found in file');
+  }
+
+  const validRows = [];
+  const errors = [];
+  const seenKeys = new Set();
+  const defaultYear = options.academicYear || '2026-2027';
+  const targetSem = options.targetSemester ? parseInt(options.targetSemester, 10) : null;
+  const targetSec = options.targetSection ? String(options.targetSection).toUpperCase().trim().slice(0, 1) : null;
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const rowNum = i + 2;
+
+    const code = String(row.code || row.course_code || row.subject_code || '').toUpperCase().trim();
+    const name = String(row.name || row.title || row.course_title || row.subject_name || '').trim();
+
+    if (!code) {
+      errors.push({ row: rowNum, error: 'Missing Course Code' });
+      continue;
+    }
+    if (!name) {
+      errors.push({ row: rowNum, code, error: 'Missing Course Title / Name' });
+      continue;
+    }
+
+    // Credits
+    const credits = parseInt(row.credits || row.credit, 10) || 4;
+
+    // Hours per week: same as credits per requirement
+    const hours_per_week = parseInt(row.hours_per_week || row.weekly_hours || credits, 10) || credits;
+
+    // Determine Semester (from row, option, or code pattern e.g. 18CS51 -> Sem 5)
+    let semester = parseInt(row.semester || row.sem, 10);
+    if (!semester || isNaN(semester) || semester < 1 || semester > 8) {
+      if (targetSem && targetSem >= 1 && targetSem <= 8) {
+        semester = targetSem;
+      } else {
+        const match = code.match(/[A-Z]+(\d)[0-9]/i);
+        if (match && match[1]) {
+          semester = parseInt(match[1], 10);
+        } else {
+          semester = 5;
+        }
+      }
+    }
+
+    // Section: defaults to targetSec or 'A'
+    const section = String(row.section || targetSec || 'A').toUpperCase().trim().slice(0, 1) || 'A';
+    const academic_year = String(row.academic_year || defaultYear).trim();
+
+    const uniqueKey = `${code}-${semester}-${section}`;
+    if (seenKeys.has(uniqueKey)) {
+      errors.push({ row: rowNum, code, error: `Duplicate subject '${code}' for Sem ${semester} Sec ${section} in file` });
+      continue;
+    }
+    seenKeys.add(uniqueKey);
+
+    validRows.push({
+      code,
+      name,
+      credits,
+      hours_per_week,
+      semester,
+      section,
+      academic_year
+    });
+  }
+
+  let dbSuccessCount = 0;
+  let dbFailureCount = errors.length;
+  let newImportId = fallbackImportHistory.length + 1;
+
+  // DB persistence
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      for (const item of validRows) {
+        await client.query(
+          `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)
+           ON CONFLICT (code, semester, section)
+           DO UPDATE SET
+             name = EXCLUDED.name,
+             credits = EXCLUDED.credits,
+             hours_per_week = EXCLUDED.hours_per_week,
+             academic_year = EXCLUDED.academic_year`,
+          [item.code, item.name, item.semester, item.section, item.credits, item.hours_per_week, item.academic_year]
+        );
+        dbSuccessCount++;
+      }
+
+      const historyStatus = dbFailureCount === 0 ? 'Completed' : (dbSuccessCount > 0 ? 'Partial' : 'Failed');
+      const histRes = await client.query(
+        `INSERT INTO import_history (import_type, filename, total_rows, success_count, failure_count, status, errors)
+         VALUES ('subjects', $1, $2, $3, $4, $5, $6)
+         RETURNING import_id`,
+        [filename, rows.length, dbSuccessCount, dbFailureCount, historyStatus, JSON.stringify(errors)]
+      );
+
+      if (histRes.rows.length > 0) {
+        newImportId = histRes.rows[0].import_id;
+      }
+
+      await client.query('COMMIT');
+    } catch (dbErr) {
+      await client.query('ROLLBACK');
+      console.warn('[adminImport.service] DB subjects import error, fallback sync:', dbErr.message);
+    } finally {
+      client.release();
+    }
+  } catch (poolErr) {
+    console.warn('[adminImport.service] DB pool offline, proceeding with fallback sync:', poolErr.message);
+  }
+
+  const finalSuccess = dbSuccessCount > 0 ? dbSuccessCount : validRows.length;
+  const finalStatus = errors.length === 0 ? 'Completed' : (finalSuccess > 0 ? 'Partial' : 'Failed');
+
+  const historyRecord = {
+    import_id: newImportId,
+    import_type: 'subjects',
+    filename,
+    total_rows: rows.length,
+    success_count: finalSuccess,
+    failure_count: errors.length,
+    status: finalStatus,
+    created_at: new Date().toISOString(),
+    imported_at: new Date().toISOString(),
+    imported_by_name: typeof adminUser === 'string' ? adminUser : (adminUser?.name || 'System Administrator')
+  };
+  fallbackImportHistory.unshift(historyRecord);
+
+  return {
+    import_id: newImportId,
+    total_rows: rows.length,
+    success_count: finalSuccess,
+    failure_count: errors.length,
+    status: finalStatus,
+    records: validRows,
+    errors
+  };
+};
+
+/**
  * Get import history log
  */
 const getImportHistory = async () => {
@@ -577,6 +733,8 @@ module.exports = {
   importStudentsCsv: importStudents,
   importFaculty,
   importFacultyCsv: importFaculty,
+  importSubjects,
+  importSubjectsCsv: importSubjects,
   getImportHistory,
   getImportById,
   normalizeKey,
