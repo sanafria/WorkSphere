@@ -152,11 +152,7 @@
             <div class="mb-3">
               <label class="form-label small fw-semibold">Subject / Course & Concerned Faculty *</label>
               <select id="grantSubjectSelect" class="form-select form-select-sm" onchange="updateFacultyPreview(this.value)" required>
-                <option value="1" data-code="18CS51" data-name="Computer Networks and Security" data-faculty="Dr. Varsha S. Jadhav (faculty@sdmcet.ac.in)">18CS51 - Computer Networks and Security — Faculty: Dr. Varsha S. Jadhav</option>
-                <option value="2" data-code="18CS52" data-name="Database Management Systems" data-faculty="Dr. Varsha S. Jadhav (faculty@sdmcet.ac.in)">18CS52 - Database Management Systems — Faculty: Dr. Varsha S. Jadhav</option>
-                <option value="3" data-code="18CS53" data-name="Automata Theory & Computability" data-faculty="Prof. Rajesh Kulkarni (rajesh@sdmcet.ac.in)">18CS53 - Automata Theory & Computability — Faculty: Prof. Rajesh Kulkarni</option>
-                <option value="4" data-code="18CS54" data-name="Web Technologies & Labs" data-faculty="Prof. Rajesh Kulkarni (rajesh@sdmcet.ac.in)">18CS54 - Web Technologies & Labs — Faculty: Prof. Rajesh Kulkarni</option>
-                <option value="5" data-code="18CS55" data-name="Application Development using Python" data-faculty="Dr. Sunita Sharma (sunita@sdmcet.ac.in)">18CS55 - Application Development using Python — Faculty: Dr. Sunita Sharma</option>
+                <option value="">-- Select Configured Subject --</option>
               </select>
             </div>
 
@@ -294,6 +290,7 @@
       const reqId = urlParams.get('req');
 
       loadConcessions(reqId);
+      loadGrantSubjects();
 
       // Direct Grant Form Submission
       document.getElementById('grantConcessionForm').addEventListener('submit', async (e) => {
@@ -617,6 +614,26 @@
       `;
 
       reviewModalInstance.show();
+    }
+
+    async function loadGrantSubjects() {
+      const select = document.getElementById('grantSubjectSelect');
+      if (!select) return;
+      try {
+        const res = await apiRequest('/admin/subjects');
+        const subjects = (res && res.data) ? res.data : [];
+        if (subjects.length > 0) {
+          select.innerHTML = '<option value="">-- Select Subject --</option>' + subjects.map(s => `
+            <option value="${s.subject_id}" data-code="${escapeHtml(s.code)}" data-name="${escapeHtml(s.name)}" data-faculty="Dept Faculty">
+              ${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})
+            </option>
+          `).join('');
+        } else {
+          select.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+        }
+      } catch (e) {
+        select.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+      }
     }
   </script>
 </body>

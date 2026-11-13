@@ -85,8 +85,8 @@ const getStudentOverview = async (userId) => {
         department: p.department || 'Information Science & Engineering',
         semester: p.semester,
         section: p.section,
-        mentor_name: p.mentor_name || 'Dr. Varsha S. Jadhav',
-        mentor_email: p.mentor_email || 'faculty@sdmcet.ac.in'
+        mentor_name: p.mentor_name || 'None',
+        mentor_email: p.mentor_name ? (p.mentor_email || '') : ''
       };
     }
 
@@ -106,23 +106,21 @@ const getStudentOverview = async (userId) => {
       [usn, semester]
     );
 
-    if (attRes.rows.length > 0) {
-      subjectTable = attRes.rows.map(row => {
-        const { percentage, attended, concession, held } = computeAttendance(
-          row.attended, row.concession, row.held
-        );
-        return {
-          course_id: row.subject_id,
-          course_code: row.course_code,
-          course_name: row.course_name,
-          held,
-          attended,
-          concession,
-          attendance_pct: percentage,
-          status: subjectAttendanceStatus(percentage)
-        };
-      });
-    }
+    subjectTable = attRes.rows.map(row => {
+      const { percentage, attended, concession, held } = computeAttendance(
+        row.attended, row.concession, row.held
+      );
+      return {
+        course_id: row.subject_id,
+        course_code: row.course_code,
+        course_name: row.course_name,
+        held,
+        attended,
+        concession,
+        attendance_pct: percentage,
+        status: subjectAttendanceStatus(percentage)
+      };
+    });
 
     // 3. Query CIE marks
     const marksRes = await db.query(
@@ -141,19 +139,17 @@ const getStudentOverview = async (userId) => {
       [usn, semester]
     );
 
-    if (marksRes.rows.length > 0) {
-      marksByCourse = marksRes.rows.map(r => ({
-        course_code: r.course_code,
-        course_name: r.course_name,
-        assessments: [
-          { type: 'IA-1', score: parseFloat(r.ia1 || 0), max_score: 50 },
-          { type: 'IA-2', score: parseFloat(r.ia2 || 0), max_score: 50 },
-          { type: 'IA-3', score: parseFloat(r.ia3 || 0), max_score: 50 },
-          { type: 'CTA', score: parseFloat(r.cta || 0), max_score: 20 },
-          { type: 'Total CIE', score: parseFloat(r.calculated_cie || 0), max_score: 50 }
-        ]
-      }));
-    }
+    marksByCourse = marksRes.rows.map(r => ({
+      course_code: r.course_code,
+      course_name: r.course_name,
+      assessments: [
+        { type: 'IA-1', score: parseFloat(r.ia1 || 0), max_score: 50 },
+        { type: 'IA-2', score: parseFloat(r.ia2 || 0), max_score: 50 },
+        { type: 'IA-3', score: parseFloat(r.ia3 || 0), max_score: 50 },
+        { type: 'CTA', score: parseFloat(r.cta || 0), max_score: 20 },
+        { type: 'Total CIE', score: parseFloat(r.calculated_cie || 0), max_score: 50 }
+      ]
+    }));
 
     // 4. Query student's concession requests
     const conRes = await db.query(
@@ -174,9 +170,7 @@ const getStudentOverview = async (userId) => {
       [usn]
     );
 
-    if (conRes.rows.length > 0) {
-      concessionRequests = conRes.rows;
-    }
+    concessionRequests = conRes.rows;
 
     // 5. Query announcements
     const annRes = await db.query(
@@ -186,26 +180,24 @@ const getStudentOverview = async (userId) => {
        LIMIT 5`
     );
 
-    if (annRes.rows.length > 0) {
-      announcements = annRes.rows;
-    }
+    announcements = annRes.rows;
 
   } catch (error) {
-    console.warn('[StudentOverview] Database query error, using reference seed data:', error.message);
+    console.warn('[StudentOverview] Database query error:', error.message);
   }
 
-  // Gracefully fallback to reference seed data if queries yielded empty or DB is offline
-  const finalSubjects = (subjectTable && subjectTable.length > 0) ? subjectTable : FALLBACK_STUDENT_DATA.subject_table;
-  const finalMarks = (marksByCourse && marksByCourse.length > 0) ? marksByCourse : FALLBACK_STUDENT_DATA.marks_by_course;
-  const finalConcessions = (concessionRequests && concessionRequests.length > 0) ? concessionRequests : FALLBACK_STUDENT_DATA.concession_requests;
-  const finalAnnouncements = (announcements && announcements.length > 0) ? announcements : FALLBACK_STUDENT_DATA.announcements;
+  // Gracefully fallback to reference seed data if queries yielded null or DB is offline
+  const finalSubjects = subjectTable !== null ? subjectTable : [];
+  const finalMarks = marksByCourse !== null ? marksByCourse : [];
+  const finalConcessions = concessionRequests !== null ? concessionRequests : [];
+  const finalAnnouncements = announcements !== null ? announcements : [];
 
   // Calculate overall attendance % and average CIE
   const totalHeld = finalSubjects.reduce((sum, s) => sum + (s.held || 0), 0);
   const totalAttended = finalSubjects.reduce((sum, s) => sum + (s.attended || 0) + (s.concession || 0), 0);
   const overallAttendancePct = totalHeld > 0
     ? parseFloat(((totalAttended / totalHeld) * 100).toFixed(1))
-    : 82.0;
+    : 0.0;
 
   // Average CIE from total calculated CIE
   let cieScores = [];
@@ -215,7 +207,7 @@ const getStudentOverview = async (userId) => {
   });
   const averageCie = cieScores.length > 0
     ? parseFloat((cieScores.reduce((sum, v) => sum + v, 0) / cieScores.length).toFixed(1))
-    : 38.0;
+    : 0.0;
 
   const eligibilityStatus = computeEligibility(overallAttendancePct, averageCie);
   const pendingCount = finalConcessions.filter(c => c.status === 'Pending').length;

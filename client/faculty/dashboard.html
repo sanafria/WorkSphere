@@ -256,31 +256,15 @@
     // Fallback seed data if backend is offline or empty
     const DEFAULT_FACULTY_DATA = {
       profile: { name: 'Dr. Varsha S. Jadhav', email: 'faculty@sdmcet.ac.in', faculty_id: 'FAC-01' },
-      kpis: { assigned_tasks_count: 4, mentees_count: 12, concessions_awaiting_update: 2, unread_notifications: 5 },
+      kpis: { assigned_tasks_count: 4, mentees_count: 0, concessions_awaiting_update: 2, unread_notifications: 5 },
       assigned_tasks: [
         { task_id: 1, title: 'Accreditation Criteria 4 Compilation', description: 'Compile faculty research papers and course files.', deadline: '2026-11-15', status: 'In Progress', priority: 'High', is_overdue: false },
-        { task_id: 2, title: 'IA-1 Question Paper Scheme & Solution', description: 'Set question paper and model scheme for 18CS51 CNS.', deadline: '2026-10-18', status: 'In Progress', priority: 'High', is_overdue: true },
-        { task_id: 3, title: 'Laboratory Manual Revision', description: 'Update exercises and rubrics for CNS Laboratory 2026.', deadline: '2026-11-20', status: 'Assigned', priority: 'Medium', is_overdue: false },
-        { task_id: 4, title: 'Course Exit Survey Analysis', description: 'Analyze survey responses from graduating 2026 batch.', deadline: '2026-11-28', status: 'Assigned', priority: 'Low', is_overdue: false }
+        { task_id: 2, title: 'IA-1 Question Paper Scheme & Solution', description: 'Set question paper and model scheme for assigned course.', deadline: '2026-10-18', status: 'In Progress', priority: 'High', is_overdue: true },
+        { task_id: 3, title: 'Laboratory Manual Revision', description: 'Update exercises and rubrics for Laboratory.', deadline: '2026-11-20', status: 'Assigned', priority: 'Medium', is_overdue: false },
+        { task_id: 4, title: 'Course Exit Survey Analysis', description: 'Analyze survey responses from graduating batch.', deadline: '2026-11-28', status: 'Assigned', priority: 'Low', is_overdue: false }
       ],
-      mentees: [
-        { usn: '2SD24IS046', roll_number: '2SD24IS046', name: 'Shriya Daddikar', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS001', roll_number: '2SD24IS001', name: 'Aditya Verma', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS002', roll_number: '2SD24IS002', name: 'Bhavana Reddy', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS003', roll_number: '2SD24IS003', name: 'Chetan Desai', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS004', roll_number: '2SD24IS004', name: 'Deepa Nair', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS005', roll_number: '2SD24IS005', name: 'Eshwar Prasad', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS006', roll_number: '2SD24IS006', name: 'Farhan Akhtar', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS007', roll_number: '2SD24IS007', name: 'Gautam Rao', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS008', roll_number: '2SD24IS008', name: 'Harshitha K', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS009', roll_number: '2SD24IS009', name: 'Irfan Sheikh', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS010', roll_number: '2SD24IS010', name: 'Jyothi Bhat', department: 'ISE', semester: 5, section: 'A' },
-        { usn: '2SD24IS011', roll_number: '2SD24IS011', name: 'Kiran Kumar', department: 'ISE', semester: 5, section: 'A' }
-      ],
-      approved_concessions: [
-        { request_id: 7, usn: '2SD24IS005', student_name: 'Eshwar Prasad', course_code: '18CS51', days: 3, from_date: '2026-10-01', to_date: '2026-10-03', status: 'Approved' },
-        { request_id: 8, usn: '2SD24IS006', student_name: 'Farhan Akhtar', course_code: '18CS52', days: 2, from_date: '2026-10-02', to_date: '2026-10-04', status: 'Approved' }
-      ],
+      mentees: [],
+      approved_concessions: [],
       latest_notifications: [
         { notification_id: 1, title: 'Task Assigned', body: 'You have been assigned task: Accreditation Criteria 4 Compilation', created_at: '2026-10-18', is_read: false },
         { notification_id: 2, title: 'Medical Concession Approved', body: 'Medical concession for Shriya Daddikar (CNS) approved by HOD', created_at: '2026-10-16', is_read: false },

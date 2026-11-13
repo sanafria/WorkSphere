@@ -143,19 +143,14 @@
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Course Subject *</label>
-              <select name="subject_id" class="form-select" required>
-                <option value="1">18CS51 - Computer Networks and Security</option>
-                <option value="2">18CS52 - Database Management Systems</option>
-                <option value="3">18CS53 - Automata Theory & Computability</option>
-                <option value="4">18CS54 - Web Technologies & Labs</option>
+              <select name="subject_id" id="ttSubjectSelect" class="form-select" required>
+                <option value="">-- Select Configured Subject --</option>
               </select>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Faculty Handler *</label>
-              <select name="faculty_id" class="form-select" required>
-                <option value="1">Dr. Varsha S. Jadhav</option>
-                <option value="2">Prof. Rajesh Kulkarni</option>
-                <option value="3">Dr. Sunita Sharma</option>
+              <select name="faculty_id" id="ttFacultySelect" class="form-select" required>
+                <option value="">-- Select Faculty --</option>
               </select>
             </div>
           </div>
@@ -184,6 +179,7 @@
       });
 
       loadTimetable();
+      loadSubjectsAndFaculty();
 
       document.getElementById('applyFilterBtn').addEventListener('click', loadTimetable);
 
@@ -302,6 +298,37 @@
         }
       } catch (err) {
         showToast('error', err.message || 'Error deleting entry');
+      }
+    }
+
+    async function loadSubjectsAndFaculty() {
+      const subSelect = document.getElementById('ttSubjectSelect');
+      const facSelect = document.getElementById('ttFacultySelect');
+      if (subSelect) {
+        try {
+          const res = await apiRequest('/admin/subjects');
+          const subjects = (res && res.data) ? res.data : [];
+          if (subjects.length > 0) {
+            subSelect.innerHTML = '<option value="">-- Select Subject --</option>' + subjects.map(s => `
+              <option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>
+            `).join('');
+          } else {
+            subSelect.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+          }
+        } catch (e) {
+          subSelect.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+        }
+      }
+      if (facSelect) {
+        try {
+          const res = await apiRequest('/hod/faculty');
+          const facList = (res && res.data) ? res.data : [];
+          if (facList.length > 0) {
+            facSelect.innerHTML = facList.map(f => `
+              <option value="${f.user_id || f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+            `).join('');
+          }
+        } catch (e) {}
       }
     }
   </script>

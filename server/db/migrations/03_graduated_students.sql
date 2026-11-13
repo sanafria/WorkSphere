@@ -20,3 +20,4 @@ CREATE TABLE IF NOT EXISTS graduated_students (
 
 CREATE INDEX IF NOT EXISTS idx_graduated_year ON graduated_students(graduation_year);
 CREATE INDEX IF NOT EXISTS idx_graduated_usn ON graduated_students(usn);
+

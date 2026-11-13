@@ -279,42 +279,28 @@
   <script src="../js/shell.js"></script>
 
   <script>
-    // Fallback seed data matching Fig 8.4 (Shriya Daddikar 2SD24IS046)
+    // Reference default student data
     const DEFAULT_STUDENT_DATA = {
       profile: {
-        name: 'Shriya Daddikar',
-        roll_number: '2SD24IS046',
-        usn: '2SD24IS046',
-        email: 'student@sdmcet.ac.in',
+        name: 'Student',
+        roll_number: '-',
+        usn: '-',
+        email: '-',
         department: 'Information Science & Engineering',
-        semester: 5,
-        mentor_name: 'Dr. Varsha S. Jadhav',
-        mentor_email: 'faculty@sdmcet.ac.in'
+        semester: 1,
+        mentor_name: 'None',
+        mentor_email: ''
       },
       kpis: {
-        overall_attendance_pct: 82.0,
-        average_cie: 38.0,
+        overall_attendance_pct: 0.0,
+        average_cie: 0.0,
         eligibility_status: 'Eligible',
-        pending_concession_count: 1
+        pending_concession_count: 0
       },
-      subject_table: [
-        { course_code: '18CS51', course_name: 'Computer Networks & Security', held: 50, attended: 44, concession: 0, attendance_pct: 88.0, status: 'Safe' },
-        { course_code: '18CS52', course_name: 'Database Management Systems', held: 40, attended: 34, concession: 0, attendance_pct: 85.0, status: 'Safe' },
-        { course_code: '18CS53', course_name: 'Automata Theory & Computability', held: 50, attended: 36, concession: 0, attendance_pct: 72.0, status: 'Low Attendance' },
-        { course_code: '18CS54', course_name: 'Application Development using Python', held: 45, attended: 38, concession: 0, attendance_pct: 84.4, status: 'Safe' }
-      ],
-      marks_by_course: [
-        { course_code: '18CS51', course_name: 'Computer Networks & Security', assessments: [{ type: 'IA-1', score: 42 }, { type: 'IA-2', score: 38 }, { type: 'IA-3', score: 40 }, { type: 'CTA', score: 16 }, { type: 'Total CIE', score: 40 }] },
-        { course_code: '18CS52', course_name: 'Database Management Systems', assessments: [{ type: 'IA-1', score: 44 }, { type: 'IA-2', score: 40 }, { type: 'IA-3', score: 42 }, { type: 'CTA', score: 17 }, { type: 'Total CIE', score: 42 }] },
-        { course_code: '18CS53', course_name: 'Automata Theory & Computability', assessments: [{ type: 'IA-1', score: 32 }, { type: 'IA-2', score: 30 }, { type: 'IA-3', score: 34 }, { type: 'CTA', score: 13 }, { type: 'Total CIE', score: 32 }] }
-      ],
-      concession_requests: [
-        { request_id: 1, course_code: '18CS51', from_date: '2026-10-12', to_date: '2026-10-15', reason: 'Severe viral infection and fever', status: 'Pending' }
-      ],
-      announcements: [
-        { announcement_id: 1, title: 'IA-1 Schedule Released', body: 'IA-1 tests will start from 20-10-2026. Timetable attached.', created_at: '2026-10-15' },
-        { announcement_id: 3, title: 'Mentor Allocation Completed', body: 'Mentors assigned for 5th semester students. Check student portal.', created_at: '2026-10-14' }
-      ]
+      subject_table: [],
+      marks_by_course: [],
+      concession_requests: [],
+      announcements: []
     };
 
     // Initialize Shell System & Load Data
@@ -510,8 +496,9 @@
         }
 
         // 4. Render Mentor Details
-        document.getElementById('mentorName').textContent = profile.mentor_name || 'Dr. Varsha S. Jadhav';
-        document.getElementById('mentorEmail').textContent = profile.mentor_email || 'faculty@sdmcet.ac.in';
+        const mName = profile.mentor_name && profile.mentor_name !== 'Unassigned' ? profile.mentor_name : 'None';
+        document.getElementById('mentorName').textContent = mName;
+        document.getElementById('mentorEmail').textContent = (mName !== 'None' && profile.mentor_email) ? profile.mentor_email : '-';
 
         // 5. Render Concession Requests with exact status colors (Section 2)
         const conContainer = document.getElementById('concessionContainer');

@@ -90,3 +90,4 @@ module.exports = {
   restoreGraduatedStudent,
   deleteGraduatedStudent
 };
+

@@ -265,7 +265,9 @@
           { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: this.resolvePath('admin', 'bulk-import.html'), built: true },
           { section: 'Control & Audits' },
           { id: 'roles', label: 'User Accounts & Roles', icon: 'bi-shield-lock', href: this.resolvePath('admin', 'roles.html'), built: true },
-          { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('admin', 'reports.html'), built: true }
+          { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('admin', 'reports.html'), built: true },
+          { section: 'My Account' },
+          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
         ];
       }
 
@@ -289,7 +291,9 @@
           { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: this.resolvePath('hod', 'meetings.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('hod', 'announcements.html'), built: true },
-          { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('hod', 'reports.html'), built: true }
+          { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('hod', 'reports.html'), built: true },
+          { section: 'My Account' },
+          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
         ];
       }
 
@@ -308,7 +312,9 @@
           { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('faculty', 'meetings.html'), built: true },
           { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: this.resolvePath('faculty', 'documents.html'), built: true },
-          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('faculty', 'announcements.html'), built: true }
+          { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('faculty', 'announcements.html'), built: true },
+          { section: 'My Account' },
+          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
         ];
       }
 
@@ -319,7 +325,9 @@
         { section: 'My Academics' },
         { id: 'concession', label: 'Medical Concession', icon: 'bi-hospital', href: this.resolvePath('student', 'concession-apply.html'), built: true },
         { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html'), built: true },
-        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('', 'notifications.html'), built: true }
+        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('', 'notifications.html'), built: true },
+        { section: 'My Account' },
+        { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
       ];
     },
 
@@ -443,6 +451,10 @@
 
       const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'User');
       const notifUrl = this.resolvePath('', 'notifications.html');
+      const userPhoto = (user && user.profile_photo) ? user.profile_photo : null;
+      const avatarHtml = userPhoto
+        ? `<img src="${userPhoto}" id="wsHeaderAvatarImg" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;" alt="Photo" />`
+        : `<i class="bi ${roleIcon}" id="wsHeaderAvatarIcon"></i>`;
 
       return `
         <header class="ws-header">
@@ -460,10 +472,14 @@
               <i class="bi bi-bell-fill fs-6"></i>
               <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" id="wsHeaderNotifDot" style="display: none;"></span>
             </a>
-            <span class="ws-badge-role ${badgeClass}">
-              <i class="bi ${roleIcon}"></i> ${userName} (${roleLabel})
-            </span>
-            <span class="ws-session-pill">
+            <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 shadow-sm ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View & Edit My Profile" style="cursor: pointer; transition: all 0.2s ease;">
+              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #e2e8f0; font-size: 0.85rem; color: #334155;">
+                ${avatarHtml}
+              </div>
+              <span class="fw-semibold text-dark text-truncate d-none d-sm-inline" style="max-width: 130px; font-size: 0.82rem;">${userName}</span>
+              <span class="ws-badge-role ${badgeClass} m-0" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">${roleLabel}</span>
+            </button>
+            <span class="ws-session-pill d-none d-md-inline-flex">
               <span class="ws-status-dot"></span> Active Session
             </span>
           </div>
@@ -532,6 +548,471 @@
       window.location.href = this.getLoginUrl();
     },
 
+    // Current pending photo for profile modal (base64 string or url)
+    pendingProfilePhoto: null,
+
+    /**
+     * Inject Profile Modal into DOM idempotently
+     */
+    injectProfileModal: function (user) {
+      if (document.getElementById('wsProfileModalBackdrop')) return;
+
+      const styleEl = document.createElement('style');
+      styleEl.id = 'wsProfileStyles';
+      styleEl.textContent = `
+        .ws-profile-backdrop {
+          position: fixed;
+          top: 0; left: 0; width: 100vw; height: 100vh;
+          background: rgba(15, 23, 42, 0.65);
+          backdrop-filter: blur(4px);
+          z-index: 1060;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.22s ease-in-out;
+        }
+        .ws-profile-backdrop.show {
+          opacity: 1;
+          pointer-events: auto;
+        }
+        .ws-profile-dialog {
+          background: #ffffff;
+          border-radius: 16px;
+          max-width: 620px;
+          width: 94%;
+          max-height: 90vh;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          box-shadow: 0 20px 45px rgba(0,0,0,0.22);
+          transform: translateY(20px) scale(0.98);
+          transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .ws-profile-backdrop.show .ws-profile-dialog {
+          transform: translateY(0) scale(1);
+        }
+        .ws-profile-header {
+          padding: 1.15rem 1.5rem;
+          background: #f8fafc;
+          border-bottom: 1px solid #e2e8f0;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .ws-profile-body {
+          padding: 1.5rem;
+          overflow-y: auto;
+        }
+        .ws-profile-footer {
+          padding: 1rem 1.5rem;
+          background: #f8fafc;
+          border-top: 1px solid #e2e8f0;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 0.75rem;
+        }
+        .ws-avatar-lg {
+          width: 96px;
+          height: 96px;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 3px solid #ffffff;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .ws-avatar-placeholder-lg {
+          width: 96px;
+          height: 96px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          color: #ffffff;
+          font-size: 2.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 3px solid #ffffff;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .ws-profile-info-pill {
+          background: #f1f5f9;
+          border-radius: 8px;
+          padding: 0.6rem 0.85rem;
+        }
+      `;
+      document.head.appendChild(styleEl);
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'wsProfileModalBackdrop';
+      backdrop.className = 'ws-profile-backdrop';
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) WorkSphereShell.closeProfileModal();
+      };
+
+      backdrop.innerHTML = `
+        <div class="ws-profile-dialog" role="dialog" aria-modal="true" aria-labelledby="wsProfileModalTitle">
+          <div class="ws-profile-header">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-person-circle fs-4 text-primary"></i>
+              <div>
+                <h5 class="m-0 fw-bold text-dark" id="wsProfileModalTitle">My Profile</h5>
+                <small class="text-muted" id="wsProfileModalSubtitle">WorkSphere Personal Information & Avatar</small>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" onclick="WorkSphereShell.closeProfileModal()" title="Close">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+
+          <div class="ws-profile-body" id="wsProfileBody">
+            <!-- Avatar Section -->
+            <div class="d-flex flex-column flex-sm-row align-items-center gap-3 p-3 bg-light rounded-3 mb-3 border">
+              <div id="wsProfileAvatarContainer" class="position-relative">
+                <div class="ws-avatar-placeholder-lg" id="wsProfileAvatarPlaceholder"><i class="bi bi-person"></i></div>
+                <img id="wsProfileAvatarImg" class="ws-avatar-lg d-none" alt="Profile Photo" />
+              </div>
+              <div class="text-center text-sm-start flex-grow-1">
+                <h5 class="fw-bold mb-1 text-dark" id="wsProfileName">-</h5>
+                <div class="mb-2" id="wsProfileBadgeRole"></div>
+                <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-sm-start">
+                  <input type="file" id="wsProfilePhotoInput" accept="image/*" style="display:none" onchange="WorkSphereShell.handlePhotoSelected(event)">
+                  <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5" onclick="document.getElementById('wsProfilePhotoInput').click()">
+                    <i class="bi bi-camera-fill"></i> Upload Photo
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger d-none" id="wsProfileRemovePhotoBtn" onclick="WorkSphereShell.removePhoto()">
+                    <i class="bi bi-trash"></i> Remove
+                  </button>
+                </div>
+                <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">Square JPG or PNG recommended</small>
+              </div>
+            </div>
+
+            <!-- Read-Only Core Identity Grid -->
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">ID / Roll / USN</small>
+                  <div class="fw-bold text-dark text-truncate" id="wsProfileIdentifier">-</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Official Email</small>
+                  <div class="fw-bold text-dark text-truncate" id="wsProfileEmail">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Role-Specific Dynamic Details -->
+            <div class="mb-3" id="wsProfileRoleSpecificDetails"></div>
+
+            <!-- Editable Fields -->
+            <div class="card border-0 bg-light p-3 rounded-3">
+              <h6 class="fw-bold mb-3 text-secondary text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">Contact & Personal Info</h6>
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label class="form-label small fw-semibold text-dark mb-1">Phone Number</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
+                    <input type="tel" class="form-control" id="wsProfilePhone" placeholder="+91 9876543210" />
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label small fw-semibold text-dark mb-1">Date of Birth</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white"><i class="bi bi-calendar-event"></i></span>
+                    <input type="date" class="form-control" id="wsProfileDob" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ws-profile-footer">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="WorkSphereShell.closeProfileModal()">Cancel</button>
+            <button type="button" class="btn btn-sm btn-primary px-3 d-inline-flex align-items-center gap-1.5" id="wsProfileSaveBtn" onclick="WorkSphereShell.saveProfile()">
+              <i class="bi bi-check2-circle"></i> Save Changes
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+    },
+
+    /**
+     * Open profile modal and populate latest data
+     */
+    openProfileModal: async function () {
+      if (!document.getElementById('wsProfileModalBackdrop')) {
+        this.injectProfileModal(this.currentUser);
+      }
+      const backdrop = document.getElementById('wsProfileModalBackdrop');
+      if (backdrop) backdrop.classList.add('show');
+
+      // Fetch freshest profile data from /api/auth/profile
+      const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+      const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
+
+      let profile = this.currentUser || {};
+      try {
+        const res = await fetch(`${apiBase}/auth/profile`, { headers, credentials: 'include' });
+        if (res.ok) {
+          const resData = await res.json();
+          if (resData.data) {
+            profile = resData.data;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch /api/auth/profile, using cached user:', err);
+      }
+
+      this.populateProfileModal(profile);
+    },
+
+    /**
+     * Populate profile modal with user object
+     */
+    populateProfileModal: function (profile) {
+      this.pendingProfilePhoto = profile.profile_photo || null;
+
+      const nameEl = document.getElementById('wsProfileName');
+      const badgeRoleEl = document.getElementById('wsProfileBadgeRole');
+      const idEl = document.getElementById('wsProfileIdentifier');
+      const emailEl = document.getElementById('wsProfileEmail');
+      const phoneInput = document.getElementById('wsProfilePhone');
+      const dobInput = document.getElementById('wsProfileDob');
+      const roleDetails = document.getElementById('wsProfileRoleSpecificDetails');
+
+      if (nameEl) nameEl.textContent = profile.name || 'User';
+      if (idEl) idEl.textContent = profile.identifier || profile.usn || profile.faculty_id || '-';
+      if (emailEl) emailEl.textContent = profile.email || '-';
+      if (phoneInput) phoneInput.value = profile.phone || '';
+      if (dobInput) dobInput.value = profile.dob || '';
+
+      const role = (profile.role || '').toLowerCase();
+      let roleBadge = `<span class="badge bg-secondary text-uppercase">${role}</span>`;
+      if (role === 'hod') roleBadge = `<span class="badge bg-purple text-white">Head of Department (HOD)</span>`;
+      else if (role === 'faculty') roleBadge = `<span class="badge bg-success text-white">Faculty Member</span>`;
+      else if (role === 'student') roleBadge = `<span class="badge bg-primary text-white">Student</span>`;
+      else if (role === 'admin') roleBadge = `<span class="badge bg-dark text-white">Office Clerk / Admin</span>`;
+      if (badgeRoleEl) badgeRoleEl.innerHTML = roleBadge;
+
+      // Update avatar display
+      this.updateModalPhotoPreview(this.pendingProfilePhoto, profile.name);
+
+      // Render role-specific details
+      if (roleDetails) {
+        if (role === 'student') {
+          roleDetails.innerHTML = `
+            <div class="row g-2">
+              <div class="col-sm-4">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Academic Year</small>
+                  <div class="fw-bold text-dark">${profile.academic_year || '2026-2027'}</div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Semester & Sec</small>
+                  <div class="fw-bold text-dark">Sem ${profile.semester || 1} - Sec ${profile.section || 'A'}</div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Assigned Mentor</small>
+                  <div class="fw-bold text-dark text-truncate">${profile.mentor_name || 'None'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (role === 'faculty' || role === 'hod') {
+          roleDetails.innerHTML = `
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Department</small>
+                  <div class="fw-bold text-dark text-truncate">${profile.department || 'Information Science & Engg'}</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Designation</small>
+                  <div class="fw-bold text-dark text-truncate">${profile.designation || (role === 'hod' ? 'Professor & HOD' : 'Assistant Professor')}</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Qualification</small>
+                  <div class="fw-bold text-dark text-truncate">${profile.qualification || 'M.Tech / Ph.D'}</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Experience</small>
+                  <div class="fw-bold text-dark">${profile.experience_years ? profile.experience_years + ' Years' : '5+ Years'}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          roleDetails.innerHTML = '';
+        }
+      }
+    },
+
+    updateModalPhotoPreview: function (photoUrl, name) {
+      const img = document.getElementById('wsProfileAvatarImg');
+      const placeholder = document.getElementById('wsProfileAvatarPlaceholder');
+      const removeBtn = document.getElementById('wsProfileRemovePhotoBtn');
+
+      if (photoUrl) {
+        if (img) {
+          img.src = photoUrl;
+          img.classList.remove('d-none');
+        }
+        if (placeholder) placeholder.classList.add('d-none');
+        if (removeBtn) removeBtn.classList.remove('d-none');
+      } else {
+        if (img) {
+          img.src = '';
+          img.classList.add('d-none');
+        }
+        if (placeholder) {
+          placeholder.classList.remove('d-none');
+          placeholder.innerHTML = `<i class="bi bi-person"></i>`;
+        }
+        if (removeBtn) removeBtn.classList.add('d-none');
+      }
+    },
+
+    handlePhotoSelected: function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast.error('Please select an image file (PNG, JPG, WebP).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawDataUrl = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 400;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            }
+          } else {
+            if (height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+
+          this.pendingProfilePhoto = optimizedDataUrl;
+          this.updateModalPhotoPreview(optimizedDataUrl);
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    },
+
+    removePhoto: function () {
+      this.pendingProfilePhoto = '';
+      this.updateModalPhotoPreview('');
+      const input = document.getElementById('wsProfilePhotoInput');
+      if (input) input.value = '';
+    },
+
+    closeProfileModal: function () {
+      const backdrop = document.getElementById('wsProfileModalBackdrop');
+      if (backdrop) backdrop.classList.remove('show');
+    },
+
+    saveProfile: async function () {
+      const phoneInput = document.getElementById('wsProfilePhone');
+      const dobInput = document.getElementById('wsProfileDob');
+      const saveBtn = document.getElementById('wsProfileSaveBtn');
+
+      const phone = phoneInput ? phoneInput.value.trim() : '';
+      const dob = dobInput ? dobInput.value.trim() : '';
+      const profile_photo = this.pendingProfilePhoto;
+
+      const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+      const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+      }
+
+      try {
+        const res = await fetch(`${apiBase}/auth/profile`, {
+          method: 'PUT',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify({ phone, dob, profile_photo })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || 'Failed to update profile');
+        }
+
+        // Update local state
+        if (this.currentUser) {
+          this.currentUser.phone = phone;
+          this.currentUser.dob = dob;
+          this.currentUser.profile_photo = profile_photo;
+          localStorage.setItem('user', JSON.stringify(this.currentUser));
+        }
+
+        // Update Header Avatar dynamically
+        const headerAvatarWrap = document.getElementById('wsHeaderAvatarWrap');
+        if (headerAvatarWrap) {
+          if (profile_photo) {
+            headerAvatarWrap.innerHTML = `<img src="${profile_photo}" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;" alt="Avatar" />`;
+          } else {
+            const role = (this.currentUser && this.currentUser.role) ? this.currentUser.role.toLowerCase() : 'user';
+            let roleIcon = 'bi-person-circle';
+            if (role === 'admin') roleIcon = 'bi-gear-fill';
+            else if (role === 'faculty') roleIcon = 'bi-person-video3';
+            else if (role === 'student') roleIcon = 'bi-mortarboard-fill';
+            else if (role === 'hod') roleIcon = 'bi-shield-lock-fill';
+            headerAvatarWrap.innerHTML = `<i class="bi ${roleIcon}"></i>`;
+          }
+        }
+
+        showToast.success('Profile and photo updated successfully!');
+        this.closeProfileModal();
+      } catch (err) {
+        console.error('saveProfile error:', err);
+        showToast.error(err.message || 'Error updating profile');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Save Changes';
+        }
+      }
+    },
+
     /**
      * Initialize Shell inside the page
      */
@@ -561,6 +1042,7 @@
       }
 
       this.checkNotifications();
+      this.injectProfileModal(user);
       return user;
     }
   };

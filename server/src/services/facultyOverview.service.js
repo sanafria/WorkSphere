@@ -176,7 +176,7 @@ const getFacultyOverview = async (userId) => {
 
   // Gracefully fallback to reference seed data if queries yielded empty or DB is offline
   const finalTasks = (assignedTasks && assignedTasks.length > 0) ? assignedTasks : FALLBACK_FACULTY_DATA.assigned_tasks;
-  const finalMentees = (mentees !== null) ? mentees : FALLBACK_FACULTY_DATA.mentees;
+  const finalMentees = (mentees !== null) ? mentees : [];
   const finalApprovedConcessions = (approvedConcessions && approvedConcessions.length > 0) ? approvedConcessions : FALLBACK_FACULTY_DATA.approved_concessions;
   const finalAwaitingConcessions = (concessionsAwaitingUpdate && concessionsAwaitingUpdate.length > 0) ? concessionsAwaitingUpdate : FALLBACK_FACULTY_DATA.concessions_awaiting_update;
   const finalDocuments = (myDocuments && myDocuments.length > 0) ? myDocuments : FALLBACK_FACULTY_DATA.my_documents;

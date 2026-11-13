@@ -152,7 +152,7 @@ const findUserByIdentifier = async (loginIdentifier) => {
 const findUserById = async (userId) => {
   try {
     const queryText = `
-      SELECT user_id, identifier, name, email, role, is_active, last_activity
+      SELECT user_id, identifier, name, email, role, is_active, last_activity, phone, dob, profile_photo
       FROM users
       WHERE user_id = $1
       LIMIT 1;
@@ -353,10 +353,141 @@ const login = async (loginIdentifier, password) => {
   };
 };
 
+/**
+ * Get comprehensive user profile based on role
+ */
+const getUserProfile = async (authUser) => {
+  if (!authUser) throw new Error('User not authenticated.');
+  const userId = authUser.user_id || authUser.id;
+  const identifier = authUser.identifier;
+  const role = (authUser.role || '').toLowerCase();
+
+  let userBase = await findUserById(userId);
+  if (!userBase && identifier) {
+    userBase = await findUserByIdentifier(identifier);
+  }
+
+  const profile = {
+    user_id: userBase ? userBase.user_id : userId,
+    identifier: userBase ? userBase.identifier : identifier,
+    name: userBase ? userBase.name : authUser.name,
+    email: userBase ? userBase.email : authUser.email,
+    role: userBase ? userBase.role : role,
+    phone: userBase ? userBase.phone : null,
+    dob: userBase ? userBase.dob : null,
+    profile_photo: userBase ? userBase.profile_photo : null
+  };
+
+  try {
+    if (role === 'student') {
+      const sRes = await db.query(
+        `SELECT s.usn, s.name, s.email, s.phone, s.dob, s.department, s.semester, s.section,
+                s.academic_year, s.mentor_id, f.name AS mentor_name
+         FROM students s
+         LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
+         WHERE s.user_id = $1 OR s.usn = $2
+         LIMIT 1`,
+        [userId, identifier]
+      );
+      if (sRes.rows.length > 0) {
+        const s = sRes.rows[0];
+        profile.usn = s.usn;
+        profile.name = s.name || profile.name;
+        profile.email = s.email || profile.email;
+        profile.phone = s.phone || profile.phone;
+        profile.dob = s.dob || profile.dob;
+        profile.department = s.department;
+        profile.semester = s.semester;
+        profile.section = s.section;
+        profile.academic_year = s.academic_year;
+        profile.mentor_name = s.mentor_name || 'None';
+      }
+    } else if (role === 'faculty' || role === 'hod') {
+      const fRes = await db.query(
+        `SELECT f.faculty_id, f.name, f.email, f.phone, f.dob, f.department,
+                f.designation, f.qualification, f.experience_years, f.mentee_capacity
+         FROM faculty f
+         WHERE f.user_id = $1 OR f.faculty_id = $2
+         LIMIT 1`,
+        [userId, identifier]
+      );
+      if (fRes.rows.length > 0) {
+        const f = fRes.rows[0];
+        profile.faculty_id = f.faculty_id;
+        profile.name = f.name || profile.name;
+        profile.email = f.email || profile.email;
+        profile.phone = f.phone || profile.phone;
+        profile.dob = f.dob || profile.dob;
+        profile.department = f.department;
+        profile.designation = f.designation;
+        profile.qualification = f.qualification;
+        profile.experience_years = f.experience_years;
+        profile.mentee_capacity = f.mentee_capacity;
+      }
+    }
+  } catch (err) {
+    console.warn('[auth.service] getUserProfile details query warning:', err.message);
+  }
+
+  return profile;
+};
+
+/**
+ * Update user personal details and profile photo
+ */
+const updateUserProfile = async (authUser, updateData) => {
+  const userId = authUser.user_id || authUser.id;
+  const identifier = authUser.identifier;
+  const role = (authUser.role || '').toLowerCase();
+  const { phone, dob, profile_photo } = updateData;
+
+  try {
+    // 1. Update users table
+    await db.query(
+      `UPDATE users 
+       SET phone = COALESCE($1, phone),
+           dob = COALESCE($2, dob),
+           profile_photo = COALESCE($3, profile_photo),
+           updated_at = CURRENT_TIMESTAMP
+       WHERE user_id = $4 OR (identifier IS NOT NULL AND identifier = $5)`,
+      [phone !== undefined ? phone : null, dob !== undefined ? dob : null, profile_photo !== undefined ? profile_photo : null, userId || null, identifier || '']
+    );
+
+    // 2. Sync with students table if student
+    if (role === 'student') {
+      await db.query(
+        `UPDATE students 
+         SET phone = COALESCE($1, phone),
+             dob = COALESCE($2, dob)
+         WHERE user_id = $3 OR usn = $4`,
+        [phone !== undefined ? phone : null, dob !== undefined ? dob : null, userId, identifier]
+      );
+    }
+
+    // 3. Sync with faculty table if faculty/HOD
+    if (role === 'faculty' || role === 'hod') {
+      await db.query(
+        `UPDATE faculty 
+         SET phone = COALESCE($1, phone),
+             dob = COALESCE($2, dob)
+         WHERE user_id = $3 OR faculty_id = $4`,
+        [phone !== undefined ? phone : null, dob !== undefined ? dob : null, userId, identifier]
+      );
+    }
+
+    return await getUserProfile(authUser);
+  } catch (err) {
+    console.error('[auth.service] updateUserProfile error:', err);
+    throw err;
+  }
+};
+
 module.exports = {
   login,
   findUserByIdentifier,
   findUserById,
+  getUserProfile,
+  updateUserProfile,
   resetFailedAttempts,
   recordFailedAttempt,
   generateToken,

@@ -60,9 +60,9 @@
           </div>
         </div>
 
-        <!-- 4 Top KPI Stat Cards -->
+        <!-- 3 Top KPI Stat Cards -->
         <div class="row g-3 mb-4">
-          <div class="col-sm-6 col-xl-3">
+          <div class="col-md-4">
             <div class="ws-card p-3 border-start border-4 border-primary h-100">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
@@ -79,7 +79,7 @@
             </div>
           </div>
 
-          <div class="col-sm-6 col-xl-3">
+          <div class="col-md-4">
             <div class="ws-card p-3 border-start border-4 border-success h-100">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
@@ -96,24 +96,7 @@
             </div>
           </div>
 
-          <div class="col-sm-6 col-xl-3">
-            <div class="ws-card p-3 border-start border-4 border-info h-100">
-              <div class="d-flex justify-content-between align-items-center">
-                <div>
-                  <div class="text-muted small fw-semibold text-uppercase">Avg Final CGPA</div>
-                  <h3 class="fw-bold mb-0 mt-1" id="kpiAvgCgpa">--</h3>
-                </div>
-                <div class="bg-info-subtle text-info p-3 rounded-circle">
-                  <i class="bi bi-graph-up-arrow fs-4"></i>
-                </div>
-              </div>
-              <div class="text-muted small mt-2">
-                <i class="bi bi-star-fill text-warning me-1"></i> Cumulative score standing
-              </div>
-            </div>
-          </div>
-
-          <div class="col-sm-6 col-xl-3">
+          <div class="col-md-4">
             <div class="ws-card p-3 border-start border-4 border-warning h-100">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
@@ -398,7 +381,6 @@
           const s = res.data || {};
           document.getElementById('kpiTotalGraduated').textContent = s.total_graduated || 0;
           document.getElementById('kpiLatestYear').textContent = s.latest_year ? `Class of ${s.latest_year}` : 'N/A';
-          document.getElementById('kpiAvgCgpa').textContent = s.average_cgpa ? `${s.average_cgpa} / 10` : '8.25';
           document.getElementById('kpiRecordedBatches').textContent = s.years_breakdown ? s.years_breakdown.length : 0;
         }
       } catch (err) {
@@ -481,11 +463,11 @@
               <td>
                 <span class="small text-muted">${escapeHtml(g.dob || '-')}</span>
               </td>
-              <td class="text-center fw-bold text-success">
-                ${g.final_cgpa ? `${g.final_cgpa} / 10` : '8.25'}
+              <td class="text-center font-monospace fw-semibold text-secondary">
+                ${g.final_cgpa ? parseFloat(g.final_cgpa).toFixed(2) : '0.00'}
               </td>
               <td class="small text-muted">
-                ${escapeHtml(g.mentor_name || 'Dr. Varsha S. Jadhav')}
+                ${escapeHtml(g.mentor_name || 'None')}
               </td>
               <td class="text-end">
                 <div class="btn-group btn-group-sm">
@@ -605,7 +587,7 @@
             </div>
             <div class="d-flex justify-content-between mb-2">
               <span class="text-muted small">Faculty Mentor:</span>
-              <span class="small fw-semibold">${escapeHtml(g.mentor_name || 'Dr. Varsha S. Jadhav')}</span>
+              <span class="small fw-semibold">${escapeHtml(g.mentor_name || 'None')}</span>
             </div>
             <div class="d-flex justify-content-between">
               <span class="text-muted small">Graduated Timestamp:</span>
@@ -706,3 +688,4 @@
   </script>
 </body>
 </html>
+

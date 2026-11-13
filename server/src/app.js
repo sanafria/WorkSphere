@@ -19,11 +19,11 @@ app.use(cors({
   credentials: true
 }));
 
-// Parse JSON request bodies
-app.use(express.json());
+// Parse JSON request bodies (increased limit to allow profile photo uploads)
+app.use(express.json({ limit: '10mb' }));
 
 // Parse URL-encoded request bodies
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Parse cookies from Cookie header (JWT in httpOnly cookie support)
 app.use((req, res, next) => {

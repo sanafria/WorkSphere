@@ -213,7 +213,7 @@
               <td class="text-center"><span class="badge ${attBadge}">${s.overall_attendance}%</span></td>
               <td class="text-center fw-bold ${s.average_cie < 30 ? 'text-danger' : 'text-dark'}">${s.average_cie} / 50</td>
               <td class="text-center"><span class="badge ${statusBadge}">${s.status}</span></td>
-              <td class="small text-info fw-semibold">${s.mentor_name || 'Dr. Varsha S. Jadhav'}</td>
+              <td class="text-center small">${s.mentor_name ? `<span class="text-info fw-semibold">${escapeHtml(s.mentor_name)}</span>` : '<span class="badge bg-light text-muted border">None</span>'}</td>
               <td class="text-end">
                 <button class="btn btn-outline-primary btn-sm" onclick="viewStudentDetails('${s.usn}')">
                   <i class="bi bi-eye"></i> Profile
@@ -256,7 +256,7 @@
             </div>
             <div class="col-md-6 text-md-end mt-2 mt-md-0">
               <div class="badge bg-primary-subtle text-primary fs-6 p-2 mb-2">Sem ${p.semester} - Section ${p.section}</div>
-              <div>Assigned Mentor: <strong>${p.mentor_name || 'Dr. Varsha S. Jadhav'}</strong></div>
+              <div>Assigned Mentor: <strong>${p.mentor_name || 'None'}</strong></div>
               <div class="mt-1">Academic Status: <span class="badge ${elig.status === 'Eligible' ? 'bg-success' : 'bg-danger'}">${elig.status || 'Eligible'}</span></div>
             </div>
           </div>
@@ -320,6 +320,11 @@
       } catch (err) {
         body.innerHTML = `<div class="text-danger small py-3">${err.message}</div>`;
       }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
   </script>
 </body>

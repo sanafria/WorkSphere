@@ -349,35 +349,10 @@
         document.getElementById('kpiTotalFaculty').textContent = '6';
         document.getElementById('kpiActiveAccounts').textContent = '52';
         document.getElementById('kpiInactiveAccounts').textContent = '2';
-        document.getElementById('kpiTotalSubjects').textContent = '4';
+        document.getElementById('kpiTotalSubjects').textContent = '0';
 
         const subTbody = document.getElementById('subjectsSummaryTableBody');
-        subTbody.innerHTML = `
-          <tr>
-            <td><span class="badge bg-light text-primary font-monospace fw-bold border">18CS51</span></td>
-            <td><span class="fw-semibold text-dark">Computer Networks & Security</span></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem 5</span></td>
-            <td class="text-center fw-bold text-success">4</td>
-          </tr>
-          <tr>
-            <td><span class="badge bg-light text-primary font-monospace fw-bold border">18CS52</span></td>
-            <td><span class="fw-semibold text-dark">Database Management Systems</span></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem 5</span></td>
-            <td class="text-center fw-bold text-success">4</td>
-          </tr>
-          <tr>
-            <td><span class="badge bg-light text-primary font-monospace fw-bold border">18CS53</span></td>
-            <td><span class="fw-semibold text-dark">Automata Theory & Computability</span></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem 5</span></td>
-            <td class="text-center fw-bold text-success">4</td>
-          </tr>
-          <tr>
-            <td><span class="badge bg-light text-primary font-monospace fw-bold border">18CS54</span></td>
-            <td><span class="fw-semibold text-dark">Application Development using Python</span></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem 5</span></td>
-            <td class="text-center fw-bold text-success">3</td>
-          </tr>
-        `;
+        subTbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No curriculum subjects registered yet. Configure subjects to get started.</td></tr>';
 
         const importTbody = document.getElementById('importSummaryTableBody');
         importTbody.innerHTML = `

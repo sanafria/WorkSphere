@@ -63,6 +63,9 @@ const ensureSchemaColumns = async () => {
   if (schemaEnsured) return;
   try {
     await pool.query(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_photo TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
       ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
       ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
       ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';

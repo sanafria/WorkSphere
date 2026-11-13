@@ -342,9 +342,9 @@
         loadSubjectRoster(currentSubjectId);
       } catch (err) {
         console.error('Failed to load subjects:', err);
-        select.innerHTML = '<option value="1">18CS51 - Computer Networks and Security (Sem 5, Sec A)</option>';
-        currentSubjectId = 1;
-        loadSubjectRoster(1);
+        select.innerHTML = '<option value="">-- No Subjects Assigned --</option>';
+        document.getElementById('attendanceTableBody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No courses assigned to your profile.</td></tr>';
+        document.getElementById('cieTableBody').innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No courses assigned to your profile.</td></tr>';
       }
     }
 

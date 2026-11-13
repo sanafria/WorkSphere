@@ -114,7 +114,7 @@ class MentoringService {
       `;
 
       const res = await db.query(query, params);
-      if (res && res.rows && res.rows.length > 0) {
+      if (res && res.rows) {
         return res.rows.map(m => {
           const detained = parseInt(m.detained_subjects_count, 10) || 0;
           const att = parseFloat(m.overall_attendance) || 0;
@@ -135,9 +135,10 @@ class MentoringService {
       }
     } catch (err) {
       console.warn('[MentoringService] DB query failed, using in-memory fallback:', err.message);
+      return facultyMockStore.getFacultyMentees(facultyId, role);
     }
 
-    return facultyMockStore.getFacultyMentees(facultyId, role);
+    return [];
   }
 
   /**

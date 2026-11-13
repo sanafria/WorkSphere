@@ -30,6 +30,20 @@ router.post('/logout', authController.logout);
 router.get('/me', requireAuth, authController.getCurrentUser);
 
 /**
+ * @route   GET /api/auth/profile
+ * @desc    Get full profile details (for HOD, faculty, student)
+ * @access  Private
+ */
+router.get('/profile', requireAuth, authController.getProfile);
+
+/**
+ * @route   PUT /api/auth/profile
+ * @desc    Update personal contact details & upload profile photo
+ * @access  Private
+ */
+router.put('/profile', requireAuth, authController.updateProfile);
+
+/**
  * @route   POST /api/auth/register
  * @desc    Create a new user with bcrypt-hashed password
  * @access  Private (Admin / HOD only)

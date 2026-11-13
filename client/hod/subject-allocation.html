@@ -125,10 +125,7 @@
             <div class="mb-3">
               <label class="form-label small fw-semibold">Select Course Subject *</label>
               <select name="subject_id" id="allocSubjectSelect" class="form-select" required>
-                <option value="1">18CS51 - Computer Networks and Security</option>
-                <option value="2">18CS52 - Database Management Systems</option>
-                <option value="3">18CS53 - Automata Theory & Computability</option>
-                <option value="4">18CS54 - Web Technologies & Labs</option>
+                <option value="">-- Select Configured Subject --</option>
               </select>
             </div>
             <div class="mb-3">
@@ -167,6 +164,8 @@
       });
 
       loadAllocations();
+      loadSubjectOptions();
+      loadFacultyOptions();
 
       document.getElementById('applyBtn').addEventListener('click', loadAllocations);
       document.getElementById('resetBtn').addEventListener('click', () => {
@@ -186,6 +185,8 @@
             bootstrap.Modal.getInstance(document.getElementById('addAllocationModal')).hide();
             alert('Subject allocated successfully!');
             loadAllocations();
+      loadSubjectOptions();
+      loadFacultyOptions();
           } else {
             alert(res.message || 'Allocation conflict detected');
           }
@@ -261,6 +262,38 @@
       } catch (err) {
         showToast('error', err.message || 'Error removing allocation');
       }
+    }
+
+    async function loadSubjectOptions() {
+      const select = document.getElementById('allocSubjectSelect');
+      if (!select) return;
+      try {
+        const res = await apiRequest('/admin/subjects');
+        const subjects = (res && res.data) ? res.data : [];
+        if (subjects.length === 0) {
+          select.innerHTML = '<option value="">-- No Subjects Configured (Configure in Admin) --</option>';
+        } else {
+          select.innerHTML = '<option value="">-- Select Subject --</option>' + subjects.map(s => `
+            <option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>
+          `).join('');
+        }
+      } catch (e) {
+        select.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+      }
+    }
+
+    async function loadFacultyOptions() {
+      const select = document.getElementById('allocFacultySelect');
+      if (!select) return;
+      try {
+        const res = await apiRequest('/hod/faculty');
+        const facultyList = (res && res.data) ? res.data : [];
+        if (facultyList.length > 0) {
+          select.innerHTML = facultyList.map(f => `
+            <option value="${f.user_id || f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+          `).join('');
+        }
+      } catch (e) {}
     }
   </script>
 </body>

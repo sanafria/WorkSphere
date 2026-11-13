@@ -185,9 +185,42 @@ const register = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/auth/profile
+ * Get complete user profile
+ */
+const getProfile = async (req, res, next) => {
+  try {
+    const profile = await authService.getUserProfile(req.user);
+    return res.status(200).json({ success: true, data: profile });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * PUT /api/auth/profile
+ * Update profile phone, dob, and profile_photo
+ */
+const updateProfile = async (req, res, next) => {
+  try {
+    const { phone, dob, profile_photo } = req.body;
+    const updated = await authService.updateUserProfile(req.user, { phone, dob, profile_photo });
+    return res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully.',
+      data: updated
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   login,
   logout,
   getCurrentUser,
+  getProfile,
+  updateProfile,
   register
 };
