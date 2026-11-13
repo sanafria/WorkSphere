@@ -302,16 +302,26 @@ const deleteSubject = async (subjectId, adminIdentifier = 'admin') => {
     try {
       await client.query('BEGIN');
 
-      // Unlink or delete related child records
-      try { await client.query('DELETE FROM attendance WHERE subject_id = $1', [subjectId]); } catch (_) {}
-      try { await client.query('DELETE FROM cie_marks WHERE subject_id = $1', [subjectId]); } catch (_) {}
-      try { await client.query('DELETE FROM eligibility WHERE subject_id = $1', [subjectId]); } catch (_) {}
-      try { await client.query('DELETE FROM concession_requests WHERE subject_id = $1', [subjectId]); } catch (_) {}
-      try { await client.query('DELETE FROM timetable WHERE subject_id = $1', [subjectId]); } catch (_) {}
-      try { await client.query('DELETE FROM timetable_entries WHERE subject_id = $1', [subjectId]); } catch (_) {}
-      try { await client.query('DELETE FROM subject_allocations WHERE subject_id = $1', [subjectId]); } catch (_) {}
+      // Find target numeric subject IDs
+      let targetIds = [];
+      if (!isNaN(Number(subjectId))) {
+        targetIds = [parseInt(subjectId, 10)];
+      } else {
+        const findRes = await client.query('SELECT subject_id FROM subjects WHERE code = $1', [subjectId.trim().toUpperCase()]);
+        targetIds = findRes.rows.map(r => r.subject_id);
+      }
 
-      await client.query('DELETE FROM subjects WHERE subject_id = $1', [subjectId]);
+      for (const sId of targetIds) {
+        // Unlink or delete related child records
+        try { await client.query('DELETE FROM attendance WHERE subject_id = $1', [sId]); } catch (_) {}
+        try { await client.query('DELETE FROM cie_marks WHERE subject_id = $1', [sId]); } catch (_) {}
+        try { await client.query('DELETE FROM eligibility WHERE subject_id = $1', [sId]); } catch (_) {}
+        try { await client.query('DELETE FROM concession_requests WHERE subject_id = $1', [sId]); } catch (_) {}
+        try { await client.query('DELETE FROM timetable_entries WHERE subject_id = $1', [sId]); } catch (_) {}
+        try { await client.query('DELETE FROM subject_allocations WHERE subject_id = $1', [sId]); } catch (_) {}
+
+        await client.query('DELETE FROM subjects WHERE subject_id = $1', [sId]);
+      }
 
       try {
         await client.query(
@@ -332,12 +342,135 @@ const deleteSubject = async (subjectId, adminIdentifier = 'admin') => {
     console.warn('[adminConfig.service] DB delete error, syncing fallback:', dbErr.message);
   }
 
-  const idx = inMemorySubjects.findIndex(s => String(s.subject_id) === String(subjectId));
+  const idx = inMemorySubjects.findIndex(s => String(s.subject_id) === String(subjectId) || String(s.code).toUpperCase() === String(subjectId).toUpperCase());
   if (idx !== -1) {
     inMemorySubjects.splice(idx, 1);
   }
 
   return { success: true, subject_id: subjectId };
+};
+
+/**
+ * Bulk delete subjects by array of IDs
+ */
+const bulkDeleteSubjects = async (subjectIds = [], adminIdentifier = 'admin') => {
+  if (!Array.isArray(subjectIds) || subjectIds.length === 0) {
+    const err = new Error('No subject IDs provided for bulk deletion.');
+    err.status = 400;
+    throw err;
+  }
+
+  const ids = subjectIds.map(id => parseInt(id, 10)).filter(id => !isNaN(id) && id > 0);
+  if (ids.length === 0) {
+    const err = new Error('Valid numeric subject IDs are required.');
+    err.status = 400;
+    throw err;
+  }
+
+  let deletedCount = 0;
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      try { await client.query('DELETE FROM attendance WHERE subject_id = ANY($1)', [ids]); } catch (_) {}
+      try { await client.query('DELETE FROM cie_marks WHERE subject_id = ANY($1)', [ids]); } catch (_) {}
+      try { await client.query('DELETE FROM eligibility WHERE subject_id = ANY($1)', [ids]); } catch (_) {}
+      try { await client.query('DELETE FROM concession_requests WHERE subject_id = ANY($1)', [ids]); } catch (_) {}
+      try { await client.query('DELETE FROM timetable_entries WHERE subject_id = ANY($1)', [ids]); } catch (_) {}
+      try { await client.query('DELETE FROM subject_allocations WHERE subject_id = ANY($1)', [ids]); } catch (_) {}
+
+      const res = await client.query('DELETE FROM subjects WHERE subject_id = ANY($1) RETURNING subject_id', [ids]);
+      deletedCount = res.rowCount || 0;
+
+      try {
+        await client.query(
+          `INSERT INTO audit_log (user_identifier, action, affected_record)
+           VALUES ($1, 'BULK_SUBJECTS_DELETED', $2)`,
+          [adminIdentifier, `Deleted ${deletedCount} subjects`]
+        );
+      } catch (_) {}
+
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (dbErr) {
+    console.warn('[adminConfig.service] bulkDeleteSubjects DB error, syncing fallback:', dbErr.message);
+  }
+
+  const idSet = new Set(ids.map(String));
+  const beforeLen = inMemorySubjects.length;
+  inMemorySubjects = inMemorySubjects.filter(s => !idSet.has(String(s.subject_id)));
+  if (!deletedCount) deletedCount = beforeLen - inMemorySubjects.length;
+
+  return { success: true, deletedCount };
+};
+
+/**
+ * Delete all subjects, optionally filtered by semester
+ */
+const deleteAllSubjects = async (adminIdentifier = 'admin', options = {}) => {
+  const semester = options.semester ? parseInt(options.semester, 10) : null;
+  let deletedCount = 0;
+
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      let targetIds = [];
+      if (semester && !isNaN(semester)) {
+        const check = await client.query('SELECT subject_id FROM subjects WHERE semester = $1', [semester]);
+        targetIds = check.rows.map(r => r.subject_id);
+      } else {
+        const check = await client.query('SELECT subject_id FROM subjects');
+        targetIds = check.rows.map(r => r.subject_id);
+      }
+
+      if (targetIds.length > 0) {
+        try { await client.query('DELETE FROM attendance WHERE subject_id = ANY($1)', [targetIds]); } catch (_) {}
+        try { await client.query('DELETE FROM cie_marks WHERE subject_id = ANY($1)', [targetIds]); } catch (_) {}
+        try { await client.query('DELETE FROM eligibility WHERE subject_id = ANY($1)', [targetIds]); } catch (_) {}
+        try { await client.query('DELETE FROM concession_requests WHERE subject_id = ANY($1)', [targetIds]); } catch (_) {}
+        try { await client.query('DELETE FROM timetable_entries WHERE subject_id = ANY($1)', [targetIds]); } catch (_) {}
+        try { await client.query('DELETE FROM subject_allocations WHERE subject_id = ANY($1)', [targetIds]); } catch (_) {}
+
+        const delRes = await client.query('DELETE FROM subjects WHERE subject_id = ANY($1)', [targetIds]);
+        deletedCount = delRes.rowCount || targetIds.length;
+      }
+
+      try {
+        await client.query(
+          `INSERT INTO audit_log (user_identifier, action, affected_record)
+           VALUES ($1, 'ALL_SUBJECTS_DELETED', $2)`,
+          [adminIdentifier, semester ? `Semester: ${semester}, Count: ${deletedCount}` : `All Semesters, Count: ${deletedCount}`]
+        );
+      } catch (_) {}
+
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (dbErr) {
+    console.warn('[adminConfig.service] deleteAllSubjects DB error, syncing fallback:', dbErr.message);
+  }
+
+  if (semester && !isNaN(semester)) {
+    const beforeLen = inMemorySubjects.length;
+    inMemorySubjects = inMemorySubjects.filter(s => Number(s.semester) !== Number(semester));
+    if (!deletedCount) deletedCount = beforeLen - inMemorySubjects.length;
+  } else {
+    if (!deletedCount) deletedCount = inMemorySubjects.length;
+    inMemorySubjects = [];
+  }
+
+  return { success: true, deletedCount };
 };
 
 /**
@@ -353,6 +486,8 @@ module.exports = {
   createSubject,
   updateSubject,
   deleteSubject,
+  bulkDeleteSubjects,
+  deleteAllSubjects,
   getConfigParameters,
   getConfig: getConfigParameters,
   updateConfigParameters,

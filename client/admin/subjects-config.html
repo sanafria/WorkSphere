@@ -24,7 +24,13 @@
             <h4 class="fw-bold mb-1 text-slate-800">Subjects & System Configuration</h4>
             <div class="text-muted small">Course catalog definitions, credit weights, semester parameters, and institutional criteria.</div>
           </div>
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-danger btn-sm d-none" id="bulkDeleteSubjectsBtn" onclick="deleteSelectedSubjects()">
+              <i class="bi bi-trash-fill me-1"></i> Delete Selected (<span id="selectedCount">0</span>)
+            </button>
+            <button class="btn btn-outline-danger btn-sm" id="deleteAllSubjectsBtn" onclick="deleteAllSubjects()">
+              <i class="bi bi-trash3-fill me-1"></i> Delete All Subjects
+            </button>
             <a href="bulk-import.html?tab=subjects" class="btn btn-outline-success btn-sm">
               <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk Import Subjects
             </a>
@@ -91,6 +97,9 @@
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light small">
                   <tr>
+                    <th style="width: 36px;" class="text-center">
+                      <input type="checkbox" id="selectAllCheckbox" class="form-check-input" onchange="toggleSelectAll(this.checked)" title="Select all subjects">
+                    </th>
                     <th>Subject Code</th>
                     <th>Subject Name</th>
                     <th class="text-center">Semester</th>
@@ -101,7 +110,7 @@
                   </tr>
                 </thead>
                 <tbody id="subjectsTableBody">
-                  <tr><td colspan="7" class="text-center py-4 text-muted">Loading course subjects...</td></tr>
+                  <tr><td colspan="8" class="text-center py-4 text-muted">Loading course subjects...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -365,7 +374,14 @@
       if (sem) params.append('semester', sem);
 
       const tbody = document.getElementById('subjectsTableBody');
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+
+      const selectAllCb = document.getElementById('selectAllCheckbox');
+      if (selectAllCb) selectAllCb.checked = false;
+      const bulkBtn = document.getElementById('bulkDeleteSubjectsBtn');
+      if (bulkBtn) bulkBtn.classList.add('d-none');
+      const countEl = document.getElementById('selectedCount');
+      if (countEl) countEl.textContent = '0';
 
       try {
         const res = await apiRequest(`/admin/subjects?${params.toString()}`);
@@ -375,12 +391,15 @@
         document.getElementById('subjectCount').textContent = allSubjects.length;
 
         if (allSubjects.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No course subjects found for this semester.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No course subjects found for this semester.</td></tr>';
           return;
         }
 
         tbody.innerHTML = allSubjects.map(s => `
           <tr>
+            <td class="text-center">
+              <input type="checkbox" class="form-check-input subject-select-cb" value="${s.subject_id}" onchange="updateSelectedCount()">
+            </td>
             <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.code}</span></td>
             <td><strong>${s.name}</strong></td>
             <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester}</span></td>
@@ -388,15 +407,133 @@
             <td class="text-center text-secondary">${s.hours_per_week || s.weekly_hours || s.credits || 4} hrs/wk</td>
             <td>${s.academic_year || '2026-2027'}</td>
             <td class="text-end">
-              <button class="btn btn-outline-primary btn-sm" onclick="openEditModal('${s.subject_id}')" title="Edit">
-                <i class="bi bi-pencil"></i>
-              </button>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" onclick="openEditModal('${s.subject_id}')" title="Edit Subject">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-outline-danger" onclick="deleteSingleSubject('${s.subject_id}', '${escapeHtml(s.code)}', '${escapeHtml(s.name)}')" title="Delete Subject">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
             </td>
           </tr>
         `).join('');
 
+        updateSelectedCount();
+
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function toggleSelectAll(checked) {
+      document.querySelectorAll('.subject-select-cb').forEach(cb => {
+        cb.checked = checked;
+      });
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      const checkedCbs = document.querySelectorAll('.subject-select-cb:checked');
+      const count = checkedCbs.length;
+      const countEl = document.getElementById('selectedCount');
+      const btn = document.getElementById('bulkDeleteSubjectsBtn');
+      const selectAllCb = document.getElementById('selectAllCheckbox');
+
+      if (countEl) countEl.textContent = count;
+      if (btn) {
+        if (count > 0) {
+          btn.classList.remove('d-none');
+        } else {
+          btn.classList.add('d-none');
+        }
+      }
+
+      const allCbs = document.querySelectorAll('.subject-select-cb');
+      if (selectAllCb) {
+        selectAllCb.checked = allCbs.length > 0 && count === allCbs.length;
+      }
+    }
+
+    async function deleteSingleSubject(subjectId, code, name) {
+      const confirmed = await showConfirm({
+        title: 'Delete Course Subject',
+        message: `Are you sure you want to permanently delete subject <strong>${code || ''} - ${name || ''}</strong>?<br><small class="text-muted">This will remove this subject, its allocations, attendance, and CIE marks.</small>`,
+        confirmText: 'Delete Subject',
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest(`/admin/subjects/${subjectId}`, 'DELETE');
+        if (res && res.success) {
+          showToast('success', res.message || `Subject ${code} deleted successfully`, 'Subject Deleted');
+          loadSubjects();
+        } else {
+          showToast('error', res?.message || 'Failed to delete subject', 'Error');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting subject', 'Error');
+      }
+    }
+
+    async function deleteSelectedSubjects() {
+      const checkedCbs = Array.from(document.querySelectorAll('.subject-select-cb:checked'));
+      const subjectIds = checkedCbs.map(cb => cb.value);
+      if (subjectIds.length === 0) return;
+
+      const confirmed = await showConfirm({
+        title: `Delete ${subjectIds.length} Subject(s)`,
+        message: `Are you sure you want to permanently delete the <strong>${subjectIds.length}</strong> selected subject(s)?<br><small class="text-danger">This will remove them from the catalog and unassign related timetable and mark records.</small>`,
+        confirmText: `Delete ${subjectIds.length} Subjects`,
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await apiRequest('/admin/subjects/bulk-delete', 'POST', { subjectIds });
+        if (res && res.success) {
+          showToast('success', res.message || `Successfully deleted ${res.deletedCount || subjectIds.length} subject(s)`, 'Subjects Deleted');
+          loadSubjects();
+        } else {
+          showToast('error', res?.message || 'Failed to delete selected subjects', 'Error');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting subjects', 'Error');
+      }
+    }
+
+    async function deleteAllSubjects() {
+      const currentSem = document.getElementById('filterSem').value;
+      const semText = currentSem ? `for Semester ${currentSem}` : 'across ALL semesters';
+      const countText = allSubjects.length ? ` (${allSubjects.length} subjects)` : '';
+
+      const confirmed = await showConfirm({
+        title: 'DELETE ALL SUBJECTS',
+        message: `<div class="text-danger fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Warning: Irreversible Action!</div>
+                  Are you sure you want to permanently delete <strong>ALL subjects ${semText}${countText}</strong>?<br>
+                  <small class="text-muted">This will purge subject catalog entries and unassign all related attendance, CIE, and timetable records.</small>`,
+        confirmText: 'Yes, Delete All Subjects',
+        type: 'danger'
+      });
+      if (!confirmed) return;
+
+      try {
+        const url = currentSem ? `/admin/subjects/all?semester=${currentSem}` : '/admin/subjects/all';
+        const res = await apiRequest(url, 'DELETE');
+        if (res && res.success) {
+          showToast('success', res.message || 'Subject records deleted successfully', 'Subjects Purged');
+          loadSubjects();
+        } else {
+          showToast('error', res?.message || 'Failed to delete all subjects', 'Error');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error deleting all subjects', 'Error');
       }
     }
 

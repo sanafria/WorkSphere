@@ -83,6 +83,10 @@ router.delete('/departments/:departmentId', adminDepartmentController.deleteDepa
 router.get('/subjects', adminConfigController.getAllSubjects);
 router.post('/subjects', adminConfigController.createSubject);
 router.put('/subjects/:subjectId', adminConfigController.updateSubject);
+router.delete('/subjects/all', adminConfigController.deleteAllSubjects);
+router.post('/subjects/delete-all', adminConfigController.deleteAllSubjects);
+router.post('/subjects/bulk-delete', adminConfigController.bulkDeleteSubjects);
+router.delete('/subjects', adminConfigController.bulkDeleteSubjects);
 router.delete('/subjects/:subjectId', adminConfigController.deleteSubject);
 router.get('/config', adminConfigController.getConfig);
 router.put('/config', adminConfigController.updateConfig);

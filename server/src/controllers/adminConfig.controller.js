@@ -65,7 +65,39 @@ const deleteSubject = async (req, res, next) => {
     const { subjectId } = req.params;
     const adminUser = req.user ? req.user.email || req.user.role : 'admin';
     await adminConfigService.deleteSubject(subjectId, adminUser);
-    return res.status(200).json({ success: true, message: `Subject ${subjectId} deleted successfully` });
+    return res.status(200).json({ success: true, message: `Subject deleted successfully` });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
+const bulkDeleteSubjects = async (req, res, next) => {
+  try {
+    const subjectIds = req.body.subjectIds || req.body.ids || [];
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminConfigService.bulkDeleteSubjects(subjectIds, adminUser);
+    return res.status(200).json({
+      success: true,
+      message: `Successfully deleted ${result.deletedCount || subjectIds.length} subject(s)`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error) {
+    return res.status(error.status || 400).json({ success: false, message: error.message });
+  }
+};
+
+const deleteAllSubjects = async (req, res, next) => {
+  try {
+    const semester = req.query.semester || req.body.semester || null;
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const result = await adminConfigService.deleteAllSubjects(adminUser, { semester });
+    return res.status(200).json({
+      success: true,
+      message: semester 
+        ? `All Semester ${semester} subjects deleted successfully (${result.deletedCount} removed)` 
+        : `All curriculum subject records deleted successfully (${result.deletedCount} removed)`,
+      deletedCount: result.deletedCount
+    });
   } catch (error) {
     return res.status(error.status || 400).json({ success: false, message: error.message });
   }
@@ -76,6 +108,8 @@ module.exports = {
   createSubject,
   updateSubject,
   deleteSubject,
+  bulkDeleteSubjects,
+  deleteAllSubjects,
   getConfig,
   updateConfig
 };
