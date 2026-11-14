@@ -43,7 +43,7 @@ const getAdminOverview = async () => {
     let subjectsSummary = [];
     try {
       const subRes = await db.query(
-        `SELECT subject_id, code, name, semester, COALESCE(credits, 4) AS credits, COALESCE(weekly_hours, 4) AS weekly_hours
+        `SELECT subject_id, code, name, semester, COALESCE(credits, 4) AS credits, COALESCE(hours_per_week, credits, 4) AS hours_per_week, COALESCE(course_type, 'Core') AS course_type
          FROM subjects
          ORDER BY semester ASC, code ASC`
       );

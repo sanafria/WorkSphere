@@ -213,7 +213,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         activeMenuId: 'subject-allocation',
-        allowedRoles: ['hod'],
+        allowedRoles: ['hod', 'admin'],
         pageTitle: 'WorkSphere Subject Allocation'
       });
 
@@ -242,11 +242,26 @@
         loadAllocations();
       });
 
+      // Show modal listener - auto-populate subjects for current semester
+      const addModal = document.getElementById('addAllocationModal');
+      if (addModal) {
+        addModal.addEventListener('show.bs.modal', () => {
+          const allocSem = document.getElementById('allocSemSelect');
+          const modalTypeFilter = document.getElementById('modalCourseTypeFilter');
+          const filterSem = document.getElementById('filterSemester')?.value;
+          if (filterSem && allocSem && !allocSem.dataset.manuallyChanged) {
+            allocSem.value = filterSem;
+          }
+          loadSubjectOptions(allocSem?.value, modalTypeFilter?.value);
+        });
+      }
+
       // When semester selection in Add modal changes, filter subject options
       const allocSemSelect = document.getElementById('allocSemSelect');
       const modalTypeFilter = document.getElementById('modalCourseTypeFilter');
       if (allocSemSelect) {
         allocSemSelect.addEventListener('change', () => {
+          allocSemSelect.dataset.manuallyChanged = 'true';
           loadSubjectOptions(allocSemSelect.value, modalTypeFilter?.value);
         });
       }
@@ -434,9 +449,18 @@
       if (!select) return;
       try {
         if (cachedSubjects.length === 0) {
-          let res = await apiRequest('/hod/subjects');
+          let res = null;
+          try {
+            res = await apiRequest('/hod/subjects');
+          } catch (e1) {
+            console.warn('/hod/subjects failed, trying /admin/subjects:', e1.message);
+          }
           if (!res || !res.success || !res.data) {
-            res = await apiRequest('/admin/subjects');
+            try {
+              res = await apiRequest('/admin/subjects');
+            } catch (e2) {
+              console.warn('/admin/subjects failed:', e2.message);
+            }
           }
           cachedSubjects = (res && res.data) ? res.data : [];
         }
@@ -449,15 +473,31 @@
           subjectsToShow = subjectsToShow.filter(s => String(s.semester) === String(currentSem));
         }
         if (currentType) {
-          subjectsToShow = subjectsToShow.filter(s => s.course_type === currentType);
+          subjectsToShow = subjectsToShow.filter(s => {
+            const rawType = (s.course_type || '').toLowerCase();
+            const filter = currentType.toLowerCase();
+            if (filter.includes('lab')) {
+              return rawType.includes('lab') || (s.code && s.code.toUpperCase().includes('UISL')) || (s.name && s.name.toLowerCase().includes('lab'));
+            }
+            if (filter.includes('program') || filter === 'pe') {
+              return rawType.includes('program') || (s.code && s.code.toUpperCase().includes('UISE'));
+            }
+            if (filter.includes('open') || filter === 'oe') {
+              return rawType.includes('open') || (s.code && s.code.toUpperCase().includes('UIS0'));
+            }
+            if (filter.includes('core')) {
+              return rawType.includes('core') || (!s.code.includes('UISL') && !s.code.includes('UISE') && !s.code.includes('UIS0'));
+            }
+            return rawType === filter;
+          });
         }
 
         if (subjectsToShow.length === 0) {
           select.innerHTML = '<option value="">-- No Subjects Configured for this Filter --</option>';
         } else {
           select.innerHTML = '<option value="">-- Select Subject --</option>' + subjectsToShow.map(s => {
-            const typeLabel = s.course_type ? ` [${s.course_type}]` : '';
-            return `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})${typeLabel}</option>`;
+            const type = s.course_type || ((s.code && s.code.includes('UISL')) ? 'Laboratory' : ((s.code && s.code.includes('UISE')) ? 'Program Elective' : ((s.code && s.code.includes('UIS0')) ? 'Open Elective' : 'Core')));
+            return `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester}) [${type}]</option>`;
           }).join('');
         }
         handleSubjectSelectionChange();
@@ -472,7 +512,19 @@
       const assistantSelect = document.getElementById('allocAssistantFacultySelect');
       if (!select) return;
       try {
-        const res = await apiRequest('/hod/faculty');
+        let res = null;
+        try {
+          res = await apiRequest('/hod/faculty');
+        } catch (e1) {
+          console.warn('/hod/faculty failed, trying /admin/faculty:', e1.message);
+        }
+        if (!res || !res.success || !res.data) {
+          try {
+            res = await apiRequest('/admin/faculty');
+          } catch (e2) {
+            console.warn('/admin/faculty failed:', e2.message);
+          }
+        }
         const facultyList = (res && res.data) ? res.data : [];
         if (facultyList.length > 0) {
           const mainOptions = '<option value="">-- Select Course Incharge / Faculty Member --</option>' + facultyList.map(f => `

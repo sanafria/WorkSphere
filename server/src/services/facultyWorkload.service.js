@@ -15,7 +15,7 @@ async function getDepartmentWorkload() {
         f.name,
         COALESCE(f.designation, 'Assistant Professor') AS designation,
         COALESCE(COUNT(DISTINCT sa.allocation_id), 0)::int AS total_subjects,
-        COALESCE(SUM(COALESCE(s.weekly_hours, 4)), 0)::int AS weekly_hours,
+        COALESCE(SUM(COALESCE(s.hours_per_week, s.credits, 4)), 0)::int AS weekly_hours,
         COALESCE(COUNT(DISTINCT st.usn), 0)::int AS mentees_count,
         json_agg(
           json_build_object(
@@ -25,7 +25,7 @@ async function getDepartmentWorkload() {
             'semester', sa.semester,
             'section', sa.section,
             'credits', COALESCE(s.credits, 4),
-            'weekly_hours', COALESCE(s.weekly_hours, 4)
+            'weekly_hours', COALESCE(s.hours_per_week, s.credits, 4)
           )
         ) FILTER (WHERE sa.allocation_id IS NOT NULL) AS subjects
       FROM faculty f

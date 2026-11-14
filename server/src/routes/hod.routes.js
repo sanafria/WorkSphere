@@ -12,8 +12,8 @@ const roleCheck = require('../middleware/roleCheck');
 const hodController = require('../controllers/hod.controller');
 const hodExt = require('../controllers/hodExtended.controller');
 
-// Enforce authentication and strict 'hod' role across all /api/hod routes
-router.use(auth, roleCheck('hod'));
+// Enforce authentication and allow 'hod' and 'admin' roles across /api/hod routes
+router.use(auth, roleCheck('hod', 'admin'));
 
 // --- Overview ---
 router.get('/overview', hodController.getOverview);

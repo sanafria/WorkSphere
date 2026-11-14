@@ -23,7 +23,7 @@ let inMemorySubjects = [];
  * List all subjects with assigned faculty and credits
  */
 const getSubjects = async (filters = {}) => {
-  const { semester, section, search } = filters;
+  const { semester, section, search, course_type } = filters;
   let queryStr = `
     SELECT 
       sub.subject_id,
@@ -34,6 +34,7 @@ const getSubjects = async (filters = {}) => {
       COALESCE(sub.credits, 4) AS credits,
       COALESCE(sub.hours_per_week, sub.credits, 4) AS hours_per_week,
       COALESCE(sub.academic_year, '2026-2027') AS academic_year,
+      COALESCE(sub.course_type, 'Core') AS course_type,
       sub.assigned_faculty_id,
       f.name AS assigned_faculty_name
     FROM subjects sub
@@ -50,6 +51,11 @@ const getSubjects = async (filters = {}) => {
   if (section) {
     params.push(section.toUpperCase());
     queryStr += ` AND sub.section = $${params.length}`;
+  }
+
+  if (course_type) {
+    params.push(course_type);
+    queryStr += ` AND sub.course_type = $${params.length}`;
   }
 
   if (search) {
@@ -95,6 +101,7 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   const cleanSec = section.trim().toUpperCase();
   const credNum = parseInt(credits, 10) || 4;
   const hoursNum = parseInt(data.weekly_hours || data.hours_per_week || credNum, 10) || credNum;
+  const courseType = data.course_type || (cleanCode.includes('UISL') ? 'Laboratory' : (cleanCode.includes('UISE') ? 'Program Elective' : (cleanCode.includes('UIS0') ? 'Open Elective' : 'Core')));
 
   const newSub = {
     subject_id: inMemorySubjects.length + 1,
@@ -105,6 +112,7 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
     credits: credNum,
     hours_per_week: hoursNum,
     academic_year,
+    course_type: courseType,
     assigned_faculty_id: null,
     assigned_faculty_name: null
   };
@@ -122,10 +130,10 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
     }
 
     const res = await db.query(
-      `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year, course_type)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
-      [cleanCode, cleanName, semNum, cleanSec, credNum, hoursNum, academic_year]
+      [cleanCode, cleanName, semNum, cleanSec, credNum, hoursNum, academic_year, courseType]
     );
 
     if (res && res.rows && res.rows[0]) {
@@ -161,6 +169,7 @@ const updateSubject = async (subjectId, data, adminIdentifier = 'admin') => {
   const credits = data.credits ? parseInt(data.credits, 10) : (current.credits || 4);
   const hours_per_week = data.hours_per_week ? parseInt(data.hours_per_week, 10) : (data.weekly_hours ? parseInt(data.weekly_hours, 10) : (data.credits ? parseInt(data.credits, 10) : (current.hours_per_week || credits)));
   const academic_year = data.academic_year || current.academic_year || inMemoryConfig.academic_year || '2026-2027';
+  const course_type = data.course_type || current.course_type || (code.includes('UISL') ? 'Laboratory' : (code.includes('UISE') ? 'Program Elective' : (code.includes('UIS0') ? 'Open Elective' : 'Core')));
 
   const updatedObj = {
     ...current,
@@ -171,16 +180,17 @@ const updateSubject = async (subjectId, data, adminIdentifier = 'admin') => {
     section,
     credits,
     hours_per_week,
-    academic_year
+    academic_year,
+    course_type
   };
 
   try {
     const res = await db.query(
       `UPDATE subjects
-       SET code = $1, name = $2, semester = $3, section = $4, credits = $5, hours_per_week = $6, academic_year = $7
-       WHERE subject_id = $8
+       SET code = $1, name = $2, semester = $3, section = $4, credits = $5, hours_per_week = $6, academic_year = $7, course_type = $8
+       WHERE subject_id = $9
        RETURNING *`,
-      [code, name, semester, section, credits, hours_per_week, academic_year, subjectId]
+      [code, name, semester, section, credits, hours_per_week, academic_year, course_type, subjectId]
     );
     if (res && res.rows && res.rows.length > 0) Object.assign(updatedObj, res.rows[0]);
   } catch (err) {

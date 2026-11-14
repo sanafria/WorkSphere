@@ -141,7 +141,7 @@
               </div>
             </div>
             <div class="row g-2 mb-3">
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Semester *</label>
                 <select name="semester" class="form-select" required>
                   <option value="1">Sem 1</option>
@@ -154,11 +154,20 @@
                   <option value="8">Sem 8</option>
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Course Type *</label>
+                <select name="course_type" class="form-select" required>
+                  <option value="Core" selected>Core</option>
+                  <option value="Program Elective">Program Elective</option>
+                  <option value="Open Elective">Open Elective</option>
+                  <option value="Laboratory">Laboratory</option>
+                </select>
+              </div>
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Credits *</label>
                 <input type="number" name="credits" id="addSubjectCredits" class="form-control" value="4" min="1" max="8" required>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Weekly Hours</label>
                 <input type="number" name="weekly_hours" id="addSubjectHours" class="form-control" value="4" min="1" max="10">
               </div>
@@ -199,7 +208,7 @@
               </div>
             </div>
             <div class="row g-2 mb-3">
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Semester *</label>
                 <select name="semester" id="editSubjectSem" class="form-select" required>
                   <option value="1">Sem 1</option>
@@ -212,11 +221,20 @@
                   <option value="8">Sem 8</option>
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Course Type *</label>
+                <select name="course_type" id="editSubjectCourseType" class="form-select" required>
+                  <option value="Core">Core</option>
+                  <option value="Program Elective">Program Elective</option>
+                  <option value="Open Elective">Open Elective</option>
+                  <option value="Laboratory">Laboratory</option>
+                </select>
+              </div>
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Credits *</label>
                 <input type="number" name="credits" id="editSubjectCredits" class="form-control" min="1" max="8" required>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="form-label small fw-semibold">Weekly Hours</label>
                 <input type="number" name="weekly_hours" id="editSubjectHours" class="form-control" min="1" max="10">
               </div>
@@ -395,29 +413,45 @@
           return;
         }
 
-        tbody.innerHTML = allSubjects.map(s => `
-          <tr>
-            <td class="text-center">
-              <input type="checkbox" class="form-check-input subject-select-cb" value="${s.subject_id}" onchange="updateSelectedCount()">
-            </td>
-            <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.code}</span></td>
-            <td><strong>${s.name}</strong></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester}</span></td>
-            <td class="text-center fw-bold text-success">${s.credits || 4}</td>
-            <td class="text-center text-secondary">${s.hours_per_week || s.weekly_hours || s.credits || 4} hrs/wk</td>
-            <td>${s.academic_year || '2026-2027'}</td>
-            <td class="text-end">
-              <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-primary" onclick="openEditModal('${s.subject_id}')" title="Edit Subject">
-                  <i class="bi bi-pencil"></i>
-                </button>
-                <button class="btn btn-outline-danger" onclick="deleteSingleSubject('${s.subject_id}', '${escapeHtml(s.code)}', '${escapeHtml(s.name)}')" title="Delete Subject">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = allSubjects.map(s => {
+          const isLab = s.course_type === 'Laboratory' || (s.code && s.code.includes('UISL'));
+          const isPE = s.course_type === 'Program Elective' || (s.code && s.code.includes('UISE'));
+          const isOE = s.course_type === 'Open Elective' || (s.code && s.code.includes('UIS0'));
+          const typeBadge = isLab
+            ? '<span class="badge bg-success-subtle text-success border mt-1 d-inline-block">Laboratory</span>'
+            : (isPE
+                ? '<span class="badge bg-primary-subtle text-primary border mt-1 d-inline-block">Program Elective</span>'
+                : (isOE
+                    ? '<span class="badge bg-warning-subtle text-warning-emphasis border mt-1 d-inline-block">Open Elective</span>'
+                    : '<span class="badge bg-light text-secondary border mt-1 d-inline-block">Core</span>'));
+
+          return `
+            <tr>
+              <td class="text-center">
+                <input type="checkbox" class="form-check-input subject-select-cb" value="${s.subject_id}" onchange="updateSelectedCount()">
+              </td>
+              <td>
+                <span class="badge bg-light text-primary font-monospace fw-bold border">${s.code}</span>
+                <div>${typeBadge}</div>
+              </td>
+              <td><strong>${escapeHtml(s.name)}</strong></td>
+              <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester}</span></td>
+              <td class="text-center fw-bold text-success">${s.credits || 4}</td>
+              <td class="text-center text-secondary">${s.hours_per_week || s.weekly_hours || s.credits || 4} hrs/wk</td>
+              <td>${s.academic_year || '2026-2027'}</td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" onclick="openEditModal('${s.subject_id}')" title="Edit Subject">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" onclick="deleteSingleSubject('${s.subject_id}', '${escapeHtml(s.code)}', '${escapeHtml(s.name)}')" title="Delete Subject">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
 
         updateSelectedCount();
 
@@ -545,6 +579,10 @@
       document.getElementById('editSubjectCode').value = s.code;
       document.getElementById('editSubjectName').value = s.name;
       document.getElementById('editSubjectSem').value = s.semester;
+      const courseTypeEl = document.getElementById('editSubjectCourseType');
+      if (courseTypeEl) {
+        courseTypeEl.value = s.course_type || (s.code && s.code.includes('UISL') ? 'Laboratory' : (s.code && s.code.includes('UISE') ? 'Program Elective' : (s.code && s.code.includes('UIS0') ? 'Open Elective' : 'Core')));
+      }
       document.getElementById('editSubjectCredits').value = s.credits || 4;
       document.getElementById('editSubjectHours').value = s.hours_per_week || s.weekly_hours || s.credits || 4;
       document.getElementById('editSubjectYear').value = s.academic_year || '2026-2027';

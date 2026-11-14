@@ -83,7 +83,7 @@ async function getFacultySubjects(facultyId) {
         sa.semester,
         sa.section,
         COALESCE(s.credits, 4) AS credits,
-        COALESCE(s.weekly_hours, 4) AS weekly_hours,
+        COALESCE(s.hours_per_week, s.credits, 4) AS weekly_hours,
         sa.academic_year
       FROM subject_allocations sa
       JOIN subjects s ON sa.subject_id = s.subject_id

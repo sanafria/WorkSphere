@@ -154,7 +154,12 @@
             <div class="ws-card h-100">
               <div class="ws-card-header d-flex justify-content-between align-items-center">
                 <h6 class="ws-card-title mb-0"><i class="bi bi-journal-bookmark me-2 text-primary"></i>ISE Curriculum Subjects</h6>
-                <a href="subjects-config.html" class="btn btn-sm btn-link p-0 text-decoration-none">Configure</a>
+                <div class="d-flex align-items-center gap-2">
+                  <a href="../hod/subject-allocation.html" class="btn btn-sm btn-outline-primary py-0 px-2 text-decoration-none">
+                    <i class="bi bi-diagram-3 me-1"></i>Allocate
+                  </a>
+                  <a href="subjects-config.html" class="btn btn-sm btn-link p-0 text-decoration-none">Configure</a>
+                </div>
               </div>
               <div class="ws-card-body p-0">
                 <div class="table-responsive">
@@ -290,14 +295,28 @@
         // Populate Subjects Table
         const subTbody = document.getElementById('subjectsSummaryTableBody');
         if (subjects_summary && subjects_summary.length > 0) {
-          subTbody.innerHTML = subjects_summary.map(s => `
-            <tr>
-              <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.code}</span></td>
-              <td><span class="fw-semibold text-dark">${s.name}</span></td>
-              <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester}</span></td>
-              <td class="text-center fw-bold text-success">${s.credits || 4}</td>
-            </tr>
-          `).join('');
+          subTbody.innerHTML = subjects_summary.map(s => {
+            const isLab = s.course_type === 'Laboratory' || (s.code && s.code.includes('UISL'));
+            const isPE = s.course_type === 'Program Elective' || (s.code && s.code.includes('UISE'));
+            const isOE = s.course_type === 'Open Elective' || (s.code && s.code.includes('UIS0'));
+            const typeBadge = isLab
+              ? '<span class="badge bg-success-subtle text-success border ms-1" style="font-size:0.68rem;">Lab</span>'
+              : (isPE
+                  ? '<span class="badge bg-primary-subtle text-primary border ms-1" style="font-size:0.68rem;">PE</span>'
+                  : (isOE ? '<span class="badge bg-warning-subtle text-warning-emphasis border ms-1" style="font-size:0.68rem;">OE</span>' : ''));
+
+            return `
+              <tr>
+                <td>
+                  <span class="badge bg-light text-primary font-monospace fw-bold border">${s.code}</span>
+                  ${typeBadge}
+                </td>
+                <td><span class="fw-semibold text-dark">${s.name}</span></td>
+                <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester}</span></td>
+                <td class="text-center fw-bold text-success">${s.credits || 4}</td>
+              </tr>
+            `;
+          }).join('');
         } else {
           subTbody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted">No courses configured</td></tr>';
         }
