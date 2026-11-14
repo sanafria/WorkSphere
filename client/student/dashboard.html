@@ -134,6 +134,27 @@
         <div class="row g-4 mb-4">
           <!-- Left Column -->
           <div class="col-lg-8">
+            <!-- Elective Course Selection Card (Semesters 5 - 8) -->
+            <div class="ws-card mb-4" id="electiveCourseCard" style="display: none; border-left: 4px solid #7E22CE;">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="ws-card-title text-dark">
+                    <i class="bi bi-mortarboard-fill me-1" style="color: #7E22CE;"></i> Elective Course Selection
+                  </h5>
+                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
+                    Choose your curriculum electives for this semester. Selection is permanent once submitted.
+                  </p>
+                </div>
+                <span id="electiveLockBadge" class="badge bg-secondary">Checking Status</span>
+              </div>
+              <div class="ws-card-body p-3" id="electiveCardBody">
+                <div class="text-center py-3 text-muted">
+                  <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                  Loading available electives...
+                </div>
+              </div>
+            </div>
+
             <!-- Card 1: Subject-wise Attendance Breakdown -->
             <div class="ws-card mb-4">
               <div class="ws-card-header">
@@ -333,6 +354,7 @@
       });
 
       loadStudentOverview();
+      loadStudentElectives();
     });
 
     /**
@@ -566,6 +588,183 @@
 
       } catch (err) {
         console.error('[Student Dashboard Error]', err);
+      }
+    }
+
+    /**
+     * Load & Render Electives Selection for Semesters 5-8
+     */
+    async function loadStudentElectives() {
+      const card = document.getElementById('electiveCourseCard');
+      const body = document.getElementById('electiveCardBody');
+      const badge = document.getElementById('electiveLockBadge');
+      if (!card || !body) return;
+
+      try {
+        const res = await apiRequest('/student/electives');
+        if (!res || !res.success || !res.data) {
+          card.style.display = 'none';
+          return;
+        }
+
+        const data = res.data;
+        if (!data.eligible_for_electives) {
+          card.style.display = 'none';
+          return;
+        }
+
+        card.style.display = 'block';
+
+        // 1. If already chosen & locked
+        if (data.is_locked || (data.selected_electives && data.selected_electives.length > 0)) {
+          badge.className = 'badge bg-success';
+          badge.innerHTML = '<i class="bi bi-lock-fill me-1"></i> Locked &amp; Confirmed';
+
+          const selectedHtml = data.selected_electives.map(e => `
+            <div class="p-2 mb-2 bg-light border rounded d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge ${e.elective_type === 'Open Elective' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-purple-subtle text-purple'} border me-2">${escapeHtml(e.elective_type || 'Elective')}</span>
+                <strong class="text-dark">${escapeHtml(e.subject_code)}</strong> - ${escapeHtml(e.subject_name)}
+              </div>
+              <div class="text-end">
+                <span class="badge bg-success-subtle text-success border"><i class="bi bi-check2-circle me-1"></i>Enrolled (${e.credits || 4} Credits)</span>
+              </div>
+            </div>
+          `).join('');
+
+          body.innerHTML = `
+            <div class="alert alert-success border-success-subtle d-flex align-items-center gap-2 mb-3 py-2 px-3 small">
+              <i class="bi bi-shield-check fs-5 text-success"></i>
+              <div>
+                <strong>Elective Selection Confirmed and Permanently Locked.</strong>
+                <div>Your chosen elective courses are officially recorded. Modification is not permitted as per academic policy.</div>
+              </div>
+            </div>
+            ${selectedHtml}
+          `;
+          return;
+        }
+
+        // 2. Selection is Open
+        badge.className = 'badge bg-warning text-dark';
+        badge.innerHTML = '<i class="bi bi-pencil-square me-1"></i> Selection Open';
+
+        const peList = data.program_electives || [];
+        const oeList = data.open_electives || [];
+
+        let formHtml = `
+          <div class="alert alert-warning border-warning-subtle d-flex align-items-center gap-2 mb-3 py-2 px-3 small">
+            <i class="bi bi-exclamation-triangle-fill fs-5 text-warning-emphasis"></i>
+            <div>
+              <strong>Important Instructions:</strong>
+              <div>Select your preferred elective courses below. Once confirmed and submitted, <strong>you cannot change your choice</strong>.</div>
+            </div>
+          </div>
+        `;
+
+        if (peList.length > 0) {
+          formHtml += `
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-dark"><i class="bi bi-book-half text-primary me-1"></i> Select Program Elective (PE) *</label>
+              <div class="p-2 border rounded bg-light">
+                ${peList.map((pe, idx) => `
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="pe_choice" id="pe_${pe.subject_id}" value="${pe.subject_id}" ${idx === 0 ? 'checked' : ''}>
+                    <label class="form-check-label small" for="pe_${pe.subject_id}">
+                      <span class="badge bg-light text-primary border font-monospace me-1">${escapeHtml(pe.code)}</span>
+                      <strong>${escapeHtml(pe.name)}</strong>
+                      <span class="badge bg-success-subtle text-success border ms-1">${pe.credits || 4} Credits</span>
+                    </label>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        if (oeList.length > 0) {
+          formHtml += `
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-dark"><i class="bi bi-globe text-primary me-1"></i> Select Open Elective (OE) *</label>
+              <div class="p-2 border rounded bg-light">
+                ${oeList.map((oe, idx) => `
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="oe_choice" id="oe_${oe.subject_id}" value="${oe.subject_id}" ${idx === 0 ? 'checked' : ''}>
+                    <label class="form-check-label small" for="oe_${oe.subject_id}">
+                      <span class="badge bg-light text-warning-emphasis border font-monospace me-1">${escapeHtml(oe.code)}</span>
+                      <strong>${escapeHtml(oe.name)}</strong>
+                      <span class="badge bg-success-subtle text-success border ms-1">${oe.credits || 3} Credits</span>
+                    </label>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        formHtml += `
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+            <span class="text-danger small"><i class="bi bi-lock-fill me-1"></i> Cannot be undone once submitted.</span>
+            <button type="button" class="btn btn-primary btn-sm" id="submitElectivesBtn" onclick="submitElectives()">
+              <i class="bi bi-check2-circle me-1"></i> Confirm &amp; Lock Elective Choice
+            </button>
+          </div>
+        `;
+
+        body.innerHTML = formHtml;
+
+      } catch (err) {
+        console.warn('[Student Dashboard] Electives fetch failed:', err.message);
+        card.style.display = 'none';
+      }
+    }
+
+    async function submitElectives() {
+      const peInput = document.querySelector('input[name="pe_choice"]:checked');
+      const oeInput = document.querySelector('input[name="oe_choice"]:checked');
+
+      const subjectIds = [];
+      if (peInput) subjectIds.push(parseInt(peInput.value, 10));
+      if (oeInput) subjectIds.push(parseInt(oeInput.value, 10));
+
+      if (subjectIds.length === 0) {
+        showToast('error', 'Please select at least one elective course.');
+        return;
+      }
+
+      const confirmed = await showConfirm({
+        title: 'Confirm Elective Selection',
+        message: 'Are you sure you want to finalize this elective course choice? As per academic regulations, once submitted your selection will be PERMANENTLY LOCKED and cannot be changed.',
+        confirmText: 'Yes, Confirm & Lock',
+        type: 'primary'
+      });
+
+      if (!confirmed) return;
+
+      const btn = document.getElementById('submitElectivesBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Locking...';
+      }
+
+      try {
+        const res = await apiRequest('/student/electives', 'POST', { subject_ids: subjectIds });
+        if (res && res.success) {
+          showToast('success', res.message || 'Elective choice confirmed and locked!', 'Elective Enrolled');
+          loadStudentElectives();
+        } else {
+          showToast('error', res.message || 'Failed to submit elective choice');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Confirm &amp; Lock Elective Choice';
+          }
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error submitting elective choice');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Confirm &amp; Lock Elective Choice';
+        }
       }
     }
 

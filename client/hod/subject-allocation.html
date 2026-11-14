@@ -39,9 +39,9 @@
                   <option value="2025-2026">Academic Year: 2025-2026</option>
                 </select>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-2">
                 <select id="filterSemester" class="form-select form-select-sm">
-                  <option value="" selected>All Semesters (1st - 4th Year)</option>
+                  <option value="" selected>All Semesters</option>
                   <option value="1">Semester 1 (1st Year)</option>
                   <option value="2">Semester 2 (1st Year)</option>
                   <option value="3">Semester 3 (2nd Year)</option>
@@ -52,7 +52,16 @@
                   <option value="8">Semester 8 (4th Year)</option>
                 </select>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-2">
+                <select id="filterCourseType" class="form-select form-select-sm">
+                  <option value="" selected>All Course Types</option>
+                  <option value="Core">Core Courses</option>
+                  <option value="Program Elective">Program Electives (PE)</option>
+                  <option value="Open Elective">Open Electives (OE)</option>
+                  <option value="Laboratory">Laboratory Courses</option>
+                </select>
+              </div>
+              <div class="col-md-2">
                 <select id="filterSection" class="form-select form-select-sm">
                   <option value="">All Sections</option>
                   <option value="A">Section A</option>
@@ -134,17 +143,51 @@
                 </select>
               </div>
             </div>
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Select Course Subject *</label>
-              <select name="subject_id" id="allocSubjectSelect" class="form-select" required>
-                <option value="">-- Select Configured Subject --</option>
-              </select>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Course Type Filter</label>
+                <select id="modalCourseTypeFilter" class="form-select form-select-sm">
+                  <option value="">All Course Types (Core, PE, OE, Labs)</option>
+                  <option value="Core">Core Courses</option>
+                  <option value="Program Elective">Program Elective (PE)</option>
+                  <option value="Open Elective">Open Elective (OE)</option>
+                  <option value="Laboratory">Laboratory Courses</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Select Course Subject *</label>
+                <select name="subject_id" id="allocSubjectSelect" class="form-select" required>
+                  <option value="">-- Select Configured Subject --</option>
+                </select>
+              </div>
             </div>
+
+            <!-- Subject Type Indicator Badge -->
+            <div id="subjectTypeAlert" class="alert alert-light border py-2 px-3 small mb-3 d-flex align-items-center justify-content-between" style="display: none !important;">
+              <span><i class="bi bi-info-circle me-1 text-primary"></i> <span id="subjectTypeAlertText">Core Subject</span></span>
+              <span class="badge bg-secondary-subtle text-secondary" id="subjectTypeBadge">Core</span>
+            </div>
+
+            <!-- Primary Instructor (Incharge) -->
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Assign Faculty Handler *</label>
+              <label class="form-label small fw-semibold" id="facultySelectLabel">Assign Course Incharge / Faculty Handler *</label>
               <select name="faculty_id" id="allocFacultySelect" class="form-select" required>
                 <option value="">-- Loading Department Faculty... --</option>
               </select>
+            </div>
+
+            <!-- Second Instructor (Required for Laboratory courses: 1 Incharge + 1 Simple Faculty) -->
+            <div class="mb-3 p-3 rounded bg-light border" id="secondInstructorContainer" style="display: none;">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <label class="form-label small fw-bold text-primary mb-0">
+                  <i class="bi bi-people-fill me-1"></i> Second Instructor / Co-Faculty (Laboratory Course) *
+                </label>
+                <span class="badge bg-primary text-white">Lab Requirement</span>
+              </div>
+              <select name="assistant_faculty_id" id="allocAssistantFacultySelect" class="form-select">
+                <option value="">-- Select Second Faculty / Co-Instructor --</option>
+              </select>
+              <div class="text-muted small mt-1">Laboratory curriculum requires 2 instructors: 1 Incharge and 1 Faculty.</div>
             </div>
           </div>
           <div class="modal-footer">
@@ -190,18 +233,34 @@
 
       document.getElementById('applyBtn').addEventListener('click', loadAllocations);
       document.getElementById('filterSemester').addEventListener('change', loadAllocations);
+      document.getElementById('filterCourseType').addEventListener('change', loadAllocations);
       document.getElementById('filterSection').addEventListener('change', loadAllocations);
       document.getElementById('resetBtn').addEventListener('click', () => {
         document.getElementById('filterSemester').value = '';
+        document.getElementById('filterCourseType').value = '';
         document.getElementById('filterSection').value = '';
         loadAllocations();
       });
 
       // When semester selection in Add modal changes, filter subject options
       const allocSemSelect = document.getElementById('allocSemSelect');
+      const modalTypeFilter = document.getElementById('modalCourseTypeFilter');
       if (allocSemSelect) {
         allocSemSelect.addEventListener('change', () => {
-          loadSubjectOptions(allocSemSelect.value);
+          loadSubjectOptions(allocSemSelect.value, modalTypeFilter?.value);
+        });
+      }
+      if (modalTypeFilter) {
+        modalTypeFilter.addEventListener('change', () => {
+          loadSubjectOptions(allocSemSelect?.value, modalTypeFilter.value);
+        });
+      }
+
+      // When subject selection in Add modal changes, detect Laboratory and toggle 2nd instructor
+      const allocSubjectSelect = document.getElementById('allocSubjectSelect');
+      if (allocSubjectSelect) {
+        allocSubjectSelect.addEventListener('change', () => {
+          handleSubjectSelectionChange();
         });
       }
 
@@ -225,10 +284,58 @@
       });
     });
 
+    function handleSubjectSelectionChange() {
+      const subId = document.getElementById('allocSubjectSelect')?.value;
+      const secondInstContainer = document.getElementById('secondInstructorContainer');
+      const assistantSelect = document.getElementById('allocAssistantFacultySelect');
+      const facultyLabel = document.getElementById('facultySelectLabel');
+      const alertBox = document.getElementById('subjectTypeAlert');
+      const alertText = document.getElementById('subjectTypeAlertText');
+      const alertBadge = document.getElementById('subjectTypeBadge');
+
+      if (!subId) {
+        if (secondInstContainer) secondInstContainer.style.display = 'none';
+        if (assistantSelect) { assistantSelect.required = false; assistantSelect.value = ''; }
+        if (facultyLabel) facultyLabel.textContent = 'Assign Faculty Handler *';
+        if (alertBox) alertBox.style.setProperty('display', 'none', 'important');
+        return;
+      }
+
+      const sub = cachedSubjects.find(s => String(s.subject_id) === String(subId));
+      if (!sub) return;
+
+      const isLab = (sub.course_type === 'Laboratory') || 
+                    (sub.code && sub.code.toUpperCase().includes('UISL')) || 
+                    (sub.name && sub.name.toLowerCase().includes('laboratory'));
+
+      if (alertBox) {
+        alertBox.style.display = 'flex';
+        alertBox.style.removeProperty('display');
+        alertText.textContent = `${sub.code} - ${sub.name}`;
+        alertBadge.textContent = sub.course_type || (isLab ? 'Laboratory' : 'Core');
+        alertBadge.className = isLab 
+          ? 'badge bg-success-subtle text-success border' 
+          : (sub.course_type === 'Program Elective' 
+              ? 'badge bg-purple-subtle text-purple border' 
+              : (sub.course_type === 'Open Elective' ? 'badge bg-warning-subtle text-warning-emphasis border' : 'badge bg-light text-secondary border'));
+      }
+
+      if (isLab) {
+        if (secondInstContainer) secondInstContainer.style.display = 'block';
+        if (assistantSelect) assistantSelect.required = true;
+        if (facultyLabel) facultyLabel.textContent = 'Course Incharge (Lead Faculty) *';
+      } else {
+        if (secondInstContainer) secondInstContainer.style.display = 'none';
+        if (assistantSelect) { assistantSelect.required = false; assistantSelect.value = ''; }
+        if (facultyLabel) facultyLabel.textContent = 'Assign Faculty Handler *';
+      }
+    }
+
     async function loadAllocations() {
       const year = document.getElementById('filterYear').value;
       const sem = document.getElementById('filterSemester').value;
       const sec = document.getElementById('filterSection').value;
+      const courseTypeFilter = document.getElementById('filterCourseType')?.value;
 
       const params = new URLSearchParams();
       if (year) params.append('academic_year', year);
@@ -242,7 +349,12 @@
         const res = await apiRequest(`/hod/subject-allocations?${params.toString()}`);
         if (!res || !res.success) throw new Error('Failed to load allocations');
 
-        allAllocations = res.data || [];
+        let list = res.data || [];
+        if (courseTypeFilter) {
+          list = list.filter(a => a.course_type === courseTypeFilter);
+        }
+
+        allAllocations = list;
         document.getElementById('allocCount').textContent = allAllocations.length;
 
         if (allAllocations.length === 0) {
@@ -250,21 +362,45 @@
           return;
         }
 
-        tbody.innerHTML = allAllocations.map(a => `
-          <tr>
-            <td><span class="badge bg-light text-primary font-monospace fw-bold border">${a.subject_code}</span></td>
-            <td><strong>${a.subject_name}</strong></td>
-            <td><span class="badge bg-info-subtle text-info border">${a.faculty_name}</span></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${a.semester} - Sec ${a.section}</span></td>
-            <td class="text-center fw-bold text-success">${a.credits || 4}</td>
-            <td class="text-muted small">${a.academic_year || '2026-2027'}</td>
-            <td class="text-end">
-              <button class="btn btn-outline-danger btn-sm" onclick="deleteAllocation('${a.allocation_id}')" title="Remove Allocation">
-                <i class="bi bi-trash"></i>
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = allAllocations.map(a => {
+          let typeBadge = '<span class="badge bg-light text-secondary border">Core</span>';
+          if (a.course_type === 'Program Elective') {
+            typeBadge = '<span class="badge" style="background-color: #F3E8FF; color: #7E22CE; border: 1px solid #E9D5FF;">Program Elective</span>';
+          } else if (a.course_type === 'Open Elective') {
+            typeBadge = '<span class="badge" style="background-color: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;">Open Elective</span>';
+          } else if (a.course_type === 'Laboratory') {
+            typeBadge = '<span class="badge" style="background-color: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0;"><i class="bi bi-flask me-1"></i>Laboratory</span>';
+          }
+
+          let facultyDisplay = `<span class="badge bg-info-subtle text-info border">${escapeHtml(a.faculty_name)}</span>`;
+          if (a.assistant_faculty_name) {
+            facultyDisplay = `
+              <div>
+                <div class="fw-semibold text-dark small"><i class="bi bi-person-fill text-primary me-1"></i>${escapeHtml(a.faculty_name)} <span class="badge bg-primary-subtle text-primary border ms-1" style="font-size:0.68rem;">Incharge</span></div>
+                <div class="text-muted small mt-1"><i class="bi bi-person-plus text-secondary me-1"></i>${escapeHtml(a.assistant_faculty_name)} <span class="badge bg-secondary-subtle text-secondary border ms-1" style="font-size:0.68rem;">Co-Faculty</span></div>
+              </div>
+            `;
+          }
+
+          return `
+            <tr>
+              <td>
+                <span class="badge bg-light text-primary font-monospace fw-bold border">${escapeHtml(a.subject_code)}</span>
+                <div class="mt-1">${typeBadge}</div>
+              </td>
+              <td><strong>${escapeHtml(a.subject_name)}</strong></td>
+              <td>${facultyDisplay}</td>
+              <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${a.semester} - Sec ${escapeHtml(a.section)}</span></td>
+              <td class="text-center fw-bold text-success">${a.credits || 4}</td>
+              <td class="text-muted small">${escapeHtml(a.academic_year || '2026-2027')}</td>
+              <td class="text-end">
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteAllocation('${a.allocation_id}')" title="Remove Allocation">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
 
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
@@ -293,7 +429,7 @@
       }
     }
 
-    async function loadSubjectOptions(filterSem = null) {
+    async function loadSubjectOptions(filterSem = null, filterType = null) {
       const select = document.getElementById('allocSubjectSelect');
       if (!select) return;
       try {
@@ -304,18 +440,27 @@
           }
           cachedSubjects = (res && res.data) ? res.data : [];
         }
+
         const currentSem = filterSem || document.getElementById('allocSemSelect')?.value;
-        const subjectsToShow = currentSem 
-          ? cachedSubjects.filter(s => String(s.semester) === String(currentSem))
-          : cachedSubjects;
+        const currentType = filterType || document.getElementById('modalCourseTypeFilter')?.value;
+
+        let subjectsToShow = cachedSubjects;
+        if (currentSem) {
+          subjectsToShow = subjectsToShow.filter(s => String(s.semester) === String(currentSem));
+        }
+        if (currentType) {
+          subjectsToShow = subjectsToShow.filter(s => s.course_type === currentType);
+        }
 
         if (subjectsToShow.length === 0) {
-          select.innerHTML = '<option value="">-- No Subjects Configured for this Semester --</option>';
+          select.innerHTML = '<option value="">-- No Subjects Configured for this Filter --</option>';
         } else {
-          select.innerHTML = '<option value="">-- Select Subject --</option>' + subjectsToShow.map(s => `
-            <option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>
-          `).join('');
+          select.innerHTML = '<option value="">-- Select Subject --</option>' + subjectsToShow.map(s => {
+            const typeLabel = s.course_type ? ` [${s.course_type}]` : '';
+            return `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})${typeLabel}</option>`;
+          }).join('');
         }
+        handleSubjectSelectionChange();
       } catch (e) {
         console.error('[Subject Allocation] Error loading subjects:', e);
         select.innerHTML = '<option value="">-- Error Loading Subjects --</option>';
@@ -324,16 +469,26 @@
 
     async function loadFacultyOptions() {
       const select = document.getElementById('allocFacultySelect');
+      const assistantSelect = document.getElementById('allocAssistantFacultySelect');
       if (!select) return;
       try {
         const res = await apiRequest('/hod/faculty');
         const facultyList = (res && res.data) ? res.data : [];
         if (facultyList.length > 0) {
-          select.innerHTML = '<option value="">-- Select Faculty Member --</option>' + facultyList.map(f => `
-            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+          const mainOptions = '<option value="">-- Select Course Incharge / Faculty Member --</option>' + facultyList.map(f => `
+            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')} - ${escapeHtml(f.faculty_id)})</option>
           `).join('');
+          select.innerHTML = mainOptions;
+
+          if (assistantSelect) {
+            const assistantOptions = '<option value="">-- Select Second Faculty / Co-Instructor --</option>' + facultyList.map(f => `
+              <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')} - ${escapeHtml(f.faculty_id)})</option>
+            `).join('');
+            assistantSelect.innerHTML = assistantOptions;
+          }
         } else {
           select.innerHTML = '<option value="">-- No Faculty Found --</option>';
+          if (assistantSelect) assistantSelect.innerHTML = '<option value="">-- No Faculty Found --</option>';
         }
       } catch (e) {
         console.error('[Subject Allocation] Error loading faculty:', e);

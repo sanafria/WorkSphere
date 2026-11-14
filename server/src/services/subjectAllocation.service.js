@@ -17,16 +17,21 @@ async function getAllAllocations(options = {}) {
         sa.subject_id,
         s.code AS subject_code,
         s.name AS subject_name,
+        COALESCE(s.course_type, 'Core') AS course_type,
         sa.faculty_id,
         f.name AS faculty_name,
+        sa.assistant_faculty_id,
+        f2.name AS assistant_faculty_name,
+        COALESCE(sa.role, 'Course Incharge') AS role,
         sa.academic_year,
         sa.semester,
         sa.section,
         COALESCE(s.credits, 4) AS credits,
-        sa.allocated_at
+        COALESCE(sa.created_at, NOW()) AS allocated_at
       FROM subject_allocations sa
       JOIN subjects s ON sa.subject_id = s.subject_id
       JOIN faculty f ON sa.faculty_id = f.faculty_id
+      LEFT JOIN faculty f2 ON sa.assistant_faculty_id = f2.faculty_id
       WHERE 1=1
     `;
     const params = [];
@@ -35,7 +40,7 @@ async function getAllAllocations(options = {}) {
       query += ` AND sa.academic_year = $${params.length}`;
     }
     if (semester) {
-      params.push(semester);
+      params.push(parseInt(semester, 10));
       query += ` AND sa.semester = $${params.length}`;
     }
     if (section) {
@@ -58,7 +63,15 @@ async function getAllAllocations(options = {}) {
 }
 
 async function createAllocation(data) {
-  const { subject_id, faculty_id, academic_year = '2026-2027', semester, section } = data;
+  const { 
+    subject_id, 
+    faculty_id, 
+    assistant_faculty_id = null, 
+    role = 'Course Incharge', 
+    academic_year = '2026-2027', 
+    semester, 
+    section 
+  } = data;
   if (!subject_id || !faculty_id || !semester || !section) {
     throw new Error('subject_id, faculty_id, semester, and section are required');
   }
@@ -76,11 +89,19 @@ async function createAllocation(data) {
     }
 
     const insertQuery = `
-      INSERT INTO subject_allocations (subject_id, faculty_id, academic_year, semester, section)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO subject_allocations (subject_id, faculty_id, assistant_faculty_id, role, academic_year, semester, section)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
       RETURNING *
     `;
-    const res = await db.query(insertQuery, [subject_id, faculty_id, academic_year, semester, section]);
+    const res = await db.query(insertQuery, [
+      subject_id, 
+      faculty_id, 
+      assistant_faculty_id || null, 
+      role, 
+      academic_year, 
+      semester, 
+      section
+    ]);
     return res.rows[0];
   } catch (err) {
     if (err.message.includes('already allocated')) throw err;
@@ -101,8 +122,10 @@ async function createAllocation(data) {
       subject_id: Number(subject_id),
       subject_code: '18CS5' + (fallbackAllocations.length + 1),
       subject_name: 'Allocated Subject',
-      faculty_id: Number(faculty_id),
-      faculty_name: 'Dr. Varsha S. Jadhav',
+      faculty_id: String(faculty_id),
+      faculty_name: 'Faculty Member',
+      assistant_faculty_id: assistant_faculty_id ? String(assistant_faculty_id) : null,
+      role,
       academic_year,
       semester: Number(semester),
       section,
