@@ -165,6 +165,9 @@ async function createTimetableEntry(data) {
   const { semester, section, subject_id, faculty_id, day_of_week, start_time, end_time, time_slot, room_number, academic_year = '2026-2027' } = data;
   try {
     const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
+    const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
+    const eTime = end_time || (slot ? slot.split(' - ')[1]?.trim() : null);
+
     const query = `
       INSERT INTO timetable_entries 
       (semester, section, subject_id, faculty_id, day_of_week, start_time, end_time, time_slot, room_number, academic_year, is_published)
@@ -177,8 +180,8 @@ async function createTimetableEntry(data) {
       parseInt(subject_id, 10),
       faculty_id,
       day_of_week,
-      start_time || null,
-      end_time || null,
+      sTime,
+      eTime,
       slot,
       room_number || null,
       academic_year
@@ -186,6 +189,9 @@ async function createTimetableEntry(data) {
     return res.rows[0];
   } catch (err) {
     console.warn('[Timetable Service] DB insert failed, using fallback:', err.message);
+    const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
+    const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
+    const eTime = end_time || (slot ? slot.split(' - ')[1]?.trim() : null);
     const newEntry = {
       entry_id: fallbackTimetable.length + 1,
       semester: Number(semester),
@@ -193,9 +199,9 @@ async function createTimetableEntry(data) {
       subject_id: Number(subject_id),
       faculty_id,
       day_of_week,
-      start_time,
-      end_time,
-      time_slot: time_slot || `${start_time} - ${end_time}`,
+      start_time: sTime,
+      end_time: eTime,
+      time_slot: slot,
       room_number,
       academic_year,
       is_published: false

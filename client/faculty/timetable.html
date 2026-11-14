@@ -171,18 +171,21 @@
               <table class="table timetable-grid align-middle mb-0">
                 <thead>
                   <tr>
-                    <th style="width: 120px;">Day</th>
-                    <th>Period 1<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">09:00 - 10:00</span></th>
-                    <th>Period 2<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">10:00 - 11:00</span></th>
-                    <th>Period 3<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">11:15 - 12:15</span></th>
-                    <th>Period 4<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">12:15 - 13:15</span></th>
-                    <th>Period 5<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">14:00 - 15:00</span></th>
-                    <th>Period 6<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">15:00 - 16:00</span></th>
+                    <th style="width: 110px;">Day</th>
+                    <th>Period 1<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">08:00 - 09:00</span></th>
+                    <th>Period 2<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">09:00 - 10:00</span></th>
+                    <th class="text-center bg-light text-secondary" style="width: 78px; background-color: #f1f5f9;"><i class="bi bi-cup-hot me-1"></i>Break<br><span class="fw-normal text-muted" style="font-size: 0.70rem;">10:00 - 10:30</span></th>
+                    <th>Period 3<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">10:30 - 11:30</span></th>
+                    <th>Period 4<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">11:30 - 12:30</span></th>
+                    <th>Period 5<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">12:30 - 13:30</span></th>
+                    <th class="text-center bg-light text-secondary" style="width: 82px; background-color: #f1f5f9;"><i class="bi bi-egg-fried me-1"></i>Lunch<br><span class="fw-normal text-muted" style="font-size: 0.70rem;">13:30 - 14:30</span></th>
+                    <th>Period 6<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">14:30 - 15:30</span></th>
+                    <th>Period 7<br><span class="fw-normal text-muted" style="font-size: 0.72rem;">15:30 - 16:30</span></th>
                   </tr>
                 </thead>
                 <tbody id="gridTbody">
                   <tr>
-                    <td colspan="7" class="text-center py-5 text-muted">
+                    <td colspan="10" class="text-center py-5 text-muted">
                       <div class="spinner-border spinner-border-sm text-primary mb-2"></div>
                       <div>Loading weekly schedule matrix...</div>
                     </td>
@@ -214,12 +217,15 @@
     let timetableEntries = [];
     const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const timeSlots = [
-      { id: 'p1', label: '09:00 - 10:00', start: '09:00', end: '10:00' },
-      { id: 'p2', label: '10:00 - 11:00', start: '10:00', end: '11:00' },
-      { id: 'p3', label: '11:15 - 12:15', start: '11:15', end: '12:15' },
-      { id: 'p4', label: '12:15 - 13:15', start: '12:15', end: '13:15' },
-      { id: 'p5', label: '14:00 - 15:00', start: '14:00', end: '15:00' },
-      { id: 'p6', label: '15:00 - 16:00', start: '15:00', end: '16:00' }
+      { id: 'p1', period: 'Period 1', label: '08:00 - 09:00', start: '08:00', end: '09:00' },
+      { id: 'p2', period: 'Period 2', label: '09:00 - 10:00', start: '09:00', end: '10:00' },
+      { id: 'break1', isBreak: true, period: 'Tea Break', label: '10:00 - 10:30', start: '10:00', end: '10:30' },
+      { id: 'p3', period: 'Period 3', label: '10:30 - 11:30', start: '10:30', end: '11:30' },
+      { id: 'p4', period: 'Period 4', label: '11:30 - 12:30', start: '11:30', end: '12:30' },
+      { id: 'p5', period: 'Period 5', label: '12:30 - 13:30', start: '12:30', end: '13:30' },
+      { id: 'break2', isBreak: true, period: 'Lunch Break', label: '13:30 - 14:30', start: '13:30', end: '14:30' },
+      { id: 'p6', period: 'Period 6', label: '14:30 - 15:30', start: '14:30', end: '15:30' },
+      { id: 'p7', period: 'Period 7', label: '15:30 - 16:30', start: '15:30', end: '16:30' }
     ];
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -269,7 +275,7 @@
         console.error('Failed to load timetable:', err);
         document.getElementById('gridTbody').innerHTML = `
           <tr>
-            <td colspan="7" class="text-center py-4 text-danger">
+            <td colspan="10" class="text-center py-4 text-danger">
               <i class="bi bi-exclamation-triangle fs-4 d-block mb-2"></i>
               Error loading timetable: ${escapeHtml(err.message)}
             </td>
@@ -314,10 +320,23 @@
         const dayEntries = timetableEntries.filter(t => t.day_of_week.toLowerCase() === day.toLowerCase());
 
         const slotTds = timeSlots.map(slot => {
+          if (slot.isBreak) {
+            const isLunch = slot.id === 'break2';
+            return `
+              <td class="text-center p-1" style="background-color: #f8fafc; border-left: 1px dashed #cbd5e1; border-right: 1px dashed #cbd5e1;">
+                <div class="py-3 px-1">
+                  <span class="badge ${isLunch ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-secondary-subtle text-secondary border'} d-block" style="font-size:0.65rem; font-weight:600; letter-spacing:0.4px;">
+                    ${isLunch ? '<i class="bi bi-egg-fried me-0.5"></i>LUNCH' : '<i class="bi bi-cup-hot me-0.5"></i>TEA BREAK'}
+                  </span>
+                </div>
+              </td>
+            `;
+          }
+
           // Find entry that matches this time slot
           const entry = dayEntries.find(t => {
-            if (t.time_slot && t.time_slot.includes(slot.start)) return true;
-            if (t.start_time && t.start_time.startsWith(slot.start.slice(0, 2))) return true;
+            if (t.time_slot && (t.time_slot === slot.label || t.time_slot.includes(slot.start))) return true;
+            if (t.start_time && t.start_time.startsWith(slot.start.slice(0, 5))) return true;
             return false;
           });
 

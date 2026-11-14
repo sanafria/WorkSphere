@@ -11,7 +11,7 @@
   <style>
     .tt-grid {
       display: grid;
-      grid-template-columns: 100px repeat(7, 1fr);
+      grid-template-columns: 80px repeat(2, 1fr) 70px repeat(3, 1fr) 75px repeat(2, 1fr);
       gap: 1px;
       background: #e2e8f0;
       border: 1px solid #cbd5e1;
@@ -154,13 +154,13 @@
               <div class="col-6">
                 <label class="form-label fw-semibold">Time Slot <span class="text-danger">*</span></label>
                 <select id="slotTime" class="form-select" required>
-                  <option value="09:00 - 10:00">09:00 - 10:00 AM</option>
-                  <option value="10:00 - 11:00">10:00 - 11:00 AM</option>
-                  <option value="11:15 - 12:15">11:15 - 12:15 PM</option>
-                  <option value="12:15 - 01:15">12:15 - 01:15 PM</option>
-                  <option value="02:00 - 03:00">02:00 - 03:00 PM</option>
-                  <option value="03:00 - 04:00">03:00 - 04:00 PM</option>
-                  <option value="04:00 - 05:00">04:00 - 05:00 PM</option>
+                  <option value="08:00 - 09:00">Period 1: 08:00 - 09:00 AM</option>
+                  <option value="09:00 - 10:00">Period 2: 09:00 - 10:00 AM</option>
+                  <option value="10:30 - 11:30">Period 3: 10:30 - 11:30 AM</option>
+                  <option value="11:30 - 12:30">Period 4: 11:30 AM - 12:30 PM</option>
+                  <option value="12:30 - 13:30">Period 5: 12:30 - 01:30 PM</option>
+                  <option value="14:30 - 15:30">Period 6: 02:30 - 03:30 PM</option>
+                  <option value="15:30 - 16:30">Period 7: 03:30 - 04:30 PM</option>
                 </select>
               </div>
             </div>
@@ -199,13 +199,15 @@
 
   <script>
     const TIME_SLOTS = [
-      '09:00 - 10:00',
-      '10:00 - 11:00',
-      '11:15 - 12:15',
-      '12:15 - 01:15',
-      '02:00 - 03:00',
-      '03:00 - 04:00',
-      '04:00 - 05:00'
+      { id: 'p1', label: '08:00 - 09:00', title: 'Period 1 (08:00 - 09:00)' },
+      { id: 'p2', label: '09:00 - 10:00', title: 'Period 2 (09:00 - 10:00)' },
+      { id: 'break1', isBreak: true, label: '10:00 - 10:30', title: 'Break (10:00 - 10:30)' },
+      { id: 'p3', label: '10:30 - 11:30', title: 'Period 3 (10:30 - 11:30)' },
+      { id: 'p4', label: '11:30 - 12:30', title: 'Period 4 (11:30 - 12:30)' },
+      { id: 'p5', label: '12:30 - 13:30', title: 'Period 5 (12:30 - 13:30)' },
+      { id: 'break2', isBreak: true, label: '13:30 - 14:30', title: 'Lunch (13:30 - 14:30)' },
+      { id: 'p6', label: '14:30 - 15:30', title: 'Period 6 (14:30 - 15:30)' },
+      { id: 'p7', label: '15:30 - 16:30', title: 'Period 7 (15:30 - 16:30)' }
     ];
 
     const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -270,10 +272,14 @@
 
       let html = `<div class="tt-grid">`;
 
-      // Header row: empty corner + 7 time slot headers
+      // Header row: empty corner + time slot headers
       html += `<div class="tt-header">Day / Time</div>`;
       TIME_SLOTS.forEach(slot => {
-        html += `<div class="tt-header">${slot}</div>`;
+        if (slot.isBreak) {
+          html += `<div class="tt-header" style="background:#f8fafc; color:#64748b; font-size:0.72rem;">${slot.title}</div>`;
+        } else {
+          html += `<div class="tt-header">${slot.title}</div>`;
+        }
       });
 
       // Rows for each day
@@ -281,7 +287,19 @@
         html += `<div class="tt-day">${day.substring(0, 3)}</div>`;
 
         TIME_SLOTS.forEach(slot => {
-          const entry = currentEntries.find(e => e.day_of_week === day && e.time_slot === slot);
+          if (slot.isBreak) {
+            const isLunch = slot.id === 'break2';
+            html += `
+              <div class="tt-slot text-center d-flex align-items-center justify-content-center p-1" style="background:#f8fafc;">
+                <span class="badge ${isLunch ? 'bg-warning-subtle text-warning-emphasis border' : 'bg-secondary-subtle text-secondary border'}" style="font-size:0.65rem; letter-spacing:0.5px;">
+                  ${isLunch ? 'LUNCH' : 'TEA BREAK'}
+                </span>
+              </div>
+            `;
+            return;
+          }
+
+          const entry = currentEntries.find(e => e.day_of_week === day && (e.time_slot === slot.label || (e.start_time && e.start_time.startsWith(slot.label.slice(0, 5)))));
 
           if (entry) {
             html += `
@@ -298,7 +316,7 @@
             `;
           } else {
             html += `
-              <div class="tt-slot text-center d-flex align-items-center justify-content-center" onclick="quickAddSlot('${day}', '${slot}')" style="cursor: pointer;" title="Click to schedule slot">
+              <div class="tt-slot text-center d-flex align-items-center justify-content-center" onclick="quickAddSlot('${day}', '${slot.label}')" style="cursor: pointer;" title="Click to schedule slot">
                 <span class="text-muted opacity-25"><i class="bi bi-plus-lg fs-5"></i></span>
               </div>
             `;

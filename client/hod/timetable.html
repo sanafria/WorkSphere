@@ -34,6 +34,27 @@
           </div>
         </div>
 
+        <!-- Standard College Period Timings Banner -->
+        <div class="ws-card mb-4 bg-light border-primary-subtle">
+          <div class="ws-card-body p-3">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+              <span class="fw-bold small text-primary"><i class="bi bi-clock-history me-1"></i> Official College Bell Timetable Schedule</span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">7 Periods &bull; 2 Breaks</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 text-center small">
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 1</div><div class="text-muted" style="font-size:0.75rem;">08:00 - 09:00</div></div>
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 2</div><div class="text-muted" style="font-size:0.75rem;">09:00 - 10:00</div></div>
+              <div class="px-2 py-1 rounded border flex-fill" style="background-color: #f1f5f9;"><div class="fw-bold text-secondary"><i class="bi bi-cup-hot me-1"></i>Tea Break</div><div class="text-muted" style="font-size:0.75rem;">10:00 - 10:30</div></div>
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 3</div><div class="text-muted" style="font-size:0.75rem;">10:30 - 11:30</div></div>
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 4</div><div class="text-muted" style="font-size:0.75rem;">11:30 - 12:30</div></div>
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 5</div><div class="text-muted" style="font-size:0.75rem;">12:30 - 13:30</div></div>
+              <div class="px-2 py-1 rounded border flex-fill" style="background-color: #fef3c7;"><div class="fw-bold text-warning-emphasis"><i class="bi bi-egg-fried me-1"></i>Lunch Break</div><div class="text-muted" style="font-size:0.75rem;">13:30 - 14:30</div></div>
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 6</div><div class="text-muted" style="font-size:0.75rem;">14:30 - 15:30</div></div>
+              <div class="px-2 py-1 bg-white rounded border flex-fill"><div class="fw-bold text-dark">Period 7</div><div class="text-muted" style="font-size:0.75rem;">15:30 - 16:30</div></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Filter Card -->
         <div class="ws-card mb-4">
           <div class="ws-card-body p-3">
@@ -143,14 +164,26 @@
                 <input type="text" name="room_number" class="form-control" placeholder="LH-201 or CS-Lab 2" required>
               </div>
             </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Standard Period Slot *</label>
+              <select id="hodSlotSelect" class="form-select form-select-sm" onchange="syncHodSlotTimes(this.value)" required>
+                <option value="08:00 - 09:00" selected>Period 1: 08:00 AM - 09:00 AM</option>
+                <option value="09:00 - 10:00">Period 2: 09:00 AM - 10:00 AM</option>
+                <option value="10:30 - 11:30">Period 3: 10:30 AM - 11:30 AM</option>
+                <option value="11:30 - 12:30">Period 4: 11:30 AM - 12:30 PM</option>
+                <option value="12:30 - 13:30">Period 5: 12:30 PM - 01:30 PM</option>
+                <option value="14:30 - 15:30">Period 6: 02:30 PM - 03:30 PM</option>
+                <option value="15:30 - 16:30">Period 7: 03:30 PM - 04:30 PM</option>
+              </select>
+            </div>
             <div class="row g-2 mb-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Start Time *</label>
-                <input type="time" name="start_time" class="form-control" value="09:00" required>
+                <input type="time" name="start_time" id="hodStartTime" class="form-control" value="08:00" required>
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">End Time *</label>
-                <input type="time" name="end_time" class="form-control" value="10:00" required>
+                <input type="time" name="end_time" id="hodEndTime" class="form-control" value="09:00" required>
               </div>
             </div>
             <div class="mb-3">
@@ -225,22 +258,34 @@
       document.getElementById('addEntryForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.target).entries());
+        data.time_slot = `${data.start_time} - ${data.end_time}`;
 
         try {
           const res = await apiRequest('/hod/timetable', 'POST', data);
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('addEntryModal')).hide();
             e.target.reset();
-            alert('Timetable slot added successfully!');
+            showToast('success', 'Timetable slot added successfully!', 'Slot Scheduled');
             loadTimetable();
           } else {
-            alert(res.message || 'Clash detected: Faculty or Room conflict!');
+            showToast('error', res.message || 'Clash detected: Faculty or Room conflict!');
           }
         } catch (err) {
-          alert(err.message || 'Error creating timetable entry');
+          showToast('error', err.message || 'Error creating timetable entry');
         }
       });
     });
+
+    function syncHodSlotTimes(val) {
+      if (!val) return;
+      const parts = val.split(' - ');
+      if (parts.length === 2) {
+        const startInput = document.getElementById('hodStartTime');
+        const endInput = document.getElementById('hodEndTime');
+        if (startInput) startInput.value = parts[0].trim();
+        if (endInput) endInput.value = parts[1].trim();
+      }
+    }
 
     async function loadTimetable() {
       const sem = document.getElementById('filterSem').value;
