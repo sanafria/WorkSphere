@@ -49,6 +49,25 @@
       max-width: 32px;
       padding: 0.5rem 0.2rem;
     }
+    .inst-merged-lab-cell {
+      background: linear-gradient(135deg, rgba(238, 242, 255, 0.95), rgba(224, 231, 255, 0.95)) !important;
+      border-left: 2px solid #4f46e5 !important;
+      border-right: 2px solid #4f46e5 !important;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0.45rem 0.3rem !important;
+    }
+    .inst-merged-lab-cell .inst-cell-main {
+      color: #312e81 !important;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      line-height: 1.25;
+    }
+    .inst-merged-lab-cell .inst-cell-code {
+      color: #4338ca !important;
+      font-size: 0.68rem !important;
+      margin-top: 2px;
+    }
     @media print {
       .app-shell, #sidebarSlot, #headerSlot, .no-print, .btn, .modal, .alert {
         display: none !important;
@@ -768,9 +787,31 @@
           const dayItems = list.filter(t => t.day_of_week.toLowerCase() === day.toLowerCase());
 
           // Get slots helper
-          function getCellContent(startPrefix) {
-            const matches = dayItems.filter(t => (t.start_time || '').startsWith(startPrefix) || (t.time_slot || '').startsWith(startPrefix));
-            if (matches.length === 0) return '-';
+          function getMatches(startPrefix) {
+            return dayItems.filter(t => {
+              const st = t.start_time || '';
+              const ts = t.time_slot || '';
+              return st.startsWith(startPrefix) || ts.startsWith(startPrefix);
+            });
+          }
+
+          function is2HrLab(matches) {
+            if (!matches || matches.length === 0) return false;
+            return matches.some(m => {
+              const isLab = (m.course_type === 'Laboratory') ||
+                            (m.subject_name || '').toLowerCase().includes('lab') ||
+                            (m.subject_name || '').toLowerCase().includes('project') ||
+                            (m.room_number || '').toLowerCase().includes('lab');
+              const is2Hr = (m.start_time === '10:30' && m.end_time === '12:30') ||
+                            (m.start_time === '11:30' && m.end_time === '13:30') ||
+                            (m.start_time === '14:30' && m.end_time === '16:30') ||
+                            (m.time_slot && (m.time_slot.includes('10:30 - 12:30') || m.time_slot.includes('11:30 - 13:30') || m.time_slot.includes('14:30 - 16:30')));
+              return isLab && is2Hr;
+            });
+          }
+
+          function formatCellContent(matches) {
+            if (!matches || matches.length === 0) return '-';
 
             // Check if parallel lab batches
             if (matches.length > 1) {
@@ -788,29 +829,63 @@
             return `<div class="inst-cell-main">${escapeHtml(title)}</div><div class="inst-cell-code">${escapeHtml(m.subject_code)}</div>`;
           }
 
-          // Build row with Break columns
-          const c08 = getCellContent('08:00');
-          const c09 = getCellContent('09:00');
-          const c1030 = getCellContent('10:30');
-          const c1130 = getCellContent('11:30');
-          const c1230 = getCellContent('12:30');
-          const c1430 = getCellContent('14:30');
-          const c1530 = getCellContent('15:30');
-          const c1630 = getCellContent('16:30');
+          // Slot 1 & 2
+          const m08 = getMatches('08:00');
+          const m09 = getMatches('09:00');
+          const c08 = `<td>${formatCellContent(m08)}</td>`;
+          const c09 = `<td>${formatCellContent(m09)}</td>`;
+
+          // Tea Break
+          const breakCol = dIdx === 0 ? '<td rowspan="6" class="inst-break-col">Break</td>' : '';
+
+          // Midday block: 10:30 - 13:30 (3 period slots)
+          const m1030 = getMatches('10:30');
+          const m1130 = getMatches('11:30');
+          const m1230 = getMatches('12:30');
+
+          let midHtml = '';
+          if (is2HrLab(m1030)) {
+            // Lab spans 10:30 - 12:30 -> Merge columns 10:30 & 11:30 with colspan="2"
+            midHtml += `<td colspan="2" class="inst-merged-lab-cell">${formatCellContent(m1030)}</td>`;
+            midHtml += `<td>${formatCellContent(m1230)}</td>`;
+          } else if (is2HrLab(m1130)) {
+            // Lab spans 11:30 - 13:30 (e.g. Sem 7 ML Lab on Mon) -> Merge columns 11:30 & 12:30 with colspan="2"
+            midHtml += `<td>${formatCellContent(m1030)}</td>`;
+            midHtml += `<td colspan="2" class="inst-merged-lab-cell">${formatCellContent(m1130)}</td>`;
+          } else {
+            midHtml += `<td>${formatCellContent(m1030)}</td>`;
+            midHtml += `<td>${formatCellContent(m1130)}</td>`;
+            midHtml += `<td>${formatCellContent(m1230)}</td>`;
+          }
+
+          // Lunch Break
+          const lunchCol = dIdx === 0 ? '<td rowspan="6" class="inst-break-col" style="background-color:#fef3c7; color:#92400e;">Lunch Break</td>' : '';
+
+          // Afternoon block: 14:30 - 17:00 (3 period slots: 14:30, 15:30, 16:30)
+          const m1430 = getMatches('14:30');
+          const m1530 = getMatches('15:30');
+          const m1630 = getMatches('16:30');
+
+          let aftHtml = '';
+          if (is2HrLab(m1430)) {
+            // Lab spans 14:30 - 16:30 -> Merge columns 14:30 & 15:30 with colspan="2"
+            aftHtml += `<td colspan="2" class="inst-merged-lab-cell">${formatCellContent(m1430)}</td>`;
+            aftHtml += `<td>${formatCellContent(m1630)}</td>`;
+          } else {
+            aftHtml += `<td>${formatCellContent(m1430)}</td>`;
+            aftHtml += `<td>${formatCellContent(m1530)}</td>`;
+            aftHtml += `<td>${formatCellContent(m1630)}</td>`;
+          }
 
           return `
             <tr>
               <td class="fw-bold bg-light text-dark">${dayShort[day]}</td>
-              <td>${c08}</td>
-              <td>${c09}</td>
-              ${dIdx === 0 ? '<td rowspan="6" class="inst-break-col">Break</td>' : ''}
-              <td>${c1030}</td>
-              <td>${c1130}</td>
-              <td>${c1230}</td>
-              ${dIdx === 0 ? '<td rowspan="6" class="inst-break-col" style="background-color:#fef3c7; color:#92400e;">Lunch Break</td>' : ''}
-              <td>${c1430}</td>
-              <td>${c1530}</td>
-              <td>${c1630}</td>
+              ${c08}
+              ${c09}
+              ${breakCol}
+              ${midHtml}
+              ${lunchCol}
+              ${aftHtml}
             </tr>
           `;
         }).join('');

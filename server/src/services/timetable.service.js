@@ -122,8 +122,36 @@ async function getFacultySchedule(facultyId) {
 }
 
 async function checkConflict(entry, excludeId = null) {
-  const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, semester, section, batch } = entry;
+  const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, semester, section, batch, subject_id } = entry;
+  const sTime = start_time || (time_slot ? time_slot.split(' - ')[0]?.trim() : null);
+  const eTime = end_time || (time_slot ? time_slot.split(' - ')[1]?.trim() : null);
+
   try {
+    // 1. Disallow continuous theory classes of the same subject on the same day
+    if (day_of_week && semester && section && subject_id && sTime && eTime) {
+      const prevClass = await db.query(
+        `SELECT te.*, s.name AS subject_name, s.course_type 
+         FROM timetable_entries te
+         JOIN subjects s ON te.subject_id = s.subject_id
+         WHERE te.day_of_week = $1 
+           AND te.semester = $2 
+           AND te.section = $3 
+           AND te.subject_id = $4
+           AND (te.end_time = $5 OR te.start_time = $6)
+           ${excludeId ? 'AND te.entry_id <> $7' : ''}`,
+        excludeId 
+          ? [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime, excludeId]
+          : [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime]
+      );
+      if (prevClass.rows.length > 0) {
+        const row = prevClass.rows[0];
+        const isLab = (row.course_type === 'Laboratory') || (row.subject_name || '').toLowerCase().includes('lab') || (row.subject_name || '').toLowerCase().includes('project');
+        if (!isLab) {
+          return `Continuous Class Conflict: Subject ${row.subject_name} is already scheduled back-to-back at ${row.start_time} - ${row.end_time} on ${day_of_week}. Two continuous theory classes are disallowed.`;
+        }
+      }
+    }
+
     if (time_slot) {
       if (semester && section) {
         const secRes = await db.query(
@@ -404,44 +432,36 @@ function getClassroom(semester) {
 }
 
 // Official SDMCET Department of Information Science and Engineering Conflict-Free Timetable Templates
+// Zero continuous theory classes, and unified 2-hour laboratory blocks
 const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   // ========================== SEMESTER 3 (Hall No: 30) ==========================
-  // Monday
+  // Monday: Engineering Maths-III at 08:00 - 09:00 (non-continuous)
+  { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC301', fac: 'ISDT09', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC302', fac: 'ISDT24', asst: null, batch: 'All', day: 'Monday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC300', fac: 'ISDT28', asst: null, batch: 'All', day: 'Monday', slot: '12:30 - 13:30', start: '12:30', end: '13:30', room: 'Hall 30' },
-  // Monday Labs (2:30 to 4:30 PM - 2 hours parallel)
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'DS Lab (B1)' },
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'DS Lab (B1)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B2', day: 'Monday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'DC Lab (B2)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B2', day: 'Monday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'DC Lab (B2)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B3', day: 'Monday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'IWP Lab (B3)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B3', day: 'Monday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'IWP Lab (B3)' },
+  // Monday Labs (2:30 to 4:30 PM - 2 Hours Merged Block)
+  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DS Lab (B1)' },
+  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B2', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DC Lab (B2)' },
+  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B3', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'IWP Lab (B3)' },
 
   // Tuesday
   { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC302', fac: 'ISDT24', asst: null, batch: 'All', day: 'Tuesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC300', fac: 'ISDT28', asst: null, batch: 'All', day: 'Tuesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
-  // Tuesday Labs (2:30 to 4:30 PM parallel)
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B2', day: 'Tuesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'DS Lab (B2)' },
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B2', day: 'Tuesday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'DS Lab (B2)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B3', day: 'Tuesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'DC Lab (B3)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B3', day: 'Tuesday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'DC Lab (B3)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B1', day: 'Tuesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'IWP Lab (B1)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B1', day: 'Tuesday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'IWP Lab (B1)' },
+  // Tuesday Labs (2:30 to 4:30 PM - 2 Hours Merged Block)
+  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B2', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DS Lab (B2)' },
+  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B3', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DC Lab (B3)' },
+  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B1', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'IWP Lab (B1)' },
 
   // Wednesday
   { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
-  // Wednesday Labs (10:30 to 12:30 PM parallel)
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B3', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'DS Lab (B3)' },
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B3', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'DS Lab (B3)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B1', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'DC Lab (B1)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B1', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'DC Lab (B1)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B2', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'IWP Lab (B2)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B2', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'IWP Lab (B2)' },
+  // Wednesday Labs (10:30 to 12:30 PM - 2 Hours Merged Block)
+  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B3', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DS Lab (B3)' },
+  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B1', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DC Lab (B1)' },
+  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B2', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'IWP Lab (B2)' },
   { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Wednesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
-  { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Wednesday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'Hall 30' },
 
   // Thursday
   { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
@@ -465,11 +485,9 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   // Monday
   { sem: 5, code: '22UISC500', fac: 'ISDT37', asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
   { sem: 5, code: '22UISC501', fac: 'ISDT42', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32' },
-  // Monday Labs (10:30 - 12:30 parallel)
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'DBMS Lab (B1)' },
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'DBMS Lab (B1)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B2', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Java Lab (B2)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B2', day: 'Monday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Java Lab (B2)' },
+  // Monday Labs (10:30 - 12:30 - 2 Hours Merged Block)
+  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B1)' },
+  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B2', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B2)' },
 
   // Tuesday
   { sem: 5, code: '22URMK506', fac: 'ISDT33', asst: null, batch: 'All', day: 'Tuesday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
@@ -486,21 +504,17 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   // Thursday
   { sem: 5, code: '22UISC502', fac: 'ISDT31', asst: null, batch: 'All', day: 'Thursday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
   { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: 'ISDT32', batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS/HCI)' },
-  // Thursday Labs (10:30 - 12:30 parallel)
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B2', day: 'Thursday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'DBMS Lab (B2)' },
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B2', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'DBMS Lab (B2)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B3', day: 'Thursday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Java Lab (B3)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B3', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Java Lab (B3)' },
+  // Thursday Labs (10:30 - 12:30 - 2 Hours Merged Block)
+  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B2', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B2)' },
+  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B3', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B3)' },
   { sem: 5, code: '22UPYS509', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 32 (YOGA)' },
 
   // Friday
   { sem: 5, code: '22UIES507', fac: 'ISDT16', asst: null, batch: 'All', day: 'Friday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
   { sem: 5, code: '22UISC502', fac: 'ISDT31', asst: null, batch: 'All', day: 'Friday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32' },
-  // Friday Labs (10:30 - 12:30 parallel)
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B3', day: 'Friday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'DBMS Lab (B3)' },
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B3', day: 'Friday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'DBMS Lab (B3)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B1', day: 'Friday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Java Lab (B1)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B1', day: 'Friday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Java Lab (B1)' },
+  // Friday Labs (10:30 - 12:30 - 2 Hours Merged Block)
+  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B3', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B3)' },
+  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B1', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B1)' },
 
   // Saturday
   { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: 'ISDT32', batch: 'All', day: 'Saturday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32 (ADS/HCI)' },
@@ -512,32 +526,28 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   // Monday
   { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM INT)' },
   { sem: 7, code: '22UISE732', fac: 'ISDT34', asst: null, batch: 'All', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (CC)' },
-  // Monday Lab (11:30 - 13:30)
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B1', day: 'Monday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'ML Lab (B1)' },
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B1', day: 'Monday', slot: '12:30 - 13:30', start: '12:30', end: '13:30', room: 'ML Lab (B1)' },
+  // Monday Lab (11:30 - 13:30 - 2 Hours Merged Block)
+  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B1', day: 'Monday', slot: '11:30 - 13:30', start: '11:30', end: '13:30', room: 'ML Lab (B1)' },
 
   // Tuesday
   { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM OP)' },
-  // Tuesday Lab (10:30 - 12:30)
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B2', day: 'Tuesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'ML Lab (B2)' },
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B2', day: 'Tuesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'ML Lab (B2)' },
+  // Tuesday Lab (10:30 - 12:30 - 2 Hours Merged Block)
+  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B2', day: 'Tuesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'ML Lab (B2)' },
 
   // Wednesday
   { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM OP)' },
   { sem: 7, code: '22UISE722', fac: 'ISDT33', asst: null, batch: 'All', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (EC)' },
   { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM INT)' },
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Wednesday', slot: '12:30 - 13:30', start: '12:30', end: '13:30', room: 'Hall 32 (CSC)' },
-  // Wednesday Lab (2:30 - 4:30 PM)
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B3', day: 'Wednesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'ML Lab (B3)' },
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B3', day: 'Wednesday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'ML Lab (B3)' },
+  // Wednesday Lab (2:30 - 4:30 PM - 2 Hours Merged Block)
+  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B3', day: 'Wednesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'ML Lab (B3)' },
 
   // Thursday
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (CSC)' },
   { sem: 7, code: '22UISE722', fac: 'ISDT33', asst: null, batch: 'All', day: 'Thursday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (EC)' },
   { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM OP)' },
-  // Thursday Major Project-I (2:30 - 4:30 PM)
-  { sem: 7, code: '22UISL702', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Project Lab' },
-  { sem: 7, code: '22UISL702', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'Project Lab' },
+  // Thursday Major Project-I (2:30 - 4:30 PM - 2 Hours Merged Block)
+  { sem: 7, code: '22UISL702', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'Project Lab' },
 
   // Friday
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Friday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (CSC)' },
