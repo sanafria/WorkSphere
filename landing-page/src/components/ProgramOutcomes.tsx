@@ -1,13 +1,19 @@
 import React, { useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PROGRAM_OUTCOMES } from '../data/departmentData';
-import { Reveal } from './Reveal';
 
-export const ProgramOutcomes: React.FC = () => {
+interface ProgramOutcomesProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const ProgramOutcomes: React.FC<ProgramOutcomesProps> = ({ isOpen, onClose }) => {
   const [openCodes, setOpenCodes] = useState<Record<string, boolean>>({
     PO1: true,
   });
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const prefersReducedMotion = useReducedMotion();
 
   const allExpanded = PROGRAM_OUTCOMES.every((po) => Boolean(openCodes[po.code]));
 
@@ -56,38 +62,61 @@ export const ProgramOutcomes: React.FC = () => {
     <section
       id="program-outcomes"
       aria-labelledby="po-heading"
-      className="bg-white py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      hidden={!isOpen}
+      className={
+        isOpen
+          ? 'bg-white py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]'
+          : undefined
+      }
     >
-      <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
-        <Reveal>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-ocean-700)]">
-                Graduate Attributes
-              </p>
-              <h2
-                id="po-heading"
-                className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text-primary)]"
-                style={{ textWrap: 'balance' }}
-              >
-                Program Outcomes (PO1–PO12)
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-[var(--color-text-secondary)]">
-                Standard engineering graduate attributes defining the knowledge,
-                analytical skills, and professional values cultivated across the B.E.
-                curriculum.
-              </p>
-            </div>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            key="program-outcomes-content"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-primary)]">
+                  Graduate Attributes
+                </p>
+                <h2
+                  id="po-heading"
+                  className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text-primary)]"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Program Outcomes (PO1–PO12)
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--color-text-secondary)]">
+                  Standard engineering graduate attributes defining the knowledge,
+                  analytical skills, and professional values cultivated across the B.E.
+                  curriculum.
+                </p>
+              </div>
 
-            <button
-              type="button"
-              onClick={toggleAll}
-              className="self-start sm:self-auto min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-ivory-50)] px-4 py-2 text-xs font-semibold text-[var(--color-text-primary)] whitespace-nowrap transition-colors hover:bg-[var(--color-sand-100)] cursor-pointer"
-            >
-              {allExpanded ? 'Collapse All' : 'Expand All'}
-            </button>
-          </div>
-        </Reveal>
+              <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  className="min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-ivory-50)] px-4 py-2 text-xs font-semibold text-[var(--color-text-primary)] whitespace-nowrap transition-colors hover:bg-[var(--color-sand-100)] cursor-pointer"
+                >
+                  {allExpanded ? 'Collapse All' : 'Expand All'}
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close Program Outcomes"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--color-text-primary)] whitespace-nowrap transition-colors hover:bg-[var(--color-sand-100)] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </button>
+              </div>
+            </div>
 
         <div className="mt-10 grid grid-cols-1 gap-3 md:grid-cols-2">
           {PROGRAM_OUTCOMES.map((item, index) => {
@@ -123,7 +152,7 @@ export const ProgramOutcomes: React.FC = () => {
                     </div>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[var(--color-sage-700)]' : ''
+                        isOpen ? 'rotate-180 text-[var(--color-accent-primary)]' : ''
                       }`}
                       aria-hidden="true"
                     />
@@ -144,8 +173,10 @@ export const ProgramOutcomes: React.FC = () => {
               </div>
             );
           })}
-        </div>
-      </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

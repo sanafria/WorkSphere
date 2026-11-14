@@ -115,9 +115,9 @@
   --active-student: #2A9D8F;
   --indicator-student: #FFD166;
 
-  --sidebar-faculty: #B6533F;
-  --active-faculty: #2D6B67;
-  --indicator-faculty: #D89A1B;
+  --sidebar-faculty: #041E24;
+  --active-faculty: #2F9363;
+  --indicator-faculty: #A4C956;
 
   --sidebar-hod: #1B2E4B;
   --active-hod: #2B4C7E;
@@ -265,71 +265,73 @@ body.portal-student .btn-danger {
   font-weight: 600 !important;
 }
 
-/* --- 2. Faculty Portal Theme (Cedar Red + Rainforest Teal) --- */
+/* --- 2. Faculty Portal Theme (Nature Gradient — Forest Teal + Lime Accent) --- */
 [data-portal-role="faculty"],
 body.portal-faculty {
-  --ws-role-dominant: #2D6B67;
-  --ws-role-structure: #4A2218;
-  --ws-role-primary-btn-bg: #2D6B67;
-  --ws-role-primary-btn-hover: #235552;
+  --ws-role-dominant: #2F9363;
+  --ws-role-structure: #041E24;
+  --ws-role-primary-btn-bg: #2F9363;
+  --ws-role-primary-btn-hover: #196159;
   --ws-role-primary-btn-text: #FFFFFF;
-  --ws-sidebar-bg: var(--sidebar-faculty); /* #B6533F Cedar Red */
-  --ws-sidebar-hover: #4A2218; /* Espresso Bark */
-  --ws-sidebar-text: #FFFFFF;
-  --ws-sidebar-icon: #F3D8D1;
-  --ws-sidebar-active-bg: var(--active-faculty); /* #2D6B67 Rainforest Teal */
+  --ws-sidebar-bg: #041E24; /* Darkest Pine */
+  --ws-sidebar-hover: #0C3B33; /* Pine → Forest transition */
+  --ws-sidebar-text: #B9CBB5; /* Pale Sage text */
+  --ws-sidebar-icon: #7FAF78; /* Muted sage-green icons */
+  --ws-sidebar-active-bg: linear-gradient(135deg, #2F9363, #196159); /* Emerald → Forest gradient */
   --ws-sidebar-active-text: #FFFFFF;
-  --ws-sidebar-active-icon: #FFFFFF;
-  --ws-sidebar-active-indicator: var(--indicator-faculty); /* #D89A1B Saffron Honey */
-  --ws-role-header-border: #B6533F;
+  --ws-sidebar-active-icon: #A4C956; /* Lime accent for active icons */
+  --ws-sidebar-active-indicator: #A4C956; /* Lime indicator bar */
+  --ws-role-header-border: #2F9363;
 }
 
 [data-portal-role="faculty"] .ws-header,
 body.portal-faculty .ws-header {
-  border-bottom: 3px solid #B6533F !important;
+  border-bottom: 3px solid transparent !important;
+  border-image: linear-gradient(90deg, #2F9363, #A4C956, #B9CBB5) 1 !important;
 }
 
 [data-portal-role="faculty"] .ws-sidebar,
 body.portal-faculty .ws-sidebar {
-  background-color: #B6533F !important;
+  background: linear-gradient(180deg, #041E24 0%, #0A2E2A 40%, #196159 100%) !important;
 }
 
 [data-portal-role="faculty"] .ws-sidebar-brand .ws-brand-icon,
 body.portal-faculty .ws-sidebar-brand .ws-brand-icon {
-  background: #2D6B67 !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 2px 8px rgba(45, 107, 103, 0.3) !important;
+  background: linear-gradient(135deg, #A4C956, #2F9363) !important;
+  color: #041E24 !important;
+  box-shadow: 0 3px 12px rgba(164, 201, 86, 0.3) !important;
   border: none !important;
 }
 
 [data-portal-role="faculty"] .ws-nav-link,
 body.portal-faculty .ws-nav-link {
-  color: #FFFFFF !important;
+  color: #B9CBB5 !important;
 }
 [data-portal-role="faculty"] .ws-nav-link i,
 body.portal-faculty .ws-nav-link i {
-  color: #F3D8D1 !important;
+  color: #7FAF78 !important;
 }
 [data-portal-role="faculty"] .ws-nav-link:hover,
 body.portal-faculty .ws-nav-link:hover {
-  background-color: #4A2218 !important;
+  background-color: rgba(47, 147, 99, 0.15) !important;
   color: #FFFFFF !important;
 }
 [data-portal-role="faculty"] .ws-nav-link:hover i,
 body.portal-faculty .ws-nav-link:hover i {
-  color: #FFFFFF !important;
+  color: #A4C956 !important;
 }
 
 [data-portal-role="faculty"] .ws-nav-link.active,
 body.portal-faculty .ws-nav-link.active {
-  background-color: #2D6B67 !important;
+  background: linear-gradient(135deg, #2F9363, #196159) !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
   position: relative !important;
+  box-shadow: 0 2px 10px rgba(47, 147, 99, 0.25);
 }
 [data-portal-role="faculty"] .ws-nav-link.active i,
 body.portal-faculty .ws-nav-link.active i {
-  color: #FFFFFF !important;
+  color: #A4C956 !important;
 }
 [data-portal-role="faculty"] .ws-nav-link.active::before,
 body.portal-faculty .ws-nav-link.active::before {
@@ -339,7 +341,7 @@ body.portal-faculty .ws-nav-link.active::before {
   top: 0 !important;
   bottom: 0 !important;
   width: 4px !important;
-  background-color: #D89A1B !important;
+  background: linear-gradient(to bottom, #A4C956, #2F9363) !important;
   border-top-left-radius: 8px !important;
   border-bottom-left-radius: 8px !important;
 }
@@ -348,19 +350,21 @@ body.portal-faculty .ws-nav-link.active::before {
 [data-portal-role="faculty"] .ws-btn-primary,
 body.portal-faculty .btn-primary,
 body.portal-faculty .ws-btn-primary {
-  background-color: #2D6B67 !important;
-  border-color: #2D6B67 !important;
+  background: linear-gradient(135deg, #2F9363, #196159) !important;
+  border: none !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(47, 147, 99, 0.2);
 }
 
 [data-portal-role="faculty"] .btn-primary:hover,
 [data-portal-role="faculty"] .ws-btn-primary:hover,
 body.portal-faculty .btn-primary:hover,
 body.portal-faculty .ws-btn-primary:hover {
-  background-color: #235552 !important;
-  border-color: #235552 !important;
+  background: linear-gradient(135deg, #196159, #041E24) !important;
+  border: none !important;
   color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(25, 97, 89, 0.3);
 }
 
 [data-portal-role="faculty"] .btn-secondary,
@@ -370,46 +374,49 @@ body.portal-faculty .btn-secondary,
 body.portal-faculty .btn-outline-secondary,
 body.portal-faculty .ws-btn-secondary {
   background-color: transparent !important;
-  border: 1px solid #2A3D4C !important;
-  color: #4A2218 !important;
+  border: 1px solid #B9CBB5 !important;
+  color: #041E24 !important;
 }
 
 [data-portal-role="faculty"] .btn-secondary:hover,
 [data-portal-role="faculty"] .btn-outline-secondary:hover,
 body.portal-faculty .btn-secondary:hover,
 body.portal-faculty .btn-outline-secondary:hover {
-  background-color: rgba(42, 61, 76, 0.08) !important;
-  border-color: #2A3D4C !important;
-  color: #4A2218 !important;
+  background-color: rgba(185, 203, 181, 0.15) !important;
+  border-color: #2F9363 !important;
+  color: #041E24 !important;
 }
 
 [data-portal-role="faculty"] .btn-warning,
 body.portal-faculty .btn-warning {
-  background-color: #D89A1B !important;
-  border-color: #D89A1B !important;
-  color: #4A2218 !important;
+  background: linear-gradient(135deg, #A4C956, #7FB930) !important;
+  border: none !important;
+  color: #041E24 !important;
   font-weight: 600 !important;
+  box-shadow: 0 2px 6px rgba(164, 201, 86, 0.25);
 }
 
 [data-portal-role="faculty"] .btn-danger,
 body.portal-faculty .btn-danger {
-  background-color: #B6533F !important;
-  border-color: #B6533F !important;
+  background: linear-gradient(135deg, #E74C3C, #C0392B) !important;
+  border: none !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
 }
 
 /* Faculty specific academic management elements */
 .btn-faculty-academic {
-  background-color: #2D6B67 !important;
-  border-color: #2D6B67 !important;
+  background: linear-gradient(135deg, #2F9363, #196159) !important;
+  border: none !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
+  box-shadow: 0 2px 8px rgba(47, 147, 99, 0.2);
 }
 .btn-faculty-academic:hover {
-  background-color: #235552 !important;
-  border-color: #235552 !important;
+  background: linear-gradient(135deg, #196159, #041E24) !important;
+  border: none !important;
   color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(25, 97, 89, 0.3);
 }
 
 /* Faculty Headings & Typography */
@@ -425,12 +432,12 @@ body.portal-faculty h6,
 [data-portal-role="faculty"] h4,
 [data-portal-role="faculty"] h5,
 [data-portal-role="faculty"] h6 {
-  color: #4A2218;
+  color: #041E24;
 }
 
 body.portal-faculty .text-secondary,
 [data-portal-role="faculty"] .text-secondary {
-  color: #2A3D4C !important;
+  color: #196159 !important;
 }
 
 /* --- 3. HOD & Office Portal Theme (Midnight Navy with Burnished Amber, executive authority) --- */
@@ -594,11 +601,12 @@ body.portal-hod .ws-btn-primary:hover {
 }
 
 .ws-hero-faculty {
-  background: linear-gradient(135deg, #E4F3F0 0%, #F2F6F7 100%);
-  border: 1px solid #D7E2E3;
-  border-left: 5px solid #237A72;
+  background: linear-gradient(135deg, #041E24 0%, #196159 50%, #2F9363 100%);
+  border: none;
+  border-left: 5px solid #A4C956;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(35, 122, 114, 0.08);
+  box-shadow: 0 4px 16px rgba(4, 30, 36, 0.25);
+  color: #FFFFFF;
 }
 
 .ws-hero-hod {
@@ -944,6 +952,10 @@ a:hover {
   gap: 1rem;
 }
 
+.no-caret::after {
+  display: none !important;
+}
+
 /* Role Badges in Header */
 .ws-badge-role {
   font-size: 0.76rem;
@@ -962,9 +974,9 @@ a:hover {
 }
 
 .ws-badge-role.badge-faculty {
-  background-color: #FDF3F1;
-  color: #B6533F;
-  border: 1px solid #F3D8D1;
+  background: linear-gradient(135deg, #E8F5EC, #D4EDDA);
+  color: #196159;
+  border: 1px solid rgba(47, 147, 99, 0.2);
 }
 
 .ws-badge-role.badge-hod {
@@ -2152,4 +2164,16 @@ a:hover {
 .ws-confirm-btn-danger:hover {
   background: #F85A4B;
   color: #FFFFFF;
+}
+
+/* ------------------------------------------------------------------------------
+   Universal Hover & Transition Helpers
+   ------------------------------------------------------------------------------ */
+.hover-shadow {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.hover-shadow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(38, 70, 83, 0.1);
+  border-color: #2A9D8F !important;
 }

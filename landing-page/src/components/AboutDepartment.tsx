@@ -24,13 +24,13 @@ export const AboutDepartment: React.FC = () => {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="bg-white py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-[var(--color-bg-canvas)] py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           {/* Left Narrative Column */}
           <Reveal className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-sage-700)]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-primary)]">
               About the Department
             </p>
             <h2
@@ -85,7 +85,7 @@ export const AboutDepartment: React.FC = () => {
             const iconTone = FACT_ACCENTS[idx % FACT_ACCENTS.length];
             return (
               <Reveal key={fact.id} delay={idx * 0.05}>
-                <div className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-ivory-50)] p-5 transition-all duration-200 hover:bg-white hover:shadow-[var(--shadow-md)]">
+                <div className="flex h-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-surface-card)] p-5 transition-all duration-200 hover:border-[var(--color-accent-primary-border)] hover:shadow-[var(--shadow-md)]">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">

@@ -185,7 +185,7 @@ export const AcademicProgram: React.FC = () => {
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-ocean-700)]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-primary)]">
               Undergraduate Program
             </p>
             <h2

@@ -55,6 +55,8 @@ export interface FacultyMember {
   email: string;
   /** Editable placeholder: leave empty until officially supplied */
   qualification: string;
+  /** Editable placeholder: faculty or department-aligned academic quote */
+  quote?: string;
 }
 
 export interface SyllabusLink {
@@ -307,6 +309,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Developing competent Information Technology Engineers having complete knowledge and skills in contemporary Information Technology and practices.',
   },
   {
     id: 'sangappa-biradar',
@@ -317,6 +321,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Promoting effective teaching and learning supported by modern educational tools, research culture, and academic rigor.',
   },
   {
     id: 'pushpalatha-nikkam',
@@ -327,6 +333,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Providing contextually relevant curricular content that bridges engineering foundations with contemporary software practice.',
   },
   {
     id: 'varsha-jadhav',
@@ -337,6 +345,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Enhancing the departmental research culture through guided inquiry and collaborative student innovation.',
   },
   {
     id: 'deepa-bendigeri',
@@ -347,16 +357,20 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Connecting classroom learning with real-life engineering challenges and structured problem-solving.',
   },
   {
     id: 'anita-dixit',
     name: 'Dr. Anita Dixit',
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
-    image: '',
+    image: '/assets/aistudio/WhatsApp_Image_2026-11-13_at_10.20.33_PM_00beae52.jpeg',
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Inculcating engineering ethics and nurturing analytical depth for holistic student development.',
   },
   {
     id: 'sachidanand-joshi',
@@ -367,6 +381,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Fostering technical excellence and practical computing fluency through hands-on laboratory mentorship.',
   },
   {
     id: 'arati-nayak',
@@ -377,16 +393,20 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Supporting continuous academic growth with modern pedagogical techniques and collaborative teamwork.',
   },
   {
     id: 'rajashekarappa',
     name: 'Dr. Rajashekarappa',
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
-    image: '',
+    image: '/assets/aistudio/WhatsApp_Image_2026-11-13_at_10.20.41_PM_becd0c8f.jpeg',
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Advancing computing scholarship and mentoring students toward research and industry readiness.',
   },
   {
     id: 'pratibha-nadiger',
@@ -397,6 +417,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Developing soft skills, communication, and ethical values alongside strong core engineering fundamentals.',
   },
   {
     id: 'tanweer-ahmed',
@@ -407,6 +429,8 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     specialization: '',
     email: '',
     qualification: '',
+    quote:
+      'Guiding students through foundational computing coursework and practical laboratory execution.',
   },
 ];
 

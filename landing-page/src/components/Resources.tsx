@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   CalendarClock,
+  ChevronDown,
   Compass,
   ExternalLink,
   FileText,
@@ -10,6 +11,7 @@ import {
   Target,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   DEPARTMENT_RESOURCES,
   DepartmentResource,
@@ -37,10 +39,18 @@ const ICON_TONES = [
 
 interface ResourcesProps {
   onNavigateSection: (sectionId: string) => void;
+  isProgramOutcomesOpen: boolean;
+  onToggleProgramOutcomes: () => void;
 }
 
-export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
+export const Resources: React.FC<ResourcesProps> = ({
+  onNavigateSection,
+  isProgramOutcomesOpen,
+  onToggleProgramOutcomes,
+}) => {
   const [modalResource, setModalResource] = useState<DepartmentResource | null>(null);
+  const [showSyllabusDocs, setShowSyllabusDocs] = useState<boolean>(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!modalResource) return;
@@ -54,7 +64,21 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
   }, [modalResource]);
 
   const handleResourceClick = (resource: DepartmentResource) => {
-    if ((resource.actionType === 'scroll' || resource.actionType === 'syllabus') && resource.target) {
+    if (resource.id === 'res-po') {
+      onToggleProgramOutcomes();
+      return;
+    }
+    if (resource.actionType === 'syllabus') {
+      setShowSyllabusDocs((prev) => {
+        const next = !prev;
+        if (next) {
+          window.setTimeout(() => onNavigateSection('syllabus-documents'), 60);
+        }
+        return next;
+      });
+      return;
+    }
+    if (resource.actionType === 'scroll' && resource.target) {
       const cleanId = resource.target.replace(/^#/, '');
       onNavigateSection(cleanId);
       return;
@@ -66,7 +90,7 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
     <section
       id="resources"
       aria-labelledby="resources-heading"
-      className="bg-[var(--color-ivory-100)]/65 py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-[var(--color-bg-ocean)]/80 py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -93,12 +117,39 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
           {DEPARTMENT_RESOURCES.map((resource, index) => {
             const Icon = RESOURCE_ICONS[resource.id] ?? FileText;
             const iconTone = ICON_TONES[index % ICON_TONES.length];
+            const isExpandableCard =
+              resource.id === 'res-po' ||
+              resource.actionType === 'syllabus' ||
+              resource.actionType === 'placeholder';
+            const isExpanded =
+              (resource.id === 'res-po' && isProgramOutcomesOpen) ||
+              (resource.actionType === 'syllabus' && showSyllabusDocs) ||
+              (resource.actionType === 'placeholder' && modalResource?.id === resource.id);
+
+            const actionLabel =
+              resource.id === 'res-po'
+                ? isProgramOutcomesOpen
+                  ? 'Hide Program Outcomes'
+                  : 'Open Program Outcomes'
+                : resource.actionType === 'syllabus'
+                  ? showSyllabusDocs
+                    ? 'Hide Syllabus & Timetable'
+                    : 'Open Syllabus & Timetable'
+                  : resource.actionType === 'placeholder'
+                    ? 'Open Details'
+                    : 'Open Section';
+
             return (
               <Reveal key={resource.id} delay={index * 0.04}>
                 <button
                   type="button"
                   onClick={() => handleResourceClick(resource)}
-                  className="group flex h-full w-full flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-white p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-[var(--color-ocean-700)]/55 hover:shadow-[var(--shadow-md)] cursor-pointer"
+                  aria-expanded={isExpandableCard ? isExpanded : undefined}
+                  className={`group flex h-full w-full flex-col justify-between rounded-[var(--radius-lg)] border bg-white p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] cursor-pointer ${
+                    isExpanded
+                      ? 'border-[var(--color-accent-primary)] ring-1 ring-[var(--color-accent-primary)]/25 shadow-[var(--shadow-md)]'
+                      : 'border-[var(--color-border-hairline)] hover:border-[var(--color-accent-primary-border)]'
+                  }`}
                 >
                   <div>
                     <div
@@ -116,14 +167,21 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
                       {resource.description}
                     </p>
                   </div>
-                  <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-ocean-800)]">
-                    <span>
-                      {resource.actionType === 'placeholder' ? 'View Placeholder Note' : 'Open Section'}
-                    </span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                  <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent-primary)]">
+                    <span>{actionLabel}</span>
+                    {resource.id === 'res-po' || resource.actionType === 'syllabus' ? (
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
                 </button>
               </Reveal>
@@ -131,12 +189,34 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
           })}
         </div>
 
-        {/* Official 2026–27 Syllabus Documents + Editable Timetable & Infrastructure Links */}
-        <div
-          id="syllabus-documents"
-          className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12"
-        >
-          <Reveal className="lg:col-span-7">
+        {/* Official 2026–27 Syllabus Documents + Editable Timetable & Infrastructure Links (Opened on button press) */}
+        <AnimatePresence initial={false}>
+          {showSyllabusDocs && (
+            <motion.div
+              id="syllabus-documents"
+              key="syllabus-documents"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-10"
+            >
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-primary)]">
+                  Syllabus &amp; Document Slots
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowSyllabusDocs(false)}
+                  aria-label="Close syllabus and document slots"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-sand-100)] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
             <div className="h-full rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 sm:p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-hairline)] pb-4">
                 <div>
@@ -181,9 +261,9 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
                 ))}
               </ul>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.08} className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <div className="h-full rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-ocean-700)]">
                 Editable Document Slots
@@ -243,8 +323,11 @@ export const Resources: React.FC<ResourcesProps> = ({ onNavigateSection }) => {
                 ))}
               </ul>
             </div>
-          </Reveal>
-        </div>
+          </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Resource Placeholder Information Modal */}

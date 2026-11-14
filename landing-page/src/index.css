@@ -10,52 +10,64 @@
  */
 :root {
   /* Sage (Botanical Olive-Sage Green) */
-  --color-sage-900: #2f3927;
-  --color-sage-800: #3d4a33;
-  --color-sage-700: #4f5d43;
-  --color-sage-600: #637355;
-  --color-sage-400: #a5b496;
-  --color-sage-50: #f1f4ee;
+  --color-sage-900: #2d3826;
+  --color-sage-800: #3c4a32;
+  --color-sage-700: #4e5e41;
+  --color-sage-600: #647654;
+  --color-sage-400: #9db08d;
+  --color-sage-50: #eef2ea;
 
   /* Sand (Warm Travertine Stone) */
-  --color-sand-700: #6e5b47;
-  --color-sand-600: #85705a;
-  --color-sand-300: #cbb79e;
-  --color-sand-200: #e2d5c3;
-  --color-sand-100: #efe6d8;
-  --color-sand-50: #f7f2ea;
+  --color-sand-700: #6c5843;
+  --color-sand-600: #887158;
+  --color-sand-300: #c9b396;
+  --color-sand-200: #dfd1be;
+  --color-sand-100: #eee4d4;
+  --color-sand-50: #f6efe4;
 
   /* Ocean (Muted Slate-Teal) */
-  --color-ocean-900: #243b42;
-  --color-ocean-800: #2f4e57;
-  --color-ocean-700: #3e606b;
-  --color-ocean-600: #517682;
-  --color-ocean-400: #93b3bc;
-  --color-ocean-50: #eff4f6;
+  --color-ocean-900: #213840;
+  --color-ocean-800: #2d4c56;
+  --color-ocean-700: #3d626d;
+  --color-ocean-600: #527b87;
+  --color-ocean-400: #8fb1bb;
+  --color-ocean-50: #ecf3f5;
 
-  /* Plum (Muted Burgundy-Plum) */
+  /* Plum (Refined Primary Accent — never overwhelming as a dominant block) */
   --color-plum-950: #2c151f;
-  --color-plum-900: #3e1f2d;
-  --color-plum-800: #593041;
-  --color-plum-700: #6e3e52;
-  --color-plum-400: #b88e9e;
-  --color-plum-50: #f8f1f4;
+  --color-plum-900: #41202f;
+  --color-plum-800: #5a2f42;
+  --color-plum-700: #713e54;
+  --color-plum-400: #b88a9d;
+  --color-plum-50: #f8eff3;
 
   /* Ivory (Luminous Archival Canvas) */
-  --color-ivory-50: #fbf9f5;
-  --color-ivory-100: #f4ede2;
+  --color-ivory-50: #fbf8f2;
+  --color-ivory-100: #f4ece0;
+
+  /* Semantic Primary Accent & Balanced Surface Tokens */
+  --color-accent-primary: var(--color-plum-800);
+  --color-accent-primary-hover: var(--color-plum-900);
+  --color-accent-primary-soft: var(--color-plum-50);
+  --color-accent-primary-border: var(--color-plum-400);
+  --color-accent-ocean: var(--color-ocean-700);
+  --color-accent-sage: var(--color-sage-700);
 
   /* Semantic Surface & Canvas Aliases */
-  --color-bg-canvas: #ffffff;
-  --color-bg-subtle: var(--color-ivory-50);
+  --color-bg-canvas: var(--color-ivory-50);
+  --color-bg-subtle: var(--color-ivory-100);
   --color-bg-muted: var(--color-sand-100);
+  --color-bg-sage: var(--color-sage-50);
+  --color-bg-sand: var(--color-sand-50);
+  --color-bg-ocean: var(--color-ocean-50);
   --color-surface-card: #ffffff;
+  --color-footer-bg: var(--color-ocean-900);
 
-  /* Typography Ink Hierarchy (Balanced Neutral Charcoal, not monochrome plum) */
+  /* Typography Ink Hierarchy (Balanced Neutral Charcoal) */
   --color-text-primary: #252726;
   --color-text-secondary: #424542;
   --color-text-muted: #646662;
-  --color-text-on-dark: #fbf9f5;
+  --color-text-on-dark: #fbf8f2;
 
   /* Hairline Borders */
   --color-border-hairline: var(--color-sand-200);
@@ -127,9 +139,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Accessible focus ring across all interactive elements */
+  /* Accessible focus ring across all interactive elements using consistent Plum primary accent */
   :focus-visible {
-    outline: 2px solid var(--color-ocean-700);
+    outline: 2px solid var(--color-accent-primary);
     outline-offset: 2px;
   }
 }

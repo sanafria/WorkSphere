@@ -552,6 +552,30 @@
       <!-- Dashboard Content Body -->
       <main class="ws-content">
 
+        <!-- Student Identity & Context Hero Banner -->
+        <div class="ws-hero-student mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+              <span class="badge" style="background-color: var(--student-teal); color: #FFFFFF; font-weight: 700;">Student Academic Portal</span>
+              <span class="badge" style="background-color: var(--student-gold-surf); color: #805B00; border: 1px solid #FFE28A;" id="headerStudentUsnBadge">USN: --</span>
+              <span class="badge bg-light text-dark border" id="headerSemesterTermBadge">AY: 2026-2027 · Odd Semester</span>
+            </div>
+            <h4 class="fw-bold mb-1" style="color: var(--student-slate);" id="headerStudentName">Student</h4>
+            <p class="mb-0 small" style="color: var(--student-muted-text);" id="headerSemDept">Semester 5 · Department of Information Science &amp; Engineering · SDMCET</p>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="../student/concession-apply.html" class="btn btn-sm btn-primary">
+              <i class="bi bi-plus-circle me-1"></i> Apply Concession
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="openFullAttendanceModal()">
+              <i class="bi bi-pie-chart me-1"></i> Attendance Breakdown
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="openFullMarksModal()">
+              <i class="bi bi-award me-1"></i> CIE Marks
+            </button>
+          </div>
+        </div>
+
         <!-- 1. Top 4 Academic Summary Cards (Pinterest Pattern) -->
         <div class="row g-3 mb-4">
           <!-- Card 1: Overall Attendance -->
@@ -682,55 +706,12 @@
           </div>
         </div>
 
-        <!-- 2. Primary Workflow Row: Left Announcements (58%) | Right Today's Schedule (42%) -->
+        <!-- 2. Primary Workspace: Left Academic Core (Schedule, Attendance, CIE) | Right Intelligence & Advisory (Announcements, Calendar, Requests, Mentor) -->
         <div class="row g-4 mb-4">
-          <!-- Left Column: Announcements Panel -->
-          <div class="col-lg-7 col-xl-7" id="announcementsSection">
-            <div class="sd-card h-100 mb-0">
-              <div class="sd-card-header">
-                <div class="d-flex align-items-center gap-2.5">
-                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
-                    <i class="bi bi-megaphone-fill"></i>
-                  </div>
-                  <div>
-                    <h5 class="sd-card-title">Announcements</h5>
-                    <p class="sd-card-subtitle">Latest department updates and notices</p>
-                  </div>
-                </div>
-                <a href="javascript:void(0)" class="sd-action-link" onclick="openAnnouncementHistoryModal()">
-                  View all &rarr;
-                </a>
-              </div>
-              <div class="sd-card-body" id="announcementsContainer">
-                <div class="text-center py-4 text-muted small">
-                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
-                  <div>Loading circulars &amp; notices...</div>
-                </div>
-              </div>
-            </div>
-          </div>
-                  </div>
-                  <div>
-                    <h5 class="sd-card-title">Announcements</h5>
-                    <p class="sd-card-subtitle">Latest department updates and notices</p>
-                  </div>
-                </div>
-                <a href="javascript:void(0)" class="sd-action-link" onclick="openAnnouncementHistoryModal()">
-                  View all &rarr;
-                </a>
-              </div>
-              <div class="sd-card-body" id="announcementsContainer">
-                <div class="text-center py-4 text-muted small">
-                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
-                  <div>Loading circulars &amp; notices...</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Column: Today's Schedule -->
-          <div class="col-lg-5 col-xl-5" id="scheduleSection">
-            <div class="sd-card h-100 mb-0">
+          <!-- Left Column: Academic Core (7 cols) -->
+          <div class="col-lg-7 col-xl-7">
+            <!-- Today's Schedule Card -->
+            <div class="sd-card" id="scheduleSection">
               <div class="sd-card-header">
                 <div class="d-flex align-items-center gap-2.5">
                   <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
@@ -752,14 +733,9 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- 3. Middle Section: Attendance Breakdown (58%) & Academic Calendar (42%) -->
-        <div class="row g-4 mb-4">
-          <!-- Left: Attendance Breakdown (Compact Modern List) -->
-          <div class="col-lg-7 col-xl-7" id="attendanceSection">
-            <div class="sd-card h-100 mb-0">
+            <!-- Attendance Breakdown Card -->
+            <div class="sd-card" id="attendanceSection">
               <div class="sd-card-header">
                 <div class="d-flex align-items-center gap-2.5">
                   <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
@@ -781,11 +757,60 @@
                 </div>
               </div>
             </div>
+
+            <!-- CIE Performance Card -->
+            <div class="sd-card mb-0" id="cieSection">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">CIE Performance</h5>
+                    <p class="sd-card-subtitle">Continuous Internal Evaluation across subjects</p>
+                  </div>
+                </div>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openFullMarksModal()">
+                  View complete marks &rarr;
+                </a>
+              </div>
+              <div class="sd-card-body" id="cieListContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading CIE performance...</div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Right: Compact Academic Calendar -->
-          <div class="col-lg-5 col-xl-5" id="calendarSection">
-            <div class="sd-card h-100 mb-0">
+          <!-- Right Column: Intelligence & Advisory (5 cols) -->
+          <div class="col-lg-5 col-xl-5">
+            <!-- Announcements Panel -->
+            <div class="sd-card" id="announcementsSection">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
+                    <i class="bi bi-megaphone-fill"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">Announcements</h5>
+                    <p class="sd-card-subtitle">Latest department updates and notices</p>
+                  </div>
+                </div>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openAnnouncementHistoryModal()">
+                  View all &rarr;
+                </a>
+              </div>
+              <div class="sd-card-body" id="announcementsContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading circulars &amp; notices...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Academic Calendar -->
+            <div class="sd-card" id="calendarSection">
               <div class="sd-card-header">
                 <div class="d-flex align-items-center gap-2.5">
                   <div class="sd-icon-box" style="background-color: var(--student-soft-surf); color: var(--student-slate);">
@@ -826,80 +851,51 @@
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- 4. Bottom Section: CIE Performance (58%) & Assignments/Requests + Mentor (42%) -->
-        <div class="row g-4 mb-4">
-          <!-- Left: CIE Performance Card -->
-          <div class="col-lg-7 col-xl-7" id="cieSection">
-            <div class="sd-card h-100 mb-0">
-              <div class="sd-card-header">
-                <div class="d-flex align-items-center gap-2.5">
-                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
-                    <i class="bi bi-bar-chart-line-fill"></i>
+            <!-- Assignments & Requests + Mentor Group -->
+            <div id="concessionsSection">
+              <!-- Sub-card A: Assignments & Requests -->
+              <div class="sd-card mb-4">
+                <div class="sd-card-header">
+                  <div class="d-flex align-items-center gap-2.5">
+                    <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+                      <i class="bi bi-check2-square"></i>
+                    </div>
+                    <div>
+                      <h5 class="sd-card-title" style="font-size: 0.95rem;">Assignments &amp; Requests</h5>
+                      <p class="sd-card-subtitle">Active submissions &amp; pending reviews</p>
+                    </div>
                   </div>
-                  <div>
-                    <h5 class="sd-card-title">CIE Performance</h5>
-                    <p class="sd-card-subtitle">Continuous Internal Evaluation across subjects</p>
+                  <a href="../student/concession-apply.html" class="btn btn-sm btn-primary py-0 px-2" style="font-size: 0.75rem;">
+                    <i class="bi bi-plus-lg"></i> Apply
+                  </a>
+                </div>
+                <div class="sd-card-body p-2" id="requestsContainer">
+                  <div class="text-center py-3 text-muted small">
+                    <div class="spinner-border spinner-border-sm text-primary mb-1" role="status"></div>
+                    <div>Loading requests...</div>
                   </div>
                 </div>
-                <a href="javascript:void(0)" class="sd-action-link" onclick="openFullMarksModal()">
-                  View complete marks &rarr;
-                </a>
               </div>
-              <div class="sd-card-body" id="cieListContainer">
-                <div class="text-center py-4 text-muted small">
-                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
-                  <div>Loading CIE performance...</div>
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <!-- Right: Assignments & Requests + Mentor Card -->
-          <div class="col-lg-5 col-xl-5" id="concessionsSection">
-            <!-- Sub-card A: Assignments & Requests -->
-            <div class="sd-card mb-4">
-              <div class="sd-card-header">
-                <div class="d-flex align-items-center gap-2.5">
-                  <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
-                    <i class="bi bi-check2-square"></i>
+              <!-- Sub-card B: Faculty Mentor -->
+              <div class="sd-card mb-0" id="mentorCard">
+                <div class="sd-card-header">
+                  <div class="d-flex align-items-center gap-2.5">
+                    <div class="sd-icon-box" style="background-color: var(--student-soft-surf); color: var(--student-slate);">
+                      <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div>
+                      <h5 class="sd-card-title" style="font-size: 0.95rem;">Faculty Mentor</h5>
+                      <p class="sd-card-subtitle">Academic counseling &amp; guidance</p>
+                    </div>
                   </div>
-                  <div>
-                    <h5 class="sd-card-title" style="font-size: 0.95rem;">Assignments &amp; Requests</h5>
-                    <p class="sd-card-subtitle">Active submissions &amp; pending reviews</p>
-                  </div>
+                  <span class="badge" id="mentorStatusBadge" style="background-color: var(--student-soft-surf); color: var(--student-slate);">Checking...</span>
                 </div>
-                <a href="../student/concession-apply.html" class="btn btn-sm btn-primary py-0 px-2" style="font-size: 0.75rem;">
-                  <i class="bi bi-plus-lg"></i> Apply
-                </a>
-              </div>
-              <div class="sd-card-body p-2" id="requestsContainer">
-                <div class="text-center py-3 text-muted small">
-                  <div class="spinner-border spinner-border-sm text-primary mb-1" role="status"></div>
-                  <div>Loading requests...</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sub-card B: Faculty Mentor -->
-            <div class="sd-card mb-0" id="mentorCard">
-              <div class="sd-card-header">
-                <div class="d-flex align-items-center gap-2.5">
-                  <div class="sd-icon-box" style="background-color: var(--student-soft-surf); color: var(--student-slate);">
-                    <i class="bi bi-person-badge"></i>
+                <div class="sd-card-body" id="mentorDetailsContainer">
+                  <div class="text-center py-3 text-muted small">
+                    <div>Loading mentor details...</div>
                   </div>
-                  <div>
-                    <h5 class="sd-card-title" style="font-size: 0.95rem;">Faculty Mentor</h5>
-                    <p class="sd-card-subtitle">Academic counseling &amp; guidance</p>
-                  </div>
-                </div>
-                <span class="badge" id="mentorStatusBadge" style="background-color: var(--student-soft-surf); color: var(--student-slate);">Checking...</span>
-              </div>
-              <div class="sd-card-body" id="mentorDetailsContainer">
-                <div class="text-center py-3 text-muted small">
-                  <div>Loading mentor details...</div>
                 </div>
               </div>
             </div>
@@ -1218,7 +1214,11 @@
         if (headerNameEl && profile.name) headerNameEl.textContent = profile.name;
         const headerSemEl = document.getElementById('headerSemDept');
         if (headerSemEl) {
-          headerSemEl.textContent = `Semester ${profile.semester || 5} · Department of ISE · Academic Year 2026–2027`;
+          headerSemEl.textContent = `Semester ${profile.semester || 5} (Section ${profile.section || 'A'}) · Department of ${profile.department || 'Information Science & Engineering'} · SDMCET`;
+        }
+        const usnBadge = document.getElementById('headerStudentUsnBadge');
+        if (usnBadge && (profile.usn || profile.roll_number)) {
+          usnBadge.textContent = `USN: ${profile.usn || profile.roll_number}`;
         }
 
         // 1. Render KPIs

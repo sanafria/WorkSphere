@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, LogIn } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { DEPARTMENT_INFO } from '../data/departmentData';
 
@@ -22,13 +22,11 @@ export const NAV_ITEMS: NavItem[] = [
 interface NavbarProps {
   activeSection: string;
   onNavigateSection: (sectionId: string) => void;
-  onNavigateLogin: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   onNavigateSection,
-  onNavigateLogin,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -68,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         isScrolled ? 'shadow-[var(--shadow-sm)]' : ''
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-6 px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
         {/* Brand Zone: University Crest + Single-line Title */}
         <a
           href="#home"
@@ -104,14 +102,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-current={isActive ? 'location' : undefined}
                 className={`relative py-2 text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
                   isActive
-                    ? 'text-[var(--color-ocean-800)] font-semibold'
+                    ? 'text-[var(--color-accent-primary)] font-semibold'
                     : 'text-[var(--color-text-secondary)] hover:text-[var(--color-sage-800)]'
                 }`}
               >
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-ocean-700)] transition-transform duration-200 origin-left ${
+                  className={`absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--color-accent-primary)] transition-transform duration-200 origin-left ${
                     isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
@@ -120,24 +118,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Primary Action: Login + Mobile Hamburger */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onNavigateLogin}
-            className="hidden sm:inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-sage-700)] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[var(--color-sage-800)] cursor-pointer"
-          >
-            <LogIn className="h-4 w-4" aria-hidden="true" />
-            <span>Login</span>
-          </button>
-
+        {/* Mobile Hamburger (visible only on small screens) */}
+        <div className="flex items-center lg:hidden shrink-0">
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-hairline)] text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-sand-100)] lg:hidden cursor-pointer"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border-hairline)] text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-sand-100)] cursor-pointer"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -183,19 +172,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </a>
                 );
               })}
-              <div className="mt-3 border-t border-[var(--color-border-hairline)] pt-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onNavigateLogin();
-                  }}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-ocean-800)] cursor-pointer"
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>Student / Faculty Login</span>
-                </button>
-              </div>
             </nav>
           </motion.div>
         )}

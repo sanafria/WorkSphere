@@ -71,8 +71,8 @@ export const Announcements: React.FC = () => {
                 aria-pressed={isActive}
                 className={`min-h-[38px] rounded-[var(--radius-md)] border px-3.5 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
-                    ? 'border-[var(--color-ocean-700)] bg-[var(--color-ocean-700)] text-white'
-                    : 'border-[var(--color-border-hairline)] bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-ocean-700)]/45 hover:text-[var(--color-text-primary)]'
+                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] text-white'
+                    : 'border-[var(--color-border-hairline)] bg-white text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary-border)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 {category}

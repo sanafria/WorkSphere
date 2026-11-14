@@ -5,15 +5,13 @@ import { NAV_ITEMS } from './Navbar';
 
 interface FooterProps {
   onNavigateSection: (sectionId: string) => void;
-  onNavigateLogin: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigateSection,
-  onNavigateLogin,
 }) => {
   return (
-    <footer className="bg-[var(--color-plum-950)] text-[var(--color-ivory-100)]">
+    <footer className="border-t-2 border-[var(--color-accent-primary)] bg-[var(--color-footer-bg)] text-[var(--color-ivory-100)]">
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
@@ -76,15 +74,6 @@ export const Footer: React.FC<FooterProps> = ({
                   </a>
                 </li>
               ))}
-              <li>
-                <button
-                  type="button"
-                  onClick={onNavigateLogin}
-                  className="text-[var(--color-ivory-100)] transition-colors hover:text-white cursor-pointer"
-                >
-                  Portal Login
-                </button>
-              </li>
             </ul>
           </div>
 

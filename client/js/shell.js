@@ -402,7 +402,7 @@
       let brandIconInlineStyle = 'background: #2A9D8F; color: #264653;';
       if (role === 'faculty') {
         brandIconClass = 'bi-person-workspace';
-        brandIconInlineStyle = 'background: #2D6B67; color: #FFFFFF;';
+        brandIconInlineStyle = 'background: linear-gradient(135deg, #A4C956, #2F9363); color: #041E24; box-shadow: 0 3px 12px rgba(164, 201, 86, 0.3);';
       } else if (role === 'hod') {
         brandIconClass = 'bi-shield-check';
         brandIconInlineStyle = 'background: #1B2E4B; border: 2px solid #C88A1E; color: #C88A1E;';
@@ -523,10 +523,31 @@
               <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #526B73; font-size: 0.85rem;"></i>
               <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F2F6F7; border: 1px solid #ABC5C9; border-radius: 999px; font-size: 0.8rem; width: 220px;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
             </div>
-            <a href="${notifUrl}" class="btn btn-sm btn-light position-relative rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background-color: #F2F6F7; border: 1px solid #ABC5C9;" title="Notifications & Announcements">
-              <i class="bi bi-bell-fill" style="color: #264653; font-size: 0.95rem;"></i>
-              <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" id="wsHeaderNotifDot" style="display: none;"></span>
-            </a>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-light position-relative rounded-circle d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 36px; height: 36px; background-color: #F2F6F7; border: 1px solid #ABC5C9;" title="Notifications & Announcements">
+                <i class="bi bi-bell-fill" style="color: #264653; font-size: 0.95rem;"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="wsHeaderNotifDot" style="display: none; font-size: 0.65rem; padding: 0.25em 0.45em;">0</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtnStudent" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #E2E8F0; z-index: 1060;">
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom bg-light rounded-top">
+                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #1E293B;">
+                    <i class="bi bi-bell-fill me-1.5 text-danger"></i> Notifications &amp; Alerts
+                  </h6>
+                  <span class="badge bg-danger-subtle text-danger border" id="wsHeaderNotifCountBadge">0 new</span>
+                </div>
+                <div id="wsHeaderNotifDropdownList" style="max-height: 280px; overflow-y: auto;">
+                  <div class="p-4 text-center text-muted small" id="wsHeaderNotifEmpty">
+                    <i class="bi bi-bell-slash d-block fs-3 mb-1 text-secondary opacity-50"></i>
+                    No new notifications or alerts
+                  </div>
+                </div>
+                <div class="p-2 border-top text-center bg-light rounded-bottom">
+                  <a href="${notifUrl}" class="btn btn-sm btn-link text-decoration-none fw-semibold" style="font-size: 0.78rem;">
+                    View All in Notification Center &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
             <button type="button" class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 ws-profile-header-btn border-0" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #E4F3F0; color: #264653; cursor: pointer; transition: all 0.2s ease;">
               <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #2A9D8F; color: #FFFFFF; font-size: 0.85rem;">
                 ${avatarHtml}
@@ -552,8 +573,8 @@
       } else if (role === 'faculty') {
         badgeClass = 'badge-faculty';
         roleLabel = 'Faculty Member';
-        headerBorder = '3px solid #B6533F';
-        badgeStyle = 'background-color: #FDF3F1; color: #B6533F; border: 1px solid #F3D8D1;';
+        headerBorder = '3px solid #2F9363';
+        badgeStyle = 'background: linear-gradient(135deg, #E8F5EC, #D4EDDA); color: #196159; border: 1px solid rgba(47, 147, 99, 0.25);';
       }
 
       return `
@@ -568,10 +589,31 @@
             </div>
           </div>
           <div class="ws-header-right d-flex align-items-center gap-3">
-            <a href="${notifUrl}" class="btn btn-sm btn-outline-secondary position-relative p-2 rounded-circle" title="Notifications & Announcements">
-              <i class="bi bi-bell-fill fs-6"></i>
-              <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" id="wsHeaderNotifDot" style="display: none;"></span>
-            </a>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary position-relative p-2 rounded-circle dropdown-toggle no-caret" type="button" id="wsHeaderBellBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications & Announcements" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;">
+                <i class="bi bi-bell-fill fs-6"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="wsHeaderNotifDot" style="display: none; font-size: 0.65rem; padding: 0.25em 0.45em;">0</span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtn" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #E2E8F0; z-index: 1060;">
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom bg-light rounded-top">
+                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #1E293B;">
+                    <i class="bi bi-bell-fill me-1.5 text-danger"></i> Notifications &amp; Alerts
+                  </h6>
+                  <span class="badge bg-danger-subtle text-danger border" id="wsHeaderNotifCountBadge">0 new</span>
+                </div>
+                <div id="wsHeaderNotifDropdownList" style="max-height: 280px; overflow-y: auto;">
+                  <div class="p-4 text-center text-muted small" id="wsHeaderNotifEmpty">
+                    <i class="bi bi-bell-slash d-block fs-3 mb-1 text-secondary opacity-50"></i>
+                    No new notifications or alerts
+                  </div>
+                </div>
+                <div class="p-2 border-top text-center bg-light rounded-bottom">
+                  <a href="${notifUrl}" class="btn btn-sm btn-link text-decoration-none fw-semibold" style="font-size: 0.78rem;">
+                    View All in Notification Center &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
             <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 shadow-sm ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View & Edit My Profile" style="cursor: pointer; transition: all 0.2s ease;">
               <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #e2e8f0; font-size: 0.85rem; color: #334155;">
                 ${avatarHtml}
@@ -588,7 +630,57 @@
     },
 
     /**
-     * Check unread notifications to activate dot indicator
+     * Populate Notification Dropdown & Header Bell
+     */
+    populateNotifications: function (notifications, unreadCount = null) {
+      const dot = document.getElementById('wsHeaderNotifDot');
+      const badge = document.getElementById('wsHeaderNotifCountBadge');
+      const list = document.getElementById('wsHeaderNotifDropdownList');
+
+      const items = Array.isArray(notifications) ? notifications : [];
+      const count = unreadCount !== null ? unreadCount : items.filter(n => !n.is_read).length;
+
+      if (dot) {
+        dot.textContent = count > 9 ? '9+' : count;
+        dot.style.display = count > 0 ? 'inline-block' : 'none';
+      }
+      if (badge) {
+        badge.textContent = `${count} new`;
+      }
+
+      if (!list) return;
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="p-4 text-center text-muted small">
+            <i class="bi bi-bell-slash d-block fs-3 mb-1 text-secondary opacity-50"></i>
+            <div>No new notifications or alerts</div>
+          </div>
+        `;
+        return;
+      }
+
+      const notifUrl = this.resolvePath('', 'notifications.html');
+
+      list.innerHTML = items.slice(0, 5).map(n => {
+        const isAlert = n.type === 'Alert' || n.type === 'Emergency' || n.priority === 'High';
+        const icon = isAlert ? 'bi-exclamation-triangle-fill text-danger' : 'bi-bell-fill text-primary';
+        const bg = n.is_read ? 'bg-white' : 'bg-light';
+        return `
+          <a href="${notifUrl}" class="d-flex align-items-start gap-2.5 p-2.5 border-bottom text-decoration-none ${bg} dropdown-item" style="transition: background 0.15s ease; white-space: normal;">
+            <i class="bi ${icon} mt-0.5 fs-6"></i>
+            <div class="flex-grow-1" style="min-width: 0;">
+              <div class="fw-semibold text-dark text-truncate" style="font-size: 0.8rem;">${n.title || 'Notification'}</div>
+              <div class="text-muted text-truncate small" style="font-size: 0.73rem;">${n.message || ''}</div>
+              <div class="text-muted" style="font-size: 0.65rem;">${n.created_at ? new Date(n.created_at).toLocaleDateString() : 'Recent'}</div>
+            </div>
+          </a>
+        `;
+      }).join('');
+    },
+
+    /**
+     * Check unread notifications to activate dot indicator & populate dropdown
      */
     checkNotifications: async function () {
       try {
@@ -600,11 +692,9 @@
         });
         if (res.ok) {
           const data = await res.json();
-          const count = data.data ? data.data.unread_count : 0;
-          const dot = document.getElementById('wsHeaderNotifDot');
-          if (dot) {
-            dot.style.display = count > 0 ? 'block' : 'none';
-          }
+          const items = data.data ? (data.data.notifications || []) : [];
+          const count = data.data ? (data.data.unread_count ?? items.filter(n => !n.is_read).length) : 0;
+          this.populateNotifications(items, count);
         }
       } catch (e) {}
     },

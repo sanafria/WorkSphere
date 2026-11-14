@@ -23,7 +23,7 @@ export const ScrollProgressBar: React.FC = () => {
         style={{
           scaleX: prefersReducedMotion ? scrollYProgress : smoothProgress,
         }}
-        className="h-full w-full origin-left bg-gradient-to-r from-[var(--color-sage-700)] via-[var(--color-ocean-700)] to-[var(--color-plum-800)]"
+        className="h-full w-full origin-left bg-gradient-to-r from-[var(--color-sage-700)] via-[var(--color-ocean-700)] to-[var(--color-accent-primary)]"
       />
     </div>
   );

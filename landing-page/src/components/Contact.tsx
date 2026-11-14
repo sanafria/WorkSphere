@@ -84,12 +84,12 @@ export const Contact: React.FC = () => {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-white py-[var(--section-padding-y)]"
+      className="bg-[var(--color-bg-canvas)] py-[var(--section-padding-y)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-sage-700)]">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-primary)]">
               Get in Touch
             </p>
             <h2
@@ -204,7 +204,7 @@ export const Contact: React.FC = () => {
 
           {/* Right Column: Frontend-Validated Contact Form */}
           <Reveal delay={0.08} className="lg:col-span-7">
-            <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-[var(--color-ivory-50)]/45 p-6 sm:p-8 shadow-[var(--shadow-sm)]">
+            <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-[var(--color-surface-card)] p-6 sm:p-8 shadow-[var(--shadow-sm)]">
               <h3
                 className="text-xl font-bold text-[var(--color-text-primary)]"
                 style={{ fontFamily: 'var(--font-display)' }}
@@ -357,7 +357,7 @@ export const Contact: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-sage-700)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-sage-800)] disabled:opacity-60 cursor-pointer"
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-accent-primary-hover)] disabled:opacity-60 cursor-pointer"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span>{isSubmitting ? 'Submitting...' : 'Submit Inquiry'}</span>

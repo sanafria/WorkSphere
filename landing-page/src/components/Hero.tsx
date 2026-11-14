@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, LogIn } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import { DEPARTMENT_INFO, HERO_CONTENT } from '../data/departmentData';
+import { HeroLoginBox } from './HeroLoginBox';
 
 const CIPHER_UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const CIPHER_LOWER = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -78,12 +79,10 @@ const CipherRevealText: React.FC<CipherRevealTextProps> = ({
 
 interface HeroProps {
   onExploreDepartment: () => void;
-  onNavigateLogin: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   onExploreDepartment,
-  onNavigateLogin,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const heroCardRef = useRef<HTMLDivElement>(null);
@@ -107,7 +106,9 @@ export const Hero: React.FC<HeroProps> = ({
     <section
       id="home"
       aria-label="Department Hero"
-      className="relative min-h-[600px] lg:min-h-[690px] flex items-center overflow-hidden bg-[var(--color-ivory-50)] border-b border-[var(--color-border-hairline)]"
+      className={`relative min-h-[600px] lg:min-h-[690px] flex items-center bg-[#FBF3DE] border-b border-[var(--color-border-hairline)] ${
+        showWelcomeScreen ? '' : '[clip-path:inset(0)]'
+      }`}
     >
       {/* Initial White Opaque Welcome Screen Veil */}
       <AnimatePresence>
@@ -169,13 +170,16 @@ export const Hero: React.FC<HeroProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Hero Background Image Showing Full Uncropped Entrance Photo */}
-      <div className="absolute inset-0 overflow-hidden bg-[#FBF3DE]" aria-hidden="true">
+      {/* Hero Background Image Showing Full Uncropped Entrance Photo (Fixed on Scroll) */}
+      <div
+        className="fixed inset-x-0 top-[65px] bottom-0 z-0 pointer-events-none overflow-hidden bg-[#FBF3DE]"
+        aria-hidden="true"
+      >
         <img
           src={DEPARTMENT_INFO.heroImagePath}
           alt={DEPARTMENT_INFO.heroImageAlt}
           referrerPolicy="no-referrer"
-          className="h-full w-full object-contain object-center"
+          className="h-full w-full object-contain object-center select-none"
         />
         {/* Gentle golden-light veil: preserves full photo clarity while harmonizing with the light theme */}
         <div
@@ -188,16 +192,16 @@ export const Hero: React.FC<HeroProps> = ({
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 mx-auto w-full max-w-[var(--container-max-width)] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 py-12 lg:py-16">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8 xl:gap-12">
           {/* Left Column: Transparent Background with Scroll-Triggered Fade & Cipher Title Reveal */}
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-7 xl:col-span-7">
             <motion.div
               ref={heroCardRef}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={shouldRevealHeroCard ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-transparent p-2 sm:p-4 [text-shadow:0_1px_14px_rgba(253,248,233,0.98),0_0_28px_rgba(251,241,214,0.95)]"
+              className="bg-transparent p-0 sm:p-2 [text-shadow:0_1px_14px_rgba(253,248,233,0.98),0_0_28px_rgba(251,241,214,0.95)]"
             >
               <p
                 className="text-sm sm:text-base font-bold tracking-wide text-[var(--color-ocean-900)]"
@@ -241,63 +245,19 @@ export const Hero: React.FC<HeroProps> = ({
                   <span>Explore Department</span>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
                 </button>
-
-                <button
-                  type="button"
-                  onClick={onNavigateLogin}
-                  className="inline-flex min-h-[46px] items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-sage-700)] bg-[var(--color-sage-700)] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-[var(--shadow-sm)] transition-colors duration-150 hover:bg-[var(--color-sage-800)] cursor-pointer"
-                >
-                  <LogIn className="h-4 w-4 text-white" aria-hidden="true" />
-                  <span>Student / Faculty Login</span>
-                </button>
               </div>
             </motion.div>
           </div>
 
-          {/* Right Column: Transparent Institutional Summary Panel */}
-          <div className="lg:col-span-4">
+          {/* Right Column: Embedded White Portal Login Card */}
+          <div className="lg:col-span-5 xl:col-span-5 flex justify-center lg:justify-end">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-[var(--radius-xl)] border border-[var(--color-sand-600)]/35 bg-transparent p-6 [text-shadow:0_1px_14px_rgba(253,248,233,0.98),0_0_24px_rgba(251,241,214,0.95)]"
-              style={{ fontFamily: 'var(--font-body)' }}
+              className="w-full flex justify-center lg:justify-end"
             >
-              <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-sage-900)]">
-                Official Department Profile
-              </p>
-              <dl className="mt-4 divide-y divide-[var(--color-sand-600)]/25 text-sm">
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="font-semibold text-[var(--color-text-secondary)]">Established</dt>
-                  <dd className="font-bold tabular-nums text-[var(--color-text-primary)]">
-                    {DEPARTMENT_INFO.established}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="font-semibold text-[var(--color-text-secondary)]">Program</dt>
-                  <dd className="font-bold text-right text-[var(--color-text-primary)]">
-                    B.E. in ISE
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="font-semibold text-[var(--color-text-secondary)]">Current Intake</dt>
-                  <dd className="font-bold tabular-nums text-[var(--color-text-primary)]">
-                    {DEPARTMENT_INFO.currentIntake} Students
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="font-semibold text-[var(--color-text-secondary)]">Research Status</dt>
-                  <dd className="font-bold text-right text-[var(--color-text-primary)]">
-                    VTU Research Centre
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 pt-3">
-                  <dt className="font-semibold text-[var(--color-text-secondary)]">Head of Dept.</dt>
-                  <dd className="font-bold text-right text-[var(--color-text-primary)]">
-                    {DEPARTMENT_INFO.hodName}
-                  </dd>
-                </div>
-              </dl>
+              <HeroLoginBox />
             </motion.div>
           </div>
         </div>
