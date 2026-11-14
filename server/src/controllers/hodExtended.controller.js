@@ -361,6 +361,19 @@ const publishTimetable = async (req, res, next) => {
   }
 };
 
+const generateConflictFreeTimetable = async (req, res, next) => {
+  try {
+    const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
+    const result = await timetableService.generateConflictFreeTimetable({
+      ...req.body,
+      userIdentifier
+    });
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 // ==================== Tasks ====================
 const getTasks = async (req, res, next) => {
   try {
@@ -618,6 +631,7 @@ module.exports = {
   updateTimetableEntry,
   deleteTimetableEntry,
   publishTimetable,
+  generateConflictFreeTimetable,
   getTasks,
   createTask,
   updateTask,

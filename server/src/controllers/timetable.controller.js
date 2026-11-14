@@ -19,9 +19,23 @@ exports.getSchedule = async (req, res, next) => {
 
 exports.getFacultySchedule = async (req, res, next) => {
   try {
-    const facultyId = req.params.facultyId || req.user.identifier;
+    const rawId = req.params.facultyId || (req.user ? (req.user.identifier || req.user.faculty_id || req.user.user_id) : 'FAC-01');
+    const facultyId = await timetableService.resolveFacultyId(rawId);
     const schedule = await timetableService.getFacultySchedule(facultyId);
     res.status(200).json({ success: true, count: schedule.length, data: schedule });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.generateTimetable = async (req, res, next) => {
+  try {
+    const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
+    const result = await timetableService.generateConflictFreeTimetable({
+      ...req.body,
+      userIdentifier
+    });
+    res.status(200).json(result);
   } catch (err) {
     next(err);
   }

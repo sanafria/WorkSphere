@@ -135,6 +135,10 @@ const ensureSchemaColumns = async () => {
       );
       CREATE INDEX IF NOT EXISTS idx_daily_att_subject_date ON daily_attendance(subject_id, date);
       CREATE INDEX IF NOT EXISTS idx_daily_att_usn ON daily_attendance(usn);
+
+      ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS assistant_faculty_id VARCHAR(50);
+      ALTER TABLE timetable_entries ALTER COLUMN room_number TYPE VARCHAR(100);
+      ALTER TABLE timetable_entries ALTER COLUMN faculty_id DROP NOT NULL;
     `);
     schemaEnsured = true;
   } catch (err) {
