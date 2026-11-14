@@ -430,12 +430,14 @@
     let dailySessionInfo = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
-      await WorkSphereShell.init({
+      const user = await WorkSphereShell.init({
         title: 'Attendance &amp; CIE Management',
         subtitle: 'Faculty Academic Classroom Operations',
         activeMenu: 'attendance-cie',
         allowedRoles: ['faculty', 'hod', 'admin']
       });
+
+      if (!user) return;
 
       const todayStr = getLocalDateString();
       const dateInput = document.getElementById('dailyDateInput');

@@ -243,11 +243,12 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       // Initialize Shell with strict 'admin' role guard
-      await WorkSphereShell.init({
+      const user = await WorkSphereShell.init({
         activeMenuId: 'dashboard',
         allowedRoles: ['admin'],
         pageTitle: 'ISE Department Office Overview'
       });
+      if (!user) return;
 
       loadAdminOverview();
     });

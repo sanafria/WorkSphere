@@ -265,11 +265,12 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      await WorkSphereShell.init({
+      const user = await WorkSphereShell.init({
         activeMenuId: 'dashboard',
         allowedRoles: ['hod', 'admin'],
         pageTitle: 'WorkSphere HOD Dashboard'
       });
+      if (!user) return;
 
       loadHodOverview();
     });

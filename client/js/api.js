@@ -82,13 +82,20 @@ function logout(redirectUrl = null) {
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem(LEGACY_TOKEN_KEY);
   localStorage.removeItem(LEGACY_USER_KEY);
+  localStorage.removeItem('token');
+  localStorage.removeItem('role');
+  localStorage.removeItem('user');
+  localStorage.removeItem('auth_user');
+  sessionStorage.clear();
 
-  // Compute login destination
-  const isSubdir = window.location.pathname.includes('/admin/') || 
-                   window.location.pathname.includes('/faculty/') || 
-                   window.location.pathname.includes('/student/');
-  const target = redirectUrl || (isSubdir ? '../login.html' : 'login.html');
-  window.location.href = target;
+  document.cookie = 'token=; Max-Age=0; path=/;';
+
+  const inClientPath = window.location.pathname.includes('/client/');
+  const defaultLanding = inClientPath ? '/client/index.html' : '/index.html';
+  const target = redirectUrl || defaultLanding;
+
+  document.documentElement.style.display = 'none';
+  window.location.replace(target);
 }
 
 /**

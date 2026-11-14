@@ -41,7 +41,16 @@ app.use((req, res, next) => {
 });
 
 // Serve static frontend files from client/
-app.use(express.static(path.join(__dirname, '../../client')));
+// Prevent browser bfcache from caching HTML documents so browser back arrow cannot restore stale authenticated dashboards after logout
+app.use(express.static(path.join(__dirname, '../../client'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+  }
+}));
 
 // Serve landing page at root URL
 app.get('/', (req, res) => {

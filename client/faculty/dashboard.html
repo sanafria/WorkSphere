@@ -1407,6 +1407,8 @@
         allowedRoles: ['faculty', 'hod', 'admin']
       });
 
+      if (!user) return;
+
       if (user && user.name) {
         const heroNameEl = document.getElementById('heroFacultyName');
         if (heroNameEl) heroNameEl.textContent = user.name;

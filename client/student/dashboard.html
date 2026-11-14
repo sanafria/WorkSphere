@@ -1168,12 +1168,13 @@
 
     // Initialize Shell System & Load Live Data
     document.addEventListener('DOMContentLoaded', async () => {
-      await WorkSphereShell.init({
+      const user = await WorkSphereShell.init({
         title: 'Student Academic Portal',
         subtitle: 'Dept. of Information Science &amp; Engineering, SDMCET',
         activeMenu: 'dashboard',
         allowedRoles: ['student', 'hod', 'admin']
       });
+      if (!user) return;
 
       // Render calendar for current month
       renderCalendar(gCurrentCalDate);
