@@ -44,7 +44,11 @@ class CieService {
 
     try {
       const res = await db.query(
-        `SELECT subject_id, code, name, assigned_faculty_id FROM subjects WHERE subject_id = $1`,
+        `SELECT s.subject_id, s.code, s.name, s.assigned_faculty_id,
+                sa.faculty_id AS alloc_faculty_id, sa.assistant_faculty_id
+         FROM subjects s
+         LEFT JOIN subject_allocations sa ON s.subject_id = sa.subject_id
+         WHERE s.subject_id = $1`,
         [subjectId]
       );
       if (res.rows.length === 0) {
@@ -53,9 +57,15 @@ class CieService {
         throw notFoundErr;
       }
 
-      const subject = res.rows[0];
-      if (subject.assigned_faculty_id && subject.assigned_faculty_id !== facultyId) {
-        const err = new Error(`Access denied: Subject ${subject.code} is assigned to ${subject.assigned_faculty_id}, not ${facultyId}`);
+      const isOwner = res.rows.some(row => 
+        row.assigned_faculty_id === facultyId || 
+        row.alloc_faculty_id === facultyId || 
+        row.assistant_faculty_id === facultyId
+      );
+
+      const hasAnyAssignment = res.rows.some(row => row.assigned_faculty_id || row.alloc_faculty_id || row.assistant_faculty_id);
+      if (hasAnyAssignment && !isOwner) {
+        const err = new Error(`Access denied: Subject is allocated to another faculty member`);
         err.status = 403;
         throw err;
       }

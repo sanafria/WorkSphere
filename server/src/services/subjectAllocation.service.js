@@ -102,6 +102,12 @@ async function createAllocation(data) {
       semester, 
       section
     ]);
+    // Sync subjects master catalog table
+    try {
+      await db.query(`UPDATE subjects SET assigned_faculty_id = $1 WHERE subject_id = $2`, [faculty_id, subject_id]);
+    } catch (syncErr) {
+      console.warn('[Subject Allocation Service] sync subjects.assigned_faculty_id error:', syncErr.message);
+    }
     return res.rows[0];
   } catch (err) {
     if (err.message.includes('already allocated')) throw err;

@@ -44,7 +44,11 @@ class AttendanceService {
 
     try {
       const res = await db.query(
-        `SELECT subject_id, code, name, assigned_faculty_id FROM subjects WHERE subject_id = $1`,
+        `SELECT s.subject_id, s.code, s.name, s.assigned_faculty_id,
+                sa.faculty_id AS alloc_faculty_id, sa.assistant_faculty_id
+         FROM subjects s
+         LEFT JOIN subject_allocations sa ON s.subject_id = sa.subject_id
+         WHERE s.subject_id = $1`,
         [subjectId]
       );
       if (res.rows.length === 0) {
@@ -53,9 +57,15 @@ class AttendanceService {
         throw notFoundErr;
       }
 
-      const subject = res.rows[0];
-      if (subject.assigned_faculty_id && subject.assigned_faculty_id !== facultyId) {
-        const err = new Error(`Access denied: Subject ${subject.code} is assigned to ${subject.assigned_faculty_id}, not ${facultyId}`);
+      const isOwner = res.rows.some(row => 
+        row.assigned_faculty_id === facultyId || 
+        row.alloc_faculty_id === facultyId || 
+        row.assistant_faculty_id === facultyId
+      );
+
+      const hasAnyAssignment = res.rows.some(row => row.assigned_faculty_id || row.alloc_faculty_id || row.assistant_faculty_id);
+      if (hasAnyAssignment && !isOwner) {
+        const err = new Error(`Access denied: Subject is allocated to another faculty member`);
         err.status = 403;
         throw err;
       }
@@ -87,27 +97,33 @@ class AttendanceService {
           s.subject_id,
           s.code,
           s.name,
-          s.semester,
-          s.section,
-          s.assigned_faculty_id,
-          f.name AS faculty_name,
-          COUNT(DISTINCT st.usn) AS student_count,
-          COALESCE(MAX(a.classes_held), 45) AS classes_held
+          COALESCE(sa.semester, s.semester) AS semester,
+          COALESCE(sa.section, s.section, 'A') AS section,
+          COALESCE(sa.faculty_id, s.assigned_faculty_id) AS assigned_faculty_id,
+          COALESCE(f.name, 'Assigned Faculty') AS faculty_name,
+          COALESCE(s.course_type, 'Core') AS course_type,
+          COALESCE(s.credits, 4) AS credits,
+          COALESCE(sa.role, 'Course Incharge') AS teaching_role,
+          COUNT(DISTINCT st.usn)::INTEGER AS student_count,
+          COALESCE(MAX(a.classes_held), 45)::INTEGER AS classes_held
         FROM subjects s
-        LEFT JOIN faculty f ON s.assigned_faculty_id = f.faculty_id
-        LEFT JOIN students st ON st.semester = s.semester AND st.section = s.section AND st.status != 'Inactive'
+        LEFT JOIN subject_allocations sa ON s.subject_id = sa.subject_id
+        LEFT JOIN faculty f ON COALESCE(sa.faculty_id, s.assigned_faculty_id) = f.faculty_id
+        LEFT JOIN students st ON st.semester = COALESCE(sa.semester, s.semester) 
+                             AND st.section = COALESCE(sa.section, s.section, 'A') 
+                             AND (st.status != 'Inactive' OR st.status IS NULL)
         LEFT JOIN attendance a ON a.subject_id = s.subject_id
       `;
       const params = [];
 
       if (r !== 'hod' && r !== 'admin') {
         params.push(facultyId);
-        query += ` WHERE s.assigned_faculty_id = $1`;
+        query += ` WHERE (sa.faculty_id = $1 OR sa.assistant_faculty_id = $1 OR s.assigned_faculty_id = $1)`;
       }
 
       query += `
-        GROUP BY s.subject_id, s.code, s.name, s.semester, s.section, s.assigned_faculty_id, f.name
-        ORDER BY s.semester ASC, s.code ASC
+        GROUP BY s.subject_id, s.code, s.name, sa.semester, s.semester, sa.section, s.section, sa.faculty_id, s.assigned_faculty_id, f.name, s.course_type, s.credits, sa.role
+        ORDER BY semester ASC, s.code ASC
       `;
 
       const res = await db.query(query, params);
