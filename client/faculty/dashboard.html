@@ -45,10 +45,28 @@
           </div>
         </div>
 
-        <!-- 4 Top KPI Stat Cards with Faculty Visual Emphasis -->
+        <!-- Top KPI Stat Cards with Teaching Allocation Emphasis -->
         <div class="row g-3 mb-4">
-          <!-- KPI 1: Assigned Tasks -->
-          <div class="col-sm-6 col-xl-3">
+          <!-- KPI 1: Allocated Course Subjects -->
+          <div class="col-sm-6 col-lg-4 col-xl">
+            <div class="kpi-card" style="border-left: 4px solid #1D4ED8;">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Allocated Subjects</div>
+                  <h2 class="kpi-value text-primary" id="kpiAllocatedSubjects">--</h2>
+                </div>
+                <div class="kpi-icon-box" style="background-color: #EFF6FF; color: #1D4ED8;">
+                  <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+              </div>
+              <div class="small mt-2" style="color: #526B73;" id="kpiAllocatedSubtext">
+                <i class="bi bi-mortarboard me-1 text-primary"></i> Across semesters
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Assigned Tasks -->
+          <div class="col-sm-6 col-lg-4 col-xl">
             <div class="kpi-card" style="border-left: 4px solid #237A72;">
               <div class="kpi-card-header">
                 <div>
@@ -65,8 +83,8 @@
             </div>
           </div>
 
-          <!-- KPI 2: Mentees Assigned -->
-          <div class="col-sm-6 col-xl-3">
+          <!-- KPI 3: Mentees Assigned -->
+          <div class="col-sm-6 col-lg-4 col-xl">
             <div class="kpi-card" style="border-left: 4px solid #287D8C;">
               <div class="kpi-card-header">
                 <div>
@@ -83,8 +101,8 @@
             </div>
           </div>
 
-          <!-- KPI 3: Concessions Awaiting Update -->
-          <div class="col-sm-6 col-xl-3">
+          <!-- KPI 4: Concessions Awaiting Update -->
+          <div class="col-sm-6 col-lg-4 col-xl">
             <div class="kpi-card border-left-warning">
               <div class="kpi-card-header">
                 <div>
@@ -96,13 +114,13 @@
                 </div>
               </div>
               <div class="small mt-2" style="color: #526B73;">
-                <i class="bi bi-check-circle me-1" style="color: #805B00;"></i> Attendance credit queue
+                <i class="bi bi-check-circle me-1" style="color: #805B00;"></i> Attendance queue
               </div>
             </div>
           </div>
 
-          <!-- KPI 4: Unread Notifications -->
-          <div class="col-sm-6 col-xl-3">
+          <!-- KPI 5: Unread Notifications -->
+          <div class="col-sm-6 col-lg-4 col-xl">
             <div class="kpi-card border-left-success">
               <div class="kpi-card-header">
                 <div>
@@ -115,6 +133,78 @@
               </div>
               <div class="small mt-2" style="color: #526B73;">
                 <i class="bi bi-info-circle me-1" style="color: #2E8B57;"></i> Department alerts
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Semester-Wise Course Allocations Portfolio -->
+        <div class="ws-card mb-4" id="allocatedCoursesSection">
+          <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="ws-card-title mb-0">
+                <i class="bi bi-journal-check text-primary me-2"></i>My Allocated Courses by Semester
+              </h5>
+              <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
+                Official curriculum courses and laboratory components allocated to your faculty workload
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="badge bg-primary-subtle text-primary border" id="totalCoursesBadge">0 Courses Allocated</span>
+              <span class="badge bg-success-subtle text-success border" id="totalCreditsBadge">0 Teaching Credits</span>
+              <!-- Optional switcher for HOD/Admin inspection -->
+              <select id="adminFacultySwitcher" class="form-select form-select-sm" style="display: none; width: auto; font-size: 0.8rem;">
+              </select>
+            </div>
+          </div>
+          <div class="p-3 bg-light border-bottom">
+            <!-- Semester Filter Pills -->
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex flex-wrap gap-1" id="semesterPillsContainer">
+                <button type="button" class="btn btn-sm btn-primary sem-filter-btn" data-semester="all">
+                  All Semesters <span class="badge bg-white text-primary ms-1" id="pillCountAll">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="1">
+                  Sem 1 <span class="badge bg-secondary ms-1" id="pillCount1">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="2">
+                  Sem 2 <span class="badge bg-secondary ms-1" id="pillCount2">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="3">
+                  Sem 3 <span class="badge bg-secondary ms-1" id="pillCount3">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="4">
+                  Sem 4 <span class="badge bg-secondary ms-1" id="pillCount4">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="5">
+                  Sem 5 <span class="badge bg-secondary ms-1" id="pillCount5">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="6">
+                  Sem 6 <span class="badge bg-secondary ms-1" id="pillCount6">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="7">
+                  Sem 7 <span class="badge bg-secondary ms-1" id="pillCount7">0</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary sem-filter-btn" data-semester="8">
+                  Sem 8 <span class="badge bg-secondary ms-1" id="pillCount8">0</span>
+                </button>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-white text-dark border px-2 py-1 small">
+                  <i class="bi bi-calendar-range me-1 text-primary"></i> AY: 2026-2027
+                </span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadFacultyOverview()" title="Refresh Course Allocations">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="ws-card-body p-0">
+            <!-- Container for semester course blocks -->
+            <div id="allocatedCoursesContent">
+              <div class="text-center py-4 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                <div>Loading your allocated subjects...</div>
               </div>
             </div>
           </div>
@@ -278,8 +368,15 @@
   <script>
     // Fallback seed data if backend is offline or empty
     const DEFAULT_FACULTY_DATA = {
-      profile: { name: 'Dr. Varsha S. Jadhav', email: 'faculty@sdmcet.ac.in', faculty_id: 'FAC-01' },
-      kpis: { assigned_tasks_count: 4, mentees_count: 0, concessions_awaiting_update: 2, unread_notifications: 5 },
+      profile: { name: 'Dr. Varsha S. Jadhav', email: 'faculty@sdmcet.ac.in', faculty_id: 'ISDT24' },
+      kpis: { allocated_subjects_count: 5, assigned_tasks_count: 4, mentees_count: 0, concessions_awaiting_update: 2, unread_notifications: 5, total_credits: 16, total_weekly_hours: 16 },
+      allocated_subjects: [
+        { allocation_id: 1, subject_id: 22, code: '22UISC302', name: 'Software Engineering', semester: 3, section: 'A', course_type: 'Core', credits: 3, hours_per_week: 3, teaching_role: 'Course Incharge', partner_faculty_name: null },
+        { allocation_id: 2, subject_id: 27, code: '22UISE321', name: 'Introduction to Web Programming (IWP)', semester: 3, section: 'A', course_type: 'Laboratory', credits: 1, hours_per_week: 1, teaching_role: 'Co-Faculty / Simple Faculty', partner_faculty_name: 'Ms. Arati S Nayak' },
+        { allocation_id: 3, subject_id: 67, code: '22UISE522', name: 'Human Computer Interface (HCI)', semester: 5, section: 'A', course_type: 'Program Elective', credits: 4, hours_per_week: 4, teaching_role: 'Course Incharge', partner_faculty_name: null },
+        { allocation_id: 4, subject_id: 61, code: '22UISL505', name: 'Minor Project-I', semester: 5, section: 'A', course_type: 'Laboratory', credits: 2, hours_per_week: 2, teaching_role: 'Course Incharge', partner_faculty_name: 'Dr. Deepa M Kalasad' },
+        { allocation_id: 5, subject_id: 38, code: '22UISL702', name: 'Major Project-I', semester: 7, section: 'A', course_type: 'Laboratory', credits: 6, hours_per_week: 6, teaching_role: 'Course Incharge', partner_faculty_name: 'Dr. Deepa M Kalasad' }
+      ],
       assigned_tasks: [
         { task_id: 1, title: 'Accreditation Criteria 4 Compilation', description: 'Compile faculty research papers and course files.', deadline: '2026-11-15', status: 'In Progress', priority: 'High', is_overdue: false },
         { task_id: 2, title: 'IA-1 Question Paper Scheme & Solution', description: 'Set question paper and model scheme for assigned course.', deadline: '2026-10-18', status: 'In Progress', priority: 'High', is_overdue: true },
@@ -301,6 +398,10 @@
       ]
     };
 
+    let currentFacultyData = null;
+    let currentSemFilter = 'all';
+    let currentSelectedFacultyId = null;
+
     // Initialize Shell System & Load Data
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
@@ -310,24 +411,83 @@
         allowedRoles: ['faculty', 'hod', 'admin']
       });
 
+      // Bind semester filter pills
+      document.querySelectorAll('.sem-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sem = btn.getAttribute('data-semester');
+          if (currentFacultyData) {
+            renderAllocatedCourses(currentFacultyData, sem);
+          }
+        });
+      });
+
+      // Check if logged in user is HOD/Admin and setup optional faculty switcher
+      setupFacultySwitcherIfPrivileged();
+
       loadFacultyOverview();
     });
 
     /**
+     * Check if user is HOD/Admin to populate faculty switcher
+     */
+    async function setupFacultySwitcherIfPrivileged() {
+      try {
+        const user = WorkSphereShell.getCurrentUser ? WorkSphereShell.getCurrentUser() : null;
+        const role = (user && user.role) ? user.role.toLowerCase() : '';
+        if (role === 'hod' || role === 'admin') {
+          const switcher = document.getElementById('adminFacultySwitcher');
+          if (!switcher) return;
+          let res = null;
+          try {
+            res = await apiFetch('/hod/faculty');
+          } catch(e) {
+            try { res = await apiFetch('/admin/faculty'); } catch(e2) {}
+          }
+          const list = (res && res.data) ? res.data : [];
+          if (list.length > 0) {
+            switcher.style.display = 'inline-block';
+            switcher.innerHTML = '<option value="">-- Inspect Faculty Allocations --</option>' + list.map(f => `
+              <option value="${f.faculty_id}" ${f.faculty_id === 'ISDT24' ? 'selected' : ''}>${escapeHtml(f.name)} (${escapeHtml(f.faculty_id)})</option>
+            `).join('');
+            switcher.addEventListener('change', () => {
+              currentSelectedFacultyId = switcher.value;
+              loadFacultyOverview(currentSelectedFacultyId);
+            });
+          }
+        }
+      } catch (e) {
+        console.warn('Faculty switcher setup:', e);
+      }
+    }
+
+    /**
      * Fetch & Render Faculty Dashboard Overview
      */
-    async function loadFacultyOverview() {
+    async function loadFacultyOverview(requestedFacultyId = null) {
       try {
         let res = null;
         try {
-          res = await apiFetch('/faculty/me/overview');
+          const endpoint = requestedFacultyId ? `/faculty/me/overview?faculty_id=${encodeURIComponent(requestedFacultyId)}` : '/faculty/me/overview';
+          res = await apiFetch(endpoint);
         } catch (apiErr) {
           console.warn('[Faculty Dashboard] Live API offline or unseeded, using reference data:', apiErr.message);
         }
 
         const data = (res && res.data) ? res.data : (res || DEFAULT_FACULTY_DATA);
+        currentFacultyData = data;
 
-        // 1. KPIs
+        // Header Personalized Welcome
+        if (data.profile && data.profile.name) {
+          const welcomeHeading = document.getElementById('facultyWelcomeHeading');
+          if (welcomeHeading) {
+            welcomeHeading.textContent = `${data.profile.name} - Faculty Workflow & Course Portfolio`;
+          }
+        }
+
+        // 1. Render Allocated Courses by Semester
+        renderAllocatedCourses(data, currentSemFilter);
+
+        // 2. KPIs
         const kpis = data.kpis || {};
         const tasks = data.assigned_tasks || [];
         const mentees = data.mentees || [];
@@ -489,6 +649,200 @@
       } catch (err) {
         console.error('[Faculty Dashboard Error]', err);
       }
+    }
+
+    /**
+     * Render Semester-Wise Allocated Courses
+     */
+    function renderAllocatedCourses(data, filterSem = 'all') {
+      currentFacultyData = data;
+      currentSemFilter = filterSem;
+
+      const subjects = data.allocated_subjects || [];
+      const bySem = data.allocated_by_semester || {};
+      const activeSems = data.active_semesters || [];
+
+      // Update Top KPIs & Badges
+      const kpiEl = document.getElementById('kpiAllocatedSubjects');
+      if (kpiEl) kpiEl.textContent = subjects.length;
+
+      const kpiSubtext = document.getElementById('kpiAllocatedSubtext');
+      if (kpiSubtext) {
+        kpiSubtext.innerHTML = `<i class="bi bi-mortarboard me-1 text-primary"></i> ${data.total_teaching_credits || 0} credits (${activeSems.length} active sems)`;
+      }
+
+      const totalBadge = document.getElementById('totalCoursesBadge');
+      if (totalBadge) totalBadge.textContent = `${subjects.length} Courses Allocated`;
+
+      const creditsBadge = document.getElementById('totalCreditsBadge');
+      if (creditsBadge) creditsBadge.textContent = `${data.total_teaching_credits || 0} Teaching Credits (${data.total_weekly_hours || 0} hrs/wk)`;
+
+      // Update Pill counts
+      const pillAll = document.getElementById('pillCountAll');
+      if (pillAll) pillAll.textContent = subjects.length;
+
+      for (let s = 1; s <= 8; s++) {
+        const pill = document.getElementById(`pillCount${s}`);
+        const count = (bySem[s] || []).length;
+        if (pill) {
+          pill.textContent = count;
+          pill.className = count > 0 ? 'badge bg-success ms-1' : 'badge bg-secondary ms-1';
+        }
+      }
+
+      // Update active pill styling
+      document.querySelectorAll('.sem-filter-btn').forEach(btn => {
+        const btnSem = btn.getAttribute('data-semester');
+        if (btnSem === String(filterSem)) {
+          btn.className = 'btn btn-sm btn-primary sem-filter-btn shadow-sm';
+        } else {
+          btn.className = 'btn btn-sm btn-outline-secondary sem-filter-btn';
+        }
+      });
+
+      const container = document.getElementById('allocatedCoursesContent');
+      if (!container) return;
+
+      if (subjects.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-journal-x fs-1 d-block mb-2 text-secondary"></i>
+            <h6 class="text-dark">No Course Subjects Allocated Yet</h6>
+            <p class="small text-secondary mb-0">HOD has not yet allocated curriculum subjects to your faculty profile for this academic session.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const semLabels = {
+        1: 'Semester 1 (1st Year Freshmen)',
+        2: 'Semester 2 (1st Year Even)',
+        3: 'Semester 3 (2nd Year Sophomore)',
+        4: 'Semester 4 (2nd Year Even)',
+        5: 'Semester 5 (3rd Year Junior)',
+        6: 'Semester 6 (3rd Year Even)',
+        7: 'Semester 7 (4th Year Senior)',
+        8: 'Semester 8 (4th Year Final)'
+      };
+
+      let semestersToDisplay = [];
+      if (filterSem === 'all') {
+        semestersToDisplay = activeSems.length > 0 ? activeSems : [1, 2, 3, 4, 5, 6, 7, 8].filter(s => (bySem[s] || []).length > 0);
+      } else {
+        semestersToDisplay = [parseInt(filterSem, 10)];
+      }
+
+      if (semestersToDisplay.length === 0 || (semestersToDisplay.length === 1 && (bySem[semestersToDisplay[0]] || []).length === 0)) {
+        const targetLabel = filterSem === 'all' ? 'any semester' : `Semester ${filterSem}`;
+        container.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-journal-x fs-2 d-block mb-2 text-secondary"></i>
+            <h6 class="text-dark">No subjects allocated in ${targetLabel}</h6>
+            <p class="small text-secondary mb-0">Click "All Semesters" or select another semester tab above to view your assigned courses.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = semestersToDisplay.map(semNum => {
+        const semCourses = bySem[semNum] || [];
+        if (semCourses.length === 0) return '';
+
+        const semCredits = semCourses.reduce((sum, c) => sum + (Number(c.credits) || 0), 0);
+        const semHours = semCourses.reduce((sum, c) => sum + (Number(c.hours_per_week) || Number(c.credits) || 0), 0);
+
+        return `
+          <div class="border-bottom p-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 pb-2 border-bottom">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge" style="background-color: #237A72; color: #FFFFFF; font-size: 0.85rem;">
+                  <i class="bi bi-calendar3 me-1"></i>${semLabels[semNum] || `Semester ${semNum}`}
+                </span>
+                <span class="text-muted small">(${semCourses.length} ${semCourses.length === 1 ? 'Course' : 'Courses'})</span>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                <span class="badge bg-light text-secondary border small">${semCredits} Credits</span>
+                <span class="badge bg-light text-secondary border small">${semHours} hrs/week</span>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th style="min-width: 140px;">Subject Code</th>
+                    <th>Course Name</th>
+                    <th class="text-center">Section</th>
+                    <th class="text-center">Credits / Hours</th>
+                    <th>Workload Role</th>
+                    <th class="text-end">Curriculum Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${semCourses.map(s => {
+                    const isLab = s.course_type === 'Laboratory' || (s.code && s.code.includes('UISL'));
+                    const isPE = s.course_type === 'Program Elective' || (s.code && s.code.includes('UISE'));
+                    const isOE = s.course_type === 'Open Elective' || (s.code && s.code.includes('UIS0'));
+
+                    const typeBadge = isLab
+                      ? '<span class="badge bg-success-subtle text-success border">Laboratory</span>'
+                      : (isPE
+                          ? '<span class="badge bg-primary-subtle text-primary border">Program Elective</span>'
+                          : (isOE ? '<span class="badge bg-warning-subtle text-warning-emphasis border">Open Elective</span>' : '<span class="badge bg-light text-secondary border">Core</span>'));
+
+                    let roleBadge = '';
+                    if (s.teaching_role === 'Course Incharge') {
+                      roleBadge = `
+                        <span class="badge bg-success-subtle text-success border">
+                          <i class="bi bi-award-fill me-1"></i>Course Incharge (Lead)
+                        </span>
+                        ${s.partner_faculty_name ? `<div class="small text-muted mt-1"><i class="bi bi-people me-1"></i>Co-Faculty: <strong>${escapeHtml(s.partner_faculty_name)}</strong></div>` : ''}
+                      `;
+                    } else {
+                      roleBadge = `
+                        <span class="badge bg-info-subtle text-info-emphasis border">
+                          <i class="bi bi-person-badge me-1"></i>Co-Faculty / Simple Faculty
+                        </span>
+                        ${s.partner_faculty_name ? `<div class="small text-muted mt-1"><i class="bi bi-person-check me-1"></i>Incharge: <strong>${escapeHtml(s.partner_faculty_name)}</strong></div>` : ''}
+                      `;
+                    }
+
+                    return `
+                      <tr>
+                        <td>
+                          <span class="badge bg-light text-primary font-monospace fw-bold border">${escapeHtml(s.code)}</span>
+                          <div class="mt-1">${typeBadge}</div>
+                        </td>
+                        <td>
+                          <div class="fw-bold text-dark">${escapeHtml(s.name)}</div>
+                          <div class="text-muted small">AY: ${escapeHtml(s.academic_year || '2026-2027')}</div>
+                        </td>
+                        <td class="text-center">
+                          <span class="badge bg-primary-subtle text-primary fw-semibold">Sec ${escapeHtml(s.section || 'A')}</span>
+                        </td>
+                        <td class="text-center">
+                          <div class="fw-bold text-success">${s.credits || 4} Credits</div>
+                          <div class="text-muted small">${s.hours_per_week || s.credits || 4} hrs/wk</div>
+                        </td>
+                        <td>${roleBadge}</td>
+                        <td class="text-end">
+                          <div class="btn-group btn-group-sm">
+                            <a href="attendance-cie.html?subject_id=${s.subject_id}&semester=${s.semester}&section=${s.section}" class="btn btn-outline-primary" title="Record Attendance">
+                              <i class="bi bi-calendar2-check me-1"></i>Attendance
+                            </a>
+                            <a href="marks-entry.html?subject_id=${s.subject_id}&semester=${s.semester}&section=${s.section}" class="btn btn-outline-secondary" title="Enter CIE Evaluation">
+                              <i class="bi bi-pencil-square me-1"></i>CIE
+                            </a>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     /**

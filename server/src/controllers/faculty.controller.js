@@ -13,7 +13,8 @@ const facultyOverviewService = require('../services/facultyOverview.service');
  */
 const getMyOverview = async (req, res, next) => {
   try {
-    const overview = await facultyOverviewService.getFacultyOverview(req.user.user_id);
+    const { faculty_id } = req.query;
+    const overview = await facultyOverviewService.getFacultyOverview(req.user.user_id, faculty_id);
     return res.status(200).json({
       success: true,
       data: overview
@@ -23,4 +24,33 @@ const getMyOverview = async (req, res, next) => {
   }
 };
 
-module.exports = { getMyOverview };
+/**
+ * GET /api/faculty/me/allocations
+ * Returns curriculum course allocations grouped by semester for the faculty member
+ */
+const getMyAllocations = async (req, res, next) => {
+  try {
+    const { semester, faculty_id } = req.query;
+    const overview = await facultyOverviewService.getFacultyOverview(req.user.user_id, faculty_id);
+    let list = overview.allocated_subjects || [];
+    if (semester) {
+      list = list.filter(s => String(s.semester) === String(semester));
+    }
+    return res.status(200).json({
+      success: true,
+      count: list.length,
+      data: list,
+      by_semester: overview.allocated_by_semester,
+      active_semesters: overview.active_semesters,
+      stats: {
+        total_subjects: overview.allocated_subjects.length,
+        total_credits: overview.total_teaching_credits,
+        total_weekly_hours: overview.total_weekly_hours
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getMyOverview, getMyAllocations };

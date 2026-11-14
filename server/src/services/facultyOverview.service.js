@@ -20,23 +20,30 @@ const FALLBACK_FACULTY_DATA = {
     assigned_tasks_count: 0,
     mentees_count: 0,
     concessions_awaiting_update: 0,
-    unread_notifications: 0
+    unread_notifications: 0,
+    allocated_subjects_count: 0
   },
   assigned_tasks: [],
   mentees: [],
   approved_concessions: [],
   concessions_awaiting_update: [],
   my_documents: [],
-  latest_notifications: []
+  latest_notifications: [],
+  allocated_subjects: [],
+  allocated_by_semester: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] },
+  active_semesters: [],
+  total_teaching_credits: 0,
+  total_weekly_hours: 0
 };
 
 /**
  * Get the full overview for a logged-in faculty/HOD member.
  * @param {number|string} userId - req.user.user_id from JWT
+ * @param {string} [requestedFacultyId] - Optional faculty_id override for HOD/Admin inspection
  * @returns {Promise<object>}
  */
-const getFacultyOverview = async (userId) => {
-  let facultyId = 'FAC-01';
+const getFacultyOverview = async (userId, requestedFacultyId = null) => {
+  let facultyId = requestedFacultyId || 'ISDT24';
   let profile = { ...FALLBACK_FACULTY_DATA.profile };
   let assignedTasks = null;
   let mentees = null;
@@ -44,18 +51,33 @@ const getFacultyOverview = async (userId) => {
   let concessionsAwaitingUpdate = null;
   let myDocuments = null;
   let latestNotifications = null;
+  let allocatedSubjects = null;
 
   try {
     // 1. Identify faculty user
-    const facultyUserRes = await db.query(
-      `SELECT u.user_id, u.identifier, u.name, u.email, u.role,
-              f.faculty_id, f.department
-       FROM users u
-       LEFT JOIN faculty f ON f.user_id = u.user_id
-       WHERE (CAST(u.user_id AS VARCHAR) = $1 OR u.identifier = $1 OR f.faculty_id = $1)
-       LIMIT 1`,
-      [String(userId)]
-    );
+    let facultyUserRes = null;
+    if (requestedFacultyId) {
+      facultyUserRes = await db.query(
+        `SELECT u.user_id, u.identifier, COALESCE(f.name, u.name) AS name, COALESCE(f.email, u.email) AS email, COALESCE(u.role, 'faculty') AS role,
+                f.faculty_id, f.department
+         FROM faculty f
+         LEFT JOIN users u ON f.user_id = u.user_id
+         WHERE f.faculty_id = $1
+         LIMIT 1`,
+        [requestedFacultyId]
+      );
+    }
+    if (!facultyUserRes || facultyUserRes.rows.length === 0) {
+      facultyUserRes = await db.query(
+        `SELECT u.user_id, u.identifier, u.name, u.email, u.role,
+                f.faculty_id, f.department
+         FROM users u
+         LEFT JOIN faculty f ON f.user_id = u.user_id
+         WHERE (CAST(u.user_id AS VARCHAR) = $1 OR u.identifier = $1 OR f.faculty_id = $1)
+         LIMIT 1`,
+        [String(userId || requestedFacultyId || 'ISDT24')]
+      );
+    }
 
     if (facultyUserRes.rows.length > 0) {
       const u = facultyUserRes.rows[0];
@@ -170,6 +192,63 @@ const getFacultyOverview = async (userId) => {
       latestNotifications = notifRes.rows;
     }
 
+    // 7. Query allocated subjects across all semesters for this faculty member
+    let allocRes = await db.query(
+      `SELECT 
+         sa.allocation_id,
+         sa.subject_id,
+         s.code,
+         s.name,
+         s.semester,
+         sa.section,
+         COALESCE(s.course_type, 'Core') AS course_type,
+         COALESCE(s.credits, 4) AS credits,
+         COALESCE(s.hours_per_week, s.credits, 4) AS hours_per_week,
+         sa.academic_year,
+         CASE 
+           WHEN sa.faculty_id = $1 THEN COALESCE(sa.role, 'Course Incharge')
+           ELSE 'Co-Faculty / Simple Faculty'
+         END AS teaching_role,
+         CASE 
+           WHEN sa.faculty_id = $1 THEN f2.name
+           ELSE f1.name
+         END AS partner_faculty_name,
+         CASE 
+           WHEN sa.faculty_id = $1 THEN f2.faculty_id
+           ELSE f1.faculty_id
+         END AS partner_faculty_id
+       FROM subject_allocations sa
+       JOIN subjects s ON sa.subject_id = s.subject_id
+       JOIN faculty f1 ON sa.faculty_id = f1.faculty_id
+       LEFT JOIN faculty f2 ON sa.assistant_faculty_id = f2.faculty_id
+       WHERE sa.faculty_id = $1 OR sa.assistant_faculty_id = $1
+       ORDER BY s.semester ASC, sa.section ASC, s.code ASC`,
+      [facultyId]
+    );
+
+    if (allocRes.rows.length === 0) {
+      allocRes = await db.query(
+        `SELECT 
+           s.subject_id,
+           s.code,
+           s.name,
+           s.semester,
+           s.section,
+           COALESCE(s.course_type, 'Core') AS course_type,
+           COALESCE(s.credits, 4) AS credits,
+           COALESCE(s.hours_per_week, s.credits, 4) AS hours_per_week,
+           COALESCE(s.academic_year, '2026-2027') AS academic_year,
+           'Course Incharge' AS teaching_role,
+           NULL AS partner_faculty_name,
+           NULL AS partner_faculty_id
+         FROM subjects s
+         WHERE s.assigned_faculty_id = $1
+         ORDER BY s.semester ASC, s.section ASC, s.code ASC`,
+        [facultyId]
+      );
+    }
+    allocatedSubjects = allocRes.rows || [];
+
   } catch (error) {
     console.warn('[FacultyOverview] Database query error, using reference seed data:', error.message);
   }
@@ -181,23 +260,47 @@ const getFacultyOverview = async (userId) => {
   const finalAwaitingConcessions = (concessionsAwaitingUpdate && concessionsAwaitingUpdate.length > 0) ? concessionsAwaitingUpdate : FALLBACK_FACULTY_DATA.concessions_awaiting_update;
   const finalDocuments = (myDocuments && myDocuments.length > 0) ? myDocuments : FALLBACK_FACULTY_DATA.my_documents;
   const finalNotifications = (latestNotifications && latestNotifications.length > 0) ? latestNotifications : FALLBACK_FACULTY_DATA.latest_notifications;
+  const finalAllocations = (allocatedSubjects && allocatedSubjects.length > 0) ? allocatedSubjects : FALLBACK_FACULTY_DATA.allocated_subjects;
 
+  // Organize allocations by semester
+  const allocatedBySemester = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
+  finalAllocations.forEach(sub => {
+    const sem = Number(sub.semester) || 1;
+    if (!allocatedBySemester[sem]) allocatedBySemester[sem] = [];
+    allocatedBySemester[sem].push(sub);
+  });
+
+  const activeSemesters = Object.keys(allocatedBySemester)
+    .filter(k => allocatedBySemester[k].length > 0)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const totalTeachingCredits = finalAllocations.reduce((sum, s) => sum + (Number(s.credits) || 0), 0);
+  const totalWeeklyHours = finalAllocations.reduce((sum, s) => sum + (Number(s.hours_per_week) || 0), 0);
   const unreadCount = finalNotifications.filter(n => !n.is_read).length;
 
   return {
     profile,
     kpis: {
+      allocated_subjects_count: finalAllocations.length,
       assigned_tasks_count: finalTasks.length,
       mentees_count: finalMentees.length,
       concessions_awaiting_update: finalAwaitingConcessions.length,
-      unread_notifications: unreadCount
+      unread_notifications: unreadCount,
+      total_credits: totalTeachingCredits,
+      total_weekly_hours: totalWeeklyHours
     },
     assigned_tasks: finalTasks,
     mentees: finalMentees,
     approved_concessions: finalApprovedConcessions,
     concessions_awaiting_update: finalAwaitingConcessions,
     my_documents: finalDocuments,
-    latest_notifications: finalNotifications
+    latest_notifications: finalNotifications,
+    allocated_subjects: finalAllocations,
+    allocated_by_semester: allocatedBySemester,
+    active_semesters: activeSemesters,
+    total_teaching_credits: totalTeachingCredits,
+    total_weekly_hours: totalWeeklyHours
   };
 };
 
