@@ -48,6 +48,21 @@
       border-left-color: #059669;
       background: #f0fdf4;
     }
+    .merged-lab-cell {
+      background: linear-gradient(135deg, rgba(240, 253, 244, 0.95), rgba(220, 252, 231, 0.95)) !important;
+      border: 2px solid #86efac !important;
+      padding: 0.5rem !important;
+      vertical-align: middle;
+    }
+    .badge-lab-2hr {
+      background: #059669;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+    }
     .slot-card.mentorship {
       border-left-color: #d97706;
       background: #fffbeb;
@@ -319,10 +334,13 @@
       tbody.innerHTML = daysOfWeek.map(day => {
         const dayEntries = timetableEntries.filter(t => t.day_of_week.toLowerCase() === day.toLowerCase());
 
-        const slotTds = timeSlots.map(slot => {
+        let rowTds = '';
+        for (let i = 0; i < timeSlots.length; i++) {
+          const slot = timeSlots[i];
+
           if (slot.isBreak) {
             const isLunch = slot.id === 'break2';
-            return `
+            rowTds += `
               <td class="text-center p-1" style="background-color: #f8fafc; border-left: 1px dashed #cbd5e1; border-right: 1px dashed #cbd5e1;">
                 <div class="py-3 px-1">
                   <span class="badge ${isLunch ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-secondary-subtle text-secondary border'} d-block" style="font-size:0.65rem; font-weight:600; letter-spacing:0.4px;">
@@ -331,45 +349,80 @@
                 </div>
               </td>
             `;
+            continue;
           }
 
-          // Find entry that matches this time slot
-          const entry = dayEntries.find(t => {
-            if (t.time_slot && (t.time_slot === slot.label || t.time_slot.includes(slot.start))) return true;
+          // Find entries that match this time slot
+          const matching = dayEntries.filter(t => {
+            if (t.time_slot && (t.time_slot === slot.label || t.time_slot.startsWith(slot.start))) return true;
             if (t.start_time && t.start_time.startsWith(slot.start.slice(0, 5))) return true;
             return false;
           });
 
-          if (!entry) {
-            return '<td class="empty-slot">-</td>';
+          if (matching.length === 0) {
+            rowTds += '<td class="empty-slot">-</td>';
+            continue;
           }
 
-          let cardClass = 'slot-card';
-          const subName = (entry.subject_name || '').toLowerCase();
-          if (subName.includes('lab') || (entry.room_number && entry.room_number.toLowerCase().includes('lab'))) {
-            cardClass += ' lab';
-          } else if (subName.includes('mentor') || subName.includes('counseling')) {
-            cardClass += ' mentorship';
-          }
+          // Check if this is a 2-hour lab or project session
+          const is2Hr = matching.some(m => {
+            const isLab = (m.course_type === 'Laboratory') ||
+                          (m.subject_name || '').toLowerCase().includes('lab') ||
+                          (m.subject_name || '').toLowerCase().includes('project') ||
+                          (m.room_number || '').toLowerCase().includes('lab');
+            const spans2Hr = (m.start_time === '10:30' && m.end_time === '12:30') ||
+                            (m.start_time === '11:30' && m.end_time === '13:30') ||
+                            (m.start_time === '14:30' && m.end_time === '16:30') ||
+                            (m.time_slot && (m.time_slot.includes('10:30 - 12:30') || m.time_slot.includes('11:30 - 13:30') || m.time_slot.includes('14:30 - 16:30')));
+            return isLab && spans2Hr;
+          });
 
-          return `
-            <td>
-              <div class="${cardClass}">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="fw-bold text-dark" style="font-size: 0.8rem;">${escapeHtml(entry.subject_code || '-')}</span>
+          const cardsHtml = matching.map(entry => {
+            let cardClass = 'slot-card';
+            const subName = (entry.subject_name || '').toLowerCase();
+            const isLab = subName.includes('lab') || subName.includes('project') || (entry.room_number && entry.room_number.toLowerCase().includes('lab'));
+            if (isLab) {
+              cardClass += ' lab';
+            } else if (subName.includes('mentor') || subName.includes('counseling')) {
+              cardClass += ' mentorship';
+            }
+
+            return `
+              <div class="${cardClass} mb-1">
+                <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">
+                  <div>
+                    <span class="fw-bold text-dark font-monospace" style="font-size: 0.82rem;">${escapeHtml(entry.subject_code || '-')}</span>
+                    ${is2Hr ? '<span class="badge badge-lab-2hr ms-1"><i class="bi bi-flask me-1"></i>2-Hour Lab</span>' : ''}
+                  </div>
                   <span class="room-badge"><i class="bi bi-geo-alt-fill me-0.5"></i>${escapeHtml(entry.room_number || 'TBA')}</span>
                 </div>
-                <div class="text-truncate small fw-semibold text-secondary mb-1" title="${escapeHtml(entry.subject_name || '')}">
+                <div class="fw-bold text-dark mb-1" style="font-size: 0.8rem;" title="${escapeHtml(entry.subject_name || '')}">
                   ${escapeHtml(entry.subject_name || '')}
                 </div>
-                <div class="d-flex justify-content-between align-items-center">
-                  <span class="sec-badge">Sem ${entry.semester}-${escapeHtml(entry.section)}</span>
-                  ${entry.is_published ? '<span class="text-success small" title="Published by HOD"><i class="bi bi-check-circle-fill"></i></span>' : ''}
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mt-1">
+                  <span class="sec-badge">Sem ${entry.semester}-${escapeHtml(entry.section)}${entry.batch && entry.batch !== 'All' ? ` &bull; <strong>Batch ${escapeHtml(entry.batch)}</strong>` : ''}</span>
+                  <div class="d-flex gap-1 align-items-center">
+                    <span class="badge bg-light text-secondary border font-monospace" style="font-size:0.68rem;">${escapeHtml(entry.start_time)} - ${escapeHtml(entry.end_time)}</span>
+                    ${entry.assigned_role ? `<span class="badge ${entry.assigned_role === 'Assistant Faculty' ? 'bg-secondary text-white' : 'bg-primary-subtle text-primary border'} px-1.5 py-0.5" style="font-size:0.65rem;">${escapeHtml(entry.assigned_role)}</span>` : ''}
+                  </div>
                 </div>
               </div>
-            </td>
-          `;
-        }).join('');
+            `;
+          }).join('');
+
+          if (is2Hr) {
+            // Check next slot to ensure it is not a break before advancing
+            const nextSlot = timeSlots[i + 1];
+            if (nextSlot && !nextSlot.isBreak) {
+              rowTds += `<td colspan="2" class="merged-lab-cell">${cardsHtml}</td>`;
+              i++; // Skip next 1-hour slot column because it is merged into this 2-hour cell!
+            } else {
+              rowTds += `<td>${cardsHtml}</td>`;
+            }
+          } else {
+            rowTds += `<td>${cardsHtml}</td>`;
+          }
+        }
 
         return `
           <tr>
@@ -377,7 +430,7 @@
               ${day}
               <div class="text-muted fw-normal" style="font-size: 0.72rem;">${dayEntries.length} class(es)</div>
             </td>
-            ${slotTds}
+            ${rowTds}
           </tr>
         `;
       }).join('');
@@ -401,10 +454,14 @@
           itemsHtml = dayEntries.map(e => `
             <div class="p-2 border rounded-2 mb-2 bg-white d-flex justify-content-between align-items-center">
               <div>
-                <div class="fw-bold text-dark small">${escapeHtml(e.subject_code)} &bull; ${escapeHtml(e.subject_name)}</div>
+                <div class="fw-bold text-dark small">
+                  ${escapeHtml(e.subject_code)} &bull; ${escapeHtml(e.subject_name)}
+                  ${e.batch && e.batch !== 'All' ? `<span class="badge bg-primary-subtle text-primary ms-1">${escapeHtml(e.batch)}</span>` : ''}
+                </div>
                 <div class="text-muted" style="font-size: 0.75rem;">
                   <i class="bi bi-clock me-1"></i>${escapeHtml(e.time_slot || `${e.start_time} - ${e.end_time}`)} &bull;
                   <span class="badge bg-light text-dark border">Sem ${e.semester}-${escapeHtml(e.section)}</span>
+                  ${e.assistant_name ? `<span class="badge bg-secondary-subtle text-secondary ms-1">Asst: ${escapeHtml(e.assistant_name)}</span>` : ''}
                 </div>
               </div>
               <div>

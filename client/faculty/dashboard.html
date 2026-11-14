@@ -803,11 +803,18 @@
 
     // DOM Ready
     document.addEventListener('DOMContentLoaded', async () => {
-      // 1. Guard check: Require valid token and allowed role
-      const token = getToken();
-      if (!token) {
-        window.location.href = '../login.html';
-        return;
+      const user = await WorkSphereShell.init({
+        title: 'Faculty &amp; Mentor Dashboard',
+        subtitle: 'Dept. of Information Science &amp; Engineering, SDMCET',
+        activeMenu: 'dashboard',
+        allowedRoles: ['faculty', 'hod', 'admin']
+      });
+
+      if (!user) return;
+
+      if (user && user.name) {
+        const heroNameEl = document.getElementById('heroFacultyName');
+        if (heroNameEl) heroNameEl.textContent = user.name;
       }
 
       // 2. Set Time of day greeting

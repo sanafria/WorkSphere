@@ -24,5 +24,11 @@ router.get('/subjects/:subjectId/attendance', attendanceController.getSubjectAtt
 router.post('/subjects/:subjectId/attendance', attendanceController.saveBatchAttendance);
 router.put('/subjects/:subjectId/attendance/:usn', attendanceController.updateStudentAttendance);
 
+// Daily date-wise attendance (take & edit whenever class occurs)
+router.get('/subjects/:subjectId/daily-attendance', attendanceController.getDailyAttendance);
+router.post('/subjects/:subjectId/daily-attendance', attendanceController.saveDailyAttendance);
+router.delete('/subjects/:subjectId/daily-attendance', attendanceController.deleteDailyAttendance);
+router.get('/subjects/:subjectId/attendance-dates', attendanceController.getAttendanceDates);
+
 module.exports = router;
 

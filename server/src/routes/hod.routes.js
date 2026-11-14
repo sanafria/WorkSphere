@@ -63,6 +63,7 @@ router.patch('/concessions/:requestId/reject', hodExt.rejectConcession);
 // --- Timetable Management ---
 router.get('/timetable', hodExt.getTimetable);
 router.post('/timetable', hodExt.createTimetableEntry);
+router.post('/timetable/generate', hodExt.generateConflictFreeTimetable);
 router.put('/timetable/:entryId', hodExt.updateTimetableEntry);
 router.delete('/timetable/:entryId', hodExt.deleteTimetableEntry);
 router.patch('/timetable/publish', hodExt.publishTimetable);

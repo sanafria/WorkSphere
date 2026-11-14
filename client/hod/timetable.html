@@ -9,6 +9,85 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .inst-timetable-table th {
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.35rem;
+    }
+    .inst-timetable-table td {
+      border: 1px solid #cbd5e1;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0.45rem 0.35rem;
+      font-size: 0.78rem;
+      min-height: 55px;
+    }
+    .inst-cell-main {
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .inst-cell-code {
+      font-size: 0.7rem;
+      color: #475569;
+    }
+    .inst-break-col {
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      width: 28px;
+      max-width: 32px;
+      padding: 0.5rem 0.2rem;
+    }
+    .inst-merged-lab-cell {
+      background: linear-gradient(135deg, rgba(238, 242, 255, 0.95), rgba(224, 231, 255, 0.95)) !important;
+      border-left: 2px solid #4f46e5 !important;
+      border-right: 2px solid #4f46e5 !important;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0.45rem 0.3rem !important;
+    }
+    .inst-merged-lab-cell .inst-cell-main {
+      color: #312e81 !important;
+      font-size: 0.82rem !important;
+      font-weight: 700 !important;
+      line-height: 1.25;
+    }
+    .inst-merged-lab-cell .inst-cell-code {
+      color: #4338ca !important;
+      font-size: 0.68rem !important;
+      margin-top: 2px;
+    }
+    @media print {
+      .app-shell, #sidebarSlot, #headerSlot, .no-print, .btn, .modal, .alert {
+        display: none !important;
+      }
+      .ws-main-wrapper, .ws-content {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .ws-card {
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #hodSheetView {
+        display: block !important;
+      }
+      #hodSlotsView {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -19,12 +98,15 @@
 
       <main class="ws-content">
         <!-- Top Title Bar -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
           <div>
             <h4 class="fw-bold mb-1 text-slate-800">Department Academic Timetable</h4>
             <div class="text-muted small">Schedule classroom lectures, lab hours, prevent instructor room clashes, and publish timetables.</div>
           </div>
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-warning btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#autoGenerateModal">
+              <i class="bi bi-cpu-fill me-1"></i> Auto-Generate Conflict-Free Timetable
+            </button>
             <button class="btn btn-outline-success btn-sm" id="publishTimetableBtn">
               <i class="bi bi-broadcast me-1"></i> Publish Timetable
             </button>
@@ -55,20 +137,28 @@
           </div>
         </div>
 
-        <!-- Filter Card -->
+        <!-- Filter Card with Quick Semester Pills -->
         <div class="ws-card mb-4">
           <div class="ws-card-body p-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div class="fw-semibold small text-muted">Quick Cohort Filter:</div>
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-primary" onclick="setSemesterQuick(3)">Sem 3 (2nd Yr)</button>
+                <button type="button" class="btn btn-outline-primary active" id="btnSem5" onclick="setSemesterQuick(5)">Sem 5 (3rd Yr)</button>
+                <button type="button" class="btn btn-outline-primary" onclick="setSemesterQuick(7)">Sem 7 (4th Yr)</button>
+              </div>
+            </div>
             <div class="row g-2 align-items-center">
               <div class="col-md-4">
                 <select id="filterSem" class="form-select form-select-sm">
-                  <option value="1">Semester 1</option>
-                  <option value="2">Semester 2</option>
-                  <option value="3">Semester 3</option>
-                  <option value="4">Semester 4</option>
-                  <option value="5" selected>Semester 5</option>
-                  <option value="6">Semester 6</option>
-                  <option value="7">Semester 7</option>
-                  <option value="8">Semester 8</option>
+                  <option value="1">Semester 1 (1st Year)</option>
+                  <option value="2">Semester 2 (1st Year)</option>
+                  <option value="3">Semester 3 (2nd Year)</option>
+                  <option value="4">Semester 4 (2nd Year)</option>
+                  <option value="5" selected>Semester 5 (3rd Year)</option>
+                  <option value="6">Semester 6 (3rd Year)</option>
+                  <option value="7">Semester 7 (4th Year)</option>
+                  <option value="8">Semester 8 (4th Year)</option>
                 </select>
               </div>
               <div class="col-md-4">
@@ -84,11 +174,117 @@
           </div>
         </div>
 
-        <!-- Timetable Weekly Grid / List Card -->
-        <div class="ws-card">
+        <!-- View Toggle & Actions Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 no-print">
+          <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-primary active" id="btnHodSheet" onclick="switchHodView('sheet')">
+              <i class="bi bi-file-earmark-pdf me-1"></i> Official PDF Matrix View
+            </button>
+            <button type="button" class="btn btn-outline-primary" id="btnHodSlots" onclick="switchHodView('slots')">
+              <i class="bi bi-list-columns me-1"></i> Slot Details List
+            </button>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i> Print Timetable Sheet
+            </button>
+            <button class="btn btn-outline-primary btn-sm" onclick="loadTimetable()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: Official Institutional Timetable Sheet (Matches College PDF Format) -->
+        <div id="hodSheetView" class="ws-card mb-4 p-4 bg-white border shadow-sm">
+          <!-- Institutional Header -->
+          <div class="text-center pb-3 mb-3 border-bottom">
+            <h6 class="fw-bold mb-1 text-dark text-uppercase letter-spacing-1">
+              Shri Dharmasthala Manjunatheshwara College of Engineering &amp; Technology, Dhavalagiri, Dharwad-2
+            </h6>
+            <div class="fw-bold text-primary small text-uppercase">
+              Department of Information Science and Engineering
+            </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top small text-dark">
+              <div><strong>Academic Year :</strong> <span class="badge bg-light text-dark border">2026-27</span></div>
+              <div><strong>SEM :</strong> <span class="badge bg-primary text-white" id="sheetSemBadge">V</span></div>
+              <div><strong>HALL No:</strong> <span class="badge bg-secondary-subtle text-dark border" id="sheetHallBadge">32</span></div>
+              <div class="small fw-semibold text-muted"><strong>Batches:</strong> B1: 1-23 &bull; B2: 24-47 &bull; B3: 48 Onwards</div>
+            </div>
+          </div>
+
+          <!-- Official Bell Matrix Grid -->
+          <div class="table-responsive mb-4">
+            <table class="table inst-timetable-table mb-0">
+              <thead>
+                <tr>
+                  <th style="width: 80px;">Days</th>
+                  <th style="width: 95px;">8:00 to 9:00 AM</th>
+                  <th style="width: 95px;">9:00 to 10:00 AM</th>
+                  <th class="inst-break-col" style="width: 30px;">Break<br><span style="font-size:0.6rem; font-weight:normal;">10:00 - 10:30 AM</span></th>
+                  <th style="width: 95px;">10:30 to 11:30 AM</th>
+                  <th style="width: 95px;">11:30 to 12:30 PM</th>
+                  <th style="width: 95px;">12:30 to 1:30 PM</th>
+                  <th class="inst-break-col" style="width: 30px; background-color: #fef3c7; color: #92400e;">Lunch Break<br><span style="font-size:0.6rem; font-weight:normal;">1:30 - 2:30 PM</span></th>
+                  <th style="width: 95px;">2:30 to 3:30 PM</th>
+                  <th style="width: 95px;">3:30 to 4:30 PM</th>
+                  <th style="width: 85px;">4:30 to 5:00 PM</th>
+                </tr>
+              </thead>
+              <tbody id="hodSheetTbody">
+                <tr><td colspan="11" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading official matrix...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bottom Reference: Note, Subjects & Faculty Table -->
+          <div class="mt-4 pt-3 border-top">
+            <div class="small fw-bold text-dark mb-2">Note: Time Table will be in force from: 12/08/2026</div>
+            <div class="table-responsive mb-4">
+              <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.78rem;">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 50px;">Sl.No</th>
+                    <th>Subjects</th>
+                    <th style="width: 110px;">Code</th>
+                    <th style="width: 70px;">Credits</th>
+                    <th style="width: 70px;">L T P</th>
+                    <th>Faculty</th>
+                  </tr>
+                </thead>
+                <tbody id="hodSheetCourseRefTbody">
+                  <tr><td colspan="6" class="text-center py-3 text-muted">Loading subjects roster...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Signatures Strip (Matching PDF) -->
+            <div class="d-flex justify-content-between align-items-center pt-4 px-3 text-center text-dark">
+              <div>
+                <div class="fw-bold mb-1" style="font-size: 0.85rem;"><i class="bi bi-pen me-1"></i>HOD, ISE</div>
+                <div class="text-muted small">Department Head</div>
+              </div>
+              <div>
+                <div class="fw-bold mb-1" style="font-size: 0.85rem;"><i class="bi bi-pen me-1"></i>Dean (Academics)</div>
+                <div class="text-muted small">Academic Directorate</div>
+              </div>
+              <div>
+                <div class="fw-bold mb-1" style="font-size: 0.85rem;"><i class="bi bi-pen me-1"></i>Principal</div>
+                <div class="text-muted small">SDMCET Dharwad</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: Timetable Slots Detailed List Card (Editable) -->
+        <div id="hodSlotsView" class="ws-card d-none mb-4">
           <div class="ws-card-header d-flex justify-content-between align-items-center">
-            <h6 class="ws-card-title mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>Scheduled Time Slots</h6>
-            <button class="btn btn-outline-secondary btn-sm" onclick="loadTimetable()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            <div>
+              <h6 class="ws-card-title mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>Scheduled Time Slots</h6>
+              <div class="text-muted small mt-1" id="timetableSubtitle">Showing schedule for Semester 5 Section A</div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-secondary btn-sm" onclick="loadTimetable()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            </div>
           </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
@@ -208,6 +404,83 @@
     </div>
   </div>
 
+  <!-- Auto-Generate Conflict-Free Timetable Modal -->
+  <div class="modal fade" id="autoGenerateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-warning-subtle text-dark border-bottom">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-cpu-fill text-warning me-2"></i>Auto-Generate Conflict-Free Timetable
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="alert alert-primary border-primary-subtle small mb-4">
+            <i class="bi bi-info-circle-fill me-2 text-primary fs-5 align-middle"></i>
+            <strong>Autonomous Constraint Satisfaction Engine:</strong> Schedules all active Core, Elective, and 2-Hour Laboratory courses for <strong>2nd Year (Sem 3)</strong>, <strong>3rd Year (Sem 5)</strong>, and <strong>4th Year (Sem 7)</strong> with <strong>100% ZERO faculty clashes, zero section overlaps, and zero classroom collisions</strong> using live departmental allocations.
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Scope of Generation</label>
+            <div class="row g-2">
+              <div class="col-md-7">
+                <div class="card p-3 border-primary h-100 bg-primary-subtle bg-opacity-10">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="genScope" id="genScopeAll" value="all" checked onchange="toggleScopeInputs()">
+                    <label class="form-check-label fw-bold text-primary" for="genScopeAll">
+                      All Years (2nd, 3rd &amp; 4th Year - Sem 3, 5, 7)
+                    </label>
+                    <div class="text-muted small mt-1">Recommended. Solves across all semesters simultaneously to guarantee faculty teaching multiple semesters (e.g. Dr. Varsha Jadhav, Dr. Deepa Kalasad, Tanveer Ahmed) have <strong>zero cross-semester overlaps</strong>.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="card p-3 border h-100">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="genScope" id="genScopeSpecific" value="specific" onchange="toggleScopeInputs()">
+                    <label class="form-check-label fw-bold" for="genScopeSpecific">
+                      Single Semester Only
+                    </label>
+                    <div class="mt-2">
+                      <select id="genSpecificSem" class="form-select form-select-sm" disabled>
+                        <option value="3">Semester 3 (2nd Year)</option>
+                        <option value="5" selected>Semester 5 (3rd Year)</option>
+                        <option value="7">Semester 7 (4th Year)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-3 bg-light border-0 mb-3">
+            <h6 class="fw-bold small text-dark mb-2"><i class="bi bi-shield-check text-success me-1"></i>Enforced Rules &amp; Bell Timings:</h6>
+            <ul class="small text-muted mb-0 ps-3">
+              <li><strong>Bell Schedule:</strong> Periods 1-7 with protected Tea Break (10:00 - 10:30) and Lunch Break (13:30 - 14:30).</li>
+              <li><strong>2-Hour Consecutive Lab Blocks:</strong> Practical sessions scheduled in Block A (08:00-10:00), Block B (11:30-13:30), or Block C (14:30-16:30) in designated departmental labs.</li>
+              <li><strong>Classroom Assignments:</strong> LH-201 (Sem 3), LH-202 (Sem 5), LH-203 (Sem 7).</li>
+              <li><strong>Faculty Timetable Reflection:</strong> Primary &amp; Assistant instructors will instantly see only their assigned classes in their individual faculty timetables.</li>
+            </ul>
+          </div>
+
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="genAutoPublish" checked>
+            <label class="form-check-label fw-semibold small" for="genAutoPublish">
+              Immediately publish generated timetable to Faculty &amp; Student dashboards
+            </label>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm" id="startGenerateBtn" onclick="runConflictFreeGeneration()">
+            <i class="bi bi-lightning-charge-fill me-1"></i> Generate Conflict-Free Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
@@ -276,6 +549,74 @@
       });
     });
 
+    function switchHodView(view) {
+      const sheetView = document.getElementById('hodSheetView');
+      const slotsView = document.getElementById('hodSlotsView');
+      const btnSheet = document.getElementById('btnHodSheet');
+      const btnSlots = document.getElementById('btnHodSlots');
+
+      if (view === 'sheet') {
+        sheetView.classList.remove('d-none');
+        slotsView.classList.add('d-none');
+        btnSheet.classList.add('active');
+        btnSlots.classList.remove('active');
+      } else {
+        sheetView.classList.add('d-none');
+        slotsView.classList.remove('d-none');
+        btnSheet.classList.remove('active');
+        btnSlots.classList.add('active');
+      }
+    }
+
+    function setSemesterQuick(sem) {
+      document.getElementById('filterSem').value = sem;
+      loadTimetable();
+    }
+
+    function toggleScopeInputs() {
+      const isSpecific = document.getElementById('genScopeSpecific').checked;
+      document.getElementById('genSpecificSem').disabled = !isSpecific;
+    }
+
+    async function runConflictFreeGeneration() {
+      const isAll = document.getElementById('genScopeAll').checked;
+      const specificSem = parseInt(document.getElementById('genSpecificSem').value, 10);
+      const targetSemesters = isAll ? [3, 5, 7] : [specificSem];
+      const autoPublish = document.getElementById('genAutoPublish').checked;
+
+      const btn = document.getElementById('startGenerateBtn');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Generating zero-conflict schedule...';
+
+      try {
+        const payload = {
+          semesters: targetSemesters,
+          academic_year: '2026-2027',
+          is_published: autoPublish
+        };
+
+        const res = await apiRequest('/hod/timetable/generate', 'POST', payload);
+        if (res && res.success) {
+          const modalEl = document.getElementById('autoGenerateModal');
+          const modalInst = bootstrap.Modal.getInstance(modalEl);
+          if (modalInst) modalInst.hide();
+
+          showToast('success', res.message || `Timetable generated! ${res.count} slots created with 0 clashes.`, 'Timetable Generated');
+          
+          document.getElementById('filterSem').value = targetSemesters[0] || '5';
+          loadTimetable();
+        } else {
+          showToast('error', res.message || 'Failed to generate conflict-free timetable');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error occurred during timetable generation');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
     function syncHodSlotTimes(val) {
       if (!val) return;
       const parts = val.split(' - ');
@@ -287,16 +628,101 @@
       }
     }
 
+    const officialCourseCatalog = {
+      3: [
+        { sl: 1, name: 'Engineering Mathematics-III', code: '22UMAC300', credits: 3, ltp: '3-0-0', faculty: 'Dr. Basavaraj S Hougar' },
+        { sl: 2, name: 'Logic Design and Computer Organization (LDCO)', code: '22UISC300', credits: 4, ltp: '3-0-2', faculty: 'Dr Deepa M Kalasad' },
+        { sl: 3, name: 'Finite Automata and Formal Language', code: '22UISC301', credits: 3, ltp: '3-0-0', faculty: 'Dr Pushpalatha S Nikkam' },
+        { sl: 4, name: 'Software Engineering', code: '22UISC302', credits: 3, ltp: '3-0-0', faculty: 'Dr. Varsha S Jadhav' },
+        { sl: 5, name: 'Digital Circuits Laboratory', code: '22UISL303', credits: 1, ltp: '0-0-2', faculty: 'Dr Deepa M Kalasad (I/C), Dr.Sachidanand S Joshi' },
+        { sl: 6, name: 'Data Structures Laboratory', code: '22UISL304', credits: 1, ltp: '0-0-2', faculty: 'Dr Pushpalatha S Nikkam, Dr. J D Pujari (I/C)' },
+        { sl: 7, name: 'Data Structures', code: '22UISC305', credits: 3, ltp: '3-0-0', faculty: 'Dr. Jagadeesh D. Pujari' },
+        { sl: 8, name: 'Universal Human Values-I', code: '22UISC507', credits: 1, ltp: '1-0-0', faculty: 'Prof. Tanweer Ahmed' },
+        { sl: 9, name: 'Introduction to Web Programming (IWP)', code: '22UISE321', credits: 1, ltp: '0-0-2', faculty: 'Prof. Arati S Nayak (I/C), Dr. Varsha S Jadhav' },
+        { sl: 10, name: 'Mathematics', code: '22UMBA301', credits: 'Audit', ltp: '3-0-0', faculty: 'Maths Dept' },
+        { sl: 11, name: 'National Service Scheme (NSS)', code: '22UNSK307', credits: 'Audit', ltp: '0-0-2', faculty: 'Prof. Tanweer Ahmed' }
+      ],
+      5: [
+        { sl: 1, name: 'Project Management and Economics (PME)', code: '22UISC500', credits: 3, ltp: '3-0-0', faculty: 'Dr. S R Biradar' },
+        { sl: 2, name: 'Programming with Java', code: '22UISC501', credits: 4, ltp: '4-0-0', faculty: 'Prof. Pratibha A Nadiger' },
+        { sl: 3, name: 'Database Management System (DBMS)', code: '22UISC502', credits: 4, ltp: '4-0-0', faculty: 'Dr Anita Dixit' },
+        { sl: 4, name: 'Advanced Data Structures (ADS) / Human Computer Interface (HCI)', code: '22UISE521 / 22UISE522', credits: 4, ltp: '4-0-0', faculty: 'Prof. Arati S Nayak / Dr. Varsha S Jadhav' },
+        { sl: 5, name: 'Database Management System Laboratory', code: '22UISL503', credits: 1, ltp: '0-0-2', faculty: 'Dr Anita Dixit (I/C), Dr. Pushpalatha S Nikkam' },
+        { sl: 6, name: 'Java Laboratory', code: '22UISL504', credits: 1, ltp: '0-0-2', faculty: 'Prof. Pratibha Nadiger (I/C), Dr. S R Biradar' },
+        { sl: 7, name: 'Minor Project-I', code: '22UISL505', credits: 2, ltp: '0-0-4', faculty: 'Dr. Varsha S Jadhav' },
+        { sl: 8, name: 'Research Methodology & IPR (RM and IPR)', code: '22URMK506', credits: 2, ltp: '2-0-0', faculty: 'Dr Sachidanand S Joshi' },
+        { sl: 9, name: 'Environmental studies (ES)', code: '22UIES507', credits: 1, ltp: '1-0-0', faculty: 'Prof. Tanweer Ahmed' },
+        { sl: 10, name: 'Soft Skills-I', code: '22UISSK508', credits: 'Audit', ltp: '0-0-2', faculty: 'CII' },
+        { sl: 11, name: 'Physical Education and Yoga (PE & Y)', code: '22UPYS509', credits: 'Audit', ltp: '0-0-2', faculty: 'Prof. Tanweer Ahmed' }
+      ],
+      7: [
+        { sl: 1, name: 'Cyber Security & Cryptography', code: '22UISC700', credits: 4, ltp: '4-0-0', faculty: 'Dr. Deepa M Kalasad' },
+        { sl: 2, name: 'Edge Computing', code: '22UISE722', credits: 3, ltp: '3-0-0', faculty: 'Dr Sachidanand S Joshi' },
+        { sl: 3, name: 'Cloud Computing', code: '22UISE732', credits: 3, ltp: '3-0-0', faculty: 'Dr. Rajashekarappa' },
+        { sl: 4, name: 'Supply Chain Management', code: '22UIS0742', credits: 3, ltp: '3-0-0', faculty: 'Prof. Tanweer Ahmed' },
+        { sl: 5, name: 'Machine Learning Laboratory', code: '22UISL701', credits: 1, ltp: '0-0-2', faculty: 'Dr Sachidanand S Joshi (I/C), Prof. Arati S Nayak, Dr Rajashekarappa' },
+        { sl: 6, name: 'Major Project-I', code: '22UISL702', credits: 6, ltp: '0-0-12', faculty: 'Dr. Varsha S Jadhav' }
+      ]
+    };
+
+    function getShortSubjectLabel(code, name) {
+      const c = (code || '').toUpperCase();
+      const n = (name || '').toLowerCase();
+      if (c.includes('300')) return 'LDCO';
+      if (c.includes('301')) return 'FAFL';
+      if (c.includes('302')) return 'SE';
+      if (c.includes('303')) return 'DC LAB';
+      if (c.includes('304')) return 'DS LAB';
+      if (c.includes('305')) return 'DS';
+      if (c.includes('321')) return 'IWP LAB';
+      if (c.includes('MAC300')) return 'MATHS';
+      if (c.includes('MBA301')) return 'MATHS (DIP)';
+      if (c.includes('NSK307')) return 'NSS';
+      if (c.includes('507') && n.includes('human')) return 'UHV';
+      if (c.includes('500')) return 'PME';
+      if (c.includes('501')) return 'JAVA';
+      if (c.includes('502')) return 'DBMS';
+      if (c.includes('521') || c.includes('522')) return 'ADS/HCI';
+      if (c.includes('503')) return 'DBMS LAB';
+      if (c.includes('504')) return 'JAVA LAB';
+      if (c.includes('505')) return 'Minor Project-I';
+      if (c.includes('506')) return 'RM and IPR';
+      if (c.includes('IES507')) return 'ES';
+      if (c.includes('508')) return 'Soft Skills';
+      if (c.includes('509')) return 'YOGA';
+      if (c.includes('700')) return 'CSC';
+      if (c.includes('722')) return 'EC';
+      if (c.includes('732')) return 'CC';
+      if (c.includes('0742')) return 'SCM';
+      if (c.includes('701')) return 'ML LAB';
+      if (c.includes('702')) return 'Major Project-I';
+      return code;
+    }
+
     async function loadTimetable() {
-      const sem = document.getElementById('filterSem').value;
+      const sem = parseInt(document.getElementById('filterSem').value, 10);
       const sec = document.getElementById('filterSec').value;
+
+      // Update Header Badges
+      const romanMap = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII' };
+      const hallMap = { 3: '30', 5: '32', 7: '32' };
+
+      document.getElementById('sheetSemBadge').textContent = romanMap[sem] || sem;
+      document.getElementById('sheetHallBadge').textContent = hallMap[sem] || '32';
+
+      const subTitleEl = document.getElementById('timetableSubtitle');
+      if (subTitleEl) {
+        subTitleEl.textContent = `Showing schedule for Semester ${sem} Section ${sec} (Hall No: ${hallMap[sem] || '32'})`;
+      }
 
       const params = new URLSearchParams();
       if (sem) params.append('semester', sem);
       if (sec) params.append('section', sec);
 
       const tbody = document.getElementById('timetableTbody');
+      const sheetTbody = document.getElementById('hodSheetTbody');
       tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+      sheetTbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading official matrix...</td></tr>';
 
       try {
         const res = await apiRequest(`/hod/timetable?${params.toString()}`);
@@ -304,35 +730,187 @@
 
         const list = res.data || [];
         if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No timetable entries scheduled for this semester and section.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No timetable entries scheduled. Click <strong>"Auto-Generate Conflict-Free Timetable"</strong>!</td></tr>';
+          sheetTbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No schedule entries recorded for Semester ' + sem + '. Click <strong>"Auto-Generate Conflict-Free Timetable"</strong> above!</td></tr>';
           return;
         }
 
-        tbody.innerHTML = list.map(t => `
-          <tr>
-            <td><span class="badge bg-light text-dark border">${t.day_of_week}</span></td>
-            <td><strong class="font-monospace">${t.start_time} - ${t.end_time}</strong></td>
-            <td>
-              <span class="badge bg-light text-primary font-monospace border">${t.subject_code}</span>
-              <span class="ms-1">${t.subject_name}</span>
-            </td>
-            <td><span class="badge bg-info-subtle text-info border">${t.faculty_name}</span></td>
-            <td><span class="badge bg-secondary-subtle text-dark">${t.room_number}</span></td>
-            <td class="text-center">
-              <span class="badge ${t.is_published ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
-                ${t.is_published ? 'Published' : 'Draft'}
-              </span>
-            </td>
-            <td class="text-end">
-              <button class="btn btn-outline-danger btn-sm" onclick="deleteEntry('${t.entry_id}')" title="Delete Slot">
-                <i class="bi bi-trash"></i>
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        // 1. Populate Slot Details List View
+        tbody.innerHTML = list.map(t => {
+          const isLab = (t.course_type === 'Laboratory') || (t.subject_name || '').toLowerCase().includes('lab') || (t.subject_name || '').toLowerCase().includes('project');
+          
+          let facultyHtml = `<span class="badge bg-info-subtle text-info border">${escapeHtml(t.faculty_name || 'TBA')}</span>`;
+          if (t.assistant_name) {
+            facultyHtml += `<div class="mt-1"><span class="badge bg-secondary-subtle text-secondary" style="font-size:0.7rem;"><i class="bi bi-people me-1"></i>Asst: ${escapeHtml(t.assistant_name)}</span></div>`;
+          }
+
+          return `
+            <tr>
+              <td><span class="badge bg-light text-dark border">${escapeHtml(t.day_of_week)}</span></td>
+              <td><strong class="font-monospace">${escapeHtml(t.start_time)} - ${escapeHtml(t.end_time)}</strong></td>
+              <td>
+                <span class="badge ${isLab ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-primary border'} font-monospace">${escapeHtml(t.subject_code)}</span>
+                <span class="ms-1 fw-semibold text-dark">${escapeHtml(t.subject_name)}</span>
+                ${t.batch && t.batch !== 'All' ? `<span class="badge bg-secondary ms-1">${escapeHtml(t.batch)}</span>` : ''}
+              </td>
+              <td>${facultyHtml}</td>
+              <td><span class="badge ${isLab ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-dark'}">${escapeHtml(t.room_number)}</span></td>
+              <td class="text-center">
+                <span class="badge ${t.is_published ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
+                  ${t.is_published ? 'Published' : 'Draft'}
+                </span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-outline-danger btn-sm" onclick="deleteEntry('${t.entry_id}')" title="Delete Slot">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // 2. Populate Official Institutional Sheet Matrix Grid
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayShort = { 'Monday': 'Mon', 'Tuesday': 'Tue', 'Wednesday': 'Wed', 'Thursday': 'Thu', 'Friday': 'Fri', 'Saturday': 'Sat' };
+        const matrixSlots = [
+          { start: '08:00', end: '09:00' },
+          { start: '09:00', end: '10:00' },
+          { start: '10:30', end: '11:30' },
+          { start: '11:30', end: '12:30' },
+          { start: '12:30', end: '13:30' },
+          { start: '14:30', end: '15:30' },
+          { start: '15:30', end: '16:30' },
+          { start: '16:30', end: '17:00' }
+        ];
+
+        sheetTbody.innerHTML = days.map((day, dIdx) => {
+          const dayItems = list.filter(t => t.day_of_week.toLowerCase() === day.toLowerCase());
+
+          // Get slots helper
+          function getMatches(startPrefix) {
+            return dayItems.filter(t => {
+              const st = t.start_time || '';
+              const ts = t.time_slot || '';
+              return st.startsWith(startPrefix) || ts.startsWith(startPrefix);
+            });
+          }
+
+          function is2HrLab(matches) {
+            if (!matches || matches.length === 0) return false;
+            return matches.some(m => {
+              const isLab = (m.course_type === 'Laboratory') ||
+                            (m.subject_name || '').toLowerCase().includes('lab') ||
+                            (m.subject_name || '').toLowerCase().includes('project') ||
+                            (m.room_number || '').toLowerCase().includes('lab');
+              const is2Hr = (m.start_time === '10:30' && m.end_time === '12:30') ||
+                            (m.start_time === '11:30' && m.end_time === '13:30') ||
+                            (m.start_time === '14:30' && m.end_time === '16:30') ||
+                            (m.time_slot && (m.time_slot.includes('10:30 - 12:30') || m.time_slot.includes('11:30 - 13:30') || m.time_slot.includes('14:30 - 16:30')));
+              return isLab && is2Hr;
+            });
+          }
+
+          function formatCellContent(matches) {
+            if (!matches || matches.length === 0) return '-';
+
+            // Check if parallel lab batches
+            if (matches.length > 1) {
+              const titles = matches.map(m => {
+                const sName = getShortSubjectLabel(m.subject_code, m.subject_name);
+                return `${sName}${m.batch && m.batch !== 'All' ? `-${m.batch}` : ''}`;
+              }).join(' / ');
+
+              const codes = matches.map(m => m.subject_code).join(' / ');
+              return `<div class="inst-cell-main">${escapeHtml(titles)}</div><div class="inst-cell-code">${escapeHtml(codes)}</div>`;
+            }
+
+            const m = matches[0];
+            const title = getShortSubjectLabel(m.subject_code, m.subject_name);
+            return `<div class="inst-cell-main">${escapeHtml(title)}</div><div class="inst-cell-code">${escapeHtml(m.subject_code)}</div>`;
+          }
+
+          // Slot 1 & 2
+          const m08 = getMatches('08:00');
+          const m09 = getMatches('09:00');
+          const c08 = `<td>${formatCellContent(m08)}</td>`;
+          const c09 = `<td>${formatCellContent(m09)}</td>`;
+
+          // Tea Break
+          const breakCol = dIdx === 0 ? '<td rowspan="6" class="inst-break-col">Break</td>' : '';
+
+          // Midday block: 10:30 - 13:30 (3 period slots)
+          const m1030 = getMatches('10:30');
+          const m1130 = getMatches('11:30');
+          const m1230 = getMatches('12:30');
+
+          let midHtml = '';
+          if (is2HrLab(m1030)) {
+            // Lab spans 10:30 - 12:30 -> Merge columns 10:30 & 11:30 with colspan="2"
+            midHtml += `<td colspan="2" class="inst-merged-lab-cell">${formatCellContent(m1030)}</td>`;
+            midHtml += `<td>${formatCellContent(m1230)}</td>`;
+          } else if (is2HrLab(m1130)) {
+            // Lab spans 11:30 - 13:30 (e.g. Sem 7 ML Lab on Mon) -> Merge columns 11:30 & 12:30 with colspan="2"
+            midHtml += `<td>${formatCellContent(m1030)}</td>`;
+            midHtml += `<td colspan="2" class="inst-merged-lab-cell">${formatCellContent(m1130)}</td>`;
+          } else {
+            midHtml += `<td>${formatCellContent(m1030)}</td>`;
+            midHtml += `<td>${formatCellContent(m1130)}</td>`;
+            midHtml += `<td>${formatCellContent(m1230)}</td>`;
+          }
+
+          // Lunch Break
+          const lunchCol = dIdx === 0 ? '<td rowspan="6" class="inst-break-col" style="background-color:#fef3c7; color:#92400e;">Lunch Break</td>' : '';
+
+          // Afternoon block: 14:30 - 17:00 (3 period slots: 14:30, 15:30, 16:30)
+          const m1430 = getMatches('14:30');
+          const m1530 = getMatches('15:30');
+          const m1630 = getMatches('16:30');
+
+          let aftHtml = '';
+          if (is2HrLab(m1430)) {
+            // Lab spans 14:30 - 16:30 -> Merge columns 14:30 & 15:30 with colspan="2"
+            aftHtml += `<td colspan="2" class="inst-merged-lab-cell">${formatCellContent(m1430)}</td>`;
+            aftHtml += `<td>${formatCellContent(m1630)}</td>`;
+          } else {
+            aftHtml += `<td>${formatCellContent(m1430)}</td>`;
+            aftHtml += `<td>${formatCellContent(m1530)}</td>`;
+            aftHtml += `<td>${formatCellContent(m1630)}</td>`;
+          }
+
+          return `
+            <tr>
+              <td class="fw-bold bg-light text-dark">${dayShort[day]}</td>
+              ${c08}
+              ${c09}
+              ${breakCol}
+              ${midHtml}
+              ${lunchCol}
+              ${aftHtml}
+            </tr>
+          `;
+        }).join('');
+
+        // 3. Populate Bottom Subject Reference Table
+        const refCourses = officialCourseCatalog[sem] || [];
+        const refTbody = document.getElementById('hodSheetCourseRefTbody');
+        if (refCourses.length > 0) {
+          refTbody.innerHTML = refCourses.map(c => `
+            <tr>
+              <td class="text-center font-monospace">${String(c.sl).padStart(2, '0')}</td>
+              <td class="fw-semibold text-dark">${escapeHtml(c.name)}</td>
+              <td><code class="fw-bold text-primary">${escapeHtml(c.code)}</code></td>
+              <td class="text-center">${escapeHtml(String(c.credits))}</td>
+              <td class="text-center text-muted">${escapeHtml(c.ltp)}</td>
+              <td class="fw-semibold text-dark">${escapeHtml(c.faculty)}</td>
+            </tr>
+          `).join('');
+        } else {
+          refTbody.innerHTML = `<tr><td colspan="6" class="text-center py-2 text-muted">Courses mapped directly from department catalog.</td></tr>`;
+        }
 
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+        sheetTbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-danger">${err.message}</td></tr>`;
       }
     }
 

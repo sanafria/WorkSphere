@@ -129,11 +129,115 @@ const updateStudentAttendance = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/faculty/subjects/:subjectId/daily-attendance
+ * Query: date (YYYY-MM-DD), period_slot
+ */
+const getDailyAttendance = async (req, res, next) => {
+  try {
+    const { subjectId } = req.params;
+    const { date, period_slot } = req.query;
+    const data = await attendanceService.getDailyAttendance(
+      subjectId,
+      date,
+      period_slot,
+      req.user.user_id,
+      req.user.identifier,
+      req.user.role
+    );
+    return res.status(200).json({
+      success: true,
+      data
+    });
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
+};
+
+/**
+ * POST /api/faculty/subjects/:subjectId/daily-attendance
+ * Body: { date, period_slot, records: [ { usn, status, remarks } ] }
+ */
+const saveDailyAttendance = async (req, res, next) => {
+  try {
+    const { subjectId } = req.params;
+    const result = await attendanceService.saveDailyAttendance(
+      subjectId,
+      req.body,
+      req.user.user_id,
+      req.user.identifier,
+      req.user.role
+    );
+    return res.status(200).json(result);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
+};
+
+/**
+ * GET /api/faculty/subjects/:subjectId/attendance-dates
+ */
+const getAttendanceDates = async (req, res, next) => {
+  try {
+    const { subjectId } = req.params;
+    const data = await attendanceService.getAttendanceDatesList(
+      subjectId,
+      req.user.user_id,
+      req.user.identifier,
+      req.user.role
+    );
+    return res.status(200).json({
+      success: true,
+      data
+    });
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
+};
+
+/**
+ * DELETE /api/faculty/subjects/:subjectId/daily-attendance
+ * Query: date (YYYY-MM-DD), period_slot
+ */
+const deleteDailyAttendance = async (req, res, next) => {
+  try {
+    const { subjectId } = req.params;
+    const { date, period_slot } = req.query;
+    const result = await attendanceService.deleteDailyAttendanceSession(
+      subjectId,
+      date,
+      period_slot,
+      req.user.user_id,
+      req.user.identifier,
+      req.user.role
+    );
+    return res.status(200).json(result);
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
+};
+
 module.exports = {
   getFacultySubjects,
   getSubjectStudents,
   getSubjectAttendance,
   saveBatchAttendance,
-  updateStudentAttendance
+  updateStudentAttendance,
+  getDailyAttendance,
+  saveDailyAttendance,
+  getAttendanceDates,
+  deleteDailyAttendance
 };
 

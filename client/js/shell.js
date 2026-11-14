@@ -42,6 +42,24 @@
     document.addEventListener('DOMContentLoaded', () => applyPortalTheme());
   }
 
+  // Back-Forward Cache (bfcache) Protection:
+  // If a user logs out and then presses the browser back arrow, browsers may try to
+  // restore a cached snapshot of the dashboard. This listener intercepts the 'pageshow' event,
+  // verifies active credentials, and immediately blanks the screen & redirects to landing.
+  window.addEventListener('pageshow', function (event) {
+    const path = window.location.pathname;
+    const isProtected = path.includes('/admin/') || path.includes('/hod/') || path.includes('/faculty/') || path.includes('/student/');
+    if (isProtected) {
+      const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+      const user = localStorage.getItem('user') || localStorage.getItem('uaas_user_data');
+      if (!token || !user || token === 'demo-token') {
+        document.documentElement.style.display = 'none';
+        const inClient = path.includes('/client/');
+        window.location.replace(inClient ? '/client/index.html' : '/index.html');
+      }
+    }
+  });
+
   const WorkSphereShell = {
     // Current user state
     currentUser: null,
@@ -102,14 +120,19 @@
     },
 
     /**
+     * Compute path to landing page based on current URL path
+     */
+    getLandingUrl: function () {
+      const inClient = window.location.pathname.includes('/client/');
+      return inClient ? '/client/index.html' : '/index.html';
+    },
+
+    /**
      * Compute path to login page based on current URL path
      */
     getLoginUrl: function () {
-      const path = window.location.pathname;
-      if (path.includes('/admin/') || path.includes('/hod/') || path.includes('/faculty/') || path.includes('/student/')) {
-        return '../login.html';
-      }
-      return 'login.html';
+      const inClient = window.location.pathname.includes('/client/');
+      return inClient ? '/client/login.html' : '/login.html';
     },
 
     /**
@@ -163,39 +186,27 @@
         cachedUser = null;
       }
 
-      // If no token or user exists, provide preview session if allowedRoles specified
-      if (!token && !cachedUser) {
-        if (allowedRoles && allowedRoles.length > 0) {
-          const defaultRole = allowedRoles[0];
-          console.info(`[Shell Guard] No active session found. Initializing preview demo session for '${defaultRole}'.`);
-          const demoUser = defaultRole === 'admin'
-            ? { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in' }
-            : (defaultRole === 'faculty' 
-                ? { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01', email: 'faculty@sdmcet.ac.in' }
-                : (defaultRole === 'student'
-                    ? { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' }
-                    : { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' }));
-          this.currentUser = demoUser;
-          if (typeof setSession === 'function') {
-            setSession('demo-token', defaultRole, demoUser);
-          } else {
-            localStorage.setItem('token', 'demo-token');
-            localStorage.setItem('role', defaultRole);
-            localStorage.setItem('user', JSON.stringify(demoUser));
-          }
-          cachedUser = demoUser;
-        } else {
-          console.warn('[Shell Guard] No active session found. Redirecting to login...');
-          window.location.href = this.getLoginUrl();
-          return null;
-        }
+      // If no valid authenticated session exists, do NOT auto-login preview demo sessions.
+      // Immediately hide DOM to prevent any visual flash and redirect to the landing page.
+      if (!token || !cachedUser || token === 'demo-token') {
+        console.warn('[Shell Guard] No active session found. Redirecting to landing page...');
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('user');
+        localStorage.removeItem('uaas_auth_token');
+        localStorage.removeItem('uaas_user_data');
+        localStorage.removeItem('auth_user');
+        sessionStorage.clear();
+        document.documentElement.style.display = 'none';
+        window.location.replace(this.getLandingUrl());
+        return null;
       }
 
       // Verify with backend /api/auth/me
       const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
       try {
         const headers = { 'Content-Type': 'application/json' };
-        if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
+        headers['Authorization'] = `Bearer ${token}`;
 
         const res = await fetch(`${apiBase}/auth/me`, {
           method: 'GET',
@@ -204,7 +215,7 @@
         });
 
         if (!res.ok) {
-          throw new Error('Session verification failed');
+          throw new Error('Session verification failed with status ' + res.status);
         }
 
         const data = await res.json();
@@ -223,25 +234,23 @@
           if (!hasAccess) {
             console.error(`[Shell Guard] Role '${userRole}' not permitted on this page.`);
             alert(`Access Restricted: Your role (${userRole}) is not authorized for this portal.`);
-            window.location.href = this.getDashboardUrl(userRole);
+            window.location.replace(this.getDashboardUrl(userRole));
             return null;
           }
         }
 
         return verifiedUser;
       } catch (err) {
-        console.warn('[Shell Guard] /api/auth/me check fallback to cached session:', err.message);
-        if (cachedUser) {
-          this.currentUser = cachedUser;
-          return cachedUser;
-        }
-        if (allowedRoles && allowedRoles.length > 0) {
-          const defaultRole = allowedRoles[0];
-          const demoUser = { role: defaultRole, name: 'Offline User', identifier: defaultRole };
-          this.currentUser = demoUser;
-          return demoUser;
-        }
-        window.location.href = this.getLoginUrl();
+        console.warn('[Shell Guard] Session verification failed, clearing session:', err.message);
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('user');
+        localStorage.removeItem('uaas_auth_token');
+        localStorage.removeItem('uaas_user_data');
+        localStorage.removeItem('auth_user');
+        sessionStorage.clear();
+        document.documentElement.style.display = 'none';
+        window.location.replace(this.getLandingUrl());
         return null;
       }
     },
@@ -729,13 +738,25 @@
         console.warn('Logout API call failed or offline:', e.message);
       }
 
+      // Completely clear all stored credentials and session data
       localStorage.removeItem('token');
       localStorage.removeItem('role');
       localStorage.removeItem('user');
       localStorage.removeItem('uaas_auth_token');
       localStorage.removeItem('uaas_user_data');
+      localStorage.removeItem('uaas_role');
+      localStorage.removeItem('auth_user');
+      sessionStorage.clear();
 
-      window.location.href = this.getLoginUrl();
+      // Clear token cookie
+      document.cookie = 'token=; Max-Age=0; path=/;';
+
+      // Hide page immediately to prevent any display of protected UI
+      document.documentElement.style.display = 'none';
+
+      // Use location.replace so the dashboard is replaced in browser history
+      // This prevents the browser back button from re-opening the dashboard!
+      window.location.replace(this.getLandingUrl());
     },
 
     // Current pending photo for profile modal (base64 string or url)
@@ -1213,7 +1234,7 @@
       const allowedRoles = options.allowedRoles || [];
 
       const user = await this.guardPage(allowedRoles);
-      if (!user) return;
+      if (!user) return null;
 
       const userRole = (user && user.role) ? user.role.toLowerCase() : (allowedRoles[0] || 'student');
       applyPortalTheme(userRole);
