@@ -385,6 +385,7 @@ class FacultyMockStore {
     this.actionItems = JSON.parse(JSON.stringify(initialActionItems));
     this.documents = JSON.parse(JSON.stringify(initialDocuments));
     this.announcements = JSON.parse(JSON.stringify(initialAnnouncements));
+    this.dailyAttendance = [];
 
     // Compute calculated_cie for all CIE items
     this.cieMarks.forEach(m => {
@@ -563,6 +564,138 @@ class FacultyMockStore {
       this.attendance.push(entry);
     }
     return entry;
+  }
+
+  // Daily attendance mock helpers
+  getDailyAttendance(subjectId, dateStr, slot) {
+    const sId = parseInt(subjectId, 10);
+    const subject = this.subjects.find(s => s.subject_id === sId);
+    const students = this.getStudentsForSubject(sId) || [];
+    const date = dateStr || new Date().toISOString().split('T')[0];
+    const periodSlot = slot || 'Period 1 (08:00 - 09:00)';
+
+    const records = this.dailyAttendance.filter(d => d.subject_id === sId && d.date === date && d.period_slot === periodSlot);
+    const isRecorded = records.length > 0;
+    const markedBy = records[0]?.marked_by || null;
+    const updatedAt = records[0]?.updated_at || null;
+
+    const studentList = students.map(st => {
+      const match = records.find(r => r.usn === st.usn);
+      return {
+        usn: st.usn,
+        student_name: st.name,
+        semester: st.semester,
+        section: st.section,
+        roll_number: st.roll_number,
+        status: match ? match.status : 'Present',
+        remarks: match ? match.remarks : ''
+      };
+    });
+
+    const total = studentList.length;
+    const present = studentList.filter(s => s.status === 'Present').length;
+    const absent = studentList.filter(s => s.status === 'Absent').length;
+
+    return {
+      subject,
+      date,
+      period_slot: periodSlot,
+      is_recorded: isRecorded,
+      marked_by: markedBy,
+      updated_at: updatedAt,
+      students: studentList,
+      summary: { total, present, absent }
+    };
+  }
+
+  saveDailyAttendance(subjectId, payload, markedBy) {
+    const sId = parseInt(subjectId, 10);
+    const { date, period_slot, records } = payload;
+    const slot = period_slot || 'Period 1 (08:00 - 09:00)';
+    const now = new Date().toISOString();
+
+    records.forEach(rec => {
+      const idx = this.dailyAttendance.findIndex(
+        d => d.subject_id === sId && d.usn === rec.usn && d.date === date && d.period_slot === slot
+      );
+      const entry = {
+        subject_id: sId,
+        usn: rec.usn,
+        date,
+        period_slot: slot,
+        status: rec.status === 'Absent' ? 'Absent' : 'Present',
+        remarks: rec.remarks || '',
+        marked_by: markedBy || 'Faculty',
+        updated_at: now
+      };
+      if (idx >= 0) {
+        this.dailyAttendance[idx] = entry;
+      } else {
+        this.dailyAttendance.push(entry);
+      }
+    });
+
+    // Update aggregate attendance
+    const uniqueSessions = new Set(
+      this.dailyAttendance.filter(d => d.subject_id === sId).map(d => `${d.date}_${d.period_slot}`)
+    );
+    const totalHeld = Math.max(1, uniqueSessions.size);
+
+    records.forEach(rec => {
+      const attended = this.dailyAttendance.filter(
+        d => d.subject_id === sId && d.usn === rec.usn && d.status === 'Present'
+      ).length;
+      this.updateStudentAttendance(sId, rec.usn, { classes_held: totalHeld, classes_attended: attended });
+    });
+
+    const present = records.filter(r => r.status === 'Present').length;
+    const absent = records.filter(r => r.status === 'Absent').length;
+
+    return {
+      success: true,
+      message: `Attendance saved successfully for ${date} (${slot})`,
+      date,
+      period_slot: slot,
+      total: records.length,
+      present,
+      absent
+    };
+  }
+
+  getAttendanceDatesList(subjectId) {
+    const sId = parseInt(subjectId, 10);
+    const subRecords = this.dailyAttendance.filter(d => d.subject_id === sId);
+    const map = new Map();
+
+    subRecords.forEach(r => {
+      const key = `${r.date}_${r.period_slot}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          date: r.date,
+          period_slot: r.period_slot,
+          total_students: 0,
+          present_count: 0,
+          absent_count: 0,
+          marked_by: r.marked_by,
+          last_updated: r.updated_at
+        });
+      }
+      const item = map.get(key);
+      item.total_students++;
+      if (r.status === 'Present') item.present_count++;
+      if (r.status === 'Absent') item.absent_count++;
+      if (r.updated_at > item.last_updated) item.last_updated = r.updated_at;
+    });
+
+    return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  deleteDailyAttendanceSession(subjectId, dateStr, slot) {
+    const sId = parseInt(subjectId, 10);
+    this.dailyAttendance = this.dailyAttendance.filter(
+      d => !(d.subject_id === sId && d.date === dateStr && d.period_slot === slot)
+    );
+    return { success: true, message: `Session ${dateStr} (${slot}) deleted` };
   }
 
   // Get CIE marks roster

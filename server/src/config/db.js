@@ -119,6 +119,22 @@ const ensureSchemaColumns = async () => {
       );
       CREATE INDEX IF NOT EXISTS idx_graduated_year ON graduated_students(graduation_year);
       CREATE INDEX IF NOT EXISTS idx_graduated_usn ON graduated_students(usn);
+
+      CREATE TABLE IF NOT EXISTS daily_attendance (
+        session_id SERIAL PRIMARY KEY,
+        subject_id INTEGER NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+        usn VARCHAR(20) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+        date DATE NOT NULL,
+        period_slot VARCHAR(50) DEFAULT 'Period 1 (08:00 - 09:00)',
+        status VARCHAR(20) NOT NULL DEFAULT 'Present',
+        remarks VARCHAR(255),
+        marked_by VARCHAR(50),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT unique_student_subject_date_period UNIQUE (subject_id, usn, date, period_slot)
+      );
+      CREATE INDEX IF NOT EXISTS idx_daily_att_subject_date ON daily_attendance(subject_id, date);
+      CREATE INDEX IF NOT EXISTS idx_daily_att_usn ON daily_attendance(usn);
     `);
     schemaEnsured = true;
   } catch (err) {

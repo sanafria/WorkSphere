@@ -451,6 +451,323 @@ class AttendanceService {
       data: studentInfo || updated
     };
   }
+
+  /**
+   * GET /api/faculty/subjects/:subjectId/daily-attendance
+   * Get attendance records for a specific date and class period slot
+   */
+  async getDailyAttendance(subjectId, dateStr, periodSlot, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    const slot = periodSlot || 'Period 1 (08:00 - 09:00)';
+    const targetDate = dateStr || new Date().toISOString().split('T')[0];
+
+    try {
+      const subRes = await db.query(
+        `SELECT s.subject_id, s.code, s.name, 
+                COALESCE(sa.semester, s.semester) AS semester, 
+                COALESCE(sa.section, s.section, 'A') AS section
+         FROM subjects s
+         LEFT JOIN subject_allocations sa ON s.subject_id = sa.subject_id
+         WHERE s.subject_id = $1
+         LIMIT 1`,
+        [subjectId]
+      );
+
+      if (subRes.rows.length === 0) {
+        const notFound = new Error('Subject not found');
+        notFound.status = 404;
+        throw notFound;
+      }
+
+      const subject = subRes.rows[0];
+
+      const res = await db.query(
+        `SELECT 
+           st.usn,
+           st.name AS student_name,
+           st.semester,
+           st.section,
+           st.roll_number,
+           da.status,
+           da.remarks,
+           da.marked_by,
+           da.updated_at
+         FROM students st
+         LEFT JOIN daily_attendance da 
+           ON st.usn = da.usn 
+          AND da.subject_id = $1 
+          AND da.date = $2 
+          AND da.period_slot = $3
+         WHERE st.semester = $4 
+           AND (st.section = $5 OR $5 = '' OR $5 IS NULL)
+           AND (st.status != 'Inactive' OR st.status IS NULL)
+         ORDER BY st.usn ASC`,
+        [subjectId, targetDate, slot, subject.semester, subject.section]
+      );
+
+      const isRecorded = res.rows.some(r => r.status !== null);
+      let markedBy = null;
+      let updatedAt = null;
+
+      const students = res.rows.map(r => {
+        if (r.marked_by) markedBy = r.marked_by;
+        if (r.updated_at) updatedAt = r.updated_at;
+        return {
+          usn: r.usn,
+          student_name: r.student_name,
+          semester: r.semester,
+          section: r.section,
+          roll_number: r.roll_number,
+          status: r.status || 'Present',
+          remarks: r.remarks || ''
+        };
+      });
+
+      const total = students.length;
+      const present = students.filter(s => s.status === 'Present').length;
+      const absent = students.filter(s => s.status === 'Absent').length;
+
+      return {
+        subject,
+        date: targetDate,
+        period_slot: slot,
+        is_recorded: isRecorded,
+        marked_by: markedBy,
+        updated_at: updatedAt,
+        students,
+        summary: { total, present, absent }
+      };
+    } catch (e) {
+      if (e.status) throw e;
+      console.warn('[AttendanceService] getDailyAttendance DB fallback:', e.message);
+      return facultyMockStore.getDailyAttendance(subjectId, targetDate, slot);
+    }
+  }
+
+  /**
+   * POST /api/faculty/subjects/:subjectId/daily-attendance
+   * Record or edit daily attendance for a specific date and period slot
+   */
+  async saveDailyAttendance(subjectId, payload, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    const { date, period_slot, records } = payload;
+    if (!date) {
+      const err = new Error('Date is required to record attendance');
+      err.status = 400;
+      throw err;
+    }
+    const slot = period_slot || 'Period 1 (08:00 - 09:00)';
+    if (!records || !Array.isArray(records) || records.length === 0) {
+      const err = new Error('Attendance records list cannot be empty');
+      err.status = 400;
+      throw err;
+    }
+
+    try {
+      const client = await db.pool.connect();
+      try {
+        await client.query('BEGIN');
+
+        for (const rec of records) {
+          const stStatus = rec.status === 'Absent' ? 'Absent' : 'Present';
+          await client.query(
+            `INSERT INTO daily_attendance (subject_id, usn, date, period_slot, status, remarks, marked_by, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_TIMESTAMP)
+             ON CONFLICT (subject_id, usn, date, period_slot)
+             DO UPDATE SET
+               status = EXCLUDED.status,
+               remarks = EXCLUDED.remarks,
+               marked_by = EXCLUDED.marked_by,
+               updated_at = CURRENT_TIMESTAMP`,
+            [subjectId, rec.usn, date, slot, stStatus, rec.remarks || null, facultyId]
+          );
+        }
+
+        // Recalculate total held sessions for this subject
+        const sessionsRes = await client.query(
+          `SELECT COUNT(DISTINCT (date, period_slot)) AS held_count
+           FROM daily_attendance
+           WHERE subject_id = $1`,
+          [subjectId]
+        );
+        const totalHeld = parseInt(sessionsRes.rows[0]?.held_count, 10) || 1;
+
+        // Synchronize aggregate attendance and eligibility for affected students
+        for (const rec of records) {
+          const attRes = await client.query(
+            `SELECT COUNT(*) AS attended_count
+             FROM daily_attendance
+             WHERE subject_id = $1 AND usn = $2 AND status = 'Present'`,
+            [subjectId, rec.usn]
+          );
+          const attended = parseInt(attRes.rows[0]?.attended_count, 10) || 0;
+
+          const upRes = await client.query(
+            `INSERT INTO attendance (usn, subject_id, classes_held, classes_attended, concession_added)
+             VALUES ($1, $2, $3, $4, 0)
+             ON CONFLICT (usn, subject_id) DO UPDATE
+             SET classes_held = EXCLUDED.classes_held,
+                 classes_attended = EXCLUDED.classes_attended
+             RETURNING *`,
+            [rec.usn, subjectId, totalHeld, attended]
+          );
+
+          const up = upRes.rows[0];
+          const pct = calculateAttendancePercentage(up.classes_held, up.classes_attended, up.concession_added);
+
+          const cieRes = await client.query(
+            `SELECT calculated_cie FROM cie_marks WHERE usn = $1 AND subject_id = $2`,
+            [rec.usn, subjectId]
+          );
+          const cieScore = parseFloat(cieRes.rows[0]?.calculated_cie) || 0;
+          const elStatus = classifyEligibility(pct, cieScore);
+
+          await client.query(
+            `INSERT INTO eligibility (usn, subject_id, attendance_percentage, cie_marks, status, last_evaluated)
+             VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)
+             ON CONFLICT (usn, subject_id) DO UPDATE
+             SET attendance_percentage = EXCLUDED.attendance_percentage,
+                 status = EXCLUDED.status,
+                 last_evaluated = CURRENT_TIMESTAMP`,
+            [rec.usn, subjectId, pct, cieScore, elStatus]
+          );
+        }
+
+        await client.query('COMMIT');
+
+        const presentCount = records.filter(r => r.status === 'Present').length;
+        const absentCount = records.filter(r => r.status === 'Absent').length;
+
+        return {
+          success: true,
+          message: `Attendance saved successfully for ${date} (${slot})`,
+          date,
+          period_slot: slot,
+          total: records.length,
+          present: presentCount,
+          absent: absentCount
+        };
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
+    } catch (e) {
+      if (e.status) throw e;
+      console.warn('[AttendanceService] saveDailyAttendance DB fallback:', e.message);
+      return facultyMockStore.saveDailyAttendance(subjectId, { date, period_slot: slot, records }, facultyId);
+    }
+  }
+
+  /**
+   * GET /api/faculty/subjects/:subjectId/attendance-dates
+   * Get log of all recorded attendance sessions by date for a subject
+   */
+  async getAttendanceDatesList(subjectId, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    try {
+      const res = await db.query(
+        `SELECT 
+           to_char(date, 'YYYY-MM-DD') AS date,
+           period_slot,
+           COUNT(*) AS total_students,
+           COUNT(CASE WHEN status = 'Present' THEN 1 END) AS present_count,
+           COUNT(CASE WHEN status = 'Absent' THEN 1 END) AS absent_count,
+           MAX(marked_by) AS marked_by,
+           MAX(updated_at) AS last_updated
+         FROM daily_attendance
+         WHERE subject_id = $1
+         GROUP BY date, period_slot
+         ORDER BY date DESC, period_slot ASC`,
+        [subjectId]
+      );
+
+      return res.rows.map(r => ({
+        date: r.date,
+        period_slot: r.period_slot,
+        total_students: parseInt(r.total_students, 10) || 0,
+        present_count: parseInt(r.present_count, 10) || 0,
+        absent_count: parseInt(r.absent_count, 10) || 0,
+        marked_by: r.marked_by,
+        last_updated: r.last_updated
+      }));
+    } catch (e) {
+      if (e.status) throw e;
+      console.warn('[AttendanceService] getAttendanceDatesList DB fallback:', e.message);
+      return facultyMockStore.getAttendanceDatesList(subjectId);
+    }
+  }
+
+  /**
+   * DELETE /api/faculty/subjects/:subjectId/daily-attendance
+   * Delete attendance session for a date/period
+   */
+  async deleteDailyAttendanceSession(subjectId, dateStr, periodSlot, userId, identifier, role) {
+    const facultyId = await this.resolveFacultyId(userId, identifier);
+    await this.verifySubjectOwnership(subjectId, facultyId, role);
+
+    try {
+      const client = await db.pool.connect();
+      try {
+        await client.query('BEGIN');
+
+        await client.query(
+          `DELETE FROM daily_attendance WHERE subject_id = $1 AND date = $2 AND period_slot = $3`,
+          [subjectId, dateStr, periodSlot]
+        );
+
+        // Recalculate total held
+        const sessionsRes = await client.query(
+          `SELECT COUNT(DISTINCT (date, period_slot)) AS held_count
+           FROM daily_attendance
+           WHERE subject_id = $1`,
+          [subjectId]
+        );
+        const totalHeld = parseInt(sessionsRes.rows[0]?.held_count, 10) || 0;
+
+        // Recalculate student attendance
+        const studentsRes = await client.query(
+          `SELECT DISTINCT usn FROM attendance WHERE subject_id = $1`,
+          [subjectId]
+        );
+
+        for (const st of studentsRes.rows) {
+          const attRes = await client.query(
+            `SELECT COUNT(*) AS attended_count
+             FROM daily_attendance
+             WHERE subject_id = $1 AND usn = $2 AND status = 'Present'`,
+            [subjectId, st.usn]
+          );
+          const attended = parseInt(attRes.rows[0]?.attended_count, 10) || 0;
+
+          await client.query(
+            `UPDATE attendance 
+             SET classes_held = $1, classes_attended = $2 
+             WHERE subject_id = $3 AND usn = $4`,
+            [totalHeld, attended, subjectId, st.usn]
+          );
+        }
+
+        await client.query('COMMIT');
+        return { success: true, message: `Session ${dateStr} (${periodSlot}) deleted` };
+      } catch (e) {
+        await client.query('ROLLBACK');
+        throw e;
+      } finally {
+        client.release();
+      }
+    } catch (e) {
+      if (e.status) throw e;
+      return facultyMockStore.deleteDailyAttendanceSession(subjectId, dateStr, periodSlot);
+    }
+  }
 }
 
 module.exports = new AttendanceService();
