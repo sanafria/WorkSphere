@@ -300,24 +300,26 @@ class FacultyAcademicService {
 
       if (r !== 'hod' && r !== 'admin') {
         params.push(facultyId);
-        query += ` WHERE s.assigned_faculty_id = $1`;
+        query += ` WHERE (s.assigned_faculty_id = $1 OR s.subject_id IN (
+          SELECT subject_id FROM subject_allocations WHERE faculty_id = $1 OR assistant_faculty_id = $1
+        ))`;
       }
 
       query += ` ORDER BY cr.created_at DESC`;
 
       const res = await db.query(query, params);
-      if (res.rows.length > 0) {
+      if (res && res.rows) {
         return res.rows.map(r => ({
           ...r,
           classes_to_add: parseInt(r.classes_to_add, 10) || 0,
           days: parseInt(r.days, 10) || 1
         }));
       }
+      return [];
     } catch (e) {
-      console.warn('[FacultyAcademicService] DB query failed, using in-memory fallback:', e.message);
+      console.warn('[FacultyAcademicService] DB concessions query failed:', e.message);
+      return [];
     }
-
-    return facultyMockStore.getConcessionsForFaculty(facultyId, role);
   }
 
   /**
@@ -360,27 +362,12 @@ class FacultyAcademicService {
       }
     } catch (e) {
       if (e.status) throw e;
-      console.warn('[FacultyAcademicService] DB query failed, using in-memory fallback:', e.message);
+      console.warn('[FacultyAcademicService] DB concession query failed:', e.message);
     }
 
-    const concession = facultyMockStore.getConcessionById(requestId);
-    if (!concession) {
-      const err = new Error('Concession request not found');
-      err.status = 404;
-      throw err;
-    }
-
-    if (r !== 'hod' && r !== 'admin') {
-      const assigned = facultyMockStore.getSubjectsForFaculty(facultyId, role);
-      const isAssigned = assigned.some(s => s.subject_id === concession.subject_id);
-      if (!isAssigned) {
-        const err = new Error('Access denied: You are not assigned to this course.');
-        err.status = 403;
-        throw err;
-      }
-    }
-
-    return concession;
+    const err = new Error('Concession request not found');
+    err.status = 404;
+    throw err;
   }
 
   /**
@@ -405,11 +392,7 @@ class FacultyAcademicService {
         concession = res.rows[0];
       }
     } catch (e) {
-      // fallback
-    }
-
-    if (!concession) {
-      concession = facultyMockStore.getConcessionById(requestId);
+      console.warn('[FacultyAcademicService] Concession lookup error:', e.message);
     }
 
     if (!concession) {
@@ -522,15 +505,11 @@ class FacultyAcademicService {
       }
     } catch (e) {
       if (e.status) throw e;
-      console.warn('[FacultyAcademicService] DB query failed, applying to in-memory store:', e.message);
+      console.error('[FacultyAcademicService] DB concession update failed:', e.message);
+      const err = new Error(e.message || 'Failed to apply concession to database');
+      err.status = 500;
+      throw err;
     }
-
-    const fallbackResult = facultyMockStore.applyConcession(requestId, identifier);
-    return {
-      success: true,
-      message: `Successfully applied concession of ${fallbackResult.classes_added} class(es) for ${fallbackResult.attendance.usn}.`,
-      data: fallbackResult
-    };
   }
 }
 

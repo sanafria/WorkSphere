@@ -34,7 +34,7 @@ async function getAllConcessions(status = '') {
         c.usn,
         COALESCE(s.name, 'Student') AS student_name,
         c.subject_id,
-        COALESCE(sub.code, '18CS51') AS subject_code,
+        COALESCE(sub.code, 'CRS') AS subject_code,
         COALESCE(sub.name, 'Subject') AS subject_name,
         c.from_date,
         c.to_date,
@@ -63,17 +63,11 @@ async function getAllConcessions(status = '') {
         category: extractCategory(r.reason)
       }));
     }
+    return [];
   } catch (err) {
-    console.warn('[Concession Service] Live query failed, falling back:', err.message);
+    console.warn('[Concession Service] Live query failed:', err.message);
+    return [];
   }
-
-  const list = fallbackConcessions.map(c => ({
-    ...c,
-    category: extractCategory(c.reason, c.category)
-  }));
-
-  if (status) return list.filter(c => c.status.toLowerCase() === status.toLowerCase());
-  return list;
 }
 
 async function getConcessionById(requestId) {
@@ -84,7 +78,7 @@ async function getConcessionById(requestId) {
         c.usn,
         COALESCE(s.name, 'Student') AS student_name,
         c.subject_id,
-        COALESCE(sub.code, '18CS51') AS subject_code,
+        COALESCE(sub.code, 'CRS') AS subject_code,
         COALESCE(sub.name, 'Subject') AS subject_name,
         c.from_date,
         c.to_date,
@@ -104,12 +98,11 @@ async function getConcessionById(requestId) {
       const row = res.rows[0];
       return { ...row, category: extractCategory(row.reason) };
     }
+    return null;
   } catch (err) {
-    console.warn('[Concession Service] getConcessionById failed, falling back:', err.message);
+    console.warn('[Concession Service] getConcessionById failed:', err.message);
+    return null;
   }
-
-  const found = fallbackConcessions.find(c => String(c.request_id) === String(requestId));
-  return found ? { ...found, category: extractCategory(found.reason, found.category) } : null;
 }
 
 async function approveConcession(requestId, data = {}) {
@@ -234,29 +227,34 @@ async function grantDirectConcession(data = {}, hodUser = {}) {
   const cleanReason = reason ? reason.trim() : `Attendance concession for ${category}`;
   const formattedReason = `[${category}] ${cleanReason}`;
 
-  // Subject and Faculty Mapping
-  let resolvedSubjectId = Number(subject_id) || 1;
-  let resolvedSubjectCode = subject_code || '18CS51';
-  let resolvedSubjectName = subject_name || 'Computer Networks and Security';
-  let facultyUserId = 3;
-  let facultyName = 'Dr. Varsha S. Jadhav';
-  let facultyId = 'FAC-01';
+  // Dynamic Subject and Faculty Mapping
+  let resolvedSubjectId = Number(subject_id) || null;
+  let resolvedSubjectCode = subject_code || 'CRS';
+  let resolvedSubjectName = subject_name || 'Curriculum Course';
+  let facultyUserId = null;
+  let facultyName = '';
+  let facultyId = null;
 
-  const FACULTY_MAP = {
-    1: { code: '18CS51', name: 'Computer Networks and Security', faculty_name: 'Dr. Varsha S. Jadhav', user_id: 3, faculty_id: 'FAC-01' },
-    2: { code: '18CS52', name: 'Database Management Systems', faculty_name: 'Dr. Varsha S. Jadhav', user_id: 3, faculty_id: 'FAC-01' },
-    3: { code: '18CS53', name: 'Automata Theory & Computability', faculty_name: 'Prof. Rajesh Kulkarni', user_id: 4, faculty_id: 'FAC-02' },
-    4: { code: '18CS54', name: 'Web Technologies & Labs', faculty_name: 'Prof. Rajesh Kulkarni', user_id: 4, faculty_id: 'FAC-02' },
-    5: { code: '18CS55', name: 'Application Development using Python', faculty_name: 'Dr. Sunita Sharma', user_id: 5, faculty_id: 'FAC-03' }
-  };
-
-  const mapHit = FACULTY_MAP[resolvedSubjectId] || Object.values(FACULTY_MAP).find(m => m.code === resolvedSubjectCode);
-  if (mapHit) {
-    resolvedSubjectCode = mapHit.code;
-    resolvedSubjectName = mapHit.name;
-    facultyName = mapHit.faculty_name;
-    facultyUserId = mapHit.user_id;
-    facultyId = mapHit.faculty_id;
+  if (resolvedSubjectId) {
+    try {
+      const subRes = await db.query(
+        `SELECT sub.subject_id, sub.code, sub.name, sub.assigned_faculty_id, f.user_id, f.name AS faculty_name
+         FROM subjects sub
+         LEFT JOIN faculty f ON sub.assigned_faculty_id = f.faculty_id
+         WHERE sub.subject_id = $1`,
+        [resolvedSubjectId]
+      );
+      if (subRes.rows.length > 0) {
+        const sRow = subRes.rows[0];
+        resolvedSubjectCode = sRow.code;
+        resolvedSubjectName = sRow.name;
+        facultyId = sRow.assigned_faculty_id;
+        facultyName = sRow.faculty_name || '';
+        facultyUserId = sRow.user_id || null;
+      }
+    } catch (e) {
+      console.warn('Subject lookup error:', e.message);
+    }
   }
 
   let dbRecord = null;

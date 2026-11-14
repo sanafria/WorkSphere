@@ -329,9 +329,9 @@ class MentoringService {
           f.name AS faculty_name,
           t.day_of_week,
           t.time_slot,
-          t.start_time,
-          t.end_time,
-          t.room_number,
+          SPLIT_PART(t.time_slot, ' - ', 1) AS start_time,
+          SPLIT_PART(t.time_slot, ' - ', 2) AS end_time,
+          COALESCE(t.room_number, 'TBA') AS room_number,
           COALESCE(t.academic_year, '2026-2027') AS academic_year,
           COALESCE(t.is_published, false) AS is_published
         FROM timetable_entries t
@@ -345,18 +345,20 @@ class MentoringService {
           WHEN 'Thursday' THEN 4
           WHEN 'Friday' THEN 5
           WHEN 'Saturday' THEN 6
-          ELSE 7 END, COALESCE(t.start_time, t.time_slot)
+          ELSE 7 END, t.time_slot
       `;
 
       const res = await db.query(query, [facultyId]);
-      if (res && res.rows && res.rows.length > 0) {
+      if (res && res.rows) {
         return res.rows;
       }
+      return [];
     } catch (err) {
-      console.warn('[MentoringService] DB timetable query failed, using in-memory fallback:', err.message);
+      console.warn('[MentoringService] DB timetable query failed:', err.message);
+      return [];
     }
 
-    return facultyMockStore.getFacultyTimetable(facultyId);
+    return [];
   }
 }
 
