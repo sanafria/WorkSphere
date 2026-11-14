@@ -912,6 +912,60 @@
           </div>
         </div>
 
+        <!-- Mentorship Coordinator Special Hub (Exclusive to Tanweer Ahmed) -->
+        <div class="ws-card mb-4" id="mentorshipCoordinatorHub" style="display: none; border: 2px solid #FFB703; background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%);">
+          <div class="ws-card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="d-flex align-items-center gap-3">
+                <div style="width: 52px; height: 52px; border-radius: 12px; background: linear-gradient(135deg, #FFB703, #FB8500); display: flex; align-items: center; justify-content: center; color: #1E3A8A; font-size: 1.6rem; box-shadow: 0 4px 10px rgba(251, 133, 0, 0.25);">
+                  <i class="bi bi-person-badge-fill"></i>
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2">
+                    <h5 class="fw-bold mb-0 text-slate-800">Department Mentorship &amp; Mentor Allocation Hub</h5>
+                    <span class="badge" style="background-color: #FFB703; color: #1E3A8A; font-weight: 700;">Department Coordinator</span>
+                  </div>
+                  <p class="text-muted small mb-0 mt-1">
+                    Manage student-faculty mentor assignments, track mentee capacities (max 15/faculty), and allocate unassigned students across all semesters.
+                  </p>
+                </div>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                <a href="mentor-allocation.html" class="btn btn-warning btn-sm fw-bold px-3 py-2 text-dark" style="background-color: #FFB703; border-color: #F59E0B;">
+                  <i class="bi bi-sliders me-1"></i> Open Mentor Allocation Portal
+                </a>
+              </div>
+            </div>
+
+            <div class="row g-3 mt-2 pt-2 border-top">
+              <div class="col-sm-6 col-md-3">
+                <div class="p-2 rounded bg-white border">
+                  <div class="text-muted small">Total Department Students</div>
+                  <div class="fw-bold fs-5 text-dark" id="coordTotalStudents">258</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <div class="p-2 rounded bg-white border">
+                  <div class="text-muted small">Assigned Mentees</div>
+                  <div class="fw-bold fs-5 text-success" id="coordAssignedStudents">0</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <div class="p-2 rounded bg-white border">
+                  <div class="text-muted small">Unassigned Students</div>
+                  <div class="fw-bold fs-5 text-warning-emphasis" id="coordUnassignedStudents">258</div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <div class="p-2 rounded bg-white border">
+                  <div class="text-muted small">Department Mentors</div>
+                  <div class="fw-bold fs-5 text-primary" id="coordTotalMentors">11 Faculty</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Section: Semester-Wise Course Allocations Portfolio -->
         <div class="fc-card mb-4" id="allocatedCoursesSection">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -1372,9 +1426,59 @@
       setupFacultySwitcherIfPrivileged();
 
       renderCalendar(currentCalDate);
+
+      // Check if logged in user is Mentorship Coordinator (Tanweer Ahmed)
+      setupCoordinatorHubIfTanweer();
       loadFacultyOverview();
       loadTodaySchedule();
     });
+
+    /**
+     * Check if user is Mentorship Coordinator (Tanweer Ahmed) and reveal Hub
+     */
+    async function setupCoordinatorHubIfTanweer() {
+      try {
+        const user = (WorkSphereShell.getCurrentUser ? WorkSphereShell.getCurrentUser() : null) || (function () {
+          try {
+            return JSON.parse(localStorage.getItem('user') || localStorage.getItem('auth_user') || '{}');
+          } catch (e) {
+            return {};
+          }
+        })();
+        const userName = (user.name || '').toLowerCase();
+        const userEmail = (user.email || '').toLowerCase();
+        const facId = (user.faculty_id || user.identifier || '').toUpperCase();
+        const isMentoringCoordinator = (
+          userName.includes('tanweer') ||
+          userName.includes('tanveer') ||
+          userEmail.includes('tanweer') ||
+          userEmail.includes('tanveer') ||
+          facId === 'ISDT16' ||
+          user.user_id === 448
+        );
+
+        if (isMentoringCoordinator) {
+          const hub = document.getElementById('mentorshipCoordinatorHub');
+          if (hub) hub.style.display = 'block';
+
+          // Fetch live coordinator stats
+          try {
+            const res = await apiRequest('/faculty/mentor-allocations/stats');
+            if (res && res.success && res.data) {
+              const d = res.data;
+              if (document.getElementById('coordTotalStudents')) document.getElementById('coordTotalStudents').textContent = d.total_students || 258;
+              if (document.getElementById('coordAssignedStudents')) document.getElementById('coordAssignedStudents').textContent = d.assigned_students || 0;
+              if (document.getElementById('coordUnassignedStudents')) document.getElementById('coordUnassignedStudents').textContent = d.unassigned_students || 258;
+              if (document.getElementById('coordTotalMentors')) document.getElementById('coordTotalMentors').textContent = `${d.faculty_mentors_count || 11} Faculty`;
+            }
+          } catch (err) {
+            console.warn('[Coordinator Hub] Error fetching stats:', err.message);
+          }
+        }
+      } catch (e) {
+        console.warn('Coordinator Hub check error:', e);
+      }
+    }
 
     /**
      * Check if user is HOD/Admin to populate faculty switcher

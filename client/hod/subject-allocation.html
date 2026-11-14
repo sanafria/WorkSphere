@@ -289,6 +289,15 @@
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('addAllocationModal')).hide();
             showToast('success', 'Subject allocated successfully!', 'Allocation Created');
+            // Auto-align table filters with newly allocated subject so it is immediately visible
+            if (data.semester) {
+              const filterSem = document.getElementById('filterSemester');
+              if (filterSem) filterSem.value = data.semester;
+            }
+            if (data.academic_year) {
+              const filterYear = document.getElementById('filterYear');
+              if (filterYear) filterYear.value = data.academic_year;
+            }
             loadAllocations();
           } else {
             showToast('error', res.message || 'Allocation conflict detected', 'Allocation Failed');
@@ -453,13 +462,20 @@
           try {
             res = await apiRequest('/hod/subjects');
           } catch (e1) {
-            console.warn('/hod/subjects failed, trying /admin/subjects:', e1.message);
+            console.warn('/hod/subjects failed, trying fallback:', e1.message);
+          }
+          if (!res || !res.success || !res.data) {
+            try {
+              res = await apiRequest('/subjects');
+            } catch (e2) {
+              console.warn('/subjects fallback failed:', e2.message);
+            }
           }
           if (!res || !res.success || !res.data) {
             try {
               res = await apiRequest('/admin/subjects');
-            } catch (e2) {
-              console.warn('/admin/subjects failed:', e2.message);
+            } catch (e3) {
+              console.warn('/admin/subjects failed:', e3.message);
             }
           }
           cachedSubjects = (res && res.data) ? res.data : [];
@@ -503,7 +519,7 @@
         handleSubjectSelectionChange();
       } catch (e) {
         console.error('[Subject Allocation] Error loading subjects:', e);
-        select.innerHTML = '<option value="">-- Error Loading Subjects --</option>';
+        select.innerHTML = '<option value="">-- Error Loading Subjects (Click to Retry) --</option>';
       }
     }
 
@@ -516,13 +532,20 @@
         try {
           res = await apiRequest('/hod/faculty');
         } catch (e1) {
-          console.warn('/hod/faculty failed, trying /admin/faculty:', e1.message);
+          console.warn('/hod/faculty failed, trying fallback:', e1.message);
+        }
+        if (!res || !res.success || !res.data) {
+          try {
+            res = await apiRequest('/subjects/faculty-list');
+          } catch (e2) {
+            console.warn('/subjects/faculty-list failed:', e2.message);
+          }
         }
         if (!res || !res.success || !res.data) {
           try {
             res = await apiRequest('/admin/faculty');
-          } catch (e2) {
-            console.warn('/admin/faculty failed:', e2.message);
+          } catch (e3) {
+            console.warn('/admin/faculty failed:', e3.message);
           }
         }
         const facultyList = (res && res.data) ? res.data : [];

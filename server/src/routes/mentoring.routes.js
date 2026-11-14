@@ -22,5 +22,12 @@ router.get('/me/mentees/:usn/history', mentoringController.getMenteeHistory);
 // Timetable endpoint (Read-only weekly schedule)
 router.get('/me/timetable', mentoringController.getFacultyTimetable);
 
+// Department Mentor Allocation endpoints (Coordinated by Tanweer Ahmed & Mentorship Team)
+router.get('/mentor-allocations', mentoringController.getMentorAllocations);
+router.post('/mentor-allocations', mentoringController.createMentorAllocation);
+router.delete('/mentor-allocations/:allocationId', mentoringController.deleteMentorAllocation);
+router.get('/mentor-allocations/faculty-list', mentoringController.getMentorFacultyList);
+router.get('/mentor-allocations/stats', mentoringController.getMentorAllocationStats);
+
 module.exports = router;
 

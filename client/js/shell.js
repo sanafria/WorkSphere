@@ -247,10 +247,30 @@
     },
 
     /**
-     * Get menu configuration array based on role
+     * Get menu configuration array based on role and current user identity
      */
-    getMenuConfig: function (role) {
+    getMenuConfig: function (role, user = null) {
       const r = (role || '').toLowerCase();
+
+      // Check if current user is Mentorship Coordinator (Tanweer Ahmed)
+      const u = user || this.currentUser || (function () {
+        try {
+          return JSON.parse(localStorage.getItem('user') || localStorage.getItem('auth_user') || '{}');
+        } catch (e) {
+          return {};
+        }
+      })();
+      const userName = (u.name || '').toLowerCase();
+      const userEmail = (u.email || '').toLowerCase();
+      const facId = (u.faculty_id || u.identifier || '').toUpperCase();
+      const isMentoringCoordinator = (
+        userName.includes('tanweer') ||
+        userName.includes('tanveer') ||
+        userEmail.includes('tanweer') ||
+        userEmail.includes('tanveer') ||
+        facId === 'ISDT16' ||
+        u.user_id === 448
+      );
 
       // Admin Menu (Department Office / Clerk - ISE Department Data Management)
       if (r === 'admin') {
@@ -281,7 +301,6 @@
           { id: 'faculty', label: 'Faculty', icon: 'bi-person-badge', href: this.resolvePath('hod', 'faculty.html'), built: true },
           { section: 'Academic Allocations' },
           { id: 'subject-allocation', label: 'Subject Allocation', icon: 'bi-journal-bookmark', href: this.resolvePath('hod', 'subject-allocation.html'), built: true },
-          { id: 'mentor-allocation', label: 'Mentor Allocation', icon: 'bi-person-lines-fill', href: this.resolvePath('hod', 'mentor-allocation.html'), built: true },
           { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: this.resolvePath('hod', 'faculty-workload.html'), built: true },
           { section: 'Academics & Quality' },
           { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: this.resolvePath('hod', 'academic-monitoring.html'), built: true },
@@ -299,14 +318,29 @@
 
       // Faculty Menu
       if (r === 'faculty') {
-        return [
+        const facultyItems = [
           { section: 'Main Menu' },
           { id: 'dashboard', label: 'Dashboard', icon: 'bi-speedometer2', href: this.resolvePath('faculty', 'dashboard.html'), built: true },
           { section: 'Academics' },
           { id: 'attendance-cie', label: 'Attendance & CIE', icon: 'bi-pencil-square', href: this.resolvePath('faculty', 'attendance-cie.html'), built: true },
           { id: 'eligibility', label: 'Eligibility / Detention', icon: 'bi-exclamation-triangle', href: this.resolvePath('faculty', 'eligibility.html'), built: true },
           { id: 'concession-update', label: 'Concession Update', icon: 'bi-heart-pulse', href: this.resolvePath('faculty', 'concession-update.html'), built: true },
-          { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('faculty', 'mentees.html'), built: true },
+          { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('faculty', 'mentees.html'), built: true }
+        ];
+
+        // Transfer Mentor Allocation feature to Tanweer Ahmed
+        if (isMentoringCoordinator) {
+          facultyItems.push({
+            id: 'mentor-allocation',
+            label: 'Mentor Allocation',
+            icon: 'bi-person-badge-fill',
+            href: this.resolvePath('faculty', 'mentor-allocation.html'),
+            built: true,
+            badge: 'Coordinator'
+          });
+        }
+
+        facultyItems.push(
           { id: 'timetable', label: 'Faculty Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html'), built: true },
           { section: 'Workflows' },
           { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
@@ -315,7 +349,9 @@
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('faculty', 'announcements.html'), built: true },
           { section: 'My Account' },
           { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
-        ];
+        );
+
+        return facultyItems;
       }
 
       // Student Menu (Fig 8.4 & Modern Productivity Layout)
@@ -375,7 +411,7 @@
         brandIconInlineStyle = 'background: #1B2E4B; border: 2px solid #ABC5C9; color: #ABC5C9;';
       }
 
-      const menuItems = this.getMenuConfig(role);
+      const menuItems = this.getMenuConfig(role, user);
 
       const currentFilename = window.location.pathname.split('/').pop().toLowerCase();
       let effectiveActiveId = activeMenuId || this.detectActiveMenuFromUrl();
@@ -401,6 +437,7 @@
 
         const comingSoonClass = item.built === false ? 'coming-soon' : '';
         const comingSoonBadge = item.built === false ? '<span class="badge-coming-soon ms-auto">Soon</span>' : '';
+        const badgeHtml = item.badge ? `<span class="badge ms-auto" style="background-color: #FFB703; color: #1E3A8A; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${item.badge}</span>` : '';
 
         menuHtml += `
           <li class="ws-nav-item">
@@ -408,6 +445,7 @@
               <i class="bi ${item.icon}"></i>
               <span>${item.label}</span>
               ${comingSoonBadge}
+              ${badgeHtml}
             </a>
           </li>
         `;

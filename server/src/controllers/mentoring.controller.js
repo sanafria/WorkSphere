@@ -97,3 +97,103 @@ exports.getFacultyTimetable = async (req, res, next) => {
   }
 };
 
+const mentorAllocationService = require('../services/mentorAllocation.service');
+const db = require('../config/db');
+
+exports.getMentorAllocations = async (req, res, next) => {
+  try {
+    const { semester, section, faculty_id } = req.query;
+    const data = await mentorAllocationService.getAllMentorAllocations({ semester, section, faculty_id });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.createMentorAllocation = async (req, res, next) => {
+  try {
+    const result = await mentorAllocationService.assignMentor(req.body);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+exports.deleteMentorAllocation = async (req, res, next) => {
+  try {
+    const { allocationId } = req.params;
+    const result = await mentorAllocationService.removeMentorAssignment(allocationId);
+    return res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.getMentorFacultyList = async (req, res, next) => {
+  try {
+    const query = `
+      SELECT 
+        f.faculty_id,
+        f.name,
+        f.email,
+        f.designation,
+        COALESCE(f.mentee_capacity, 15) AS mentee_capacity,
+        COUNT(s.usn)::INTEGER AS current_mentees
+      FROM faculty f
+      LEFT JOIN students s ON f.faculty_id = s.mentor_id
+      WHERE f.status = 'Active' OR f.status IS NULL
+      GROUP BY f.faculty_id, f.name, f.email, f.designation, f.mentee_capacity
+      ORDER BY f.name ASC
+    `;
+    const result = await db.query(query);
+    return res.status(200).json({ success: true, count: result.rows.length, data: result.rows });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.getMentorAllocationStats = async (req, res, next) => {
+  try {
+    const statsQuery = `
+      SELECT 
+        COUNT(*)::INTEGER AS total_students,
+        COUNT(mentor_id)::INTEGER AS assigned_students,
+        (COUNT(*) - COUNT(mentor_id))::INTEGER AS unassigned_students
+      FROM students
+    `;
+    const statsRes = await db.query(statsQuery);
+
+    const facultyQuery = `
+      SELECT COUNT(DISTINCT faculty_id)::INTEGER AS total_mentors
+      FROM faculty
+      WHERE status = 'Active' OR status IS NULL
+    `;
+    const facRes = await db.query(facultyQuery);
+
+    const semQuery = `
+      SELECT 
+        semester,
+        COUNT(*)::INTEGER AS total,
+        COUNT(mentor_id)::INTEGER AS assigned,
+        (COUNT(*) - COUNT(mentor_id))::INTEGER AS unassigned
+      FROM students
+      GROUP BY semester
+      ORDER BY semester ASC
+    `;
+    const semRes = await db.query(semQuery);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        total_students: statsRes.rows[0]?.total_students || 0,
+        assigned_students: statsRes.rows[0]?.assigned_students || 0,
+        unassigned_students: statsRes.rows[0]?.unassigned_students || 0,
+        total_mentors: facRes.rows[0]?.total_mentors || 0,
+        semester_breakdown: semRes.rows || []
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
