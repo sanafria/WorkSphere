@@ -140,9 +140,29 @@
         pageTitle: 'WorkSphere Department Students'
       });
 
+      // Parse URL parameters from dashboard navigation (e.g. ?semester=1)
+      const urlParams = new URLSearchParams(window.location.search);
+      const semParam = urlParams.get('semester');
+      const secParam = urlParams.get('section');
+      const searchParam = urlParams.get('search');
+      if (semParam) {
+        const semSelect = document.getElementById('filterSemester');
+        if (semSelect) semSelect.value = semParam;
+      }
+      if (secParam) {
+        const secSelect = document.getElementById('filterSection');
+        if (secSelect) secSelect.value = secParam;
+      }
+      if (searchParam) {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = searchParam;
+      }
+
       loadStudents();
 
       document.getElementById('applyBtn').addEventListener('click', () => { isAtRiskOnly = false; loadStudents(); });
+      document.getElementById('filterSemester').addEventListener('change', () => { isAtRiskOnly = false; loadStudents(); });
+      document.getElementById('filterSection').addEventListener('change', () => { isAtRiskOnly = false; loadStudents(); });
       document.getElementById('resetBtn').addEventListener('click', () => {
         isAtRiskOnly = false;
         document.getElementById('searchInput').value = '';

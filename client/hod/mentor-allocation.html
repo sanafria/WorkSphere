@@ -36,8 +36,6 @@
               <div class="col-md-4">
                 <select id="filterFaculty" class="form-select form-select-sm">
                   <option value="">All Faculty Mentors</option>
-                  <option value="1">Dr. Varsha S. Jadhav</option>
-                  <option value="2">Prof. Rajesh Kulkarni</option>
                 </select>
               </div>
               <div class="col-md-3">
@@ -110,9 +108,8 @@
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label small fw-semibold">Select Faculty Mentor *</label>
-              <select name="faculty_id" class="form-select" required>
-                <option value="1">Dr. Varsha S. Jadhav (Associate Professor)</option>
-                <option value="2">Prof. Rajesh Kulkarni (Assistant Professor)</option>
+              <select name="faculty_id" id="assignFacultySelect" class="form-select" required>
+                <option value="">-- Loading Department Faculty... --</option>
               </select>
             </div>
             <div class="mb-3">
@@ -147,9 +144,21 @@
         pageTitle: 'WorkSphere Mentor Allocation'
       });
 
+      // Parse URL parameters from dashboard navigation (e.g. ?semester=3)
+      const urlParams = new URLSearchParams(window.location.search);
+      const semParam = urlParams.get('semester');
+      if (semParam) {
+        const filterSem = document.getElementById('filterSemester');
+        if (filterSem) filterSem.value = semParam;
+      }
+
+      await loadFacultyOptions();
       loadMentors();
 
       document.getElementById('applyBtn').addEventListener('click', loadMentors);
+      document.getElementById('filterFaculty').addEventListener('change', loadMentors);
+      document.getElementById('filterSemester').addEventListener('change', loadMentors);
+      document.getElementById('filterSection').addEventListener('change', loadMentors);
       document.getElementById('resetBtn').addEventListener('click', () => {
         document.getElementById('filterFaculty').value = '';
         document.getElementById('filterSemester').value = '';
@@ -170,16 +179,38 @@
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('assignMentorModal')).hide();
             e.target.reset();
-            alert(res.message || 'Mentor assigned successfully!');
+            showToast('success', res.message || 'Mentor assigned successfully!', 'Mentor Assigned');
             loadMentors();
           } else {
-            alert(res.message || 'Failed to assign mentor');
+            showToast('error', res.message || 'Failed to assign mentor', 'Assignment Failed');
           }
         } catch (err) {
-          alert(err.message || 'Error assigning mentor');
+          showToast('error', err.message || 'Error assigning mentor', 'Assignment Error');
         }
       });
     });
+
+    async function loadFacultyOptions() {
+      const filterSelect = document.getElementById('filterFaculty');
+      const modalSelect = document.getElementById('assignFacultySelect');
+      try {
+        const res = await apiRequest('/hod/faculty');
+        const facultyList = (res && res.data) ? res.data : [];
+        if (facultyList.length > 0) {
+          const filterOptions = '<option value="">All Faculty Mentors</option>' + facultyList.map(f => `
+            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.faculty_id)})</option>
+          `).join('');
+          if (filterSelect) filterSelect.innerHTML = filterOptions;
+
+          const modalOptions = '<option value="">-- Select Faculty Mentor --</option>' + facultyList.map(f => `
+            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')} - ${escapeHtml(f.faculty_id)})</option>
+          `).join('');
+          if (modalSelect) modalSelect.innerHTML = modalOptions;
+        }
+      } catch (e) {
+        console.warn('Error loading faculty for mentorship:', e);
+      }
+    }
 
     async function loadMentors() {
       const faculty = document.getElementById('filterFaculty').value;

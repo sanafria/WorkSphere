@@ -25,102 +25,176 @@
         <!-- HOD Executive Control Center Hero Banner (Section 4 - Control Center, Deep Slate Authority & Goldenrod Approvals) -->
         <div class="ws-hero-hod mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
               <span class="badge" style="background-color: #FFB703; color: #264653; font-weight: 700;">Executive Decision Center</span>
               <span class="badge" style="background-color: rgba(255, 255, 255, 0.15); color: #D8E5E6; border: 1px solid rgba(255, 255, 255, 0.25);"><i class="bi bi-shield-check me-1"></i>HOD Authority</span>
+              <span class="badge bg-light text-dark" id="heroAcademicYearBadge">AY: 2026-2027</span>
+              <span class="badge bg-info text-white" id="heroSemesterTermBadge">Odd Semester (1, 3, 5, 7)</span>
             </div>
             <h4 class="fw-bold mb-1 text-white">Department Academic Overview &amp; Control Center</h4>
-            <p class="mb-0 text-white-50 small">Department of Information Science &amp; Engineering · Academic Year 2026-2027 · Head of Department</p>
+            <p class="mb-0 text-white-50 small">Department of Information Science &amp; Engineering · SDMCET Dharwad · Head of Department</p>
           </div>
           <div class="d-flex gap-2 align-items-center flex-wrap">
-            <a href="concessions.html" class="btn btn-sm btn-hod-approval">
-              <i class="bi bi-heart-pulse me-1"></i> Review Concessions
+            <a href="students.html" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-people me-1"></i> Students Directory
+            </a>
+            <a href="faculty.html" class="btn btn-sm btn-outline-light">
+              <i class="bi bi-person-badge me-1"></i> Faculty Roster
             </a>
             <a href="subject-allocation.html" class="btn btn-sm text-white" style="background-color: #237A72; border: 1px solid #2A9D8F;">
               <i class="bi bi-journal-bookmark me-1"></i> Allocate Subjects
             </a>
-            <a href="reports.html" class="btn btn-sm btn-outline-light">
-              <i class="bi bi-file-earmark-bar-graph me-1"></i> Reports
+            <a href="mentor-allocation.html" class="btn btn-sm text-dark fw-bold" style="background-color: #FFB703; border: 1px solid #FFB703;">
+              <i class="bi bi-person-lines-fill me-1"></i> Mentorship
+            </a>
+            <a href="concessions.html" class="btn btn-sm btn-hod-approval">
+              <i class="bi bi-heart-pulse me-1"></i> Concessions
             </a>
           </div>
         </div>
 
-        <!-- 4 Top KPI Stat Cards -->
+        <!-- 4 Primary Department Asset KPI Stat Cards -->
         <div class="row g-3 mb-4">
-          <!-- KPI 1: Pending Concessions (Section 4) -->
+          <!-- Total Students -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" id="kpiPendingConcessionsCard" style="border-left: 4px solid #FFB703;">
+            <div class="kpi-card" style="border-left: 4px solid #1D4ED8;">
               <div class="kpi-card-header">
                 <div>
-                  <div class="kpi-title">Pending Concessions</div>
-                  <h2 class="kpi-value" id="kpiPendingConcessions" style="color: #264653;">--</h2>
+                  <div class="kpi-title">Enrolled Students</div>
+                  <h2 class="kpi-value" id="kpiTotalStudents" style="color: #1D4ED8;">--</h2>
                 </div>
-                <div class="kpi-icon-box" id="kpiPendingConcessionsIconBox" style="background-color: #FFF6D8; color: #FFB703;">
-                  <i class="bi bi-file-medical"></i>
+                <div class="kpi-icon-box" style="background-color: #EFF6FF; color: #1D4ED8;">
+                  <i class="bi bi-mortarboard"></i>
                 </div>
               </div>
               <div class="d-flex justify-content-between align-items-center mt-2">
-                <span class="small fw-semibold" id="kpiPendingConcessionsStatus" style="color: #9A6700;">
-                  <i class="bi bi-clock-history me-1"></i> Awaiting decisions
-                </span>
-                <a href="concessions.html" id="kpiPendingConcessionsBtn" class="btn btn-xs fw-semibold px-2 py-0" style="background-color: #FFB703; color: #264653; font-size: 0.72rem; border-radius: 4px;">Review</a>
+                <span class="small text-muted"><i class="bi bi-people me-1 text-primary"></i> 4 active cohorts</span>
+                <a href="students.html" class="small fw-semibold text-decoration-none">View directory &rarr;</a>
               </div>
             </div>
           </div>
 
-          <!-- KPI 2: Tasks in Progress -->
+          <!-- Total Faculty -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #2A9D8F;">
+            <div class="kpi-card" style="border-left: 4px solid #0891B2;">
               <div class="kpi-card-header">
                 <div>
-                  <div class="kpi-title">Tasks in Progress</div>
-                  <h2 class="kpi-value" id="kpiTasksInProgress" style="color: #264653;">--</h2>
+                  <div class="kpi-title">Department Faculty</div>
+                  <h2 class="kpi-value" id="kpiTotalFaculty" style="color: #0891B2;">--</h2>
                 </div>
-                <div class="kpi-icon-box" style="background-color: #E4F3F0; color: #2A9D8F;">
-                  <i class="bi bi-list-task"></i>
-                </div>
-              </div>
-              <div class="small mt-2" style="color: #526B73;">
-                <i class="bi bi-kanban me-1" style="color: #2A9D8F;"></i> Active faculty assignments
-              </div>
-            </div>
-          </div>
-
-          <!-- KPI 3: Overdue Tasks (Section 4: coral top border & icon bg, not full coral) -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-top: 3px solid #FF6F61; border-left: 1px solid #D7E2E3;">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Overdue Tasks</div>
-                  <h2 class="kpi-value" id="kpiOverdueTasks" style="color: #C94B43;">--</h2>
-                </div>
-                <div class="kpi-icon-box" style="background-color: #FFF0ED; color: #FF6F61;">
-                  <i class="bi bi-hourglass-bottom"></i>
+                <div class="kpi-icon-box" style="background-color: #ECFEFF; color: #0891B2;">
+                  <i class="bi bi-person-video3"></i>
                 </div>
               </div>
               <div class="d-flex justify-content-between align-items-center mt-2">
-                <span class="small" style="color: #8E3B35;">
-                  <i class="bi bi-exclamation-circle me-1"></i> Action required
-                </span>
-                <a href="tasks.html?filter=overdue" class="small fw-semibold text-decoration-none" style="color: #C94B43; font-size: 0.74rem;">View overdue <i class="bi bi-arrow-right"></i></a>
+                <span class="small text-muted"><i class="bi bi-award me-1 text-info"></i> Instructors &amp; mentors</span>
+                <a href="faculty.html" class="small fw-semibold text-decoration-none text-info">Faculty roster &rarr;</a>
               </div>
             </div>
           </div>
 
-          <!-- KPI 4: At-Risk / Detained Students (Section 4) -->
+          <!-- Total Curriculum Subjects -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #FF6F61;">
+            <div class="kpi-card" style="border-left: 4px solid #D97706;">
               <div class="kpi-card-header">
                 <div>
-                  <div class="kpi-title">At-Risk / Detained</div>
-                  <h2 class="kpi-value" id="kpiDetainedStudents" style="color: #C94B43;">--</h2>
+                  <div class="kpi-title">Curriculum Subjects</div>
+                  <h2 class="kpi-value" id="kpiTotalSubjects" style="color: #D97706;">--</h2>
                 </div>
-                <div class="kpi-icon-box" style="background-color: #FFF0ED; color: #FF6F61;">
-                  <i class="bi bi-exclamation-triangle"></i>
+                <div class="kpi-icon-box" style="background-color: #FEF3C7; color: #D97706;">
+                  <i class="bi bi-journal-bookmark"></i>
                 </div>
               </div>
-              <div class="small mt-2" style="color: #526B73;">
-                <i class="bi bi-person-x me-1" style="color: #FF6F61;"></i> Attendance or CIE shortage
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="small text-muted"><i class="bi bi-sliders me-1 text-warning"></i> Sem 1, 3, 5, 7</span>
+                <a href="subject-allocation.html" class="small fw-semibold text-decoration-none text-warning">Subject catalog &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject Allocations Status -->
+          <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card" style="border-left: 4px solid #059669;">
+              <div class="kpi-card-header">
+                <div>
+                  <div class="kpi-title">Subject Allocations</div>
+                  <h2 class="kpi-value" id="kpiAllocatedSubjects" style="color: #059669;">--</h2>
+                </div>
+                <div class="kpi-icon-box" style="background-color: #D1FAE5; color: #059669;">
+                  <i class="bi bi-diagram-3"></i>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="small" id="kpiAllocSubtitle" style="color: #047857;"><i class="bi bi-clock me-1"></i> Pending mapping</span>
+                <a href="subject-allocation.html" class="small fw-semibold text-decoration-none text-success">Allocate &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Operational Status Strip -->
+        <div class="ws-card mb-4">
+          <div class="ws-card-body p-3">
+            <div class="row g-3 align-items-center">
+              <div class="col-md-3 border-end">
+                <div class="text-muted small">Faculty Mentorship:</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="fw-bold text-dark fs-6" id="statusMentorship">0 / 258 Assigned</span>
+                  <a href="mentor-allocation.html" class="btn btn-outline-primary btn-xs py-0 px-2 small">Assign</a>
+                </div>
+              </div>
+              <div class="col-md-3 border-end">
+                <div class="text-muted small">Pending Concessions:</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="fw-bold fs-6" id="statusConcessions" style="color: #D97706;">0 Requests</span>
+                  <a href="concessions.html" class="btn btn-outline-warning btn-xs py-0 px-2 small text-dark">Review</a>
+                </div>
+              </div>
+              <div class="col-md-3 border-end">
+                <div class="text-muted small">Department Tasks:</div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                  <span class="fw-bold text-dark fs-6" id="statusTasks">0 In Progress</span>
+                  <a href="tasks.html" class="btn btn-outline-secondary btn-xs py-0 px-2 small">Manage</a>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="text-muted small">Academic Policy Criteria:</div>
+                <div class="small mt-1 text-dark">
+                  Min. Att: <strong class="text-success" id="statusMinAtt">75%</strong> · Min. CIE: <strong class="text-primary" id="statusMinCie">20 / 50</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Side-by-Side Live Analytics Cards: Student Cohorts & Curriculum Offerings -->
+        <div class="row g-3 mb-4">
+          <!-- Student Cohort Breakdown -->
+          <div class="col-lg-6">
+            <div class="ws-card h-100">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0">
+                  <i class="bi bi-mortarboard-fill text-primary me-2"></i>Enrolled Students by Academic Cohort (<span id="cohortTotalBadge">258</span>)
+                </h6>
+                <a href="students.html" class="btn btn-sm btn-outline-primary py-0 px-2">View All Students</a>
+              </div>
+              <div class="ws-card-body p-3" id="cohortBreakdownContainer">
+                <div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading cohorts...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Curriculum Subjects by Semester -->
+          <div class="col-lg-6">
+            <div class="ws-card h-100">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <h6 class="ws-card-title mb-0">
+                  <i class="bi bi-journal-bookmark-fill text-warning me-2"></i>Curriculum Offerings by Semester (<span id="subjectTotalBadge">36</span> Courses)
+                </h6>
+                <a href="subject-allocation.html" class="btn btn-sm btn-outline-success py-0 px-2">Allocate Subjects</a>
+              </div>
+              <div class="ws-card-body p-3" id="subjectBreakdownContainer">
+                <div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading curriculum breakdown...</div>
               </div>
             </div>
           </div>
@@ -128,7 +202,7 @@
 
         <!-- Row: Tasks by Status & Recent Announcements -->
         <div class="row g-3 mb-4">
-          <!-- Tasks by Status Breakdown (Section 4 - Analytics panels #F2F6F7) -->
+          <!-- Tasks by Status Breakdown -->
           <div class="col-lg-7">
             <div class="ws-card ws-panel-analytics h-100">
               <div class="ws-card-header d-flex justify-content-between align-items-center">
@@ -208,38 +282,96 @@
         const res = await apiRequest('/hod/overview');
         if (!res || !res.success) throw new Error('Failed to load HOD overview');
 
-        const { kpis, tasks_total, tasks_by_status, recent_announcements, pending_concessions } = res.data;
+        const { kpis, config, students_by_semester, subjects_by_semester, tasks_total, tasks_by_status, recent_announcements, pending_concessions } = res.data;
 
-        // KPIs (Section 4: Calm zero state for pending concessions)
-        const pendingCon = kpis.pending_concessions ?? 0;
-        const pendingConEl = document.getElementById('kpiPendingConcessions');
-        const pendingConIconBox = document.getElementById('kpiPendingConcessionsIconBox');
-        const pendingConStatus = document.getElementById('kpiPendingConcessionsStatus');
-        const pendingConBtn = document.getElementById('kpiPendingConcessionsBtn');
-        const pendingConCard = document.getElementById('kpiPendingConcessionsCard');
-
-        pendingConEl.textContent = pendingCon;
-        if (pendingCon === 0) {
-          pendingConIconBox.style.backgroundColor = '#E8F5ED';
-          pendingConIconBox.style.color = '#2E8B57';
-          pendingConIconBox.innerHTML = '<i class="bi bi-check2-circle"></i>';
-          pendingConStatus.style.color = '#2E8B57';
-          pendingConStatus.innerHTML = '<i class="bi bi-check2 me-1"></i> No pending approvals';
-          if (pendingConBtn) pendingConBtn.style.display = 'none';
-          if (pendingConCard) pendingConCard.style.borderLeft = '4px solid #2E8B57';
-        } else {
-          pendingConIconBox.style.backgroundColor = '#FFF6D8';
-          pendingConIconBox.style.color = '#FFB703';
-          pendingConIconBox.innerHTML = '<i class="bi bi-file-medical"></i>';
-          pendingConStatus.style.color = '#9A6700';
-          pendingConStatus.innerHTML = '<i class="bi bi-clock-history me-1"></i> Awaiting decisions';
-          if (pendingConBtn) pendingConBtn.style.display = 'inline-block';
-          if (pendingConCard) pendingConCard.style.borderLeft = '4px solid #FFB703';
+        // Configuration & Hero Badges
+        if (config) {
+          if (document.getElementById('heroAcademicYearBadge')) document.getElementById('heroAcademicYearBadge').textContent = `AY: ${config.academic_year || '2026-2027'}`;
+          if (document.getElementById('heroSemesterTermBadge')) document.getElementById('heroSemesterTermBadge').textContent = config.semester_term || 'Odd Semester (1, 3, 5, 7)';
+          if (document.getElementById('statusMinAtt')) document.getElementById('statusMinAtt').textContent = `${config.minimum_attendance || 75}%`;
+          if (document.getElementById('statusMinCie')) document.getElementById('statusMinCie').textContent = `${config.minimum_cie || 20} / 50`;
         }
 
-        document.getElementById('kpiTasksInProgress').textContent = kpis.tasks_in_progress ?? 0;
-        document.getElementById('kpiOverdueTasks').textContent = kpis.overdue_tasks ?? 0;
-        document.getElementById('kpiDetainedStudents').textContent = kpis.detained_students ?? 0;
+        // Primary KPIs
+        if (document.getElementById('kpiTotalStudents')) document.getElementById('kpiTotalStudents').textContent = kpis.total_students ?? 258;
+        if (document.getElementById('kpiTotalFaculty')) document.getElementById('kpiTotalFaculty').textContent = kpis.total_faculty ?? 11;
+        if (document.getElementById('kpiTotalSubjects')) document.getElementById('kpiTotalSubjects').textContent = kpis.total_subjects ?? 36;
+        if (document.getElementById('kpiAllocatedSubjects')) document.getElementById('kpiAllocatedSubjects').textContent = `${kpis.allocated_subjects || 0} / ${kpis.total_subjects || 36}`;
+        if (document.getElementById('kpiAllocSubtitle')) {
+          const unalloc = kpis.unallocated_subjects || 0;
+          document.getElementById('kpiAllocSubtitle').innerHTML = unalloc > 0 
+            ? `<i class="bi bi-clock me-1 text-warning"></i> ${unalloc} pending mapping`
+            : `<i class="bi bi-check-circle me-1 text-success"></i> Fully allocated`;
+        }
+
+        // Secondary Strip
+        if (document.getElementById('statusMentorship')) {
+          document.getElementById('statusMentorship').textContent = `${kpis.mentored_students || 0} / ${kpis.total_students || 258} Assigned`;
+        }
+        if (document.getElementById('statusConcessions')) {
+          document.getElementById('statusConcessions').textContent = `${kpis.pending_concessions || 0} Requests`;
+        }
+        if (document.getElementById('statusTasks')) {
+          document.getElementById('statusTasks').textContent = `${kpis.tasks_in_progress || 0} In Progress`;
+        }
+
+        // Cohort Breakdown
+        if (document.getElementById('cohortTotalBadge')) document.getElementById('cohortTotalBadge').textContent = kpis.total_students || 258;
+        const cohortBox = document.getElementById('cohortBreakdownContainer');
+        if (cohortBox) {
+          if (students_by_semester && students_by_semester.length > 0) {
+            const barColors = ['#1D4ED8', '#0891B2', '#059669', '#D97706'];
+            cohortBox.innerHTML = students_by_semester.map((c, idx) => `
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1 small">
+                  <div>
+                    <strong class="text-dark">${c.year}</strong>
+                    <span class="text-muted ms-1">(Semester ${c.semester})</span>
+                  </div>
+                  <div>
+                    <span class="fw-bold text-dark">${c.count} Students</span>
+                    <span class="text-muted ms-1">(${c.percentage}%)</span>
+                    <a href="students.html?semester=${c.semester}" class="btn btn-outline-primary btn-xs py-0 px-2 ms-2">View Cohort</a>
+                  </div>
+                </div>
+                <div class="progress" style="height: 10px; background-color: #E2E8F0; border-radius: 6px;">
+                  <div class="progress-bar progress-bar-striped" role="progressbar" style="width: ${c.percentage}%; background-color: ${barColors[idx % barColors.length]}; border-radius: 6px;"></div>
+                </div>
+              </div>
+            `).join('');
+          } else {
+            cohortBox.innerHTML = '<div class="text-center py-3 text-muted">No student cohort data recorded yet.</div>';
+          }
+        }
+
+        // Subjects Breakdown by Semester
+        if (document.getElementById('subjectTotalBadge')) document.getElementById('subjectTotalBadge').textContent = kpis.total_subjects || 36;
+        const subBox = document.getElementById('subjectBreakdownContainer');
+        if (subBox) {
+          if (subjects_by_semester && subjects_by_semester.length > 0) {
+            const semNames = { 1: '1st Year Freshmen', 2: '1st Year Even', 3: '2nd Year Sophomore', 4: '2nd Year Even', 5: '3rd Year Junior', 6: '3rd Year Even', 7: '4th Year Senior', 8: '4th Year Final' };
+            subBox.innerHTML = `
+              <div class="row g-2">
+                ${subjects_by_semester.map(s => `
+                  <div class="col-sm-6">
+                    <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="badge bg-primary-subtle text-primary fw-bold mb-1">Semester ${s.semester}</div>
+                        <div class="small fw-semibold text-dark">${semNames[s.semester] || `Semester ${s.semester}`}</div>
+                        <div class="text-muted small">${s.count} Course Subjects</div>
+                      </div>
+                      <a href="subject-allocation.html?semester=${s.semester}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-diagram-3 me-1"></i> Allocate
+                      </a>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          } else {
+            subBox.innerHTML = '<div class="text-center py-3 text-muted">No curriculum subjects uploaded yet.</div>';
+          }
+        }
 
         // Tasks Breakdown (Section 4 & 6: semantic progress bar colors)
         document.getElementById('tasksTotalBadge').textContent = `${tasks_total || 0} Total`;

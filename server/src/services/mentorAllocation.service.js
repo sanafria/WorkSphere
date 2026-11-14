@@ -18,11 +18,11 @@ async function getAllMentorAllocations(options = {}) {
         s.semester,
         s.section,
         s.mentor_id AS faculty_id,
-        COALESCE(f.name, 'Unassigned') AS mentor_name,
+        f.name AS mentor_name,
         COALESCE(s.created_at, NOW()) AS assigned_at
       FROM students s
-      LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
-      WHERE 1=1
+      JOIN faculty f ON s.mentor_id = f.faculty_id
+      WHERE s.mentor_id IS NOT NULL
     `;
     const params = [];
     if (semester) {

@@ -226,6 +226,7 @@ const generateToken = (user) => {
     name: user.name,
     email: user.email,
     role: user.role,
+    department: user.department || 'Information Science & Engineering',
     lastActivity: Date.now()
   };
   return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
