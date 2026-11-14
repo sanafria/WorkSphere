@@ -340,11 +340,21 @@
           const facList = (res && res.data) ? res.data : [];
           if (facList.length > 0) {
             facSelect.innerHTML = facList.map(f => `
-              <option value="${f.user_id || f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+              <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
             `).join('');
           }
         } catch (e) {}
       }
+    }
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
   </script>
 </body>
