@@ -366,36 +366,18 @@
   <script src="../js/shell.js"></script>
 
   <script>
-    // Fallback seed data if backend is offline or empty
+    // Clean initial state (no dummy records)
     const DEFAULT_FACULTY_DATA = {
-      profile: { name: 'Dr. Varsha S. Jadhav', email: 'faculty@sdmcet.ac.in', faculty_id: 'ISDT24' },
-      kpis: { allocated_subjects_count: 5, assigned_tasks_count: 4, mentees_count: 0, concessions_awaiting_update: 2, unread_notifications: 5, total_credits: 16, total_weekly_hours: 16 },
-      allocated_subjects: [
-        { allocation_id: 1, subject_id: 22, code: '22UISC302', name: 'Software Engineering', semester: 3, section: 'A', course_type: 'Core', credits: 3, hours_per_week: 3, teaching_role: 'Course Incharge', partner_faculty_name: null },
-        { allocation_id: 2, subject_id: 27, code: '22UISE321', name: 'Introduction to Web Programming (IWP)', semester: 3, section: 'A', course_type: 'Laboratory', credits: 1, hours_per_week: 1, teaching_role: 'Co-Faculty / Simple Faculty', partner_faculty_name: 'Ms. Arati S Nayak' },
-        { allocation_id: 3, subject_id: 67, code: '22UISE522', name: 'Human Computer Interface (HCI)', semester: 5, section: 'A', course_type: 'Program Elective', credits: 4, hours_per_week: 4, teaching_role: 'Course Incharge', partner_faculty_name: null },
-        { allocation_id: 4, subject_id: 61, code: '22UISL505', name: 'Minor Project-I', semester: 5, section: 'A', course_type: 'Laboratory', credits: 2, hours_per_week: 2, teaching_role: 'Course Incharge', partner_faculty_name: 'Dr. Deepa M Kalasad' },
-        { allocation_id: 5, subject_id: 38, code: '22UISL702', name: 'Major Project-I', semester: 7, section: 'A', course_type: 'Laboratory', credits: 6, hours_per_week: 6, teaching_role: 'Course Incharge', partner_faculty_name: 'Dr. Deepa M Kalasad' }
-      ],
-      assigned_tasks: [
-        { task_id: 1, title: 'Accreditation Criteria 4 Compilation', description: 'Compile faculty research papers and course files.', deadline: '2026-11-15', status: 'In Progress', priority: 'High', is_overdue: false },
-        { task_id: 2, title: 'IA-1 Question Paper Scheme & Solution', description: 'Set question paper and model scheme for assigned course.', deadline: '2026-10-18', status: 'In Progress', priority: 'High', is_overdue: true },
-        { task_id: 3, title: 'Laboratory Manual Revision', description: 'Update exercises and rubrics for Laboratory.', deadline: '2026-11-20', status: 'Assigned', priority: 'Medium', is_overdue: false },
-        { task_id: 4, title: 'Course Exit Survey Analysis', description: 'Analyze survey responses from graduating batch.', deadline: '2026-11-28', status: 'Assigned', priority: 'Low', is_overdue: false }
-      ],
+      profile: { name: 'Faculty Member', email: '', faculty_id: '' },
+      kpis: { allocated_subjects_count: 0, assigned_tasks_count: 0, mentees_count: 0, concessions_awaiting_update: 0, unread_notifications: 0, total_credits: 0, total_weekly_hours: 0 },
+      allocated_subjects: [],
+      allocated_by_semester: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] },
+      active_semesters: [],
+      assigned_tasks: [],
       mentees: [],
       approved_concessions: [],
-      latest_notifications: [
-        { notification_id: 1, title: 'Task Assigned', body: 'You have been assigned task: Accreditation Criteria 4 Compilation', created_at: '2026-10-18', is_read: false },
-        { notification_id: 2, title: 'Medical Concession Approved', body: 'Medical concession for Shriya Daddikar (CNS) approved by HOD', created_at: '2026-10-16', is_read: false },
-        { notification_id: 3, title: 'Medical Concession Approved', body: 'Medical concession for Rahul Patil (CNS) approved by HOD', created_at: '2026-10-15', is_read: false },
-        { notification_id: 4, title: 'Meeting Alert', body: 'Departmental monthly review meeting scheduled for 25 Oct', created_at: '2026-10-14', is_read: false },
-        { notification_id: 5, title: 'Announcement', body: 'IA-1 Schedule Released by HOD', created_at: '2026-10-12', is_read: false }
-      ],
-      my_documents: [
-        { document_id: 1, title: 'Course_Plan_CNS_2026.pdf', category: 'Academic', file_url: '#', uploaded_at: '2026-09-15' },
-        { document_id: 2, title: 'Research_Paper_Cloud_IEEE.pdf', category: 'Research', file_url: '#', uploaded_at: '2026-10-05' }
-      ]
+      latest_notifications: [],
+      my_documents: []
     };
 
     let currentFacultyData = null;
@@ -549,18 +531,14 @@
         // 3. Render Mentees Table (Section 3: Mentorship portfolio states)
         const menteesBody = document.getElementById('menteesTableBody');
         if (mentees.length === 0) {
-          menteesBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted"><i class="bi bi-people fs-4 d-block mb-1"></i>No mentees currently assigned.</td></tr>`;
+          menteesBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted"><i class="bi bi-people fs-4 d-block mb-1 text-secondary"></i>No mentees currently assigned.</td></tr>`;
         } else {
-          menteesBody.innerHTML = mentees.map((m, idx) => {
-            // Realistic mentorship status rotation per spec
-            let statusPill = '<span class="status-pill" style="background-color: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0;"><i class="bi bi-check2"></i> Stable</span>';
-            if (idx === 0) {
-              statusPill = '<span class="status-pill" style="background-color: #E4F3F0; color: #237A72; border: 1px solid #C4E6E1;"><i class="bi bi-calendar-check"></i> Meeting Scheduled</span>';
-            } else if (idx === 2) {
-              statusPill = '<span class="status-pill" style="background-color: #FFF6D8; color: #9A6700; border: 1px solid #FFE699;"><i class="bi bi-clock"></i> Follow-up Req.</span>';
-            } else if (idx === 4) {
-              statusPill = '<span class="status-pill" style="background-color: #FFF0ED; color: #C94B43; border: 1px solid #FFD3CB;"><i class="bi bi-exclamation-triangle"></i> Attendance Risk</span>';
-            }
+          menteesBody.innerHTML = mentees.map(m => {
+            const st = (m.status || 'Active').trim();
+            const isAct = st.toLowerCase() === 'active';
+            const statusPill = isAct
+              ? '<span class="status-pill" style="background-color: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0;"><i class="bi bi-check2"></i> Active</span>'
+              : '<span class="status-pill" style="background-color: #FFF0ED; color: #C94B43; border: 1px solid #FFD3CB;"><i class="bi bi-x-circle"></i> ' + escapeHtml(st) + '</span>';
 
             return `
               <tr>
@@ -616,34 +594,27 @@
           `).join('');
         }
 
-        // 6. Render Documents Container (Section 3: Department Vault file states)
+        // 6. Render Documents Container
         const docsContainer = document.getElementById('documentsContainer');
         if (documents.length === 0) {
           docsContainer.innerHTML = `<div class="empty-state py-4 text-center text-muted"><i class="bi bi-folder2 fs-3 d-block mb-1"></i>No documents uploaded.</div>`;
         } else {
-          docsContainer.innerHTML = documents.map((d, i) => {
-            // Vault states: Available (#2A9D8F), Recently uploaded (#287D8C)
-            const iconColor = i === 0 ? '#287D8C' : '#2A9D8F';
-            const stateLabel = i === 0 ? 'Recently uploaded' : 'Available';
-            const badgeBg = i === 0 ? '#E4F3F0' : '#E8F5ED';
-            const badgeText = i === 0 ? '#287D8C' : '#2E8B57';
-            return `
-              <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
-                <div>
-                  <div class="fw-semibold small mb-0" style="color: #264653;">
-                    <i class="bi bi-file-earmark-pdf me-1" style="color: ${iconColor};"></i> ${escapeHtml(d.title)}
-                  </div>
-                  <div class="d-flex align-items-center gap-2 mt-1" style="font-size: 0.7rem; color: #71858A;">
-                    <span>Uploaded: ${formatDate(d.uploaded_at)}</span>
-                    <span class="badge" style="background-color: ${badgeBg}; color: ${badgeText};">${stateLabel}</span>
-                  </div>
+          docsContainer.innerHTML = documents.map(d => `
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+              <div>
+                <div class="fw-semibold small mb-0" style="color: #264653;">
+                  <i class="bi bi-file-earmark-pdf me-1 text-primary"></i> ${escapeHtml(d.title)}
                 </div>
-                <button class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="alert('Viewing document: ${escapeHtml(d.title)}')">
-                  <i class="bi bi-eye"></i> View
-                </button>
+                <div class="d-flex align-items-center gap-2 mt-1" style="font-size: 0.7rem; color: #71858A;">
+                  <span>Uploaded: ${formatDate(d.uploaded_at)}</span>
+                  <span class="badge bg-light text-secondary border">${escapeHtml(d.category || 'Document')}</span>
+                </div>
               </div>
-            `;
-          }).join('');
+              <button class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="alert('Viewing document: ${escapeHtml(d.title)}')">
+                <i class="bi bi-eye"></i> View
+              </button>
+            </div>
+          `).join('');
         }
 
       } catch (err) {

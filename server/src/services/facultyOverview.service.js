@@ -253,14 +253,14 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
     console.warn('[FacultyOverview] Database query error, using reference seed data:', error.message);
   }
 
-  // Gracefully fallback to reference seed data if queries yielded empty or DB is offline
-  const finalTasks = (assignedTasks && assignedTasks.length > 0) ? assignedTasks : FALLBACK_FACULTY_DATA.assigned_tasks;
-  const finalMentees = (mentees !== null) ? mentees : [];
-  const finalApprovedConcessions = (approvedConcessions && approvedConcessions.length > 0) ? approvedConcessions : FALLBACK_FACULTY_DATA.approved_concessions;
-  const finalAwaitingConcessions = (concessionsAwaitingUpdate && concessionsAwaitingUpdate.length > 0) ? concessionsAwaitingUpdate : FALLBACK_FACULTY_DATA.concessions_awaiting_update;
-  const finalDocuments = (myDocuments && myDocuments.length > 0) ? myDocuments : FALLBACK_FACULTY_DATA.my_documents;
-  const finalNotifications = (latestNotifications && latestNotifications.length > 0) ? latestNotifications : FALLBACK_FACULTY_DATA.latest_notifications;
-  const finalAllocations = (allocatedSubjects && allocatedSubjects.length > 0) ? allocatedSubjects : FALLBACK_FACULTY_DATA.allocated_subjects;
+  // Use genuine data directly from live queries (no dummy data fallbacks)
+  const finalTasks = assignedTasks || [];
+  const finalMentees = mentees || [];
+  const finalApprovedConcessions = approvedConcessions || [];
+  const finalAwaitingConcessions = concessionsAwaitingUpdate || [];
+  const finalDocuments = myDocuments || [];
+  const finalNotifications = latestNotifications || [];
+  const finalAllocations = allocatedSubjects || [];
 
   // Organize allocations by semester
   const allocatedBySemester = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
