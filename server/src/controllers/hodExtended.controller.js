@@ -15,6 +15,7 @@ const hodTaskService = require('../services/hodTask.service');
 const meetingService = require('../services/meeting.service');
 const announcementService = require('../services/announcement.service');
 const reportService = require('../services/report.service');
+const adminConfigService = require('../services/adminConfig.service');
 
 // ==================== Students ====================
 const getDepartmentStudents = async (req, res, next) => {
@@ -121,7 +122,17 @@ const getFacultyWorkloadById = async (req, res, next) => {
   }
 };
 
-// ==================== Subject Allocation ====================
+// ==================== Subjects & Allocations ====================
+const getAllSubjects = async (req, res, next) => {
+  try {
+    const { semester, section, search, academic_year } = req.query;
+    const data = await adminConfigService.getAllSubjects({ semester, section, search, academic_year });
+    return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getSubjectAllocations = async (req, res, next) => {
   try {
     const { academic_year, semester, section } = req.query;
@@ -574,6 +585,7 @@ const getHodConcessionReport = async (req, res, next) => {
 };
 
 module.exports = {
+  getAllSubjects,
   getDepartmentStudents,
   getStudentDetails,
   getStudentAttendance,

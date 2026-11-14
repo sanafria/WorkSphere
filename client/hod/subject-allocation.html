@@ -143,9 +143,7 @@
             <div class="mb-3">
               <label class="form-label small fw-semibold">Assign Faculty Handler *</label>
               <select name="faculty_id" id="allocFacultySelect" class="form-select" required>
-                <option value="1">Dr. Varsha S. Jadhav (Associate Professor)</option>
-                <option value="2">Prof. Rajesh Kulkarni (Assistant Professor)</option>
-                <option value="3">Dr. Sunita Sharma (Professor)</option>
+                <option value="">-- Loading Department Faculty... --</option>
               </select>
             </div>
           </div>
@@ -300,7 +298,10 @@
       if (!select) return;
       try {
         if (cachedSubjects.length === 0) {
-          const res = await apiRequest('/admin/subjects');
+          let res = await apiRequest('/hod/subjects');
+          if (!res || !res.success || !res.data) {
+            res = await apiRequest('/admin/subjects');
+          }
           cachedSubjects = (res && res.data) ? res.data : [];
         }
         const currentSem = filterSem || document.getElementById('allocSemSelect')?.value;
@@ -316,7 +317,8 @@
           `).join('');
         }
       } catch (e) {
-        select.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+        console.error('[Subject Allocation] Error loading subjects:', e);
+        select.innerHTML = '<option value="">-- Error Loading Subjects --</option>';
       }
     }
 
@@ -327,11 +329,16 @@
         const res = await apiRequest('/hod/faculty');
         const facultyList = (res && res.data) ? res.data : [];
         if (facultyList.length > 0) {
-          select.innerHTML = facultyList.map(f => `
+          select.innerHTML = '<option value="">-- Select Faculty Member --</option>' + facultyList.map(f => `
             <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
           `).join('');
+        } else {
+          select.innerHTML = '<option value="">-- No Faculty Found --</option>';
         }
-      } catch (e) {}
+      } catch (e) {
+        console.error('[Subject Allocation] Error loading faculty:', e);
+        select.innerHTML = '<option value="">-- Error Loading Faculty --</option>';
+      }
     }
   </script>
 </body>

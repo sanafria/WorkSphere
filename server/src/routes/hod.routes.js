@@ -32,7 +32,8 @@ router.get('/faculty/:facultyId/subjects', hodExt.getFacultySubjects);
 router.get('/faculty/:facultyId/workload', hodExt.getFacultyWorkloadById);
 router.get('/faculty/:facultyId', hodExt.getFacultyById);
 
-// --- Subject Allocation ---
+// --- Subject Allocation & Catalog ---
+router.get('/subjects', hodExt.getAllSubjects);
 router.get('/subject-allocations', hodExt.getSubjectAllocations);
 router.post('/subject-allocations', hodExt.createSubjectAllocation);
 router.put('/subject-allocations/:allocationId', hodExt.updateSubjectAllocation);

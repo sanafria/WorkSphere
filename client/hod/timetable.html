@@ -318,7 +318,10 @@
       const facSelect = document.getElementById('ttFacultySelect');
       if (subSelect) {
         try {
-          const res = await apiRequest('/admin/subjects');
+          let res = await apiRequest('/hod/subjects');
+          if (!res || !res.success || !res.data) {
+            res = await apiRequest('/admin/subjects');
+          }
           const subjects = (res && res.data) ? res.data : [];
           if (subjects.length > 0) {
             subSelect.innerHTML = '<option value="">-- Select Subject --</option>' + subjects.map(s => `

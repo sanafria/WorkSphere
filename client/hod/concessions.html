@@ -620,7 +620,10 @@
       const select = document.getElementById('grantSubjectSelect');
       if (!select) return;
       try {
-        const res = await apiRequest('/admin/subjects');
+        let res = await apiRequest('/hod/subjects');
+        if (!res || !res.success || !res.data) {
+          res = await apiRequest('/admin/subjects');
+        }
         const subjects = (res && res.data) ? res.data : [];
         if (subjects.length > 0) {
           select.innerHTML = '<option value="">-- Select Subject --</option>' + subjects.map(s => `

@@ -18,7 +18,10 @@ const adminConfigController = require('../controllers/adminConfig.controller');
 const adminReportController = require('../controllers/adminReport.controller');
 const graduatedStudentController = require('../controllers/graduatedStudent.controller');
 
-// Enforce authentication and strict 'admin' role across all /api/admin routes
+// Allow HOD and Admin to read the master subjects catalog
+router.get('/subjects', auth, roleCheck('admin', 'hod'), adminConfigController.getAllSubjects);
+
+// Enforce authentication and strict 'admin' role across all remaining /api/admin routes
 router.use(auth, roleCheck('admin'));
 
 // --- Overview ---
