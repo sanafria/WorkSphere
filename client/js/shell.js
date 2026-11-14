@@ -262,8 +262,6 @@
           { id: 'graduated-students', label: 'Graduated Students', icon: 'bi-mortarboard-fill', href: this.resolvePath('admin', 'graduated-students.html'), built: true },
           { id: 'faculty', label: 'Faculty Management', icon: 'bi-person-video3', href: this.resolvePath('admin', 'faculty.html'), built: true },
           { id: 'subjects-config', label: 'Subjects & Curriculum', icon: 'bi-journal-bookmark', href: this.resolvePath('admin', 'subjects-config.html'), built: true },
-          { id: 'subject-allocation', label: 'Subject Allocation', icon: 'bi-diagram-3', href: this.resolvePath('hod', 'subject-allocation.html'), built: true },
-          { id: 'mentor-allocation', label: 'Mentor Allocation', icon: 'bi-person-lines-fill', href: this.resolvePath('hod', 'mentor-allocation.html'), built: true },
           { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: this.resolvePath('admin', 'bulk-import.html'), built: true },
           { section: 'Control & Audits' },
           { id: 'roles', label: 'User Accounts & Roles', icon: 'bi-shield-lock', href: this.resolvePath('admin', 'roles.html'), built: true },
