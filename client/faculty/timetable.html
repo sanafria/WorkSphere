@@ -333,28 +333,28 @@
             `;
           }
 
-          // Find entry that matches this time slot
-          const entry = dayEntries.find(t => {
+          // Find entries that match this time slot
+          const matching = dayEntries.filter(t => {
             if (t.time_slot && (t.time_slot === slot.label || t.time_slot.includes(slot.start))) return true;
             if (t.start_time && t.start_time.startsWith(slot.start.slice(0, 5))) return true;
             return false;
           });
 
-          if (!entry) {
+          if (matching.length === 0) {
             return '<td class="empty-slot">-</td>';
           }
 
-          let cardClass = 'slot-card';
-          const subName = (entry.subject_name || '').toLowerCase();
-          if (subName.includes('lab') || (entry.room_number && entry.room_number.toLowerCase().includes('lab'))) {
-            cardClass += ' lab';
-          } else if (subName.includes('mentor') || subName.includes('counseling')) {
-            cardClass += ' mentorship';
-          }
+          const cardsHtml = matching.map(entry => {
+            let cardClass = 'slot-card';
+            const subName = (entry.subject_name || '').toLowerCase();
+            if (subName.includes('lab') || (entry.room_number && entry.room_number.toLowerCase().includes('lab'))) {
+              cardClass += ' lab';
+            } else if (subName.includes('mentor') || subName.includes('counseling')) {
+              cardClass += ' mentorship';
+            }
 
-          return `
-            <td>
-              <div class="${cardClass}">
+            return `
+              <div class="${cardClass} mb-1">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                   <span class="fw-bold text-dark" style="font-size: 0.8rem;">${escapeHtml(entry.subject_code || '-')}</span>
                   <span class="room-badge"><i class="bi bi-geo-alt-fill me-0.5"></i>${escapeHtml(entry.room_number || 'TBA')}</span>
@@ -362,13 +362,15 @@
                 <div class="text-truncate small fw-semibold text-secondary mb-1" title="${escapeHtml(entry.subject_name || '')}">
                   ${escapeHtml(entry.subject_name || '')}
                 </div>
-                <div class="d-flex justify-content-between align-items-center">
-                  <span class="sec-badge">Sem ${entry.semester}-${escapeHtml(entry.section)}</span>
-                  ${entry.is_published ? '<span class="text-success small" title="Published by HOD"><i class="bi bi-check-circle-fill"></i></span>' : ''}
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                  <span class="sec-badge">Sem ${entry.semester}-${escapeHtml(entry.section)}${entry.batch && entry.batch !== 'All' ? ` (${escapeHtml(entry.batch)})` : ''}</span>
+                  ${entry.assistant_name ? `<span class="badge bg-secondary-subtle text-secondary" style="font-size:0.65rem;">Asst: ${escapeHtml(entry.assistant_name)}</span>` : ''}
                 </div>
               </div>
-            </td>
-          `;
+            `;
+          }).join('');
+
+          return `<td>${cardsHtml}</td>`;
         }).join('');
 
         return `
@@ -401,10 +403,14 @@
           itemsHtml = dayEntries.map(e => `
             <div class="p-2 border rounded-2 mb-2 bg-white d-flex justify-content-between align-items-center">
               <div>
-                <div class="fw-bold text-dark small">${escapeHtml(e.subject_code)} &bull; ${escapeHtml(e.subject_name)}</div>
+                <div class="fw-bold text-dark small">
+                  ${escapeHtml(e.subject_code)} &bull; ${escapeHtml(e.subject_name)}
+                  ${e.batch && e.batch !== 'All' ? `<span class="badge bg-primary-subtle text-primary ms-1">${escapeHtml(e.batch)}</span>` : ''}
+                </div>
                 <div class="text-muted" style="font-size: 0.75rem;">
                   <i class="bi bi-clock me-1"></i>${escapeHtml(e.time_slot || `${e.start_time} - ${e.end_time}`)} &bull;
                   <span class="badge bg-light text-dark border">Sem ${e.semester}-${escapeHtml(e.section)}</span>
+                  ${e.assistant_name ? `<span class="badge bg-secondary-subtle text-secondary ms-1">Asst: ${escapeHtml(e.assistant_name)}</span>` : ''}
                 </div>
               </div>
               <div>

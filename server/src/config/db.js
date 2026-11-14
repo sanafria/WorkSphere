@@ -76,74 +76,77 @@ const query = async (text, params) => {
 
 // Ensure required extension columns exist idempotently on startup
 let schemaEnsured = false;
+let schemaPromise = null;
 const ensureSchemaColumns = async () => {
   if (schemaEnsured) return;
-  try {
-    await pool.query(`
-      ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_photo TEXT;
-      ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
-      ALTER TABLE users ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
-      ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
-      ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
-      ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';
-      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
-      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
-      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS joining_date VARCHAR(50);
-      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS designation VARCHAR(100) DEFAULT 'Assistant Professor';
-      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D';
-      ALTER TABLE faculty ADD COLUMN IF NOT EXISTS experience_years INT DEFAULT 5;
-      ALTER TABLE subjects ADD COLUMN IF NOT EXISTS hours_per_week INT;
-      ALTER TABLE subjects ADD COLUMN IF NOT EXISTS credits INT DEFAULT 4;
-      ALTER TABLE subjects ADD COLUMN IF NOT EXISTS academic_year VARCHAR(50) DEFAULT '2026-2027';
-      ALTER TABLE subjects ALTER COLUMN code TYPE VARCHAR(100);
-      ALTER TABLE subjects DROP CONSTRAINT IF EXISTS subjects_credits_check;
-      ALTER TABLE subjects ADD CONSTRAINT subjects_credits_check CHECK (credits >= 0);
+  if (schemaPromise) return schemaPromise;
 
-      CREATE TABLE IF NOT EXISTS graduated_students (
-        id SERIAL PRIMARY KEY,
-        usn VARCHAR(50) UNIQUE NOT NULL,
-        name VARCHAR(150) NOT NULL,
-        email VARCHAR(150),
-        phone VARCHAR(50),
-        dob VARCHAR(50),
-        department VARCHAR(100) DEFAULT 'Information Science & Engineering',
-        graduation_year INT NOT NULL,
-        academic_year VARCHAR(50) DEFAULT '2026-2027',
-        section VARCHAR(10) DEFAULT 'A',
-        final_cgpa NUMERIC(4,2) DEFAULT 8.25,
-        overall_attendance NUMERIC(5,2) DEFAULT 85.0,
-        mentor_id VARCHAR(50),
-        mentor_name VARCHAR(150),
-        graduated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-        created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE INDEX IF NOT EXISTS idx_graduated_year ON graduated_students(graduation_year);
-      CREATE INDEX IF NOT EXISTS idx_graduated_usn ON graduated_students(usn);
+  schemaPromise = (async () => {
+    try {
+      await pool.query(`
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_photo TEXT;
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
+        ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+        ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
+        ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';
+        ALTER TABLE faculty ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+        ALTER TABLE faculty ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
+        ALTER TABLE faculty ADD COLUMN IF NOT EXISTS joining_date VARCHAR(50);
+        ALTER TABLE faculty ADD COLUMN IF NOT EXISTS designation VARCHAR(100) DEFAULT 'Assistant Professor';
+        ALTER TABLE faculty ADD COLUMN IF NOT EXISTS qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D';
+        ALTER TABLE faculty ADD COLUMN IF NOT EXISTS experience_years INT DEFAULT 5;
+        ALTER TABLE subjects ADD COLUMN IF NOT EXISTS hours_per_week INT;
+        ALTER TABLE subjects ADD COLUMN IF NOT EXISTS credits INT DEFAULT 4;
+        ALTER TABLE subjects ADD COLUMN IF NOT EXISTS academic_year VARCHAR(50) DEFAULT '2026-2027';
 
-      CREATE TABLE IF NOT EXISTS daily_attendance (
-        session_id SERIAL PRIMARY KEY,
-        subject_id INTEGER NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
-        usn VARCHAR(20) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
-        date DATE NOT NULL,
-        period_slot VARCHAR(50) DEFAULT 'Period 1 (08:00 - 09:00)',
-        status VARCHAR(20) NOT NULL DEFAULT 'Present',
-        remarks VARCHAR(255),
-        marked_by VARCHAR(50),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        CONSTRAINT unique_student_subject_date_period UNIQUE (subject_id, usn, date, period_slot)
-      );
-      CREATE INDEX IF NOT EXISTS idx_daily_att_subject_date ON daily_attendance(subject_id, date);
-      CREATE INDEX IF NOT EXISTS idx_daily_att_usn ON daily_attendance(usn);
+        CREATE TABLE IF NOT EXISTS graduated_students (
+          id SERIAL PRIMARY KEY,
+          usn VARCHAR(50) UNIQUE NOT NULL,
+          name VARCHAR(150) NOT NULL,
+          email VARCHAR(150),
+          phone VARCHAR(50),
+          dob VARCHAR(50),
+          department VARCHAR(100) DEFAULT 'Information Science & Engineering',
+          graduation_year INT NOT NULL,
+          academic_year VARCHAR(50) DEFAULT '2026-2027',
+          section VARCHAR(10) DEFAULT 'A',
+          final_cgpa NUMERIC(4,2) DEFAULT 8.25,
+          overall_attendance NUMERIC(5,2) DEFAULT 85.0,
+          mentor_id VARCHAR(50),
+          mentor_name VARCHAR(150),
+          graduated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX IF NOT EXISTS idx_graduated_year ON graduated_students(graduation_year);
+        CREATE INDEX IF NOT EXISTS idx_graduated_usn ON graduated_students(usn);
 
-      ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS assistant_faculty_id VARCHAR(50);
-      ALTER TABLE timetable_entries ALTER COLUMN room_number TYPE VARCHAR(100);
-      ALTER TABLE timetable_entries ALTER COLUMN faculty_id DROP NOT NULL;
-    `);
-    schemaEnsured = true;
-  } catch (err) {
-    // If DB is offline or restricted, proceed gracefully without crashing
-  }
+        CREATE TABLE IF NOT EXISTS daily_attendance (
+          session_id SERIAL PRIMARY KEY,
+          subject_id INTEGER NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
+          usn VARCHAR(20) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+          date DATE NOT NULL,
+          period_slot VARCHAR(50) DEFAULT 'Period 1 (08:00 - 09:00)',
+          status VARCHAR(20) NOT NULL DEFAULT 'Present',
+          remarks VARCHAR(255),
+          marked_by VARCHAR(50),
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT unique_student_subject_date_period UNIQUE (subject_id, usn, date, period_slot)
+        );
+        CREATE INDEX IF NOT EXISTS idx_daily_att_subject_date ON daily_attendance(subject_id, date);
+        CREATE INDEX IF NOT EXISTS idx_daily_att_usn ON daily_attendance(usn);
+
+        ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS assistant_faculty_id VARCHAR(50);
+        ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS batch VARCHAR(20);
+      `);
+      schemaEnsured = true;
+    } catch (err) {
+      // If DB is offline or restricted, proceed gracefully without crashing
+    }
+  })();
+
+  return schemaPromise;
 };
 // Trigger non-blocking schema check
 ensureSchemaColumns();

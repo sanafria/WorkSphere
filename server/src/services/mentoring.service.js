@@ -352,6 +352,7 @@ class MentoringService {
           af.name AS assistant_name,
           t.day_of_week,
           t.time_slot,
+          COALESCE(t.batch, 'All') AS batch,
           SPLIT_PART(t.time_slot, ' - ', 1) AS start_time,
           SPLIT_PART(t.time_slot, ' - ', 2) AS end_time,
           COALESCE(t.room_number, 'TBA') AS room_number,
