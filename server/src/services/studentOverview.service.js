@@ -172,12 +172,19 @@ const getStudentOverview = async (userId) => {
 
     concessionRequests = conRes.rows;
 
-    // 5. Query announcements
+    // 5. Query announcements with publisher details and audience
     const annRes = await db.query(
-      `SELECT announcement_id, title, message AS body, published_at AS created_at
-       FROM announcements
-       ORDER BY published_at DESC
-       LIMIT 5`
+      `SELECT 
+         a.announcement_id, 
+         a.title, 
+         a.message AS body, 
+         COALESCE(a.target_audience, 'All') AS target_audience,
+         a.published_at AS created_at,
+         COALESCE(u.name, 'Department of ISE') AS published_by_name
+       FROM announcements a
+       LEFT JOIN users u ON a.published_by = u.user_id
+       ORDER BY a.published_at DESC
+       LIMIT 10`
     );
 
     announcements = annRes.rows;

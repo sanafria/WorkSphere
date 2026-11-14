@@ -1,0 +1,6 @@
+{
+  "name": "Department of Information Science & Engineering | SDM CET, Dharwad",
+  "description": "Official academic portal for the Department of Information Science and Engineering at SDM College of Engineering and Technology, Dharwad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

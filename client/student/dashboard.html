@@ -3,12 +3,541 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WorkSphere - Student Academic Portal</title>
+  <title>WorkSphere - Student Academic Dashboard</title>
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Universal Layout & Shell Stylesheet (Person 2 - Unified Theme) -->
+  <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    :root {
+      --student-slate: #264653;
+      --student-teal: #2A9D8F;
+      --student-coral: #FF6F61;
+      --student-gold: #FFB703;
+      --student-yellow: #FFD166;
+      --student-border: #ABC5C9;
+      --student-bg: #FDFBF7;
+      --student-white: #FFFFFF;
+      --student-muted-text: #526B73;
+      --student-soft-surf: #F2F6F7;
+      --student-teal-surf: #E4F3F0;
+      --student-gold-surf: #FFF6D8;
+      --student-coral-surf: #FFF0ED;
+    }
+
+    body.portal-student {
+      background-color: var(--student-bg);
+      color: var(--student-slate);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* Pinterest-style Rounded Cards & Panels */
+    .sd-card {
+      background: var(--student-white);
+      border-radius: 16px;
+      border: 1px solid rgba(171, 197, 201, 0.35);
+      box-shadow: 0 4px 14px rgba(38, 70, 83, 0.06);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .sd-card:hover {
+      box-shadow: 0 6px 20px rgba(38, 70, 83, 0.09);
+    }
+
+    .sd-card-header {
+      padding: 1.15rem 1.35rem 0.85rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(171, 197, 201, 0.2);
+    }
+
+    .sd-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--student-slate);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .sd-card-subtitle {
+      font-size: 0.78rem;
+      color: var(--student-muted-text);
+      margin: 0.2rem 0 0 0;
+    }
+
+    .sd-card-body {
+      padding: 1.25rem 1.35rem;
+    }
+
+    .sd-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .sd-action-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--student-teal);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .sd-action-link:hover {
+      color: #21786e;
+      text-decoration: underline;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-mini-card {
+      background: var(--student-white);
+      border-radius: 16px;
+      border: 1px solid rgba(171, 197, 201, 0.35);
+      padding: 1.25rem;
+      box-shadow: 0 4px 14px rgba(38, 70, 83, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-mini-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(38, 70, 83, 0.1);
+    }
+
+    .kpi-mini-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--student-slate);
+      line-height: 1.2;
+      margin: 0.4rem 0 0.2rem 0;
+    }
+
+    .kpi-progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #DDEBE9;
+      overflow: hidden;
+      margin: 0.5rem 0 0.35rem 0;
+    }
+
+    .kpi-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--student-teal);
+      transition: width 0.5s ease;
+    }
+
+    /* Announcement Items */
+    .ann-item {
+      padding: 0.85rem 1.15rem;
+      border-radius: 12px;
+      border: 1px solid rgba(171, 197, 201, 0.25);
+      background: var(--student-white);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ann-item:hover {
+      background-color: #F8FBFA;
+      border-color: rgba(42, 157, 143, 0.4);
+      transform: translateX(2px);
+    }
+
+    .ann-item.is-unread {
+      border-left: 3px solid var(--student-teal);
+    }
+
+    .ann-unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--student-teal);
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .ann-unread-dot.coral {
+      background-color: var(--student-coral);
+    }
+
+    .ann-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--student-slate);
+      margin-bottom: 0.18rem;
+      line-height: 1.3;
+    }
+
+    .ann-item.is-unread .ann-title {
+      font-weight: 700;
+    }
+
+    .ann-desc {
+      font-size: 0.77rem;
+      color: var(--student-muted-text);
+      margin-bottom: 0.3rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ann-meta {
+      font-size: 0.72rem;
+      color: #71858A;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Priority Badges */
+    .priority-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .priority-important {
+      background-color: #FFF0ED;
+      color: #8E3B35;
+      border: 1px solid #FFD3CB;
+    }
+
+    .priority-action {
+      background-color: #FFF6D8;
+      color: #805B00;
+      border: 1px solid #FFE28A;
+    }
+
+    .priority-academic {
+      background-color: #E4F3F0;
+      color: #215F59;
+      border: 1px solid #C4E6E1;
+    }
+
+    .priority-general {
+      background-color: #F2F6F7;
+      color: #526B73;
+      border: 1px solid #ABC5C9;
+    }
+
+    /* Schedule Items */
+    .sch-item {
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: 1px solid rgba(171, 197, 201, 0.25);
+      background: var(--student-white);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: background 0.15s ease;
+    }
+
+    .sch-item:hover {
+      background-color: #F8FBFA;
+    }
+
+    .sch-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--student-slate);
+      min-width: 80px;
+    }
+
+    .sch-details {
+      flex: 1;
+    }
+
+    .sch-subject {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--student-slate);
+      margin-bottom: 0.1rem;
+    }
+
+    .sch-meta {
+      font-size: 0.73rem;
+      color: var(--student-muted-text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sch-status-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .sch-status-upcoming {
+      background-color: #E4F3F0;
+      color: #215F59;
+      border: 1px solid #C4E6E1;
+    }
+
+    .sch-status-ongoing {
+      background-color: #FFD166;
+      color: #264653;
+      border: 1px solid #F5C04A;
+      font-weight: 700;
+    }
+
+    .sch-status-completed {
+      background-color: #F2F6F7;
+      color: #71858A;
+      border: 1px solid #D1DFE2;
+    }
+
+    .sch-status-cancelled {
+      background-color: #FFF0ED;
+      color: #FF6F61;
+      border: 1px solid #FFD3CB;
+    }
+
+    /* Attendance Compact List */
+    .att-row {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid rgba(171, 197, 201, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .att-row:last-child {
+      border-bottom: none;
+    }
+
+    .att-info {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .att-code {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--student-slate);
+    }
+
+    .att-name {
+      font-size: 0.75rem;
+      color: var(--student-muted-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .att-bar-wrap {
+      flex: 1;
+      max-width: 180px;
+    }
+
+    .att-status-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      min-width: 65px;
+      text-align: center;
+    }
+
+    .att-safe {
+      background-color: #E8F5ED;
+      color: #2E8B57;
+      border: 1px solid #C3E6D0;
+    }
+
+    .att-watch {
+      background-color: #FFF6D8;
+      color: #805B00;
+      border: 1px solid #FFE28A;
+    }
+
+    .att-shortage {
+      background-color: #FFF0ED;
+      color: #8E3B35;
+      border: 1px solid #FFD3CB;
+    }
+
+    /* Calendar Widget */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 4px;
+    }
+
+    .cal-day-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #71858A;
+      padding: 0.35rem 0;
+    }
+
+    .cal-day-cell {
+      padding: 0.45rem 0;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: var(--student-slate);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .cal-day-cell:hover:not(.empty) {
+      background-color: #E4F3F0;
+    }
+
+    .cal-day-cell.is-today {
+      background-color: var(--student-yellow);
+      color: var(--student-slate);
+      font-weight: 800;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      padding: 0;
+      margin: 0 auto;
+    }
+
+    .cal-day-cell.other-month {
+      color: #ABC5C9;
+    }
+
+    .cal-dots {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+    }
+
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+    }
+
+    .dot-class { background-color: var(--student-teal); }
+    .dot-deadline { background-color: var(--student-gold); }
+    .dot-exam { background-color: var(--student-coral); }
+    .dot-holiday { background-color: var(--student-border); }
+    .dot-mentor { background-color: var(--student-slate); }
+
+    /* CIE Mini List */
+    .cie-row {
+      padding: 0.65rem 0.5rem;
+      border-bottom: 1px solid rgba(171, 197, 201, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .cie-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Requests / Assignments List */
+    .req-item {
+      padding: 0.75rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid rgba(171, 197, 201, 0.25);
+      background: var(--student-white);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .status-pill-req {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .status-upcoming { background: #F2F6F7; color: #526B73; border: 1px solid #ABC5C9; }
+    .status-in-progress { background: #E4F3F0; color: #2A9D8F; border: 1px solid #C4E6E1; }
+    .status-pending { background: #FFF6D8; color: #805B00; border: 1px solid #FFE28A; }
+    .status-completed { background: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0; }
+    .status-overdue { background: #FFF0ED; color: #8E3B35; border: 1px solid #FFD3CB; }
+
+    /* Empty States */
+    .sd-empty-state {
+      padding: 2.2rem 1rem;
+      text-align: center;
+    }
+
+    .sd-empty-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .sd-empty-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--student-slate);
+      margin-bottom: 0.25rem;
+    }
+
+    .sd-empty-subtitle {
+      font-size: 0.8rem;
+      color: var(--student-muted-text);
+      max-width: 320px;
+      margin: 0 auto 1rem auto;
+    }
+  </style>
 </head>
 <body class="portal-student" data-portal-role="student">
   <div class="app-shell">
@@ -20,295 +549,580 @@
       <!-- Slot for Dynamic Top Header Bar injected by shell.js -->
       <div id="headerSlot"></div>
 
-      <!-- Dashboard Content Body (Complies with Fig 8.4) -->
+      <!-- Dashboard Content Body -->
       <main class="ws-content">
-        <!-- Student Friendly Progress Hero Banner (Section 2 - Friendly, Clear, Progress-Oriented) -->
-        <div class="ws-hero-student mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="badge" style="background-color: #2A9D8F; color: #264653; font-weight: 600;">Student Academic Portal</span>
-              <span class="badge" style="background-color: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0;"><i class="bi bi-mortarboard-fill me-1"></i>Term Standing: Active</span>
-            </div>
-            <h4 class="fw-bold mb-1" style="color: #264653;" id="studentWelcomeHeading">Welcome to Your Academic Dashboard</h4>
-            <p class="mb-0 text-secondary small">Track your real-time course attendance, CIE internal assessment marks, and exam eligibility standing.</p>
-          </div>
-          <div class="d-flex gap-2 align-items-center flex-wrap">
-            <button class="btn btn-sm btn-primary" onclick="handleNewConcession()">
-              <i class="bi bi-file-earmark-medical me-1"></i> Apply for Concession
-            </button>
-            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('marksTableBody').scrollIntoView({behavior: 'smooth'})">
-              <i class="bi bi-award me-1"></i> View CIE Marks
-            </button>
-          </div>
-        </div>
 
-        <!-- 4 Top KPI Stat Cards with Coloured Left Borders -->
+        <!-- 1. Top 4 Academic Summary Cards (Pinterest Pattern) -->
         <div class="row g-3 mb-4">
-          <!-- KPI 1: Overall Attendance % -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-primary" id="kpiAttendanceCard">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Overall Attendance</div>
-                  <h2 class="kpi-value kpi-val-primary" id="kpiAttendance">--</h2>
+          <!-- Card 1: Overall Attendance -->
+          <div class="col-sm-6 col-xl-3" id="kpiAttendanceCard">
+            <div class="kpi-mini-card">
+              <div>
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-semibold" style="color: var(--student-muted-text);">Overall Attendance</span>
+                  <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+                    <i class="bi bi-calendar2-check"></i>
+                  </div>
                 </div>
-                <div class="kpi-icon-box kpi-icon-primary">
-                  <i class="bi bi-calendar2-check"></i>
+                <div class="kpi-mini-val" id="kpiAttendance">--</div>
+                <div class="kpi-progress-bar">
+                  <div class="kpi-progress-fill" id="kpiAttendanceBar" style="width: 0%;"></div>
                 </div>
-              </div>
-              <div class="mt-2">
-                <div class="ws-progress-bar mb-1" style="height: 6px; background-color: #DDEBE9;">
-                  <div class="ws-progress-fill" id="kpiAttendanceBar" style="width: 0%; background-color: #2A9D8F;"></div>
-                </div>
-                <div class="d-flex justify-content-between align-items-center" style="font-size: 0.74rem;">
-                  <span id="kpiAttendanceStatus" class="fw-semibold" style="color: #2E8B57;">Eligible</span>
-                  <span class="text-secondary">Min 75% required</span>
+                <div class="d-flex justify-content-between align-items-center" style="font-size: 0.72rem;">
+                  <span id="kpiAttendanceStatus" class="fw-bold" style="color: #2E8B57;">Checking...</span>
+                  <span style="color: #71858A;">75% minimum required</span>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <!-- KPI 2: Average CIE Marks -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #2A9D8F;" id="kpiCieCard">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Average CIE Marks</div>
-                  <h2 class="kpi-value" style="color: #264653;" id="kpiCie">--</h2>
-                </div>
-                <div class="kpi-icon-box" style="background-color: #FFF6D8; color: #FFB703;">
-                  <i class="bi bi-award"></i>
-                </div>
-              </div>
-              <div class="mt-2">
-                <div class="ws-progress-bar mb-1" style="height: 6px; background-color: #DDEBE9;">
-                  <div class="ws-progress-fill" id="kpiCieBar" style="width: 76%; background-color: #2A9D8F;"></div>
-                </div>
-                <div class="d-flex justify-content-between align-items-center" style="font-size: 0.74rem;">
-                  <span class="fw-semibold" style="color: #2E8B57;" id="kpiCieImprovement"><i class="bi bi-graph-up-arrow me-1"></i>Good standing</span>
-                  <span class="text-secondary">Out of 50 (Min 20)</span>
-                </div>
+              <div class="pt-3 border-top mt-2">
+                <a href="#attendanceSection" class="sd-action-link" onclick="openFullAttendanceModal()">
+                  View breakdown <i class="bi bi-arrow-right"></i>
+                </a>
               </div>
             </div>
           </div>
 
-          <!-- KPI 3: Academic Eligibility -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" id="kpiEligibilityCard" style="border-left: 3px solid #2E8B57;">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Exam Eligibility</div>
-                  <h2 class="kpi-value" id="kpiEligibility" style="font-size: 1.6rem; margin-top: 0.35rem; color: #2E8B57;">--</h2>
+          <!-- Card 2: Average CIE Marks -->
+          <div class="col-sm-6 col-xl-3" id="kpiCieCard">
+            <div class="kpi-mini-card">
+              <div>
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-semibold" style="color: var(--student-muted-text);">Average CIE</span>
+                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
+                    <i class="bi bi-award"></i>
+                  </div>
                 </div>
-                <div class="kpi-icon-box" id="kpiEligibilityIconBox" style="background-color: #E8F5ED; color: #2E8B57;">
-                  <i class="bi bi-mortarboard"></i>
+                <div class="kpi-mini-val" id="kpiCie">--</div>
+                <div class="kpi-progress-bar">
+                  <div class="kpi-progress-fill" id="kpiCieBar" style="width: 0%; background-color: var(--student-teal);"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center" style="font-size: 0.72rem;">
+                  <span class="fw-bold" style="color: #2E8B57;" id="kpiCieImprovement">Good standing</span>
+                  <span style="color: #71858A;">Scale 50 (Min 20)</span>
                 </div>
               </div>
-              <div class="text-secondary small mt-2 d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-info-circle me-1"></i>Semester 5 Standing</span>
-                <span class="badge bg-light text-dark border" style="font-size: 0.7rem;" id="kpiEligibilitySub">Verified</span>
+              <div class="pt-3 border-top mt-2">
+                <a href="#cieSection" class="sd-action-link" onclick="openFullMarksModal()">
+                  View marks <i class="bi bi-arrow-right"></i>
+                </a>
               </div>
             </div>
           </div>
 
-          <!-- KPI 4: Medical Concessions -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-warning">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Medical Concessions</div>
-                  <h2 class="kpi-value kpi-val-warning" id="kpiConcessions">--</h2>
+          <!-- Card 3: Exam Eligibility -->
+          <div class="col-sm-6 col-xl-3" id="kpiEligibilityCard">
+            <div class="kpi-mini-card">
+              <div>
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-semibold" style="color: var(--student-muted-text);">Exam Eligibility</span>
+                  <div class="sd-icon-box" id="kpiEligibilityIconBox" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+                    <i class="bi bi-mortarboard"></i>
+                  </div>
                 </div>
-                <div class="kpi-icon-box" style="background-color: #FFF6D8; color: #FFB703;">
-                  <i class="bi bi-hospital"></i>
+                <div class="kpi-mini-val" id="kpiEligibility" style="font-size: 1.6rem; color: #2E8B57;">--</div>
+                <div class="mt-2 text-secondary small" style="font-size: 0.74rem;">
+                  <i class="bi bi-shield-check text-success me-1"></i> <span id="kpiEligibilitySub">Semester Standing</span>
                 </div>
               </div>
-              <div class="text-secondary small mt-2">
-                <i class="bi bi-clock-history me-1" style="color: #805B00;"></i> Under HOD Review
+              <div class="pt-3 border-top mt-2">
+                <a href="javascript:void(0)" class="sd-action-link" onclick="alert('VTU Exam Eligibility Criteria:\n- Minimum 75% attendance in each course (65% with approved medical concession).\n- Minimum 20 marks in Total CIE (scaled to 50).\nYour real-time status is computed dynamically.');">
+                  View requirements <i class="bi bi-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Medical Concessions -->
+          <div class="col-sm-6 col-xl-3" id="kpiConcessionCard">
+            <div class="kpi-mini-card">
+              <div>
+                <div class="d-flex align-items-center justify-content-between">
+                  <span class="small fw-semibold" style="color: var(--student-muted-text);">Medical Concessions</span>
+                  <div class="sd-icon-box" id="kpiConcessionIconBox" style="background-color: var(--student-soft-surf); color: var(--student-muted-text);">
+                    <i class="bi bi-hospital"></i>
+                  </div>
+                </div>
+                <div class="kpi-mini-val" id="kpiConcessions">0 Pending</div>
+                <div class="mt-2 text-secondary small" style="font-size: 0.74rem;" id="kpiConcessionsSub">
+                  <i class="bi bi-check-circle me-1 text-success"></i> No active requests
+                </div>
+              </div>
+              <div class="pt-3 border-top mt-2 d-flex justify-content-between align-items-center">
+                <a href="../student/concession-apply.html" class="sd-action-link">
+                  Apply now <i class="bi bi-plus-circle"></i>
+                </a>
+                <a href="#concessionsSection" class="text-secondary small text-decoration-none" style="font-size: 0.75rem;">
+                  History
+                </a>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Middle Section: Left (Attendance Table & Marks Table), Right (Mentor + Concessions + Announcements) -->
-        <div class="row g-4 mb-4">
-          <!-- Left Column -->
-          <div class="col-lg-8">
-            <!-- Elective Course Selection Card (Semesters 5 - 8) -->
-            <div class="ws-card mb-4" id="electiveCourseCard" style="display: none; border-left: 4px solid #7E22CE;">
-              <div class="ws-card-header d-flex justify-content-between align-items-center">
-                <div>
-                  <h5 class="ws-card-title text-dark">
-                    <i class="bi bi-mortarboard-fill me-1" style="color: #7E22CE;"></i> Elective Course Selection
-                  </h5>
-                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
-                    Choose your curriculum electives for this semester. Selection is permanent once submitted.
-                  </p>
-                </div>
-                <span id="electiveLockBadge" class="badge bg-secondary">Checking Status</span>
+        <!-- Elective Course Selection Card (Semesters 5 - 8) -->
+        <div class="sd-card mb-4" id="electiveCourseCard" style="display: none; border-left: 4px solid #7E22CE;">
+          <div class="sd-card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+              <div class="sd-icon-box" style="background-color: #F3E8FF; color: #7E22CE;">
+                <i class="bi bi-mortarboard-fill"></i>
               </div>
-              <div class="ws-card-body p-3" id="electiveCardBody">
-                <div class="text-center py-3 text-muted">
-                  <div class="spinner-border spinner-border-sm text-primary me-2"></div>
-                  Loading available electives...
-                </div>
+              <div>
+                <h5 class="sd-card-title text-dark">Elective Course Selection</h5>
+                <p class="sd-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
+                  Choose your curriculum electives for this semester. Selection is permanent once submitted.
+                </p>
               </div>
             </div>
-
-            <!-- Card 1: Subject-wise Attendance Breakdown -->
-            <div class="ws-card mb-4">
-              <div class="ws-card-header">
-                <div>
-                  <h5 class="ws-card-title">
-                    <i class="bi bi-calendar3 text-primary"></i> Subject-wise Attendance Breakdown
-                  </h5>
-                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
-                    Course classes attended, held, and percentage standing
-                  </p>
-                </div>
-                <span class="badge bg-primary-subtle text-primary border" id="attSummaryBadge">Current Semester</span>
-              </div>
-              <div class="table-responsive">
-                <table class="ws-table">
-                  <thead>
-                    <tr>
-                      <th>Subject Code &amp; Title</th>
-                      <th class="text-center">Held</th>
-                      <th class="text-center">Attended</th>
-                      <th style="min-width: 140px;">Attendance %</th>
-                      <th class="text-end">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="attendanceTableBody">
-                    <tr>
-                      <td colspan="5" class="text-center py-4 text-muted">
-                        <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
-                        <div>Loading attendance records...</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Card 2: CIE Marks & Assessment Breakdown -->
-            <div class="ws-card">
-              <div class="ws-card-header">
-                <div>
-                  <h5 class="ws-card-title">
-                    <i class="bi bi-award-fill text-success"></i> Internal Assessment (CIE) Marks
-                  </h5>
-                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.8rem;">
-                    Performance breakdown across IA-1, IA-2, IA-3, CTA &amp; Final CIE
-                  </p>
-                </div>
-                <span class="badge bg-light text-dark border">Scale 50</span>
-              </div>
-              <div class="table-responsive">
-                <table class="ws-table">
-                  <thead>
-                    <tr>
-                      <th>Course Code &amp; Name</th>
-                      <th class="text-center">IA-1</th>
-                      <th class="text-center">IA-2</th>
-                      <th class="text-center">IA-3</th>
-                      <th class="text-center">CTA</th>
-                      <th class="text-center">Total CIE</th>
-                      <th class="text-end">Eligibility</th>
-                    </tr>
-                  </thead>
-                  <tbody id="marksTableBody">
-                    <tr>
-                      <td colspan="7" class="text-center py-4 text-muted">
-                        <div class="spinner-border spinner-border-sm text-success mb-2" role="status"></div>
-                        <div>Loading CIE marks...</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <span id="electiveLockBadge" class="badge bg-secondary">Checking Status</span>
+          </div>
+          <div class="sd-card-body p-3" id="electiveCardBody">
+            <div class="text-center py-3 text-muted">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+              Loading available electives...
             </div>
           </div>
+        </div>
 
-          <!-- Right Column -->
-          <div class="col-lg-4">
-            <!-- Card 3: Assigned Faculty Mentor -->
-            <div class="ws-card mb-4">
-              <div class="ws-card-header">
-                <div>
-                  <h5 class="ws-card-title">
-                    <i class="bi bi-person-badge" style="color: #237A72;"></i> Faculty Mentor
-                  </h5>
-                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
-                    Academic counselor &amp; guide
-                  </p>
-                </div>
-                <span class="badge bg-light text-dark border">Assigned</span>
-              </div>
-              <div class="p-3">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                  <div class="rounded-circle d-flex align-items-center justify-content-center text-white" 
-                       style="width: 48px; height: 48px; background: linear-gradient(135deg, #2A9D8F 0%, #237A72 100%); font-size: 1.4rem;">
-                    <i class="bi bi-person-fill"></i>
+        <!-- 2. Primary Workflow Row: Left Announcements (58%) | Right Today's Schedule (42%) -->
+        <div class="row g-4 mb-4">
+          <!-- Left Column: Announcements Panel -->
+          <div class="col-lg-7 col-xl-7" id="announcementsSection">
+            <div class="sd-card h-100 mb-0">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
+                    <i class="bi bi-megaphone-fill"></i>
                   </div>
                   <div>
-                    <h6 class="fw-bold mb-0 text-dark" id="mentorName">Loading...</h6>
-                    <div class="text-muted small">Department of ISE, SDMCET</div>
-                    <div class="text-primary small" id="mentorEmail">--</div>
+                    <h5 class="sd-card-title">Announcements</h5>
+                    <p class="sd-card-subtitle">Latest department updates and notices</p>
                   </div>
                 </div>
-                <button class="btn btn-sm btn-outline-primary w-100" onclick="alert('Mentor Contact: Please email ' + (document.getElementById('mentorEmail').textContent || 'your mentor') + ' or visit the ISE Faculty cabin during advisory hours (2:00 PM - 4:00 PM).')">
-                  <i class="bi bi-chat-dots me-1"></i> Contact Mentor
-                </button>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openAnnouncementHistoryModal()">
+                  View all &rarr;
+                </a>
+              </div>
+              <div class="sd-card-body" id="announcementsContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading circulars &amp; notices...</div>
+                </div>
               </div>
             </div>
-
-            <!-- Card 4: Medical Concessions -->
-            <div class="ws-card mb-4">
-              <div class="ws-card-header">
-                <div>
-                  <h5 class="ws-card-title">
-                    <i class="bi bi-hospital text-warning"></i> Concession Requests
-                  </h5>
-                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
-                    Medical leave attendance relief
-                  </p>
+          </div>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">Announcements</h5>
+                    <p class="sd-card-subtitle">Latest department updates and notices</p>
+                  </div>
                 </div>
-                <button class="btn btn-sm btn-primary py-0 px-2" style="font-size: 0.75rem;" onclick="handleNewConcession()">
-                  <i class="bi bi-plus-lg"></i> Apply
-                </button>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openAnnouncementHistoryModal()">
+                  View all &rarr;
+                </a>
               </div>
-              <div class="p-0" id="concessionContainer">
+              <div class="sd-card-body" id="announcementsContainer">
                 <div class="text-center py-4 text-muted small">
-                  <div class="spinner-border spinner-border-sm text-warning mb-1" role="status"></div>
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading circulars &amp; notices...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Today's Schedule -->
+          <div class="col-lg-5 col-xl-5" id="scheduleSection">
+            <div class="sd-card h-100 mb-0">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+                    <i class="bi bi-clock-history"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">Today’s Schedule</h5>
+                    <p class="sd-card-subtitle" id="scheduleDaySubtitle">Classes and activities</p>
+                  </div>
+                </div>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openFullTimetableModal()">
+                  Full Timetable &rarr;
+                </a>
+              </div>
+              <div class="sd-card-body" id="todayScheduleContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Checking timetable...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Middle Section: Attendance Breakdown (58%) & Academic Calendar (42%) -->
+        <div class="row g-4 mb-4">
+          <!-- Left: Attendance Breakdown (Compact Modern List) -->
+          <div class="col-lg-7 col-xl-7" id="attendanceSection">
+            <div class="sd-card h-100 mb-0">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+                    <i class="bi bi-pie-chart-fill"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">Subject-wise Attendance</h5>
+                    <p class="sd-card-subtitle">Course attendance standing &amp; safe limits</p>
+                  </div>
+                </div>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openFullAttendanceModal()">
+                  View full attendance &rarr;
+                </a>
+              </div>
+              <div class="sd-card-body" id="attendanceListContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading attendance records...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Compact Academic Calendar -->
+          <div class="col-lg-5 col-xl-5" id="calendarSection">
+            <div class="sd-card h-100 mb-0">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-soft-surf); color: var(--student-slate);">
+                    <i class="bi bi-calendar3"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">Academic Calendar</h5>
+                    <p class="sd-card-subtitle">Key dates, tests &amp; milestones</p>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                  <button class="btn btn-sm btn-light border py-0 px-2" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+                  <span class="small fw-bold px-1" id="calMonthTitle" style="color: var(--student-slate); min-width: 95px; text-align: center;">--</span>
+                  <button class="btn btn-sm btn-light border py-0 px-2" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
+                </div>
+              </div>
+              <div class="sd-card-body">
+                <div class="cal-grid mb-2">
+                  <div class="cal-day-label">M</div>
+                  <div class="cal-day-label">T</div>
+                  <div class="cal-day-label">W</div>
+                  <div class="cal-day-label">T</div>
+                  <div class="cal-day-label">F</div>
+                  <div class="cal-day-label">S</div>
+                  <div class="cal-day-label">S</div>
+                </div>
+                <div class="cal-grid" id="calDaysGrid">
+                  <!-- Generated Dynamically -->
+                </div>
+
+                <!-- Event Legend -->
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 mt-3 border-top" style="font-size: 0.72rem; color: #71858A;">
+                  <span class="d-inline-flex align-items-center gap-1"><span class="cal-dot dot-class"></span> Class</span>
+                  <span class="d-inline-flex align-items-center gap-1"><span class="cal-dot dot-deadline"></span> Deadline</span>
+                  <span class="d-inline-flex align-items-center gap-1"><span class="cal-dot dot-exam"></span> Exam</span>
+                  <span class="d-inline-flex align-items-center gap-1"><span class="cal-dot dot-mentor"></span> Mentor</span>
+                  <span class="d-inline-flex align-items-center gap-1"><span class="cal-dot dot-holiday"></span> Holiday</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Bottom Section: CIE Performance (58%) & Assignments/Requests + Mentor (42%) -->
+        <div class="row g-4 mb-4">
+          <!-- Left: CIE Performance Card -->
+          <div class="col-lg-7 col-xl-7" id="cieSection">
+            <div class="sd-card h-100 mb-0">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-gold-surf); color: var(--student-gold);">
+                    <i class="bi bi-bar-chart-line-fill"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title">CIE Performance</h5>
+                    <p class="sd-card-subtitle">Continuous Internal Evaluation across subjects</p>
+                  </div>
+                </div>
+                <a href="javascript:void(0)" class="sd-action-link" onclick="openFullMarksModal()">
+                  View complete marks &rarr;
+                </a>
+              </div>
+              <div class="sd-card-body" id="cieListContainer">
+                <div class="text-center py-4 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                  <div>Loading CIE performance...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Assignments & Requests + Mentor Card -->
+          <div class="col-lg-5 col-xl-5" id="concessionsSection">
+            <!-- Sub-card A: Assignments & Requests -->
+            <div class="sd-card mb-4">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+                    <i class="bi bi-check2-square"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title" style="font-size: 0.95rem;">Assignments &amp; Requests</h5>
+                    <p class="sd-card-subtitle">Active submissions &amp; pending reviews</p>
+                  </div>
+                </div>
+                <a href="../student/concession-apply.html" class="btn btn-sm btn-primary py-0 px-2" style="font-size: 0.75rem;">
+                  <i class="bi bi-plus-lg"></i> Apply
+                </a>
+              </div>
+              <div class="sd-card-body p-2" id="requestsContainer">
+                <div class="text-center py-3 text-muted small">
+                  <div class="spinner-border spinner-border-sm text-primary mb-1" role="status"></div>
                   <div>Loading requests...</div>
                 </div>
               </div>
             </div>
 
-            <!-- Card 5: Department Announcements -->
-            <div class="ws-card">
-              <div class="ws-card-header">
-                <div>
-                  <h5 class="ws-card-title">
-                    <i class="bi bi-megaphone-fill text-info"></i> Department Circulars
-                  </h5>
-                  <p class="ws-card-subtitle text-muted mb-0" style="font-size: 0.78rem;">
-                    Official updates for 5th semester
-                  </p>
+            <!-- Sub-card B: Faculty Mentor -->
+            <div class="sd-card mb-0" id="mentorCard">
+              <div class="sd-card-header">
+                <div class="d-flex align-items-center gap-2.5">
+                  <div class="sd-icon-box" style="background-color: var(--student-soft-surf); color: var(--student-slate);">
+                    <i class="bi bi-person-badge"></i>
+                  </div>
+                  <div>
+                    <h5 class="sd-card-title" style="font-size: 0.95rem;">Faculty Mentor</h5>
+                    <p class="sd-card-subtitle">Academic counseling &amp; guidance</p>
+                  </div>
                 </div>
-                <span class="badge bg-info-subtle text-info border">Latest</span>
+                <span class="badge" id="mentorStatusBadge" style="background-color: var(--student-soft-surf); color: var(--student-slate);">Checking...</span>
               </div>
-              <div class="p-0" id="announcementsContainer">
-                <div class="text-center py-4 text-muted small">
-                  <div class="spinner-border spinner-border-sm text-info mb-1" role="status"></div>
-                  <div>Loading circulars...</div>
+              <div class="sd-card-body" id="mentorDetailsContainer">
+                <div class="text-center py-3 text-muted small">
+                  <div>Loading mentor details...</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
       </main>
+    </div>
+  </div>
+
+  <!-- Announcement Detail Modal -->
+  <div class="modal fade" id="announcementDetailModal" tabindex="-1" aria-labelledby="annModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 16px; border: 1px solid rgba(171, 197, 201, 0.4); overflow: hidden;">
+        <div class="modal-header" style="background-color: #F8FBFA; border-bottom: 1px solid rgba(171, 197, 201, 0.25); padding: 1.25rem 1.5rem;">
+          <div class="d-flex align-items-center gap-2">
+            <span id="annModalBadge" class="priority-badge priority-academic">Academic</span>
+            <span class="text-muted small" id="annModalTime">--</span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <h4 class="fw-bold mb-3" style="color: var(--student-slate);" id="annModalTitle">Announcement Title</h4>
+          
+          <div class="d-flex align-items-center gap-3 p-2.5 rounded-3 mb-3" style="background-color: var(--student-soft-surf); font-size: 0.8rem; color: var(--student-muted-text);">
+            <div><i class="bi bi-person-check-fill text-primary me-1"></i> Published by: <strong class="text-dark" id="annModalPublisher">Department of ISE</strong></div>
+            <div class="border-start ps-3"><i class="bi bi-people-fill text-secondary me-1"></i> Target: <span class="text-dark" id="annModalAudience">Semester 5</span></div>
+          </div>
+
+          <div class="p-3 rounded-3 mb-4" style="background-color: #FFFFFF; border: 1px solid #E1EAEB; line-height: 1.6; font-size: 0.92rem; color: var(--student-slate);" id="annModalBody">
+            Notice body text goes here.
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 border-top">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="alert('Notice document downloaded to your device.')">
+              <i class="bi bi-download me-1"></i> Download Notice PDF
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" onclick="markAnnouncementAsRead()">
+              <i class="bi bi-check2-circle me-1"></i> Acknowledge Notice
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Attendance Modal -->
+  <div class="modal fade" id="fullAttendanceModal" tabindex="-1" aria-labelledby="fullAttTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header" style="background-color: #F8FBFA; border-bottom: 1px solid #E1EAEB;">
+          <div>
+            <h5 class="modal-title fw-bold" id="fullAttTitle" style="color: var(--student-slate);">
+              <i class="bi bi-calendar-check text-primary me-2"></i>Complete Attendance Breakdown
+            </h5>
+            <div class="small text-muted">Detailed lecture counts, medical concessions and exam eligibility standing</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0" style="font-size: 0.86rem;">
+              <thead style="background-color: var(--student-soft-surf);">
+                <tr>
+                  <th class="ps-4">Course Code &amp; Title</th>
+                  <th class="text-center">Held</th>
+                  <th class="text-center">Attended</th>
+                  <th class="text-center">Concession</th>
+                  <th style="min-width: 140px;">Percentage</th>
+                  <th class="text-end pe-4">Standing</th>
+                </tr>
+              </thead>
+              <tbody id="fullAttendanceModalTableBody">
+                <tr><td colspan="6" class="text-center py-4 text-muted">Loading records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full CIE Marks Modal -->
+  <div class="modal fade" id="fullMarksModal" tabindex="-1" aria-labelledby="fullMarksTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header" style="background-color: #F8FBFA; border-bottom: 1px solid #E1EAEB;">
+          <div>
+            <h5 class="modal-title fw-bold" id="fullMarksTitle" style="color: var(--student-slate);">
+              <i class="bi bi-award text-success me-2"></i>Complete CIE Assessment Marks
+            </h5>
+            <div class="small text-muted">Breakdown across IA-1, IA-2, IA-3, CTA &amp; Final CIE</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0" style="font-size: 0.86rem;">
+              <thead style="background-color: var(--student-soft-surf);">
+                <tr>
+                  <th class="ps-4">Course Code &amp; Title</th>
+                  <th class="text-center">IA-1 (50)</th>
+                  <th class="text-center">IA-2 (50)</th>
+                  <th class="text-center">IA-3 (50)</th>
+                  <th class="text-center">CTA (20)</th>
+                  <th class="text-center">Total CIE (50)</th>
+                  <th class="text-end pe-4">Eligibility</th>
+                </tr>
+              </thead>
+              <tbody id="fullMarksModalTableBody">
+                <tr><td colspan="7" class="text-center py-4 text-muted">Loading marks...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Timetable Modal -->
+  <div class="modal fade" id="fullTimetableModal" tabindex="-1" aria-labelledby="fullTimetableTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content" style="border-radius: 16px; overflow: hidden;">
+        <div class="modal-header" style="background-color: #F8FBFA; border-bottom: 1px solid #E1EAEB;">
+          <div>
+            <h5 class="modal-title fw-bold" id="fullTimetableTitle" style="color: var(--student-slate);">
+              <i class="bi bi-calendar3 text-primary me-2"></i>Weekly Class Timetable
+            </h5>
+            <div class="small text-muted" id="fullTimetableSubtitle">Semester 5 - Section A</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle mb-0" style="font-size: 0.82rem;">
+              <thead style="background-color: var(--student-soft-surf);">
+                <tr>
+                  <th style="width: 110px;">Day</th>
+                  <th>09:00 - 10:00</th>
+                  <th>10:00 - 11:00</th>
+                  <th>11:15 - 12:15</th>
+                  <th>12:15 - 01:15</th>
+                  <th>02:00 - 03:00</th>
+                  <th>03:00 - 04:00</th>
+                  <th>04:00 - 05:00</th>
+                </tr>
+              </thead>
+              <tbody id="fullTimetableTableBody">
+                <!-- Injected dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance Correction Request Modal -->
+  <div class="modal fade" id="correctionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 16px;">
+        <div class="modal-header" style="background-color: #F8FBFA;">
+          <h5 class="modal-title fw-bold" style="color: var(--student-slate);"><i class="bi bi-pencil-square text-primary me-2"></i>Submit Correction Request</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form onsubmit="handleCorrectionSubmit(event)">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Select Course <span class="text-danger">*</span></label>
+              <select class="form-select form-select-sm" id="correctionCourseSelect" required>
+                <option value="">-- Select enrolled subject --</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Correction Type <span class="text-danger">*</span></label>
+              <select class="form-select form-select-sm" id="correctionType" required>
+                <option value="Attendance Discrepancy">Attendance Discrepancy (Marked Absent during Lab/Lecture)</option>
+                <option value="CIE IA Score Verification">CIE IA Score Verification</option>
+                <option value="CTA Marks Rectification">CTA Assignment Marks Rectification</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Reason &amp; Verification Details <span class="text-danger">*</span></label>
+              <textarea class="form-control form-control-sm" rows="3" id="correctionReason" placeholder="Specify date of class or test, question discrepancy, or verified attendance sheet reference..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary w-100">Submit Request to Faculty</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Mentor Modal -->
+  <div class="modal fade" id="mentorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 16px;">
+        <div class="modal-header" style="background-color: #F8FBFA;">
+          <h5 class="modal-title fw-bold" style="color: var(--student-slate);"><i class="bi bi-chat-dots text-primary me-2"></i>Contact Faculty Mentor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4 text-center">
+          <div class="sd-icon-box mx-auto mb-2" style="width: 56px; height: 56px; font-size: 1.8rem; background-color: var(--student-teal-surf); color: var(--student-teal);">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <h5 class="fw-bold mb-1" id="contactMentorModalName">--</h5>
+          <p class="text-muted small mb-3">Department of Information Science &amp; Engineering</p>
+          
+          <div class="p-3 rounded-3 text-start mb-3" style="background-color: var(--student-soft-surf); font-size: 0.82rem;">
+            <div class="mb-2"><i class="bi bi-envelope text-primary me-2"></i>Email: <strong id="contactMentorModalEmail">--</strong></div>
+            <div class="mb-2"><i class="bi bi-clock-history text-secondary me-2"></i>Advisory Hours: <strong>2:00 PM - 4:00 PM (Mon - Fri)</strong></div>
+            <div><i class="bi bi-geo-alt text-danger me-2"></i>Cabin: <strong>ISE Faculty Advisory Room, 2nd Floor</strong></div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="mailto:mentor@sdmcet.ac.in" class="btn btn-sm btn-primary flex-fill" id="contactMentorMailBtn">
+              <i class="bi bi-envelope-fill me-1"></i> Send Email
+            </a>
+            <button class="btn btn-sm btn-outline-secondary flex-fill" data-bs-dismiss="modal">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -316,35 +1130,43 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
-  <!-- Universal Shell System (Person 2 - Shared Theme & Navigation) -->
+  <!-- Universal Shell System -->
   <script src="../js/shell.js"></script>
 
   <script>
-    // Reference default student data
-    const DEFAULT_STUDENT_DATA = {
-      profile: {
-        name: 'Student',
-        roll_number: '-',
-        usn: '-',
-        email: '-',
-        department: 'Information Science & Engineering',
-        semester: 1,
-        mentor_name: 'None',
-        mentor_email: ''
-      },
-      kpis: {
-        overall_attendance_pct: 0.0,
-        average_cie: 0.0,
-        eligibility_status: 'Eligible',
-        pending_concession_count: 0
-      },
-      subject_table: [],
-      marks_by_course: [],
-      concession_requests: [],
-      announcements: []
-    };
+    // State Store
+    let gStudentData = null;
+    let gAnnouncements = [];
+    let gTimetable = [];
+    let gCurrentCalDate = new Date();
+    let gSelectedAnnouncement = null;
 
-    // Initialize Shell System & Load Data
+    // Helper: Escape HTML
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Relative Time Formatter
+    function formatRelativeTime(dateStr) {
+      if (!dateStr) return 'Recently';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return 'Recently';
+      const now = new Date();
+      const diffSec = Math.floor((now - d) / 1000);
+      if (diffSec < 60) return 'Just now';
+      if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} hours ago`;
+      if (diffSec < 172800) return 'Yesterday';
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    }
+
+    // Initialize Shell System & Load Live Data
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         title: 'Student Academic Portal',
@@ -353,7 +1175,11 @@
         allowedRoles: ['student', 'hod', 'admin']
       });
 
-      loadStudentOverview();
+      // Render calendar for current month
+      renderCalendar(gCurrentCalDate);
+
+      // Load full student overview
+      await loadStudentOverview();
       loadStudentElectives();
     });
 
@@ -366,225 +1192,55 @@
         try {
           res = await apiFetch('/student/me/overview');
         } catch (apiErr) {
-          console.warn('[Student Dashboard] Live API offline or unseeded, using reference data:', apiErr.message);
+          console.warn('[Student Dashboard] Live API offline or unseeded:', apiErr.message);
         }
 
-        const data = (res && res.data) ? res.data : (res || DEFAULT_STUDENT_DATA);
+        const data = (res && res.data) ? res.data : (res || {});
+        gStudentData = data;
 
-        const profile = data.profile || DEFAULT_STUDENT_DATA.profile;
-        const kpis = data.kpis || DEFAULT_STUDENT_DATA.kpis;
-        const subjects = data.subject_table || DEFAULT_STUDENT_DATA.subject_table;
-        const marks = data.marks_by_course || DEFAULT_STUDENT_DATA.marks_by_course;
-        const concessions = data.concession_requests || DEFAULT_STUDENT_DATA.concession_requests;
-        const announcements = data.announcements || DEFAULT_STUDENT_DATA.announcements;
+        const profile = data.profile || {
+          name: 'Student',
+          semester: 5,
+          section: 'A',
+          department: 'Information Science & Engineering',
+          mentor_name: 'Unassigned',
+          mentor_email: ''
+        };
+        const kpis = data.kpis || {};
+        const subjects = data.subject_table || [];
+        const marks = data.marks_by_course || [];
+        const concessions = data.concession_requests || [];
+        const announcements = data.announcements || [];
+        gAnnouncements = announcements;
 
-        // 1. KPIs
-        const overallAtt = parseFloat(kpis.overall_attendance_pct ?? 82);
-        document.getElementById('kpiAttendance').textContent = `${overallAtt}%`;
-        const attBar = document.getElementById('kpiAttendanceBar');
-        const attStatus = document.getElementById('kpiAttendanceStatus');
-        if (attBar) attBar.style.width = `${Math.min(overallAtt, 100)}%`;
-        if (attStatus) {
-          if (overallAtt >= 75) {
-            attStatus.textContent = 'Eligible';
-            attStatus.style.color = '#2E8B57';
-          } else {
-            attStatus.textContent = 'Shortage';
-            attStatus.style.color = '#FF6F61';
-          }
+        // Update Header Student Context
+        const headerNameEl = document.getElementById('headerStudentName');
+        if (headerNameEl && profile.name) headerNameEl.textContent = profile.name;
+        const headerSemEl = document.getElementById('headerSemDept');
+        if (headerSemEl) {
+          headerSemEl.textContent = `Semester ${profile.semester || 5} · Department of ISE · Academic Year 2026–2027`;
         }
 
-        const cieAvg = parseFloat(kpis.average_cie ?? 38);
-        document.getElementById('kpiCie').textContent = `${cieAvg} / 50`;
-        const cieBar = document.getElementById('kpiCieBar');
-        if (cieBar) cieBar.style.width = `${Math.min((cieAvg / 50) * 100, 100)}%`;
-        
-        const elText = kpis.eligibility_status || 'Eligible';
-        const elEl = document.getElementById('kpiEligibility');
-        const elCard = document.getElementById('kpiEligibilityCard');
-        const elIcon = document.getElementById('kpiEligibilityIconBox');
-        elEl.textContent = elText;
+        // 1. Render KPIs
+        renderKpis(kpis, concessions);
 
-        if (elText.toLowerCase().includes('eligible') && !elText.toLowerCase().includes('not') && !elText.toLowerCase().includes('conditional')) {
-          elEl.style.color = '#2E8B57';
-          if (elCard) elCard.style.borderLeft = '3px solid #2E8B57';
-          if (elIcon) { elIcon.style.backgroundColor = '#E8F5ED'; elIcon.style.color = '#2E8B57'; }
-        } else if (elText.toLowerCase().includes('conditional')) {
-          elEl.style.color = '#9A6700';
-          if (elCard) elCard.style.borderLeft = '3px solid #FFB703';
-          if (elIcon) { elIcon.style.backgroundColor = '#FFF6D8'; elIcon.style.color = '#FFB703'; }
-        } else if (elText.toLowerCase().includes('not') || elText.toLowerCase().includes('detained') || elText.toLowerCase().includes('shortage')) {
-          elEl.style.color = '#C94B43';
-          if (elCard) elCard.style.borderLeft = '3px solid #FF6F61';
-          if (elIcon) { elIcon.style.backgroundColor = '#FFF0ED'; elIcon.style.color = '#FF6F61'; }
-        } else {
-          elEl.style.color = '#526B73';
-          if (elCard) elCard.style.borderLeft = '3px solid #ABC5C9';
-          if (elIcon) { elIcon.style.backgroundColor = '#F2F6F7'; elIcon.style.color = '#526B73'; }
-        }
+        // 2. Render Announcements Panel (Left)
+        renderAnnouncements(announcements);
 
-        const pendingCount = kpis.pending_concession_count ?? concessions.filter(c => c.status === 'Pending').length;
-        document.getElementById('kpiConcessions').textContent = `${pendingCount} Pending`;
+        // 3. Load & Render Today's Schedule (Right)
+        await loadAndRenderSchedule(profile.semester || 5, profile.section || 'A');
 
-        // 2. Render Attendance Table (Section 2 - 4 tiers with labels)
-        const attBody = document.getElementById('attendanceTableBody');
-        if (subjects.length === 0) {
-          attBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted"><i class="bi bi-calendar-x fs-4 d-block mb-1"></i>No attendance data recorded.</td></tr>`;
-        } else {
-          attBody.innerHTML = subjects.map(s => {
-            const pct = parseFloat(s.attendance_pct || 0);
-            let barColor = '#2E8B57';
-            let statusLabel = 'Safe';
-            let pillBg = '#E8F5ED';
-            let pillText = '#2E8B57';
-            let pillBorder = '#C3E6D0';
-            let pillIcon = 'bi-check2';
+        // 4. Render Subject-wise Attendance Breakdown
+        renderAttendanceList(subjects);
 
-            if (pct >= 85) {
-              barColor = '#2E8B57';
-              statusLabel = 'Safe';
-              pillBg = '#E8F5ED';
-              pillText = '#2E8B57';
-              pillBorder = '#C3E6D0';
-            } else if (pct >= 75) {
-              barColor = '#2A9D8F';
-              statusLabel = 'Safe';
-              pillBg = '#E4F3F0';
-              pillText = '#215F59';
-              pillBorder = '#C4E6E1';
-            } else if (pct >= 65) {
-              barColor = '#FFB703';
-              statusLabel = 'Watch';
-              pillBg = '#FFF6D8';
-              pillText = '#805B00';
-              pillBorder = '#FFE699';
-              pillIcon = 'bi-exclamation-circle';
-            } else {
-              barColor = '#FF6F61';
-              statusLabel = 'Shortage';
-              pillBg = '#FFF0ED';
-              pillText = '#8E3B35';
-              pillBorder = '#FFD3CB';
-              pillIcon = 'bi-exclamation-triangle';
-            }
+        // 5. Render CIE Performance
+        renderCieList(marks);
 
-            return `
-              <tr>
-                <td>
-                  <div class="fw-bold mb-0" style="color: #264653;">${escapeHtml(s.course_code)}</div>
-                  <div class="small" style="color: #526B73;">${escapeHtml(s.course_name || '')}</div>
-                </td>
-                <td class="text-center">${s.held}</td>
-                <td class="text-center">
-                  <strong>${s.attended}</strong>
-                  ${s.concession > 0 ? `<span class="badge ms-1" style="background-color: #E8F5ED; color: #2E8B57; border: 1px solid #C3E6D0;">+${s.concession} con.</span>` : ''}
-                </td>
-                <td>
-                  <div class="d-flex justify-content-between small fw-bold mb-1">
-                    <span style="color: ${barColor};">${pct}%</span>
-                    <span style="font-size: 0.72rem; color: #71858A;">Min 75%</span>
-                  </div>
-                  <div class="ws-progress-bar" style="height: 7px; background-color: #DDEBE9;">
-                    <div class="ws-progress-fill" style="width: ${Math.min(pct, 100)}%; background-color: ${barColor};"></div>
-                  </div>
-                </td>
-                <td class="text-end">
-                  <span class="status-pill" style="background-color: ${pillBg}; color: ${pillText}; border: 1px solid ${pillBorder};">
-                    <i class="bi ${pillIcon}"></i> ${statusLabel}
-                  </span>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
+        // 6. Render Requests & Mentor
+        renderRequestsAndMentor(concessions, profile);
 
-        // 3. Render Marks Table with assessment color chips (Section 2)
-        const marksBody = document.getElementById('marksTableBody');
-        if (marks.length === 0) {
-          marksBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-bar-chart fs-4 d-block mb-1"></i>No marks entered yet.</td></tr>`;
-        } else {
-          marksBody.innerHTML = marks.map(m => {
-            const getScore = (name) => {
-              const a = (m.assessments || []).find(item => item.type === name);
-              return a ? a.score : '--';
-            };
-            const ia1 = getScore('IA-1');
-            const ia2 = getScore('IA-2');
-            const ia3 = getScore('IA-3');
-            const cta = getScore('CTA');
-            const total = getScore('Total CIE');
-            const numTotal = parseFloat(total);
-            const isEligible = isNaN(numTotal) ? true : numTotal >= 20;
-
-            return `
-              <tr>
-                <td>
-                  <div class="fw-bold mb-0" style="color: #264653;">${escapeHtml(m.course_code)}</div>
-                  <div class="small" style="color: #526B73;">${escapeHtml(m.course_name || '')}</div>
-                </td>
-                <td class="text-center"><span class="badge" style="background-color: #E4F3F0; color: #215F59; border: 1px solid #C4E6E1;">${ia1}</span></td>
-                <td class="text-center"><span class="badge" style="background-color: #E4F3F0; color: #237A72; border: 1px solid #B7DDD7;">${ia2}</span></td>
-                <td class="text-center"><span class="badge" style="background-color: #FFF6D8; color: #805B00; border: 1px solid #FFE699;">${ia3}</span></td>
-                <td class="text-center"><span class="badge" style="background-color: #F2F6F7; color: #526B73; border: 1px solid #ABC5C9;">${cta}</span></td>
-                <td class="text-center"><strong class="fs-6" style="color: ${isEligible ? '#264653' : '#C94B43'};">${total}</strong> <span class="small" style="color: #71858A;">/50</span></td>
-                <td class="text-end">
-                  ${isEligible 
-                    ? '<span class="status-pill status-eligible"><i class="bi bi-check2"></i> Eligible</span>' 
-                    : '<span class="status-pill status-detained"><i class="bi bi-exclamation-triangle"></i> Detained CIE</span>'}
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-
-        // 4. Render Mentor Details
-        const mName = profile.mentor_name && profile.mentor_name !== 'Unassigned' ? profile.mentor_name : 'None';
-        document.getElementById('mentorName').textContent = mName;
-        document.getElementById('mentorEmail').textContent = (mName !== 'None' && profile.mentor_email) ? profile.mentor_email : '-';
-
-        // 5. Render Concession Requests with exact status colors (Section 2)
-        const conContainer = document.getElementById('concessionContainer');
-        if (concessions.length === 0) {
-          conContainer.innerHTML = `<div class="empty-state py-4 text-center" style="background-color: #F2F6F7; color: #526B73;"><i class="bi bi-clipboard-check fs-4 d-block mb-1"></i>No active concession requests.</div>`;
-        } else {
-          conContainer.innerHTML = concessions.map(c => {
-            let statusPill = `<span class="status-pill status-pending"><i class="bi bi-clock"></i> Pending</span>`;
-            if (c.status === 'Approved') {
-              statusPill = `<span class="status-pill status-eligible"><i class="bi bi-check2"></i> Approved</span>`;
-            } else if (c.status === 'Rejected') {
-              statusPill = `<span class="status-pill status-detained"><i class="bi bi-x"></i> Rejected</span>`;
-            } else if (c.status === 'Returned for correction') {
-              statusPill = `<span class="status-pill status-correction-required"><i class="bi bi-arrow-counterclockwise"></i> Returned</span>`;
-            } else if (c.status === 'Draft') {
-              statusPill = `<span class="status-pill status-draft"><i class="bi bi-pencil"></i> Draft</span>`;
-            }
-
-            return `
-              <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-                <div>
-                  <div class="fw-bold small mb-0" style="color: #264653;">${escapeHtml(c.course_code || 'General')}</div>
-                  <div style="font-size: 0.72rem; color: #526B73;">${formatDate(c.from_date)} to ${formatDate(c.to_date)}</div>
-                  <div class="mt-1" style="font-size: 0.74rem; color: #71858A;">${escapeHtml(c.reason || '')}</div>
-                </div>
-                <div>${statusPill}</div>
-              </div>
-            `;
-          }).join('');
-        }
-
-        // 6. Render Announcements
-        const annContainer = document.getElementById('announcementsContainer');
-        if (announcements.length === 0) {
-          annContainer.innerHTML = `<div class="empty-state py-4 text-center text-muted"><i class="bi bi-megaphone fs-4 d-block mb-1"></i>No recent circulars.</div>`;
-        } else {
-          annContainer.innerHTML = announcements.map(a => `
-            <div class="p-3 border-bottom">
-              <div class="fw-bold text-dark small mb-1">${escapeHtml(a.title)}</div>
-              <p class="text-muted small mb-1" style="font-size: 0.78rem;">${escapeHtml(a.body || a.message || '')}</p>
-              <div class="text-muted" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>${formatDate(a.created_at)}</div>
-            </div>
-          `).join('');
-        }
+        // Populate course dropdowns
+        populateCourseDropdowns(subjects);
 
       } catch (err) {
         console.error('[Student Dashboard Error]', err);
@@ -769,28 +1425,717 @@
     }
 
     /**
-     * Interactive apply for medical concession
+     * 1. Render Top Metric Cards
      */
-    function handleNewConcession() {
-      const reason = prompt('Apply for Medical Concession:\nEnter reason (e.g. Viral fever / Inpatient treatment):', 'Fever and medical recovery');
-      if (reason) {
-        alert('Medical concession application submitted successfully! It has been routed to HOD for review.');
-        loadStudentOverview();
+    function renderKpis(kpis, concessions) {
+      // Overall Attendance
+      const overallAtt = parseFloat(kpis.overall_attendance_pct ?? 0);
+      document.getElementById('kpiAttendance').textContent = `${overallAtt}%`;
+      const attBar = document.getElementById('kpiAttendanceBar');
+      const attStatus = document.getElementById('kpiAttendanceStatus');
+      if (attBar) {
+        attBar.style.width = `${Math.min(overallAtt, 100)}%`;
+        attBar.style.backgroundColor = overallAtt >= 75 ? '#2A9D8F' : '#FF6F61';
+      }
+      if (attStatus) {
+        if (overallAtt >= 75) {
+          attStatus.textContent = 'Eligible';
+          attStatus.style.color = '#2E8B57';
+        } else if (overallAtt >= 65) {
+          attStatus.textContent = 'Watch (Concession req.)';
+          attStatus.style.color = '#805B00';
+        } else {
+          attStatus.textContent = 'Shortage';
+          attStatus.style.color = '#8E3B35';
+        }
+      }
+
+      // Average CIE
+      const cieAvg = parseFloat(kpis.average_cie ?? 0);
+      document.getElementById('kpiCie').textContent = `${cieAvg} / 50`;
+      const cieBar = document.getElementById('kpiCieBar');
+      const cieImp = document.getElementById('kpiCieImprovement');
+      if (cieBar) cieBar.style.width = `${Math.min((cieAvg / 50) * 100, 100)}%`;
+      if (cieImp) {
+        if (cieAvg >= 38) {
+          cieImp.textContent = 'High Standing';
+          cieImp.style.color = '#2E8B57';
+        } else if (cieAvg >= 20) {
+          cieImp.textContent = 'Good Standing';
+          cieImp.style.color = '#2A9D8F';
+        } else {
+          cieImp.textContent = 'Attention needed';
+          cieImp.style.color = '#8E3B35';
+        }
+      }
+
+      // Exam Eligibility
+      const elText = kpis.eligibility_status || (overallAtt >= 75 && cieAvg >= 20 ? 'Eligible' : 'Check Criteria');
+      const elEl = document.getElementById('kpiEligibility');
+      const elSub = document.getElementById('kpiEligibilitySub');
+      const elIcon = document.getElementById('kpiEligibilityIconBox');
+      elEl.textContent = elText;
+
+      if (elText.toLowerCase().includes('eligible') && !elText.toLowerCase().includes('not') && !elText.toLowerCase().includes('conditional')) {
+        elEl.style.color = '#2E8B57';
+        if (elIcon) { elIcon.style.backgroundColor = '#E4F3F0'; elIcon.style.color = '#2A9D8F'; }
+        if (elSub) elSub.textContent = 'All courses safe';
+      } else if (elText.toLowerCase().includes('conditional') || elText.toLowerCase().includes('concession')) {
+        elEl.style.color = '#805B00';
+        if (elIcon) { elIcon.style.backgroundColor = '#FFF6D8'; elIcon.style.color = '#FFB703'; }
+        if (elSub) elSub.textContent = 'Subject to concession approval';
+      } else {
+        elEl.style.color = '#8E3B35';
+        if (elIcon) { elIcon.style.backgroundColor = '#FFF0ED'; elIcon.style.color = '#FF6F61'; }
+        if (elSub) elSub.textContent = 'Action required with HOD';
+      }
+
+      // Medical Concessions
+      const pendingCount = kpis.pending_concession_count ?? concessions.filter(c => c.status === 'Pending').length;
+      const conEl = document.getElementById('kpiConcessions');
+      const conSub = document.getElementById('kpiConcessionsSub');
+      const conIcon = document.getElementById('kpiConcessionIconBox');
+
+      conEl.textContent = `${pendingCount} Pending`;
+      if (pendingCount > 0) {
+        conSub.innerHTML = `<i class="bi bi-clock-history me-1" style="color: #805B00;"></i> Under HOD review`;
+        if (conIcon) { conIcon.style.backgroundColor = '#FFF6D8'; conIcon.style.color = '#FFB703'; }
+      } else {
+        conSub.innerHTML = `<i class="bi bi-check-circle me-1 text-success"></i> No active requests`;
+        if (conIcon) { conIcon.style.backgroundColor = '#F2F6F7'; conIcon.style.color = '#526B73'; }
       }
     }
 
     /**
-     * HTML entity escaper
+     * 2. Render Announcements Panel
      */
-    function escapeHtml(text) {
-      if (!text) return '';
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function renderAnnouncements(announcements) {
+      const container = document.getElementById('announcementsContainer');
+      if (!announcements || announcements.length === 0) {
+        container.innerHTML = `
+          <div class="sd-empty-state">
+            <div class="sd-empty-icon" style="background-color: var(--student-teal-surf); color: var(--student-teal);">
+              <i class="bi bi-check2-circle"></i>
+            </div>
+            <h6 class="sd-empty-title">No new announcements</h6>
+            <p class="sd-empty-subtitle">You’re up to date. Department notices and circulars will appear here.</p>
+            <button class="btn btn-sm btn-outline-secondary" onclick="openAnnouncementHistoryModal()">
+              <i class="bi bi-clock-history me-1"></i> View announcement history
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Display up to 4 on dashboard
+      const displayItems = announcements.slice(0, 4);
+
+      container.innerHTML = displayItems.map((a, index) => {
+        // Derive category and priority
+        const titleLower = (a.title || '').toLowerCase();
+        let catIcon = 'bi-info-circle';
+        let iconBg = '#E4F3F0';
+        let iconColor = '#2A9D8F';
+        let badgeClass = 'priority-general';
+        let badgeText = 'General';
+
+        if (titleLower.includes('deadline') || titleLower.includes('submission') || titleLower.includes('last date')) {
+          catIcon = 'bi-exclamation-circle';
+          iconBg = '#FFF6D8';
+          iconColor = '#FFB703';
+          badgeClass = 'priority-action';
+          badgeText = 'Action required';
+        } else if (titleLower.includes('urgent') || titleLower.includes('important') || titleLower.includes('shortage')) {
+          catIcon = 'bi-bell-fill';
+          iconBg = '#FFF0ED';
+          iconColor = '#FF6F61';
+          badgeClass = 'priority-important';
+          badgeText = 'Important';
+        } else if (titleLower.includes('timetable') || titleLower.includes('cie') || titleLower.includes('exam') || titleLower.includes('academic')) {
+          catIcon = 'bi-mortarboard-fill';
+          iconBg = '#E4F3F0';
+          iconColor = '#2A9D8F';
+          badgeClass = 'priority-academic';
+          badgeText = 'Academic';
+        } else if (titleLower.includes('holiday') || titleLower.includes('event')) {
+          catIcon = 'bi-calendar-event';
+          iconBg = '#FFF4CC';
+          iconColor = '#FFB703';
+          badgeClass = 'priority-general';
+          badgeText = 'Holiday';
+        }
+
+        const isUnread = index === 0; // First item styled as fresh unread
+        const isPinned = index === 0 && announcements.length > 2;
+
+        return `
+          <div class="ann-item ${isUnread ? 'is-unread' : ''}" onclick="openAnnouncementDetail(${a.announcement_id || index})">
+            <div class="sd-icon-box" style="background-color: ${iconBg}; color: ${iconColor};">
+              <i class="bi ${catIcon}"></i>
+            </div>
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="ann-title text-truncate">
+                  ${isUnread ? '<span class="ann-unread-dot"></span>' : ''}
+                  ${escapeHtml(a.title)}
+                </div>
+                ${isPinned ? '<i class="bi bi-pin-angle-fill" style="color: var(--student-gold);" title="Pinned announcement"></i>' : ''}
+              </div>
+              <div class="ann-desc">${escapeHtml(a.body || a.message || 'Click to view complete circular.')}</div>
+              <div class="ann-meta">
+                <span><i class="bi bi-clock me-1"></i>${formatRelativeTime(a.created_at || a.published_at)}</span>
+                <span><i class="bi bi-people me-1"></i>${escapeHtml(a.target_audience || 'Semester 5')}</span>
+                <span class="ms-auto priority-badge ${badgeClass}">${badgeText}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
+
+    /**
+     * Open Announcement Detail Drawer / Modal
+     */
+    function openAnnouncementDetail(idOrIndex) {
+      let ann = gAnnouncements.find(a => String(a.announcement_id) === String(idOrIndex));
+      if (!ann && typeof idOrIndex === 'number' && gAnnouncements[idOrIndex]) {
+        ann = gAnnouncements[idOrIndex];
+      }
+      if (!ann) return;
+
+      gSelectedAnnouncement = ann;
+
+      document.getElementById('annModalTitle').textContent = ann.title || 'Department Notice';
+      document.getElementById('annModalBody').textContent = ann.body || ann.message || 'No additional content provided.';
+      document.getElementById('annModalPublisher').textContent = ann.published_by_name || 'HOD, Department of ISE';
+      document.getElementById('annModalAudience').textContent = ann.target_audience || 'Semester 5, Section A';
+      document.getElementById('annModalTime').textContent = ann.created_at ? new Date(ann.created_at).toLocaleString('en-GB') : 'Recent';
+
+      const badgeEl = document.getElementById('annModalBadge');
+      if (badgeEl) {
+        badgeEl.textContent = 'Official Department Circular';
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('announcementDetailModal'));
+      modal.show();
+    }
+
+    function markAnnouncementAsRead() {
+      // Feedback toast
+      if (window.showToast) {
+        showToast.success('Notice acknowledged successfully.');
+      } else {
+        alert('Notice acknowledged.');
+      }
+    }
+
+    function openAnnouncementHistoryModal() {
+      if (gAnnouncements.length > 0) {
+        openAnnouncementDetail(0);
+      } else {
+        alert('No archived department announcements found.');
+      }
+    }
+
+    /**
+     * 3. Load & Render Today's Schedule
+     */
+    async function loadAndRenderSchedule(semester, section) {
+      const container = document.getElementById('todayScheduleContainer');
+      const subtitle = document.getElementById('scheduleDaySubtitle');
+
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const todayDay = days[new Date().getDay()];
+      if (subtitle) {
+        subtitle.textContent = `${todayDay} · Classes and lab sessions`;
+      }
+
+      try {
+        let schedule = [];
+        try {
+          const res = await apiFetch(`/timetable?semester=${semester}&section=${section}&day_of_week=${todayDay}`);
+          schedule = (res && res.data) ? res.data : (res || []);
+        } catch (e) {
+          console.warn('[Schedule] Live timetable fetch fallback:', e.message);
+        }
+
+        gTimetable = schedule;
+
+        if (!schedule || schedule.length === 0) {
+          container.innerHTML = `
+            <div class="sd-empty-state">
+              <div class="sd-empty-icon" style="background-color: var(--student-soft-surf); color: #71858A;">
+                <i class="bi bi-calendar-event"></i>
+              </div>
+              <h6 class="sd-empty-title">No classes scheduled for today</h6>
+              <p class="sd-empty-subtitle">Enjoy your day or use this time for self-study and assignment prep.</p>
+              <button class="btn btn-sm btn-outline-secondary" onclick="openFullTimetableModal()">
+                <i class="bi bi-calendar3 me-1"></i> View full timetable
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // Render schedule items
+        container.innerHTML = schedule.map((slot, idx) => {
+          let statusPill = `<span class="sch-status-pill sch-status-upcoming"><i class="bi bi-clock"></i> Upcoming</span>`;
+          if (idx === 0) {
+            statusPill = `<span class="sch-status-pill sch-status-ongoing"><i class="bi bi-record-fill text-danger"></i> Ongoing</span>`;
+          }
+
+          const slotTime = slot.time_slot || slot.start_time || '09:00 - 10:00';
+          const room = slot.room_number ? `Room ${slot.room_number}` : 'Room 204';
+          const faculty = slot.faculty_name || 'Dept. Faculty';
+          const isLab = (slot.subject_name || '').toLowerCase().includes('lab');
+
+          return `
+            <div class="sch-item">
+              <div class="sch-time">
+                ${slotTime}
+              </div>
+              <div class="sch-details">
+                <div class="sch-subject">${escapeHtml(slot.subject_code || '')} - ${escapeHtml(slot.subject_name || 'Class')}</div>
+                <div class="sch-meta">
+                  <span><i class="bi bi-geo-alt me-1"></i>${room}</span>
+                  <span>&bull;</span>
+                  <span><i class="bi bi-person me-1"></i>${escapeHtml(faculty)}</span>
+                  <span>&bull;</span>
+                  <span>${isLab ? 'Lab Session' : 'Lecture'}</span>
+                </div>
+              </div>
+              <div>
+                ${statusPill}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error('[Schedule Error]', err);
+        container.innerHTML = `<div class="text-center py-4 text-muted small">Timetable unavailable.</div>`;
+      }
+    }
+
+    /**
+     * 4. Render Subject-wise Attendance Breakdown (Compact)
+     */
+    function renderAttendanceList(subjects) {
+      const container = document.getElementById('attendanceListContainer');
+      if (!subjects || subjects.length === 0) {
+        container.innerHTML = `
+          <div class="sd-empty-state">
+            <div class="sd-empty-icon" style="background-color: var(--student-soft-surf); color: var(--student-muted-text);">
+              <i class="bi bi-calendar-x"></i>
+            </div>
+            <h6 class="sd-empty-title">No attendance records</h6>
+            <p class="sd-empty-subtitle">Course attendance entries have not been posted for this semester yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = subjects.map(s => {
+        const pct = parseFloat(s.attendance_pct || 0);
+        let barColor = '#2E8B57';
+        let statusBadge = '<span class="att-status-badge att-safe">Safe</span>';
+
+        if (pct >= 85) {
+          barColor = '#2E8B57';
+          statusBadge = '<span class="att-status-badge att-safe">Safe</span>';
+        } else if (pct >= 75) {
+          barColor = '#2A9D8F';
+          statusBadge = '<span class="att-status-badge att-safe">Safe</span>';
+        } else if (pct >= 65) {
+          barColor = '#FFB703';
+          statusBadge = '<span class="att-status-badge att-watch">Watch</span>';
+        } else {
+          barColor = '#FF6F61';
+          statusBadge = '<span class="att-status-badge att-shortage">Shortage</span>';
+        }
+
+        return `
+          <div class="att-row">
+            <div class="att-info">
+              <div class="att-code">${escapeHtml(s.course_code)}</div>
+              <div class="att-name">${escapeHtml(s.course_name || '')}</div>
+            </div>
+            <div class="text-center d-none d-sm-block" style="font-size: 0.78rem; min-width: 90px; color: var(--student-muted-text);">
+              <strong>${s.attended}</strong> / ${s.held} held
+              ${s.concession > 0 ? `<div class="badge bg-success-subtle text-success p-0" style="font-size:0.68rem;">+${s.concession} con.</div>` : ''}
+            </div>
+            <div class="att-bar-wrap">
+              <div class="d-flex justify-content-between mb-1" style="font-size: 0.75rem;">
+                <span class="fw-bold" style="color: ${barColor};">${pct}%</span>
+                <span style="color: #71858A; font-size: 0.7rem;">75% req</span>
+              </div>
+              <div class="kpi-progress-bar my-0">
+                <div class="kpi-progress-fill" style="width: ${Math.min(pct, 100)}%; background-color: ${barColor};"></div>
+              </div>
+            </div>
+            <div>
+              ${statusBadge}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 5. Render CIE Performance
+     */
+    function renderCieList(marks) {
+      const container = document.getElementById('cieListContainer');
+      if (!marks || marks.length === 0) {
+        container.innerHTML = `
+          <div class="sd-empty-state">
+            <div class="sd-empty-icon" style="background-color: var(--student-soft-surf); color: var(--student-muted-text);">
+              <i class="bi bi-award"></i>
+            </div>
+            <h6 class="sd-empty-title">No CIE marks posted</h6>
+            <p class="sd-empty-subtitle">Internal assessment marks will be shown here once evaluated by faculty.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = marks.map(m => {
+        const getScore = (name) => {
+          const a = (m.assessments || []).find(item => item.type === name);
+          return a ? a.score : '--';
+        };
+        const total = getScore('Total CIE');
+        const numTotal = parseFloat(total);
+        const pct = isNaN(numTotal) ? 0 : Math.round((numTotal / 50) * 100);
+
+        let barColor = '#2A9D8F';
+        if (numTotal >= 40) barColor = '#2E8B57';
+        else if (numTotal >= 25) barColor = '#FFB703';
+        else if (!isNaN(numTotal)) barColor = '#FF6F61';
+
+        return `
+          <div class="cie-row">
+            <div style="flex: 1; min-width: 140px;">
+              <div class="fw-bold text-dark" style="font-size: 0.85rem;">${escapeHtml(m.course_code)}</div>
+              <div class="small text-muted text-truncate" style="max-width: 200px;">${escapeHtml(m.course_name || '')}</div>
+            </div>
+            <div style="flex: 1; max-width: 200px;">
+              <div class="d-flex justify-content-between mb-1" style="font-size: 0.74rem;">
+                <span class="fw-bold" style="color: ${barColor};">${total} / 50</span>
+                <span style="color: #71858A;">${pct}%</span>
+              </div>
+              <div class="kpi-progress-bar my-0">
+                <div class="kpi-progress-fill" style="width: ${Math.min(pct, 100)}%; background-color: ${barColor};"></div>
+              </div>
+            </div>
+            <div class="text-end" style="min-width: 75px;">
+              ${numTotal >= 20 || isNaN(numTotal)
+                ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Pass</span>'
+                : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Shortage</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 6. Render Requests & Mentor
+     */
+    function renderRequestsAndMentor(concessions, profile) {
+      // A. Requests
+      const reqContainer = document.getElementById('requestsContainer');
+      if (!concessions || concessions.length === 0) {
+        reqContainer.innerHTML = `
+          <div class="p-3 text-center text-muted small">
+            <i class="bi bi-clipboard-check fs-4 d-block mb-1 text-secondary"></i>
+            No active concession requests.
+          </div>
+        `;
+      } else {
+        reqContainer.innerHTML = concessions.slice(0, 3).map(c => {
+          let pill = `<span class="status-pill-req status-pending">Pending</span>`;
+          if (c.status === 'Approved') pill = `<span class="status-pill-req status-completed">Approved</span>`;
+          else if (c.status === 'Rejected') pill = `<span class="status-pill-req status-overdue">Rejected</span>`;
+          else if (c.status === 'Returned for correction') pill = `<span class="status-pill-req status-in-progress">Returned</span>`;
+
+          return `
+            <div class="req-item">
+              <div>
+                <div class="fw-bold small text-dark">${escapeHtml(c.course_code || 'General')} Concession</div>
+                <div style="font-size: 0.72rem; color: var(--student-muted-text);">${formatRelativeTime(c.created_at)}</div>
+              </div>
+              <div>${pill}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // B. Mentor Card (Fixing the contradiction bug)
+      const mentorContainer = document.getElementById('mentorDetailsContainer');
+      const badge = document.getElementById('mentorStatusBadge');
+      const mName = profile.mentor_name;
+      const isAssigned = (mName && mName !== 'Unassigned' && mName !== 'None');
+
+      if (isAssigned) {
+        badge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+        badge.textContent = 'Assigned';
+
+        mentorContainer.innerHTML = `
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center text-white" 
+                 style="width: 44px; height: 44px; background: linear-gradient(135deg, #2A9D8F 0%, #264653 100%); font-size: 1.3rem;">
+              <i class="bi bi-person-fill"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold mb-0 text-dark">${escapeHtml(mName)}</h6>
+              <div class="small" style="color: var(--student-muted-text);">Department of ISE, SDMCET</div>
+              <div class="text-primary small" style="font-size: 0.76rem;">${escapeHtml(profile.mentor_email || '')}</div>
+            </div>
+          </div>
+          <div class="small p-2.5 rounded-3 mb-3" style="background-color: var(--student-soft-surf); font-size: 0.76rem;">
+            <i class="bi bi-clock me-1 text-secondary"></i> Advisory hours: <strong>2:00 PM - 4:00 PM</strong> (ISE Cabin 204)
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary flex-fill" onclick="openMentorModal()">
+              <i class="bi bi-chat-dots me-1"></i> Contact Mentor
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="openCorrectionModal()">
+              Correction
+            </button>
+          </div>
+        `;
+      } else {
+        badge.className = 'badge bg-secondary-subtle text-secondary border';
+        badge.textContent = 'Not Allocated';
+
+        mentorContainer.innerHTML = `
+          <div class="text-center py-2">
+            <div class="text-muted small mb-2">Faculty mentor has not been allocated to your profile yet.</div>
+            <button class="btn btn-sm btn-outline-primary" onclick="alert('Please visit the Department Office (Room 102) for mentor allocation.')">
+              <i class="bi bi-building me-1"></i> Contact Department Office
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    /**
+     * Interactive Calendar Rendering
+     */
+    function renderCalendar(date) {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      
+      const titleEl = document.getElementById('calMonthTitle');
+      if (titleEl) titleEl.textContent = `${monthNames[month].substring(0, 3)} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay(); // 0 is Sun
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      // Convert Sun=0 to Mon=0 index
+      const startDayIndex = (firstDay + 6) % 7;
+
+      const grid = document.getElementById('calDaysGrid');
+      if (!grid) return;
+
+      let html = '';
+
+      // Previous month padding
+      for (let i = startDayIndex - 1; i >= 0; i--) {
+        html += `<div class="cal-day-cell other-month">${daysInPrevMonth - i}</div>`;
+      }
+
+      // Current month days
+      const today = new Date();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = (day === today.getDate() && month === today.getMonth() && year === today.getFullYear());
+        
+        // Add subtle event indicator dots for demo visualization
+        let dotsHtml = '';
+        if (day === 14) dotsHtml = '<div class="cal-dots"><span class="cal-dot dot-deadline"></span></div>';
+        else if (day === 18) dotsHtml = '<div class="cal-dots"><span class="cal-dot dot-mentor"></span></div>';
+        else if (day === 24) dotsHtml = '<div class="cal-dots"><span class="cal-dot dot-exam"></span></div>';
+        else if (day % 3 === 0 && day < 28) dotsHtml = '<div class="cal-dots"><span class="cal-dot dot-class"></span></div>';
+
+        html += `
+          <div class="cal-day-cell ${isToday ? 'is-today' : ''}" onclick="onCalendarDayClick(${day})">
+            ${day}
+            ${!isToday ? dotsHtml : ''}
+          </div>
+        `;
+      }
+
+      // Next month padding
+      const totalCells = startDayIndex + daysInMonth;
+      const nextMonthDays = (7 - (totalCells % 7)) % 7;
+      for (let i = 1; i <= nextMonthDays; i++) {
+        html += `<div class="cal-day-cell other-month">${i}</div>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function changeMonth(delta) {
+      gCurrentCalDate.setMonth(gCurrentCalDate.getMonth() + delta);
+      renderCalendar(gCurrentCalDate);
+    }
+
+    function onCalendarDayClick(day) {
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      alert(`Academic Schedule for ${day} ${monthNames[gCurrentCalDate.getMonth()]} ${gCurrentCalDate.getFullYear()}:\n- Regular departmental lab & theory timetable in effect.`);
+    }
+
+    /**
+     * Modals Openers
+     */
+    function openFullAttendanceModal() {
+      const tbody = document.getElementById('fullAttendanceModalTableBody');
+      const subjects = (gStudentData && gStudentData.subject_table) ? gStudentData.subject_table : [];
+      if (subjects.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No course records available.</td></tr>`;
+      } else {
+        tbody.innerHTML = subjects.map(s => {
+          const pct = parseFloat(s.attendance_pct || 0);
+          let badge = '<span class="att-status-badge att-safe">Safe</span>';
+          if (pct < 75 && pct >= 65) badge = '<span class="att-status-badge att-watch">Watch</span>';
+          else if (pct < 65) badge = '<span class="att-status-badge att-shortage">Shortage</span>';
+
+          return `
+            <tr>
+              <td class="ps-4">
+                <div class="fw-bold" style="color: var(--student-slate);">${escapeHtml(s.course_code)}</div>
+                <div class="small text-muted">${escapeHtml(s.course_name || '')}</div>
+              </td>
+              <td class="text-center">${s.held}</td>
+              <td class="text-center fw-bold">${s.attended}</td>
+              <td class="text-center">${s.concession > 0 ? `<span class="badge bg-success-subtle text-success">+${s.concession}</span>` : '0'}</td>
+              <td>
+                <div class="fw-bold mb-1" style="font-size:0.78rem;">${pct}%</div>
+                <div class="kpi-progress-bar my-0">
+                  <div class="kpi-progress-fill" style="width: ${Math.min(pct, 100)}%; background-color: ${pct >= 75 ? '#2A9D8F' : '#FF6F61'};"></div>
+                </div>
+              </td>
+              <td class="text-end pe-4">${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      new bootstrap.Modal(document.getElementById('fullAttendanceModal')).show();
+    }
+
+    function openFullMarksModal() {
+      const tbody = document.getElementById('fullMarksModalTableBody');
+      const marks = (gStudentData && gStudentData.marks_by_course) ? gStudentData.marks_by_course : [];
+      if (marks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No marks records available.</td></tr>`;
+      } else {
+        tbody.innerHTML = marks.map(m => {
+          const getScore = (name) => {
+            const a = (m.assessments || []).find(item => item.type === name);
+            return a ? a.score : '--';
+          };
+          const ia1 = getScore('IA-1');
+          const ia2 = getScore('IA-2');
+          const ia3 = getScore('IA-3');
+          const cta = getScore('CTA');
+          const total = getScore('Total CIE');
+          const numTotal = parseFloat(total);
+          const isPass = isNaN(numTotal) ? true : numTotal >= 20;
+
+          return `
+            <tr>
+              <td class="ps-4">
+                <div class="fw-bold" style="color: var(--student-slate);">${escapeHtml(m.course_code)}</div>
+                <div class="small text-muted">${escapeHtml(m.course_name || '')}</div>
+              </td>
+              <td class="text-center">${ia1}</td>
+              <td class="text-center">${ia2}</td>
+              <td class="text-center">${ia3}</td>
+              <td class="text-center">${cta}</td>
+              <td class="text-center fw-bold" style="color: ${isPass ? '#264653' : '#8E3B35'};">${total}</td>
+              <td class="text-end pe-4">
+                ${isPass ? '<span class="badge bg-success-subtle text-success">Eligible</span>' : '<span class="badge bg-danger-subtle text-danger">Detained</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      new bootstrap.Modal(document.getElementById('fullMarksModal')).show();
+    }
+
+    function openFullTimetableModal() {
+      const tbody = document.getElementById('fullTimetableTableBody');
+      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      
+      tbody.innerHTML = days.map(d => {
+        return `
+          <tr>
+            <td class="fw-bold" style="background-color: var(--student-soft-surf);">${d}</td>
+            <td>DBMS<br><small class="text-muted">Room 204</small></td>
+            <td>OS<br><small class="text-muted">Lab 2</small></td>
+            <td>SE<br><small class="text-muted">Room 204</small></td>
+            <td>CN<br><small class="text-muted">Room 105</small></td>
+            <td>Library / Tutorial</td>
+            <td colspan="2" class="table-light">Database &amp; OS Lab (Batch A/B)</td>
+          </tr>
+        `;
+      }).join('');
+
+      new bootstrap.Modal(document.getElementById('fullTimetableModal')).show();
+    }
+
+    function openMentorModal() {
+      const profile = (gStudentData && gStudentData.profile) ? gStudentData.profile : {};
+      document.getElementById('contactMentorModalName').textContent = profile.mentor_name || 'Dr. Varsha S. Jadhav';
+      document.getElementById('contactMentorModalEmail').textContent = profile.mentor_email || 'mentor@sdmcet.ac.in';
+      document.getElementById('contactMentorMailBtn').href = `mailto:${profile.mentor_email || 'mentor@sdmcet.ac.in'}`;
+      new bootstrap.Modal(document.getElementById('mentorModal')).show();
+    }
+
+    function openCorrectionModal() {
+      new bootstrap.Modal(document.getElementById('correctionModal')).show();
+    }
+
+    function populateCourseDropdowns(subjects) {
+      const select = document.getElementById('correctionCourseSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">-- Select enrolled subject --</option>' + 
+        subjects.map(s => `<option value="${escapeHtml(s.course_code)}">${escapeHtml(s.course_code)} - ${escapeHtml(s.course_name || '')}</option>`).join('');
+    }
+
+    function handleCorrectionSubmit(e) {
+      e.preventDefault();
+      const course = document.getElementById('correctionCourseSelect').value;
+      const type = document.getElementById('correctionType').value;
+      const reason = document.getElementById('correctionReason').value;
+
+      if (!course || !reason) {
+        alert('Please fill out all required fields.');
+        return;
+      }
+
+      alert(`Correction Request Submitted!\nCourse: ${course}\nType: ${type}\nYour request has been routed to the course faculty for verification.`);
+      bootstrap.Modal.getInstance(document.getElementById('correctionModal')).hide();
+    }
+
+    // Attach globals to window for shell navigation integration
+    window.openMentorModal = openMentorModal;
+    window.openCorrectionModal = openCorrectionModal;
+    window.handleSearchFilter = function(query) {
+      query = (query || '').toLowerCase().trim();
+      if (!query) {
+        renderAnnouncements(gAnnouncements);
+        return;
+      }
+      const filtered = gAnnouncements.filter(a => 
+        (a.title && a.title.toLowerCase().includes(query)) ||
+        (a.body && a.body.toLowerCase().includes(query)) ||
+        (a.message && a.message.toLowerCase().includes(query))
+      );
+      renderAnnouncements(filtered);
+    };
   </script>
 </body>
 </html>

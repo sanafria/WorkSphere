@@ -318,16 +318,25 @@
         ];
       }
 
-      // Student Menu (Fig 8.4)
+      // Student Menu (Fig 8.4 & Modern Productivity Layout)
       return [
         { section: 'Main Menu' },
-        { id: 'dashboard', label: 'Overview', icon: 'bi-speedometer2', href: this.resolvePath('student', 'dashboard.html'), built: true },
-        { section: 'My Academics' },
+        { id: 'dashboard', label: 'Overview', icon: 'bi-grid-1x2', href: this.resolvePath('student', 'dashboard.html'), built: true },
+        { section: 'MY ACADEMICS' },
+        { id: 'attendance', label: 'Attendance', icon: 'bi-calendar2-check', href: this.resolvePath('student', 'dashboard.html#attendanceSection'), built: true },
+        { id: 'cie', label: 'CIE Performance', icon: 'bi-award', href: this.resolvePath('student', 'dashboard.html#cieSection'), built: true },
+        { id: 'eligibility', label: 'Eligibility', icon: 'bi-mortarboard', href: this.resolvePath('student', 'dashboard.html#kpiAttendanceCard'), built: true },
+        { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('student', 'dashboard.html#scheduleSection'), built: true },
+        { section: 'REQUESTS & SUPPORT' },
         { id: 'concession', label: 'Medical Concession', icon: 'bi-hospital', href: this.resolvePath('student', 'concession-apply.html'), built: true },
-        { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html'), built: true },
-        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('', 'notifications.html'), built: true },
-        { section: 'My Account' },
-        { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
+        { id: 'corrections', label: 'Correction Requests', icon: 'bi-pencil-square', href: 'javascript:window.openCorrectionModal && window.openCorrectionModal()', built: true },
+        { id: 'mentor', label: 'Contact Mentor', icon: 'bi-chat-dots', href: 'javascript:window.openMentorModal && window.openMentorModal()', built: true },
+        { section: 'UPDATES' },
+        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('student', 'dashboard.html#announcementsSection'), built: true },
+        { id: 'notifications', label: 'Notifications', icon: 'bi-bell', href: this.resolvePath('', 'notifications.html'), built: true },
+        { section: 'Account' },
+        { id: 'settings', label: 'Settings', icon: 'bi-gear', href: 'javascript:WorkSphereShell.openProfileModal()', built: true },
+        { id: 'signout', label: 'Sign Out', icon: 'bi-box-arrow-right', href: 'javascript:WorkSphereShell.handleLogout()', built: true }
       ];
     },
 
@@ -350,19 +359,20 @@
       const role = (user && user.role) ? user.role.toLowerCase() : 'hod';
       const roleDisplayName = role === 'admin'
         ? 'ISE Department Office (Clerk)'
-        : (role === 'hod' ? 'HOD Portal' : (role === 'faculty' ? 'Faculty Portal' : 'Student Portal'));
+        : (role === 'hod' ? 'HOD Portal' : (role === 'faculty' ? 'Faculty Portal' : 'Student Academic Portal'));
+      const brandName = role === 'student' ? 'WorkSphere Student' : 'WorkSphere';
 
       let brandIconClass = 'bi-mortarboard-fill';
       let brandIconInlineStyle = 'background: #2A9D8F; color: #264653;';
       if (role === 'faculty') {
         brandIconClass = 'bi-person-workspace';
-        brandIconInlineStyle = 'background: #237A72; color: #FFFFFF;';
+        brandIconInlineStyle = 'background: #2D6B67; color: #FFFFFF;';
       } else if (role === 'hod') {
         brandIconClass = 'bi-shield-check';
-        brandIconInlineStyle = 'background: #264653; border: 2px solid #FFB703; color: #FFB703;';
+        brandIconInlineStyle = 'background: #1B2E4B; border: 2px solid #C88A1E; color: #C88A1E;';
       } else if (role === 'admin') {
         brandIconClass = 'bi-gear-wide-connected';
-        brandIconInlineStyle = 'background: #264653; border: 2px solid #ABC5C9; color: #ABC5C9;';
+        brandIconInlineStyle = 'background: #1B2E4B; border: 2px solid #ABC5C9; color: #ABC5C9;';
       }
 
       const menuItems = this.getMenuConfig(role);
@@ -414,7 +424,7 @@
                 <i class="bi ${brandIconClass}"></i>
               </div>
               <div>
-                <span class="ws-brand-name">WorkSphere</span>
+                <span class="ws-brand-name">${brandName}</span>
                 <span class="ws-brand-portal">${roleDisplayName}</span>
               </div>
             </a>
@@ -439,38 +449,74 @@
      */
     renderHeaderHtml: function (user, title, subtitle) {
       const role = (user && user.role) ? user.role.toLowerCase() : 'hod';
+      const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'User');
+      const notifUrl = this.resolvePath('', 'notifications.html');
+      const userPhoto = (user && user.profile_photo) ? user.profile_photo : null;
+      let roleIcon = 'bi-shield-lock-fill';
+      if (role === 'admin') roleIcon = 'bi-gear-fill';
+      else if (role === 'faculty') roleIcon = 'bi-person-video3';
+      else if (role === 'student') roleIcon = 'bi-mortarboard-fill';
+
+      const avatarHtml = userPhoto
+        ? `<img src="${userPhoto}" id="wsHeaderAvatarImg" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;" alt="Photo" />`
+        : `<i class="bi ${roleIcon}" id="wsHeaderAvatarIcon"></i>`;
+
+      if (role === 'student') {
+        const hour = new Date().getHours();
+        const greetingWord = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Welcome back');
+
+        return `
+        <header class="ws-header student-header" style="border-bottom: 1px solid #ABC5C9; background: #FFFFFF;">
+          <div class="ws-header-left d-flex align-items-center gap-3">
+            <button class="ws-sidebar-toggle btn btn-sm btn-light border-0 d-lg-none" onclick="WorkSphereShell.toggleMobileSidebar()">
+              <i class="bi bi-list fs-5"></i>
+            </button>
+            <div>
+              <h1 class="ws-header-title fw-bold" style="color: #264653; font-size: 1.15rem; margin-bottom: 0.15rem;">
+                ${greetingWord}, <span id="headerStudentName">${userName}</span>
+              </h1>
+              <p class="ws-header-subtitle mb-0" style="color: #526B73; font-size: 0.78rem;">
+                <span id="headerSemDept">Semester 5 · Department of ISE · Academic Year 2026–2027</span>
+              </p>
+            </div>
+          </div>
+          <div class="ws-header-right d-flex align-items-center gap-3">
+            <div class="ws-header-search position-relative d-none d-md-block">
+              <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #526B73; font-size: 0.85rem;"></i>
+              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F2F6F7; border: 1px solid #ABC5C9; border-radius: 999px; font-size: 0.8rem; width: 220px;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
+            </div>
+            <a href="${notifUrl}" class="btn btn-sm btn-light position-relative rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background-color: #F2F6F7; border: 1px solid #ABC5C9;" title="Notifications & Announcements">
+              <i class="bi bi-bell-fill" style="color: #264653; font-size: 0.95rem;"></i>
+              <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" id="wsHeaderNotifDot" style="display: none;"></span>
+            </a>
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 ws-profile-header-btn border-0" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #E4F3F0; color: #264653; cursor: pointer; transition: all 0.2s ease;">
+              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #2A9D8F; color: #FFFFFF; font-size: 0.85rem;">
+                ${avatarHtml}
+              </div>
+              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 120px; font-size: 0.82rem; color: #264653;">${userName}</span>
+              <span class="position-relative d-inline-block" style="width: 8px; height: 8px; background-color: #2E8B57; border-radius: 50%;" title="Active Session"></span>
+            </button>
+          </div>
+        </header>
+        `;
+      }
+
       let badgeClass = 'badge-hod';
       let roleLabel = 'HOD / Admin';
-      let roleIcon = 'bi-shield-lock-fill';
-      let headerBorder = '3px solid #FFB703';
-      let badgeStyle = 'background-color: #FFF6D8; color: #9A6700; border: 1px solid #FFE28A;';
+      let headerBorder = '3px solid #C88A1E';
+      let badgeStyle = 'background-color: #FFF6D8; color: #805B00; border: 1px solid #FFE28A;';
 
       if (role === 'admin') {
         badgeClass = 'badge-admin';
         roleLabel = 'Department Office';
-        roleIcon = 'bi-gear-fill';
         headerBorder = '3px solid #ABC5C9';
         badgeStyle = 'background-color: #F2F6F7; color: #264653; border: 1px solid #ABC5C9;';
       } else if (role === 'faculty') {
         badgeClass = 'badge-faculty';
         roleLabel = 'Faculty Member';
-        roleIcon = 'bi-person-video3';
-        headerBorder = '3px solid #237A72';
-        badgeStyle = 'background-color: #E4F3F0; color: #237A72; border: 1px solid #B7DDD7;';
-      } else if (role === 'student') {
-        badgeClass = 'badge-student';
-        roleLabel = 'Student';
-        roleIcon = 'bi-mortarboard-fill';
-        headerBorder = '3px solid #2A9D8F';
-        badgeStyle = 'background-color: #E4F3F0; color: #215F59; border: 1px solid #C4E6E1;';
+        headerBorder = '3px solid #B6533F';
+        badgeStyle = 'background-color: #FDF3F1; color: #B6533F; border: 1px solid #F3D8D1;';
       }
-
-      const userName = (user && user.name) ? user.name : (role === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'User');
-      const notifUrl = this.resolvePath('', 'notifications.html');
-      const userPhoto = (user && user.profile_photo) ? user.profile_photo : null;
-      const avatarHtml = userPhoto
-        ? `<img src="${userPhoto}" id="wsHeaderAvatarImg" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;" alt="Photo" />`
-        : `<i class="bi ${roleIcon}" id="wsHeaderAvatarIcon"></i>`;
 
       return `
         <header class="ws-header" style="border-bottom: ${headerBorder};">

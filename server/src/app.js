@@ -43,9 +43,9 @@ app.use((req, res, next) => {
 // Serve static frontend files from client/
 app.use(express.static(path.join(__dirname, '../../client')));
 
-// Redirect root URL directly to login page
+// Serve landing page at root URL
 app.get('/', (req, res) => {
-  res.redirect('/login.html');
+  res.sendFile(path.join(__dirname, '../../client/index.html'));
 });
 
 // ==========================================

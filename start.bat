@@ -21,6 +21,7 @@ if not exist "node_modules" (
 
 echo [2/3] Starting the server on http://localhost:5000 ...
 echo.
+echo  Landing page:      http://localhost:5000/
 echo  Login page:        http://localhost:5000/login.html
 echo  Admin dashboard:   http://localhost:5000/admin/dashboard.html
 echo  Health check:      http://localhost:5000/api/health
@@ -36,7 +37,7 @@ echo.
 
 REM --- Open browser automatically ---
 timeout /t 3 /nobreak >nul
-start "" "http://localhost:5000/login.html"
+start "" "http://localhost:5000"
 
 REM --- Start the server ---
 node server.js

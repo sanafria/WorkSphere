@@ -24,7 +24,8 @@ Minor project by a team of 3.
 
 ## 🛠 Tech Stack
 
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5
+- **Landing Page:** React 19, TypeScript, Vite, Tailwind CSS, Motion, Lucide Icons
+- **Portal Frontend:** HTML5, CSS3, JavaScript (ES6+), Bootstrap 5
 - **Backend:** Node.js, Express.js
 - **Database:** PostgreSQL
 - **API:** REST
@@ -57,7 +58,7 @@ psql -U postgres -d university_db -f ../sql/seed.sql
 
 ### Environment
 
-Copy `.env.example` to `.env` and fill in:
+Copy `.env.example` to `.env` inside `server/` and fill in:
 
 ```env
 PORT=5000
@@ -70,24 +71,53 @@ JWT_SECRET=your_secret_key
 JWT_EXPIRES_IN=8h
 ```
 
-### Run the Server
+---
 
+### Starting the Server
+
+#### Method 1: One-Click Quick Start (Windows)
+Double-click **`start.bat`** in the root directory, or run from terminal:
+```cmd
+start.bat
+```
+This automatically verifies dependencies, starts the Express backend on `http://localhost:5000`, and opens the landing page in your browser.
+
+#### Method 2: Manual Terminal Start
 ```bash
 cd server
 npm run dev
+# or: node server.js
 ```
+
+---
 
 ### Access in Browser (Localhost)
 
-Once the server is running, you can access the app at:
+Once the server is running, navigate to:
 
-- **Web App (Login Page):** [http://localhost:5000](http://localhost:5000) (or `http://localhost:5000/login.html`)
-- **API Health Check:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
-
-*(Alternative: You can also use VS Code Live Server on `client/login.html` or open `client/login.html` directly in your browser).*
+- **🏛 Department Landing Page:** [http://localhost:5000](http://localhost:5000) (or `http://localhost:5000/index.html`)
+  - Official SDM CET Information Science & Engineering portal landing page.
+  - Clicking **"Login"** anywhere on the landing page redirects directly to the academic login portal.
+- **🔐 Academic Portal Login:** [http://localhost:5000/login.html](http://localhost:5000/login.html)
+- **📊 Admin Dashboard:** [http://localhost:5000/admin/dashboard.html](http://localhost:5000/admin/dashboard.html)
+- **🩺 API Health Check:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
 
 #### Default Credentials:
 - **Admin:** `admin@uni.com` / `admin123`
+- **HOD:** `hod.ise@uni.com` / `hod123`
+- **Faculty:** `faculty1@uni.com` / `fac123`
+- **Student:** `2sd21is001@sdmcet.ac.in` / `stud123`
+
+---
+
+### 🎨 Modifying the Landing Page (Optional)
+
+The source code for the landing page is in `landing-page/`:
+```bash
+cd landing-page
+npm run dev     # Run Vite dev server on port 3000
+npm run deploy  # Rebuild and copy production assets to client/ automatically
+```
 
 ---
 
@@ -127,9 +157,19 @@ WorkSphere/
 │       ├── controllers/
 │       ├── services/
 │       └── app.js
-├── client/                                         # HTML + Bootstrap frontend
+├── client/                                         # Static frontend (Landing page, Login, Dashboards)
+│   ├── index.html                                  # SDM CET ISE Landing page
+│   ├── login.html                                  # Portal authentication
+│   ├── admin/                                      # Admin dashboard & pages
+│   ├── faculty/                                    # Faculty dashboard & pages
+│   ├── hod/                                        # HOD dashboard & pages
+│   ├── student/                                    # Student dashboard & pages
+│   ├── assets/                                     # Landing page compiled bundles
+│   └── images/                                     # Department & lab photos
+├── landing-page/                                   # React + Vite source for the landing page
 ├── sql/                                            # schema.sql, seed.sql
 ├── Automated-Timetable-scheduling-IIIT-Dharwad/    # Timetable scheduling files (part of WorkSphere)
+├── start.bat                                       # Windows one-click startup script
 └── README.md
 ```
 
