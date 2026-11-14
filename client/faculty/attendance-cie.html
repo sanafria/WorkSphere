@@ -408,6 +408,8 @@
         updateStats();
       } catch (err) {
         console.error('Failed to load roster:', err);
+        document.getElementById('attendanceTableBody').innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i> No roster data available for this course.</td></tr>`;
+        document.getElementById('cieTableBody').innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted"><i class="bi bi-info-circle me-1"></i> No gradebook data available for this course.</td></tr>`;
         WorkSphereShell.showToast('Error loading roster: ' + err.message, 'danger');
       }
     }

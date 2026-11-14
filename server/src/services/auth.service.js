@@ -50,10 +50,10 @@ const fallbackUsers = [
     last_activity: new Date()
   },
   {
-    user_id: 3,
-    identifier: 'FAC-01',
-    name: 'Dr. Varsha S. Jadhav',
-    email: 'faculty@sdmcet.ac.in',
+    user_id: 449,
+    identifier: 'ISDT24',
+    name: 'Dr. Varsha Jadhav',
+    email: 'varshasv.vaidya@gmail.com',
     password_hash: DEV123_HASH,
     role: 'faculty',
     is_active: true,
@@ -109,8 +109,9 @@ const findUserByIdentifier = async (loginIdentifier) => {
       FROM users
       WHERE LOWER(identifier) = LOWER($1) 
          OR LOWER(email) = LOWER($1)
+         OR (LOWER($1) IN ('fac-01', 'faculty@sdmcet.ac.in', 'varsha') AND LOWER(identifier) = 'isdt24')
          OR (LOWER($1) IN ('student', 'stud') AND LOWER(role) = 'student')
-         OR (LOWER($1) IN ('faculty', 'fac') AND LOWER(role) = 'faculty')
+         OR (LOWER($1) IN ('faculty', 'fac') AND LOWER(identifier) = 'isdt24')
          OR (LOWER($1) IN ('hod', 'hod-ise') AND LOWER(role) = 'hod')
          OR (LOWER($1) IN ('admin') AND LOWER(role) = 'admin')
       ORDER BY user_id ASC
