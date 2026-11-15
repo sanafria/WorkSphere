@@ -1333,8 +1333,15 @@
             ? `/timetable/faculty/${encodeURIComponent(currentSelectedFacultyId)}` 
             : '/timetable/faculty';
           res = await apiFetch(endpoint);
+          if (!res || !res.data || res.data.length === 0) {
+            res = await apiFetch('/faculty/me/timetable');
+          }
         } catch (err) {
-          console.warn('[Timetable API]', err.message);
+          try {
+            res = await apiFetch('/faculty/me/timetable');
+          } catch (e) {
+            console.warn('[Timetable API]', err.message);
+          }
         }
 
         const entries = (res && res.data) ? res.data : [];

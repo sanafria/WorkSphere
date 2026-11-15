@@ -374,19 +374,31 @@ async function deleteEntry(entryId, userIdentifier = 'HOD') {
 
 async function publishTimetable(semester, section, academic_year = '2026-2027') {
   try {
-    await db.query(
-      `UPDATE timetable_entries SET is_published = true WHERE semester = $1 AND section = $2 AND academic_year = $3`,
-      [semester, section, academic_year]
-    );
+    let query;
+    let params;
+    if (!semester || semester === 'all' || semester === 'All') {
+      query = `UPDATE timetable_entries SET is_published = true WHERE 1=1`;
+      params = [];
+    } else {
+      query = `UPDATE timetable_entries SET is_published = true WHERE semester = $1`;
+      params = [parseInt(semester, 10)];
+      if (section && section !== 'all' && section !== 'All') {
+        params.push(section.toUpperCase());
+        query += ` AND section = $${params.length}`;
+      }
+    }
+    const updateRes = await db.query(query, params);
+    console.log(`[Timetable Service] Published slots count: ${updateRes.rowCount}`);
   } catch (err) {
     console.warn('[Timetable Service] DB publish failed:', err.message);
   }
   fallbackTimetable.forEach(t => {
-    if (String(t.semester) === String(semester) && t.section === section) {
+    if (!semester || semester === 'all' || String(t.semester) === String(semester)) {
       t.is_published = true;
     }
   });
-  return { success: true, message: `Timetable published successfully for Semester ${semester} Section ${section}` };
+  const label = (!semester || semester === 'all') ? 'All Semesters (Whole Department)' : `Semester ${semester} Section ${section || 'All'}`;
+  return { success: true, message: `Timetable published successfully for ${label}! Schedule is now live across Faculty and Student dashboards.` };
 }
 
 const PERIODS = [

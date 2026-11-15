@@ -51,9 +51,11 @@ class CieService {
     try {
       const res = await db.query(
         `SELECT s.subject_id, s.code, s.name, s.assigned_faculty_id,
-                sa.faculty_id AS alloc_faculty_id, sa.assistant_faculty_id
+                sa.faculty_id AS alloc_faculty_id, sa.assistant_faculty_id,
+                te.faculty_id AS tt_faculty_id, te.assistant_faculty_id AS tt_asst_faculty_id
          FROM subjects s
          LEFT JOIN subject_allocations sa ON s.subject_id = sa.subject_id
+         LEFT JOIN timetable_entries te ON s.subject_id = te.subject_id
          WHERE s.subject_id = $1`,
         [subjectId]
       );
@@ -66,10 +68,15 @@ class CieService {
       const isOwner = res.rows.some(row => 
         row.assigned_faculty_id === facultyId || 
         row.alloc_faculty_id === facultyId || 
-        row.assistant_faculty_id === facultyId
+        row.assistant_faculty_id === facultyId ||
+        row.tt_faculty_id === facultyId ||
+        row.tt_asst_faculty_id === facultyId
       );
 
-      const hasAnyAssignment = res.rows.some(row => row.assigned_faculty_id || row.alloc_faculty_id || row.assistant_faculty_id);
+      const hasAnyAssignment = res.rows.some(row => 
+        row.assigned_faculty_id || row.alloc_faculty_id || row.assistant_faculty_id ||
+        row.tt_faculty_id || row.tt_asst_faculty_id
+      );
       if (hasAnyAssignment && !isOwner) {
         const err = new Error(`Access denied: Subject is allocated to another faculty member`);
         err.status = 403;

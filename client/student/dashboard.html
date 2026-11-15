@@ -1030,17 +1030,20 @@
         </div>
         <div class="modal-body p-3">
           <div class="table-responsive">
-            <table class="table table-bordered text-center align-middle mb-0" style="font-size: 0.82rem;">
+            <table class="table table-bordered text-center align-middle mb-0" style="font-size: 0.8rem;">
               <thead style="background-color: var(--student-soft-surf);">
                 <tr>
-                  <th style="width: 110px;">Day</th>
-                  <th>09:00 - 10:00</th>
-                  <th>10:00 - 11:00</th>
-                  <th>11:15 - 12:15</th>
-                  <th>12:15 - 01:15</th>
-                  <th>02:00 - 03:00</th>
-                  <th>03:00 - 04:00</th>
-                  <th>04:00 - 05:00</th>
+                  <th style="width: 70px;">Day</th>
+                  <th style="width: 105px;">08:00 - 09:00</th>
+                  <th style="width: 105px;">09:00 - 10:00</th>
+                  <th style="width: 32px; font-size:0.7rem;" class="bg-light text-muted">Tea</th>
+                  <th style="width: 105px;">10:30 - 11:30</th>
+                  <th style="width: 105px;">11:30 - 12:30</th>
+                  <th style="width: 105px;">12:30 - 13:30</th>
+                  <th style="width: 32px; font-size:0.7rem; background-color:#fef3c7; color:#92400e;">Lunch</th>
+                  <th style="width: 105px;">14:30 - 15:30</th>
+                  <th style="width: 105px;">15:30 - 16:30</th>
+                  <th style="width: 90px;">16:30 - 17:00</th>
                 </tr>
               </thead>
               <tbody id="fullTimetableTableBody">
@@ -2066,25 +2069,183 @@
       new bootstrap.Modal(document.getElementById('fullMarksModal')).show();
     }
 
-    function openFullTimetableModal() {
-      const tbody = document.getElementById('fullTimetableTableBody');
-      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      
-      tbody.innerHTML = days.map(d => {
-        return `
-          <tr>
-            <td class="fw-bold" style="background-color: var(--student-soft-surf);">${d}</td>
-            <td>DBMS<br><small class="text-muted">Room 204</small></td>
-            <td>OS<br><small class="text-muted">Lab 2</small></td>
-            <td>SE<br><small class="text-muted">Room 204</small></td>
-            <td>CN<br><small class="text-muted">Room 105</small></td>
-            <td>Library / Tutorial</td>
-            <td colspan="2" class="table-light">Database &amp; OS Lab (Batch A/B)</td>
-          </tr>
-        `;
-      }).join('');
+    function getShortSubjectLabel(code, name) {
+      const c = (code || '').toUpperCase();
+      const n = (name || '').toLowerCase();
+      if (c.includes('300')) return 'LDCO';
+      if (c.includes('301')) return 'FAFL';
+      if (c.includes('302')) return 'SE';
+      if (c.includes('303')) return 'DC LAB';
+      if (c.includes('304')) return 'DS LAB';
+      if (c.includes('305')) return 'DS';
+      if (c.includes('321')) return 'IWP LAB';
+      if (c.includes('MAC300')) return 'MATHS';
+      if (c.includes('MBA301')) return 'MATHS (DIP)';
+      if (c.includes('NSK307')) return 'NSS';
+      if (c.includes('507') && n.includes('human')) return 'UHV';
+      if (c.includes('500')) return 'PME';
+      if (c.includes('501')) return 'JAVA';
+      if (c.includes('502')) return 'DBMS';
+      if (c.includes('521') || c.includes('522')) return 'ADS/HCI';
+      if (c.includes('503')) return 'DBMS LAB';
+      if (c.includes('504')) return 'JAVA LAB';
+      if (c.includes('505')) return 'Minor Project-I';
+      if (c.includes('506')) return 'RM and IPR';
+      if (c.includes('IES507')) return 'ES';
+      if (c.includes('508')) return 'Soft Skills';
+      if (c.includes('509')) return 'YOGA';
+      if (c.includes('700')) return 'CSC';
+      if (c.includes('722')) return 'EC';
+      if (c.includes('732')) return 'CC';
+      if (c.includes('0742')) return 'SCM';
+      if (c.includes('701')) return 'ML LAB';
+      if (c.includes('702')) return 'Major Project-I';
+      return code || name || 'Class';
+    }
 
-      new bootstrap.Modal(document.getElementById('fullTimetableModal')).show();
+    async function openFullTimetableModal() {
+      const tbody = document.getElementById('fullTimetableTableBody');
+      const subtitle = document.getElementById('fullTimetableSubtitle');
+      const profile = (gStudentData && gStudentData.profile) ? gStudentData.profile : {};
+      const sem = profile.semester || 5;
+      const sec = profile.section || 'A';
+
+      if (subtitle) {
+        subtitle.textContent = `Semester ${sem} - Section ${sec} (Official Department Schedule)`;
+      }
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="11" class="text-center py-4 text-muted">
+            <div class="spinner-border spinner-border-sm text-primary mb-2"></div>
+            <div>Loading official timetable...</div>
+          </td>
+        </tr>
+      `;
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('fullTimetableModal')).show();
+
+      try {
+        const res = await apiFetch(`/timetable?semester=${sem}&section=${sec}`);
+        const list = (res && res.data) ? res.data : (res || []);
+
+        if (!list || list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-muted">No timetable entries published for Semester ${sem}.</td></tr>`;
+          return;
+        }
+
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const dayShort = { 'Monday': 'Mon', 'Tuesday': 'Tue', 'Wednesday': 'Wed', 'Thursday': 'Thu', 'Friday': 'Fri', 'Saturday': 'Sat' };
+
+        tbody.innerHTML = days.map((day, dIdx) => {
+          const dayItems = list.filter(t => (t.day_of_week || '').toLowerCase() === day.toLowerCase());
+
+          function getMatches(startPrefix) {
+            return dayItems.filter(t => {
+              const st = t.start_time || '';
+              const ts = t.time_slot || '';
+              return st.startsWith(startPrefix) || ts.startsWith(startPrefix);
+            });
+          }
+
+          function is2HrLab(matches) {
+            if (!matches || matches.length === 0) return false;
+            return matches.some(m => {
+              const isLab = (m.course_type === 'Laboratory') ||
+                            (m.subject_name || '').toLowerCase().includes('lab') ||
+                            (m.subject_name || '').toLowerCase().includes('project') ||
+                            (m.room_number || '').toLowerCase().includes('lab');
+              const is2Hr = (m.start_time === '10:30' && m.end_time === '12:30') ||
+                            (m.start_time === '11:30' && m.end_time === '13:30') ||
+                            (m.start_time === '14:30' && m.end_time === '16:30') ||
+                            (m.time_slot && (m.time_slot.includes('10:30 - 12:30') || m.time_slot.includes('11:30 - 13:30') || m.time_slot.includes('14:30 - 16:30')));
+              return isLab && is2Hr;
+            });
+          }
+
+          function formatCell(matches) {
+            if (!matches || matches.length === 0) return '<span class="text-muted opacity-50">-</span>';
+            if (matches.length > 1) {
+              return matches.map(m => {
+                const sLabel = getShortSubjectLabel(m.subject_code, m.subject_name);
+                const bText = m.batch && m.batch !== 'All' ? `-${m.batch}` : '';
+                return `
+                  <div class="p-1 mb-1 rounded border bg-light text-start" style="font-size:0.75rem;">
+                    <div class="fw-bold text-dark">${escapeHtml(sLabel)}${escapeHtml(bText)}</div>
+                    <div class="text-muted" style="font-size:0.68rem;">${escapeHtml(m.room_number || 'TBA')}</div>
+                  </div>
+                `;
+              }).join('');
+            }
+            const m = matches[0];
+            const sLabel = getShortSubjectLabel(m.subject_code, m.subject_name);
+            return `
+              <div class="p-1 text-center" style="font-size:0.78rem;">
+                <div class="fw-bold text-dark">${escapeHtml(sLabel)}</div>
+                <div class="text-muted" style="font-size:0.7rem;">${escapeHtml(m.room_number || 'TBA')}</div>
+              </div>
+            `;
+          }
+
+          // Slot 1 & 2
+          const c08 = `<td>${formatCell(getMatches('08:00'))}</td>`;
+          const c09 = `<td>${formatCell(getMatches('09:00'))}</td>`;
+
+          // Tea Break
+          const breakCol = dIdx === 0 ? '<td rowspan="6" class="bg-light text-muted small fw-bold" style="writing-mode: vertical-rl; padding: 0.5rem 0.2rem;">Tea Break</td>' : '';
+
+          // Midday block
+          const m1030 = getMatches('10:30');
+          const m1130 = getMatches('11:30');
+          const m1230 = getMatches('12:30');
+
+          let midHtml = '';
+          if (is2HrLab(m1030)) {
+            midHtml += `<td colspan="2" class="table-primary text-primary">${formatCell(m1030)}</td>`;
+            midHtml += `<td>${formatCell(m1230)}</td>`;
+          } else if (is2HrLab(m1130)) {
+            midHtml += `<td>${formatCell(m1030)}</td>`;
+            midHtml += `<td colspan="2" class="table-primary text-primary">${formatCell(m1130)}</td>`;
+          } else {
+            midHtml += `<td>${formatCell(m1030)}</td>`;
+            midHtml += `<td>${formatCell(m1130)}</td>`;
+            midHtml += `<td>${formatCell(m1230)}</td>`;
+          }
+
+          // Lunch Break
+          const lunchCol = dIdx === 0 ? '<td rowspan="6" class="small fw-bold" style="background-color:#fef3c7; color:#92400e; writing-mode: vertical-rl; padding: 0.5rem 0.2rem;">Lunch Break</td>' : '';
+
+          // Afternoon block
+          const m1430 = getMatches('14:30');
+          const m1530 = getMatches('15:30');
+          const m1630 = getMatches('16:30');
+
+          let aftHtml = '';
+          if (is2HrLab(m1430)) {
+            aftHtml += `<td colspan="2" class="table-primary text-primary">${formatCell(m1430)}</td>`;
+            aftHtml += `<td>${formatCell(m1630)}</td>`;
+          } else {
+            aftHtml += `<td>${formatCell(m1430)}</td>`;
+            aftHtml += `<td>${formatCell(m1530)}</td>`;
+            aftHtml += `<td>${formatCell(m1630)}</td>`;
+          }
+
+          return `
+            <tr>
+              <td class="fw-bold" style="background-color: var(--student-soft-surf);">${dayShort[day]}</td>
+              ${c08}
+              ${c09}
+              ${breakCol}
+              ${midHtml}
+              ${lunchCol}
+              ${aftHtml}
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-danger">Error loading timetable: ${escapeHtml(err.message)}</td></tr>`;
+      }
     }
 
     function openMentorModal() {

@@ -580,16 +580,16 @@
 
         const confirmed = await showConfirm({
           title: 'Publish Official Timetable',
-          message: `Publish timetable for Semester ${semester} Section ${section}? It will become immediately visible on all Faculty and Student dashboards.`,
-          confirmText: 'Publish Schedule',
+          message: `Publish official department timetable? All scheduled lectures and laboratory sessions will become immediately live across Faculty and Student dashboards for all semesters (Sem 3, 5, and 7).`,
+          confirmText: 'Publish Timetable',
           type: 'primary'
         });
         if (!confirmed) return;
 
         try {
-          const res = await apiRequest('/hod/timetable/publish', 'PATCH', { semester, section });
+          const res = await apiRequest('/hod/timetable/publish', 'PATCH', { semester: 'all', section: 'all' });
           if (res && res.success) {
-            showToast('success', res.message || 'Timetable published successfully!', 'Timetable Published');
+            showToast('success', res.message || 'Timetable published successfully across all semesters!', 'Timetable Published');
             loadTimetable();
           } else {
             showToast('error', res.message || 'Failed to publish timetable');
