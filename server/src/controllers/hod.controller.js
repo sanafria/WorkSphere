@@ -118,12 +118,12 @@ const getOverview = async (req, res, next) => {
         }));
       }
 
-      // 3. 3 Most Recent Announcements
+      // 3. 5 Most Recent Announcements
       const announcementsRes = await db.query(
-        `SELECT announcement_id, title, message, target_audience, published_at
+        `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, published_at, COALESCE(created_at, published_at) AS created_at
          FROM announcements
          ORDER BY published_at DESC
-         LIMIT 3`
+         LIMIT 5`
       );
       if (announcementsRes.rows.length > 0) {
         recentAnnouncements = announcementsRes.rows.map(a => ({

@@ -50,6 +50,7 @@ const getStudentOverview = async (userId) => {
 
   try {
     // 1. Fetch student profile
+    const isNum = !isNaN(parseInt(userId, 10)) && /^\d+$/.test(String(userId).trim());
     const profileRes = await db.query(
       `SELECT
          s.student_id,
@@ -67,9 +68,9 @@ const getStudentOverview = async (userId) => {
        FROM students s
        JOIN users u ON s.user_id = u.user_id
        LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
-       WHERE u.user_id = $1 OR s.usn = CAST($1 AS VARCHAR)
+       WHERE ${isNum ? '(u.user_id = $1 OR s.usn = $2)' : 's.usn = $1'}
        LIMIT 1`,
-      [userId]
+      isNum ? [parseInt(userId, 10), String(userId)] : [String(userId)]
     );
 
     if (profileRes.rows.length > 0) {
@@ -177,12 +178,18 @@ const getStudentOverview = async (userId) => {
       `SELECT 
          a.announcement_id, 
          a.title, 
+         a.message,
          a.message AS body, 
          COALESCE(a.target_audience, 'All') AS target_audience,
-         a.published_at AS created_at,
+         a.published_at,
+         COALESCE(a.created_at, a.published_at) AS created_at,
          COALESCE(u.name, 'Department of ISE') AS published_by_name
        FROM announcements a
        LEFT JOIN users u ON a.published_by = u.user_id
+       WHERE (LOWER(a.target_audience) IN ('all', 'students', 'student') 
+              OR a.target_audience ILIKE '%student%' 
+              OR a.target_audience ILIKE '%sem%')
+         AND COALESCE(a.status, 'Active') = 'Active'
        ORDER BY a.published_at DESC
        LIMIT 10`
     );
@@ -191,6 +198,30 @@ const getStudentOverview = async (userId) => {
 
   } catch (error) {
     console.warn('[StudentOverview] Database query error:', error.message);
+  }
+
+  // Ensure announcements are populated even if primary student queries had an error
+  if (!announcements || announcements.length === 0) {
+    try {
+      const annFallback = await db.query(
+        `SELECT a.announcement_id, a.title, a.message, a.message AS body,
+                COALESCE(a.target_audience, 'All') AS target_audience,
+                a.published_at, COALESCE(a.created_at, a.published_at) AS created_at,
+                COALESCE(u.name, 'Department of ISE') AS published_by_name
+         FROM announcements a
+         LEFT JOIN users u ON a.published_by = u.user_id
+         WHERE (LOWER(a.target_audience) IN ('all', 'students', 'student') 
+                OR a.target_audience ILIKE '%student%' 
+                OR a.target_audience ILIKE '%sem%')
+           AND COALESCE(a.status, 'Active') = 'Active'
+         ORDER BY a.published_at DESC LIMIT 10`
+      );
+      if (annFallback.rows && annFallback.rows.length > 0) {
+        announcements = annFallback.rows;
+      }
+    } catch (e) {
+      // ignore
+    }
   }
 
   // Gracefully fallback to reference seed data if queries yielded null or DB is offline

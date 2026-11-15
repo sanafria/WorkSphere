@@ -283,8 +283,10 @@ CREATE TABLE announcements (
     title VARCHAR(200) NOT NULL,
     message TEXT NOT NULL,
     target_audience VARCHAR(50) NOT NULL,
+    status VARCHAR(50) DEFAULT 'Active',
     published_by INT REFERENCES users(user_id),
-    published_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    published_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 -- ==============================================================================

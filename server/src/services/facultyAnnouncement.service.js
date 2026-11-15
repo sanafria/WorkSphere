@@ -46,13 +46,14 @@ class FacultyAnnouncementService {
           a.target_audience,
           COALESCE(a.status, 'Active') AS status,
           a.published_at,
-          a.created_at,
-          u.name AS published_by_name,
+          COALESCE(a.created_at, a.published_at) AS created_at,
+          COALESCE(u.name, 'Department of ISE') AS published_by_name,
           u.email AS published_by_email,
-          (a.target_audience = 'Faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%') AS is_pinned
+          (LOWER(a.target_audience) = 'faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%' OR a.title ILIKE '%Directive%') AS is_pinned
         FROM announcements a
         LEFT JOIN users u ON a.published_by = u.user_id
-        WHERE (a.target_audience = 'All' OR a.target_audience = 'Faculty')
+        WHERE (LOWER(a.target_audience) IN ('all', 'faculty') OR a.target_audience ILIKE '%faculty%')
+          AND COALESCE(a.status, 'Active') = 'Active'
       `;
       const params = [];
 

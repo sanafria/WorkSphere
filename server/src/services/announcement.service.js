@@ -23,16 +23,17 @@ async function getAllAnnouncements(target = '') {
         a.target_audience,
         COALESCE(a.status, 'Active') AS status,
         a.published_at,
-        a.created_at,
+        COALESCE(a.created_at, a.published_at) AS created_at,
+        COALESCE(u.name, 'Department of ISE') AS published_by_name,
         u.email AS published_by_email
       FROM announcements a
       LEFT JOIN users u ON a.published_by = u.user_id
       WHERE 1=1
     `;
     const params = [];
-    if (target && target !== 'ALL') {
-      params.push(target);
-      query += ` AND (a.target_audience = $${params.length} OR a.target_audience = 'All')`;
+    if (target && target.toUpperCase() !== 'ALL') {
+      params.push(target.toLowerCase());
+      query += ` AND (LOWER(a.target_audience) = $${params.length} OR LOWER(a.target_audience) = 'all')`;
     }
     query += ` ORDER BY a.published_at DESC`;
 
@@ -42,8 +43,8 @@ async function getAllAnnouncements(target = '') {
     console.warn('[Announcement Service] Live query failed, falling back:', err.message);
   }
 
-  if (target && target !== 'ALL') {
-    return fallbackAnnouncements.filter(a => a.target_audience.toLowerCase() === target.toLowerCase() || a.target_audience === 'All');
+  if (target && target.toUpperCase() !== 'ALL') {
+    return fallbackAnnouncements.filter(a => a.target_audience.toLowerCase() === target.toLowerCase() || a.target_audience.toLowerCase() === 'all');
   }
   return fallbackAnnouncements;
 }

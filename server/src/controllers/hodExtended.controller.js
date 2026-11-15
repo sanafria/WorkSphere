@@ -509,7 +509,9 @@ const getAnnouncements = async (req, res, next) => {
 
 const createAnnouncement = async (req, res, next) => {
   try {
-    const data = await announcementService.createAnnouncement(req.body);
+    const publisherId = req.user ? (req.user.user_id || req.user.id) : null;
+    const publisherName = req.user ? (req.user.name || req.user.email) : 'HOD';
+    const data = await announcementService.createAnnouncement(req.body, publisherId, publisherName);
     return res.status(201).json({ success: true, message: 'Announcement published successfully', data });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });

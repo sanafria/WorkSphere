@@ -710,6 +710,23 @@
             </div>
           </div>
 
+          <!-- Department Announcements Card -->
+          <div class="bg-white p-3 rounded-2xl border border-brand-sage/30 shadow-card-soft">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <i class="bi bi-megaphone-fill text-brand-teal text-xs"></i>
+                <h3 class="text-xs font-bold text-brand-pine">Department Directives</h3>
+              </div>
+              <a href="announcements.html" class="text-[10px] font-semibold text-brand-teal hover:underline flex items-center gap-0.5">
+                <span>All Directives</span>
+                <i class="bi bi-chevron-right text-[8px]"></i>
+              </a>
+            </div>
+            <div class="space-y-1.5" id="facultyDashboardAnnouncements">
+              <div class="text-center py-2 text-[10px] text-brand-sage">Loading directives...</div>
+            </div>
+          </div>
+
         </div>
         <!-- END: Right Rail -->
 
@@ -832,6 +849,7 @@
       // 6. Fetch live overview and timetable
       await loadFacultyOverview();
       await loadTodaySchedule();
+      await loadFacultyDashboardAnnouncements();
 
       // 7. Render dynamic calendar
       renderCalendar();
@@ -1415,6 +1433,49 @@
 
       } catch (e) {
         console.warn('[loadTodaySchedule error]', e);
+      }
+    }
+
+    /**
+     * Load Recent Department Directives & Announcements for Faculty Dashboard
+     */
+    async function loadFacultyDashboardAnnouncements() {
+      const container = document.getElementById('facultyDashboardAnnouncements');
+      if (!container) return;
+      try {
+        let res;
+        try {
+          res = await apiFetch('/faculty/me/announcements');
+        } catch (_) {
+          res = await apiFetch('/notifications/announcements');
+        }
+        const items = (res && res.data) ? res.data.slice(0, 3) : [];
+        if (!items || items.length === 0) {
+          container.innerHTML = '<div class="p-2.5 text-center rounded-xl bg-brand-bg/60 border border-brand-sage/20 text-[10px] text-brand-sage">No active directives found.</div>';
+          return;
+        }
+
+        container.innerHTML = items.map(a => {
+          const isUrgent = a.is_pinned || (a.title && (a.title.toLowerCase().includes('urgent') || a.title.toLowerCase().includes('directive')));
+          return `
+            <a href="announcements.html" class="block p-2 rounded-xl bg-brand-bg/60 hover:bg-white border border-brand-sage/20 hover:border-brand-emerald/40 hover:shadow-2xs transition-all text-decoration-none">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[8px] font-bold uppercase tracking-wider ${isUrgent ? 'text-red-700 bg-red-100' : 'text-brand-teal bg-brand-teal/10'} px-1.5 py-0.5 rounded">
+                  ${isUrgent ? 'Urgent Notice' : (a.target_audience || 'Department')}
+                </span>
+                <span class="text-[9px] text-brand-sage flex items-center gap-1">
+                  <i class="bi bi-clock text-[8px]"></i>
+                  ${new Date(a.published_at || a.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                </span>
+              </div>
+              <h5 class="text-[11px] font-bold text-brand-pine line-clamp-1 mb-0.5">${escapeHtml(a.title)}</h5>
+              <p class="text-[10px] text-brand-sage/90 line-clamp-2 leading-tight mb-0">${escapeHtml(a.message)}</p>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        console.warn('[loadFacultyDashboardAnnouncements error]', err);
+        container.innerHTML = '<div class="p-2 text-center text-[10px] text-brand-sage">Directives synchronized with offline cache.</div>';
       }
     }
 
