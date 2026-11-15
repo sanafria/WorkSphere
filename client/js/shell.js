@@ -411,16 +411,16 @@
       const brandName = role === 'student' ? 'WorkSphere Student' : 'WorkSphere';
 
       let brandIconClass = 'bi-mortarboard-fill';
-      let brandIconInlineStyle = 'background: #2A9D8F; color: #264653;';
+      let brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
       if (role === 'faculty') {
         brandIconClass = 'bi-person-workspace';
-        brandIconInlineStyle = 'background: linear-gradient(135deg, #A4C956, #2F9363); color: #041E24; box-shadow: 0 3px 12px rgba(164, 201, 86, 0.3);';
+        brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
       } else if (role === 'hod') {
         brandIconClass = 'bi-shield-check';
-        brandIconInlineStyle = 'background: #1B2E4B; border: 2px solid #C88A1E; color: #C88A1E;';
+        brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
       } else if (role === 'admin') {
         brandIconClass = 'bi-gear-wide-connected';
-        brandIconInlineStyle = 'background: #1B2E4B; border: 2px solid #ABC5C9; color: #ABC5C9;';
+        brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
       }
 
       const menuItems = this.getMenuConfig(role, user);
@@ -516,33 +516,33 @@
         const greetingWord = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Welcome back');
 
         return `
-        <header class="ws-header student-header" style="border-bottom: 1px solid #ABC5C9; background: #FFFFFF;">
+        <header class="ws-header student-header" style="border-bottom: 1px solid #e2e8f0; background: #ffffff;">
           <div class="ws-header-left d-flex align-items-center gap-3">
             <button class="ws-sidebar-toggle btn btn-sm btn-light border-0 d-lg-none" onclick="WorkSphereShell.toggleMobileSidebar()">
               <i class="bi bi-list fs-5"></i>
             </button>
             <div>
-              <h1 class="ws-header-title fw-bold" style="color: #264653; font-size: 1.15rem; margin-bottom: 0.15rem;">
+              <h1 class="ws-header-title fw-bold" style="color: #0f172a; font-size: 1.15rem; margin-bottom: 0.15rem;">
                 ${greetingWord}, <span id="headerStudentName">${userName}</span>
               </h1>
-              <p class="ws-header-subtitle mb-0" style="color: #526B73; font-size: 0.78rem;">
+              <p class="ws-header-subtitle mb-0" style="color: #64748b; font-size: 0.78rem;">
                 <span id="headerSemDept">Semester 5 · Department of ISE · Academic Year 2026–2027</span>
               </p>
             </div>
           </div>
           <div class="ws-header-right d-flex align-items-center gap-3">
             <div class="ws-header-search position-relative d-none d-md-block">
-              <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #526B73; font-size: 0.85rem;"></i>
-              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F2F6F7; border: 1px solid #ABC5C9; border-radius: 999px; font-size: 0.8rem; width: 220px;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
+              <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #94a3b8; font-size: 0.85rem;"></i>
+              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; font-size: 0.8rem; width: 220px; color: #0f172a;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
             </div>
             <div class="dropdown">
-              <button class="btn btn-sm btn-light position-relative rounded-circle d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 36px; height: 36px; background-color: #F2F6F7; border: 1px solid #ABC5C9;" title="Notifications & Announcements">
-                <i class="bi bi-bell-fill" style="color: #264653; font-size: 0.95rem;"></i>
+              <button class="btn btn-sm btn-light position-relative rounded-circle d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 36px; height: 36px; background-color: #f1f5f9; border: 1px solid #e2e8f0;" title="Notifications & Announcements">
+                <i class="bi bi-bell-fill" style="color: #0f172a; font-size: 0.95rem;"></i>
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="wsHeaderNotifDot" style="display: none; font-size: 0.65rem; padding: 0.25em 0.45em;">0</span>
               </button>
-              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtnStudent" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #E2E8F0; z-index: 1060;">
+              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtnStudent" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #e2e8f0; z-index: 1060;">
                 <div class="d-flex align-items-center justify-content-between p-3 border-bottom bg-light rounded-top">
-                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #1E293B;">
+                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #0f172a;">
                     <i class="bi bi-bell-fill me-1.5 text-danger"></i> Notifications &amp; Alerts
                   </h6>
                   <span class="badge bg-danger-subtle text-danger border" id="wsHeaderNotifCountBadge">0 new</span>
@@ -554,18 +554,18 @@
                   </div>
                 </div>
                 <div class="p-2 border-top text-center bg-light rounded-bottom">
-                  <a href="${notifUrl}" class="btn btn-sm btn-link text-decoration-none fw-semibold" style="font-size: 0.78rem;">
+                  <a href="${notifUrl}" class="btn btn-sm btn-link text-decoration-none fw-semibold" style="font-size: 0.78rem; color: #2563eb;">
                     View All in Notification Center &rarr;
                   </a>
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 ws-profile-header-btn border-0" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #E4F3F0; color: #264653; cursor: pointer; transition: all 0.2s ease;">
-              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #2A9D8F; color: #FFFFFF; font-size: 0.85rem;">
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 ws-profile-header-btn border-0" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #eff6ff; color: #1d4ed8; cursor: pointer; transition: all 0.2s ease; border: 1px solid #bfdbfe;">
+              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #2563eb; color: #FFFFFF; font-size: 0.85rem;">
                 ${avatarHtml}
               </div>
-              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 120px; font-size: 0.82rem; color: #264653;">${userName}</span>
-              <span class="position-relative d-inline-block" style="width: 8px; height: 8px; background-color: #2E8B57; border-radius: 50%;" title="Active Session"></span>
+              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 120px; font-size: 0.82rem; color: #1d4ed8;">${userName}</span>
+              <span class="position-relative d-inline-block" style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;" title="Active Session"></span>
             </button>
           </div>
         </header>
@@ -574,19 +574,19 @@
 
       let badgeClass = 'badge-hod';
       let roleLabel = 'HOD / Admin';
-      let headerBorder = '3px solid #C88A1E';
-      let badgeStyle = 'background-color: #FFF6D8; color: #805B00; border: 1px solid #FFE28A;';
+      let headerBorder = '1px solid #e2e8f0';
+      let badgeStyle = 'background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;';
 
       if (role === 'admin') {
         badgeClass = 'badge-admin';
         roleLabel = 'Department Office';
-        headerBorder = '3px solid #ABC5C9';
-        badgeStyle = 'background-color: #F2F6F7; color: #264653; border: 1px solid #ABC5C9;';
+        headerBorder = '1px solid #e2e8f0';
+        badgeStyle = 'background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;';
       } else if (role === 'faculty') {
         badgeClass = 'badge-faculty';
         roleLabel = 'Faculty Member';
-        headerBorder = '3px solid #2F9363';
-        badgeStyle = 'background: linear-gradient(135deg, #E8F5EC, #D4EDDA); color: #196159; border: 1px solid rgba(47, 147, 99, 0.25);';
+        headerBorder = '1px solid #e2e8f0';
+        badgeStyle = 'background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;';
       }
 
       return `
@@ -809,8 +809,8 @@
         }
         .ws-profile-header {
           padding: 1.15rem 1.5rem;
-          background: #f8fafc;
-          border-bottom: 1px solid #e2e8f0;
+          background: #f6efe4;
+          border-bottom: 1px solid #dfd1be;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -818,11 +818,12 @@
         .ws-profile-body {
           padding: 1.5rem;
           overflow-y: auto;
+          background: #ffffff;
         }
         .ws-profile-footer {
           padding: 1rem 1.5rem;
-          background: #f8fafc;
-          border-top: 1px solid #e2e8f0;
+          background: #f6efe4;
+          border-top: 1px solid #dfd1be;
           display: flex;
           align-items: center;
           justify-content: flex-end;
@@ -834,20 +835,20 @@
           border-radius: 50%;
           object-fit: cover;
           border: 3px solid #ffffff;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+          box-shadow: 0 4px 12px rgba(90,47,66,0.15);
         }
         .ws-avatar-placeholder-lg {
           width: 96px;
           height: 96px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          background: linear-gradient(135deg, #b88a9d 0%, #5a2f42 100%);
           color: #ffffff;
           font-size: 2.5rem;
           display: flex;
           align-items: center;
           justify-content: center;
           border: 3px solid #ffffff;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+          box-shadow: 0 4px 12px rgba(90,47,66,0.15);
         }
         .ws-profile-info-pill {
           background: #f1f5f9;

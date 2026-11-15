@@ -21,302 +21,294 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <style id="iseIntroStyle">
-      #iseIntroOverlay {
+    <style id="hotstarSplashStyles">
+      /* Fullscreen Hotstar-style App Splash */
+      #hotstarSplash {
         position: fixed;
         inset: 0;
         z-index: 99999999;
-        background-color: #fbf8f2;
-        background: linear-gradient(135deg, #fbf8f2 0%, #f4ece0 50%, #f6efe4 100%);
+        background-color: #f8fafc;
+        background: radial-gradient(circle at 50% 48%, #ffffff 0%, #f8fafc 55%, #e2e8f0 100%);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         overflow: hidden;
         font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
       }
-      #iseIntroOverlay.fade-out {
+      #hotstarSplash.hs-exit {
         opacity: 0;
-        transform: scale(1.02);
+        transform: scale(1.08);
+        filter: blur(8px);
         pointer-events: none;
       }
-      .ise-video-box {
+
+      /* Ambient Bloom Aura behind logo */
+      .hs-bloom-glow {
+        position: absolute;
+        width: min(85vw, 520px);
+        height: min(85vw, 520px);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(99, 102, 241, 0.16) 45%, transparent 70%);
+        animation: hsBloomPulse 2.2s ease-in-out infinite alternate;
+        pointer-events: none;
+        filter: blur(20px);
+      }
+      @keyframes hsBloomPulse {
+        0% { transform: scale(0.85); opacity: 0.6; }
+        100% { transform: scale(1.15); opacity: 1; }
+      }
+
+      /* Splash Content Wrapper */
+      .hs-splash-content {
         position: relative;
-        width: min(92vw, 760px);
-        aspect-ratio: 16 / 9;
-        border-radius: 28px;
-        overflow: hidden;
-        background: #ffffff;
-        border: 1px solid rgba(201, 179, 150, 0.5);
-        box-shadow: 0 25px 60px -12px rgba(45, 56, 38, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.9);
+        z-index: 2;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 1.5rem;
+      }
+
+      /* Logo Emblem with Hotstar-style pop & shimmer */
+      .hs-logo-wrapper {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        margin-bottom: 1.75rem;
+        display: flex;
         align-items: center;
         justify-content: center;
+        animation: hsLogoEntrance 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
       }
-      .ise-video-canvas {
-        position: absolute;
-        inset: 0;
+      @keyframes hsLogoEntrance {
+        0% {
+          opacity: 0;
+          transform: scale(0.5) translateY(20px);
+          filter: blur(6px);
+        }
+        70% {
+          transform: scale(1.08) translateY(-2px);
+          filter: blur(0);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      /* Emblem Image Container */
+      .hs-crest-box {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: 0 16px 36px -8px rgba(62, 31, 45, 0.22), 0 0 0 1px rgba(201, 182, 158, 0.45);
+        background: #3e1f2d;
+      }
+      .hs-crest-img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        display: block;
       }
-      .ise-video-tag {
+
+      /* Metallic Shimmer Sweep Glint */
+      .hs-shimmer-sweep {
         position: absolute;
         inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        opacity: 0;
+        background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.75) 50%, transparent 75%);
+        transform: translateX(-150%);
+        animation: hsShimmerGlaze 1.8s ease-in-out 0.35s infinite;
         pointer-events: none;
       }
-      .ise-video-hud {
+      @keyframes hsShimmerGlaze {
+        0% { transform: translateX(-150%); }
+        60%, 100% { transform: translateX(150%); }
+      }
+
+      /* Hotstar Celestial Sparkles */
+      .hs-sparkle {
         position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 2rem;
-        z-index: 2;
+        color: #dfd1be;
+        font-size: 1.25rem;
         pointer-events: none;
+        animation: hsTwinkle 1.6s ease-in-out infinite;
       }
-      .ise-hud-top {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
+      .hs-sparkle-1 {
+        top: -8px;
+        right: -8px;
+        animation-delay: 0.3s;
       }
-      .ise-skip-btn {
-        pointer-events: auto;
-        padding: 6px 16px;
-        border-radius: 9999px;
-        background: rgba(255, 255, 255, 0.9);
-        border: 1px solid rgba(201, 179, 150, 0.6);
-        color: #41202f;
+      .hs-sparkle-2 {
+        bottom: -6px;
+        left: -6px;
+        animation-delay: 0.7s;
+        font-size: 0.95rem;
+        color: #9db08d;
+      }
+      @keyframes hsTwinkle {
+        0% { opacity: 0; transform: scale(0) rotate(0deg); }
+        50% { opacity: 1; transform: scale(1.3) rotate(90deg); filter: drop-shadow(0 0 6px #ffffff); }
+        100% { opacity: 0; transform: scale(0.3) rotate(180deg); }
+      }
+
+      /* Text Entrance Animations */
+      .hs-tagline {
         font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-        transition: all 0.2s ease;
-      }
-      .ise-skip-btn:hover {
-        background: #ffffff;
-        border-color: #5a2f42;
-        color: #5a2f42;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(90, 47, 66, 0.12);
-      }
-      .ise-hud-center {
-        text-align: center;
-        transform: translateY(-4px);
-      }
-      .ise-crest-img {
-        width: 72px;
-        height: 72px;
-        margin-bottom: 0.85rem;
-        filter: drop-shadow(0 4px 14px rgba(45, 56, 38, 0.15));
-        animation: iseZoomIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      }
-      .ise-title-text {
-        font-size: clamp(1.4rem, 3.8vw, 2.4rem);
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        background: linear-gradient(135deg, #41202f 0%, #2d4c56 55%, #3c4a32 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.45rem;
+        font-weight: 700;
+        letter-spacing: 0.38em;
         text-transform: uppercase;
-        animation: iseFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      .ise-sub-text {
-        font-size: clamp(0.82rem, 1.4vw, 1.05rem);
-        color: #5a554e;
-        font-weight: 500;
-        letter-spacing: 0.01em;
-        animation: iseFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        color: #527b87;
+        margin-bottom: 0.5rem;
         opacity: 0;
         transform: translateY(10px);
+        animation: hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
       }
-      @keyframes iseZoomIn {
-        0% { opacity: 0; transform: scale(0.7); }
-        100% { opacity: 1; transform: scale(1); }
+
+      .hs-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(2rem, 5.2vw, 3.4rem);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1.15;
+        margin: 0 0 0.65rem 0;
+        background: linear-gradient(90deg, #3e1f2d 0%, #2d4c56 30%, #887158 50%, #2d4c56 70%, #3e1f2d 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 0;
+        transform: translateY(14px);
+        animation: hsTextShimmer 3s linear infinite, hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
       }
-      @keyframes iseFadeUp {
-        0% { opacity: 0; transform: translateY(12px); }
+      @keyframes hsTextShimmer {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 200% 50%; }
+      }
+
+      .hs-institution {
+        font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+        font-weight: 500;
+        color: #6c5843;
+        letter-spacing: 0.04em;
+        margin: 0;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+      }
+
+      .hs-pill-sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 1rem;
+        padding: 5px 14px;
+        border-radius: 9999px;
+        background: rgba(238, 242, 234, 0.8);
+        border: 1px solid rgba(157, 176, 141, 0.5);
+        color: #3c4a32;
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        opacity: 0;
+        transform: translateY(8px);
+        animation: hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+      }
+      .hs-dot-pulse {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4e5e41;
+        box-shadow: 0 0 0 0 rgba(78, 94, 65, 0.7);
+        animation: hsPulseDot 1.6s infinite;
+      }
+      @keyframes hsPulseDot {
+        0% { box-shadow: 0 0 0 0 rgba(78, 94, 65, 0.7); }
+        70% { box-shadow: 0 0 0 6px rgba(78, 94, 65, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(78, 94, 65, 0); }
+      }
+
+      @keyframes hsFadeUp {
+        0% { opacity: 0; transform: translateY(14px); }
         100% { opacity: 1; transform: translateY(0); }
-      }
-      .ise-hud-bottom {
-        width: 100%;
-      }
-      .ise-progress-track {
-        width: 100%;
-        height: 4px;
-        background: rgba(201, 179, 150, 0.3);
-        border-radius: 9999px;
-        overflow: hidden;
-      }
-      .ise-progress-bar {
-        height: 100%;
-        width: 0%;
-        background: linear-gradient(90deg, #5a2f42, #2d4c56, #4e5e41);
-        border-radius: 9999px;
-        transition: width 3200ms linear;
       }
     </style>
   </head>
   <body>
-    <!-- Welcome Video Presentation Overlay -->
-    <div id="iseIntroOverlay">
-      <div class="ise-video-box">
-        <video id="iseVideoTag" class="ise-video-tag" autoplay muted playsinline></video>
-        <canvas id="iseCanvas" class="ise-video-canvas"></canvas>
-        <div class="ise-video-hud">
-          <div class="ise-hud-top">
-            <button type="button" class="ise-skip-btn" onclick="dismissIseIntro()">Skip &rarr;</button>
+    <!-- Hotstar-style App Opening Logo Splash -->
+    <div id="hotstarSplash">
+      <div class="hs-bloom-glow"></div>
+      <div class="hs-splash-content">
+        <!-- Logo Emblem -->
+        <div class="hs-logo-wrapper">
+          <div class="hs-crest-box">
+            <img src="./images/sdmcet-crest.svg" alt="SDMCET Crest" class="hs-crest-img">
+            <div class="hs-shimmer-sweep"></div>
           </div>
-          <div class="ise-hud-center">
-            <img src="./images/sdmcet-crest.svg" onerror="this.style.display='none'" alt="SDMCET" class="ise-crest-img">
-            <h1 class="ise-title-text">Welcome to ISE Department</h1>
-            <p class="ise-sub-text">Department of Information Science &amp; Engineering &bull; SDM CET Dharwad</p>
-          </div>
-          <div class="ise-hud-bottom">
-            <div class="ise-progress-track">
-              <div id="iseProgressBar" class="ise-progress-bar"></div>
-            </div>
-          </div>
+          <div class="hs-sparkle hs-sparkle-1">✦</div>
+          <div class="hs-sparkle hs-sparkle-2">✦</div>
+        </div>
+
+        <!-- Typography -->
+        <div class="hs-tagline">WELCOME TO</div>
+        <h1 class="hs-title">ISE DEPARTMENT</h1>
+        <p class="hs-institution">SDM College of Engineering &amp; Technology</p>
+        <div class="hs-pill-sub">
+          <span class="hs-dot-pulse"></span>
+          <span>Dharwad &bull; Autonomous Institution</span>
         </div>
       </div>
     </div>
 
     <script>
       (function() {
-        const overlay = document.getElementById('iseIntroOverlay');
-        const progressBar = document.getElementById('iseProgressBar');
-        const canvas = document.getElementById('iseCanvas');
-        const video = document.getElementById('iseVideoTag');
+        const splash = document.getElementById('hotstarSplash');
 
-        // 1. Trigger Progress Bar Animation (0% to 100% over 3200ms)
-        requestAnimationFrame(() => {
-          if (progressBar) progressBar.style.width = '100%';
-        });
-
-        // 2. Audio Chime (Warm Harmonic Synthesizer) & Voice Announcement
+        // Play Hotstar-style signature audio chime chord
         try {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (AudioContext) {
             const ctx = new AudioContext();
             const now = ctx.currentTime;
-            const playTone = (freq, start, duration, gainVal = 0.06) => {
+            const playChime = (freq, start, duration, gainLevel = 0.06) => {
               const osc = ctx.createOscillator();
               const gain = ctx.createGain();
               osc.type = 'sine';
               osc.frequency.setValueAtTime(freq, now + start);
-              gain.gain.setValueAtTime(gainVal, now + start);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + start + duration);
+              gain.gain.setValueAtTime(gainLevel, now + start);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
               osc.connect(gain);
               gain.connect(ctx.destination);
               osc.start(now + start);
               osc.stop(now + start + duration);
             };
-            playTone(523.25, 0.05, 0.8, 0.06); // C5
-            playTone(659.25, 0.35, 1.0, 0.06); // E5
-            playTone(783.99, 0.65, 1.2, 0.06); // G5
-            playTone(1046.50, 0.95, 1.4, 0.04); // C6
+            // Warm celestial chord (C5 + G5 + E6)
+            playChime(523.25, 0.12, 0.9, 0.05); // C5
+            playChime(783.99, 0.22, 1.1, 0.05); // G5
+            playChime(1318.51, 0.35, 1.3, 0.04); // E6
           }
         } catch (e) {}
 
-        // Voice "Welcome to ISE Department"
-        try {
-          if ('speechSynthesis' in window) {
-            const u = new SpeechSynthesisUtterance('Welcome to ISE Department');
-            u.rate = 1.0;
-            u.pitch = 1.0;
-            window.speechSynthesis.speak(u);
-          }
-        } catch (e) {}
-
-        // 3. High-definition Canvas Aura (matching landing page palette: ivory, sand, plum, sage, ocean)
-        if (canvas) {
-          const ctx = canvas.getContext('2d');
-          let width = (canvas.width = 1280);
-          let height = (canvas.height = 720);
-          const startTime = performance.now();
-          const particles = Array.from({ length: 40 }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            radius: Math.random() * 3 + 1.5,
-            vx: (Math.random() - 0.5) * 1.2,
-            vy: (Math.random() - 0.5) * 1.2,
-            color: Math.random() > 0.6 ? 'rgba(90, 47, 66, ' : (Math.random() > 0.3 ? 'rgba(45, 76, 86, ' : 'rgba(78, 94, 65, '),
-            alpha: Math.random() * 0.35 + 0.15
-          }));
-
-          function drawFrame(now) {
-            const elapsed = now - startTime;
-            ctx.clearRect(0, 0, width, height);
-
-            // Ivory / Sand background matching landing page
-            const bgGrad = ctx.createRadialGradient(width / 2, height / 2, 20, width / 2, height / 2, width * 0.65);
-            bgGrad.addColorStop(0, '#ffffff');
-            bgGrad.addColorStop(0.5, '#fbf8f2');
-            bgGrad.addColorStop(1, '#f4ece0');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, width, height);
-
-            // Subtle animated light sweep
-            const sweepX = (elapsed / 3200) * width * 1.4 - width * 0.2;
-            const sweepGrad = ctx.createLinearGradient(sweepX - 120, 0, sweepX + 120, height);
-            sweepGrad.addColorStop(0, 'rgba(90, 47, 66, 0)');
-            sweepGrad.addColorStop(0.5, 'rgba(90, 47, 66, 0.05)');
-            sweepGrad.addColorStop(1, 'rgba(90, 47, 66, 0)');
-            ctx.fillStyle = sweepGrad;
-            ctx.fillRect(0, 0, width, height);
-
-            // Elegant particles
-            particles.forEach(p => {
-              p.x += p.vx;
-              p.y += p.vy;
-              if (p.x < 0) p.x = width;
-              if (p.x > width) p.x = 0;
-              if (p.y < 0) p.y = height;
-              if (p.y > height) p.y = 0;
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-              ctx.fillStyle = `${p.color}${p.alpha})`;
-              ctx.fill();
-            });
-
-            if (elapsed < 3200) {
-              requestAnimationFrame(drawFrame);
-            }
-          }
-          requestAnimationFrame(drawFrame);
-
-          // Stream to video tag for hardware-accelerated playback
-          try {
-            if (canvas.captureStream && video) {
-              video.srcObject = canvas.captureStream(30);
-              video.play().catch(() => {});
-            }
-          } catch (e) {}
+        // Dismiss smoothly like Hotstar app launch after 2.1 seconds
+        function dismissSplash() {
+          if (!splash || splash.classList.contains('hs-exit')) return;
+          splash.classList.add('hs-exit');
+          setTimeout(() => {
+            splash.style.display = 'none';
+            splash.remove();
+          }, 520);
         }
 
-        // 4. Smooth dismissal after 3.2s
-        window.dismissIseIntro = function() {
-          if (!overlay || overlay.classList.contains('fade-out')) return;
-          overlay.classList.add('fade-out');
-          setTimeout(() => {
-            overlay.style.display = 'none';
-            overlay.remove();
-          }, 520);
-        };
+        setTimeout(dismissSplash, 2100);
 
-        setTimeout(window.dismissIseIntro, 3200);
+        // Also dismiss on click anywhere for instant entry
+        splash.addEventListener('click', dismissSplash);
       })();
     </script>
     <div id="root"></div>

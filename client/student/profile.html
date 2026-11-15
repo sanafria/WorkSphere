@@ -23,14 +23,19 @@
     }
     body {
       background-color: #f8fafc;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.65) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(238, 242, 255, 0.55) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(241, 245, 249, 0.75) 0px, transparent 50%);
+      background-attachment: fixed;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       color: var(--text-main);
     }
     .profile-hero-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 60%, #e0f2fe 100%);
-      border: 1px solid rgba(186, 230, 253, 0.8);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
       border-radius: 24px;
-      box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.08);
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
       position: relative;
       overflow: hidden;
       padding: 2rem;
@@ -42,7 +47,7 @@
       right: -40px;
       width: 220px;
       height: 220px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
       pointer-events: none;
     }
     .avatar-wrapper {
@@ -50,9 +55,9 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
       padding: 3px;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
     }
     .avatar-img {
       width: 100%;

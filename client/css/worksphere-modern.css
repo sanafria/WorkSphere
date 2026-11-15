@@ -1,124 +1,230 @@
 /* ==============================================================================
-   WorkSphere - Modern Design System (Linear / Apple SaaS Aesthetic)
-   High-end UI Polish: Soft pastels, Glassmorphic cards, Curved Splines, Modern Pills
+   WorkSphere - Modern Design System (Mockup Harmonized Palette)
+   Faithful to the 9-Panel Unified SaaS Workspace Architecture:
+   Luminous Canvas · Deep Navy Slate Sidebar · Glass Cards · 4 Pastel Metric Pills
+   Applied consistently across Student, Faculty, HOD & Admin Portals
    ============================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --ws-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --ws-bg-page: #F8FAFC;
-  --ws-card-bg: #FFFFFF;
-  --ws-card-border: #E2E8F0;
+  /* --------------------------------------------------------------------------
+     1. Mockup Architectural Design Tokens
+     -------------------------------------------------------------------------- */
+  /* Base Surfaces */
+  --ws-bg-page: #f8fafc;
+  --ws-card-bg: #ffffff;
+  --ws-card-border: #e2e8f0;
   --ws-card-radius: 20px;
   --ws-card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
-  --ws-card-shadow-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+  --ws-card-shadow-hover: 0 12px 28px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
 
-  /* Modern Pastel Pill Themes */
-  --pastel-blue-bg: #EFF6FF;
-  --pastel-blue-border: #DBEAFE;
-  --pastel-blue-text: #1E40AF;
-  --pastel-blue-accent: #3B82F6;
+  /* Sidebar - Deep Executive Slate Navy */
+  --ws-sidebar-bg: #0f172a;
+  --ws-sidebar-border: rgba(255, 255, 255, 0.08);
+  --ws-sidebar-text: #94a3b8;
+  --ws-sidebar-text-hover: #ffffff;
+  --ws-sidebar-active-bg: rgba(37, 99, 235, 0.16);
+  --ws-sidebar-active-text: #60a5fa;
+  --ws-sidebar-active-accent: #2563eb;
 
-  --pastel-green-bg: #ECFDF5;
-  --pastel-green-border: #D1FAE5;
-  --pastel-green-text: #065F46;
-  --pastel-green-accent: #10B981;
+  /* Header */
+  --ws-header-bg: #ffffff;
+  --ws-header-border: #e2e8f0;
+  --ws-search-bg: #f1f5f9;
+  --ws-search-border: #e2e8f0;
 
-  --pastel-amber-bg: #FFFBEB;
-  --pastel-amber-border: #FEF3C7;
-  --pastel-amber-text: #92400E;
-  --pastel-amber-accent: #F59E0B;
+  /* Typography Hierarchy */
+  --ws-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ws-font-mono: 'IBM Plex Mono', monospace;
+  --ws-text-primary: #0f172a;
+  --ws-text-secondary: #475569;
+  --ws-text-muted: #64748b;
 
-  --pastel-purple-bg: #F5F3FF;
-  --pastel-purple-border: #EDE9FE;
-  --pastel-purple-text: #5B21B6;
-  --pastel-purple-accent: #8B5CF6;
+  /* Primary Brand Actions */
+  --ws-primary: #2563eb;
+  --ws-primary-hover: #1d4ed8;
+  --ws-primary-light: #eff6ff;
 
-  --pastel-cyan-bg: #E0F2FE;
-  --pastel-cyan-border: #BAE6FD;
-  --pastel-cyan-text: #0369A1;
-  --pastel-cyan-accent: #0284C7;
+  /* --------------------------------------------------------------------------
+     2. The 4 Canonical Metric KPI Pills (Mockup Panels 3, 4, 5, 6, 7, 9)
+     -------------------------------------------------------------------------- */
+  /* Pill 1: Cyan / Blue (CGPA / Classes / Students) */
+  --pill-blue-bg: #eff6ff;
+  --pill-blue-border: #bfdbfe;
+  --pill-blue-icon-bg: #dbeafe;
+  --pill-blue-icon: #2563eb;
+  --pill-blue-val: #1d4ed8;
+  --pill-blue-label: #3b82f6;
+
+  /* Pill 2: Emerald / Mint Green (Attendance / 94.8%) */
+  --pill-green-bg: #ecfdf5;
+  --pill-green-border: #a7f3d0;
+  --pill-green-icon-bg: #d1fae5;
+  --pill-green-icon: #10b981;
+  --pill-green-val: #047857;
+  --pill-green-label: #059669;
+
+  /* Pill 3: Amber / Warm Gold (Credits / Tests / SGPA) */
+  --pill-amber-bg: #fffbeb;
+  --pill-amber-border: #fde68a;
+  --pill-amber-icon-bg: #fef3c7;
+  --pill-amber-icon: #f59e0b;
+  --pill-amber-val: #b45309;
+  --pill-amber-label: #d97706;
+
+  /* Pill 4: Purple / Lavender (Rank #1 / Faculty Count) */
+  --pill-purple-bg: #f5f3ff;
+  --pill-purple-border: #ddd6fe;
+  --pill-purple-icon-bg: #ede9fe;
+  --pill-purple-icon: #7c3aed;
+  --pill-purple-val: #6d28d9;
+  --pill-purple-label: #7c3aed;
+
+  /* Timetable Subject Pastel Tags (Panel 8) */
+  --tag-dbms-bg: #eff6ff;
+  --tag-dbms-text: #1d4ed8;
+  --tag-java-bg: #fff7ed;
+  --tag-java-text: #c2410c;
+  --tag-aos-bg: #f5f3ff;
+  --tag-aos-text: #6d28d9;
+  --tag-fme-bg: #ecfdf5;
+  --tag-fme-text: #047857;
 }
 
-body {
+/* ----------------------------------------------------------------------------
+   Global Surface & Ambient Luminous Background
+   ---------------------------------------------------------------------------- */
+body,
+.ws-layout,
+.ws-main-wrapper,
+.ws-content,
+.ws-content-body {
   font-family: var(--ws-font) !important;
-  background-color: var(--ws-bg-page) !important;
+  background-color: #f8fafc !important;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.65) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(238, 242, 255, 0.55) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(241, 245, 249, 0.75) 0px, transparent 50%) !important;
+  background-attachment: fixed !important;
+  color: var(--ws-text-primary) !important;
 }
 
-/* Base Modern Card */
-.ws-modern-card {
-  background: var(--ws-card-bg);
-  border: 1px solid var(--ws-card-border);
-  border-radius: var(--ws-card-radius);
-  box-shadow: var(--ws-card-shadow);
+/* Base Modern Cards */
+.ws-modern-card,
+.ws-card,
+.detail-card,
+.sd-card {
+  background: var(--ws-card-bg) !important;
+  border: 1px solid var(--ws-card-border) !important;
+  border-radius: var(--ws-card-radius) !important;
+  box-shadow: var(--ws-card-shadow) !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
-.ws-modern-card:hover {
-  box-shadow: var(--ws-card-shadow-hover);
-  border-color: #CBD5E1;
+.ws-modern-card:hover,
+.ws-card:hover,
+.detail-card:hover,
+.sd-card:hover {
+  box-shadow: var(--ws-card-shadow-hover) !important;
+  border-color: #cbd5e1 !important;
 }
 
-/* Modern Pastel Stat Badges / Metric Pills */
+/* ----------------------------------------------------------------------------
+   Modern Metric Stat Pills (Matching Mockup Panels 3, 4, 5, 6, 7, 9)
+   ---------------------------------------------------------------------------- */
 .ws-stat-pill {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.9rem 1.25rem;
-  border-radius: 16px;
+  gap: 0.95rem;
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
   border: 1px solid transparent;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .ws-stat-pill:hover {
   transform: translateY(-2px);
+  box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.08);
 }
 
-.ws-stat-pill.pill-blue {
-  background: var(--pastel-blue-bg);
-  border-color: var(--pastel-blue-border);
-  color: var(--pastel-blue-text);
-}
-
-.ws-stat-pill.pill-green {
-  background: var(--pastel-green-bg);
-  border-color: var(--pastel-green-border);
-  color: var(--pastel-green-text);
-}
-
-.ws-stat-pill.pill-amber {
-  background: var(--pastel-amber-bg);
-  border-color: var(--pastel-amber-border);
-  color: var(--pastel-amber-text);
-}
-
-.ws-stat-pill.pill-purple {
-  background: var(--pastel-purple-bg);
-  border-color: var(--pastel-purple-border);
-  color: var(--pastel-purple-text);
-}
-
+/* Blue / Cyan Pill (CGPA 9.93) */
+.ws-stat-pill.pill-blue,
 .ws-stat-pill.pill-cyan {
-  background: var(--pastel-cyan-bg);
-  border-color: var(--pastel-cyan-border);
-  color: var(--pastel-cyan-text);
+  background: var(--pill-blue-bg) !important;
+  border-color: var(--pill-blue-border) !important;
+}
+.ws-stat-pill.pill-blue .ws-stat-val,
+.ws-stat-pill.pill-cyan .ws-stat-val { color: var(--pill-blue-val) !important; }
+.ws-stat-pill.pill-blue .ws-stat-label,
+.ws-stat-pill.pill-cyan .ws-stat-label { color: var(--pill-blue-label) !important; }
+.ws-stat-pill.pill-blue .ws-action-icon,
+.ws-stat-pill.pill-cyan .ws-action-icon {
+  background-color: var(--pill-blue-icon-bg) !important;
+  color: var(--pill-blue-icon) !important;
+}
+
+/* Green / Mint Pill (Attendance 94.8%) */
+.ws-stat-pill.pill-green {
+  background: var(--pill-green-bg) !important;
+  border-color: var(--pill-green-border) !important;
+}
+.ws-stat-pill.pill-green .ws-stat-val { color: var(--pill-green-val) !important; }
+.ws-stat-pill.pill-green .ws-stat-label { color: var(--pill-green-label) !important; }
+.ws-stat-pill.pill-green .ws-action-icon {
+  background-color: var(--pill-green-icon-bg) !important;
+  color: var(--pill-green-icon) !important;
+}
+
+/* Amber / Warm Orange Pill (Credits 120) */
+.ws-stat-pill.pill-amber {
+  background: var(--pill-amber-bg) !important;
+  border-color: var(--pill-amber-border) !important;
+}
+.ws-stat-pill.pill-amber .ws-stat-val { color: var(--pill-amber-val) !important; }
+.ws-stat-pill.pill-amber .ws-stat-label { color: var(--pill-amber-label) !important; }
+.ws-stat-pill.pill-amber .ws-action-icon {
+  background-color: var(--pill-amber-icon-bg) !important;
+  color: var(--pill-amber-icon) !important;
+}
+
+/* Purple / Lavender Pill (Rank #1) */
+.ws-stat-pill.pill-purple {
+  background: var(--pill-purple-bg) !important;
+  border-color: var(--pill-purple-border) !important;
+}
+.ws-stat-pill.pill-purple .ws-stat-val { color: var(--pill-purple-val) !important; }
+.ws-stat-pill.pill-purple .ws-stat-label { color: var(--pill-purple-label) !important; }
+.ws-stat-pill.pill-purple .ws-action-icon {
+  background-color: var(--pill-purple-icon-bg) !important;
+  color: var(--pill-purple-icon) !important;
 }
 
 .ws-stat-val {
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .ws-stat-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  opacity: 0.85;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+}
+
+/* Action Icons inside stat cards */
+.ws-action-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
 }
 
 /* Quick Action Tiles */
@@ -133,10 +239,10 @@ body {
   align-items: center;
   gap: 12px;
   padding: 13px 15px;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: #ffffff !important;
+  border: 1px solid var(--ws-card-border) !important;
   border-radius: 16px;
-  color: #0F172A;
+  color: var(--ws-text-primary) !important;
   text-decoration: none !important;
   font-size: 0.85rem;
   font-weight: 700;
@@ -144,113 +250,253 @@ body {
 }
 
 .ws-action-tile:hover {
-  background: #FFFFFF;
-  border-color: #3B82F6;
-  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.12);
+  background: #f8fafc !important;
+  border-color: var(--ws-primary) !important;
+  color: var(--ws-primary) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
   transform: translateY(-2px);
-  color: #1E40AF;
 }
 
-.ws-action-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
-}
-
-/* Modern Timetable / Schedule Tiles */
-.ws-schedule-item {
+/* Schedule & Upcoming Items */
+.ws-schedule-item,
+.ws-upcoming-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 14px;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  margin-bottom: 8px;
+  background: #ffffff !important;
+  border: 1px solid var(--ws-card-border) !important;
+  margin-bottom: 10px;
   transition: all 0.15s ease;
 }
 
-.ws-schedule-item:hover {
-  background: #FFFFFF;
-  border-color: #CBD5E1;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+.ws-schedule-item:hover,
+.ws-upcoming-item:hover {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
 }
 
 .ws-time-badge {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #2563EB;
-  background: #EFF6FF;
-  padding: 4px 9px;
+  color: var(--ws-primary) !important;
+  background: var(--ws-primary-light) !important;
+  padding: 4px 10px;
   border-radius: 8px;
-  border: 1px solid #DBEAFE;
+  border: 1px solid #bfdbfe !important;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-/* Modern Pill Buttons */
+/* Primary & Action Buttons */
 .ws-btn-pill {
   border-radius: 9999px !important;
   font-weight: 600 !important;
-  font-size: 0.8rem !important;
-  padding: 0.45rem 1.15rem !important;
+  font-size: 0.82rem !important;
+  padding: 0.5rem 1.25rem !important;
   transition: all 0.15s ease !important;
 }
 
-/* Spline Curves & Charts */
-.ws-spline-container {
-  position: relative;
-  width: 100%;
-  height: 180px;
+.btn-primary,
+.ws-btn-primary {
+  background-color: var(--ws-primary) !important;
+  border-color: var(--ws-primary) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+.btn-primary:hover,
+.ws-btn-primary:hover {
+  background-color: var(--ws-primary-hover) !important;
+  border-color: var(--ws-primary-hover) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3) !important;
 }
 
-.ws-spline-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.btn-outline-primary {
+  color: var(--ws-primary) !important;
+  border-color: var(--ws-primary) !important;
+  background-color: transparent !important;
+}
+.btn-outline-primary:hover {
+  background-color: var(--ws-primary) !important;
+  color: #ffffff !important;
 }
 
-/* Radial / Donut Gauge Meter */
-.ws-gauge-wrap {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.btn-outline-secondary {
+  color: var(--ws-text-secondary) !important;
+  border-color: var(--ws-card-border) !important;
+  background-color: #ffffff !important;
+}
+.btn-outline-secondary:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: var(--ws-text-primary) !important;
 }
 
-.ws-gauge-center {
-  position: absolute;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+/* Badges */
+.badge.bg-primary,
+.badge.bg-primary-subtle {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
 }
 
-/* Upcoming Event Card Item */
-.ws-upcoming-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 14px;
-  border-radius: 14px;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  margin-bottom: 9px;
+.badge.bg-success,
+.badge.bg-success-subtle {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+.badge.bg-warning,
+.badge.bg-warning-subtle {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+}
+
+/* Tables */
+.table thead,
+.table thead th,
+.table-light {
+  background-color: #f8fafc !important;
+  color: #475569 !important;
+  font-weight: 700;
+  border-bottom: 1px solid var(--ws-card-border) !important;
+}
+.table td,
+.table th {
+  border-color: #f1f5f9 !important;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  border-color: var(--ws-card-border) !important;
+  background-color: #ffffff !important;
+  color: var(--ws-text-primary) !important;
+  border-radius: 10px !important;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ws-primary) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+
+/* ----------------------------------------------------------------------------
+   Absolute Enforcements: Deep Navy Sidebar, Header & Portals
+   ---------------------------------------------------------------------------- */
+.ws-sidebar,
+aside.ws-sidebar,
+#sidebarNav {
+  background-color: #0f172a !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+}
+
+.ws-sidebar .ws-sidebar-brand,
+#sidebarNav .px-4.py-3\.5 {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.ws-sidebar .ws-brand-icon {
+  background-color: var(--ws-primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+}
+
+.ws-sidebar .ws-brand-name,
+#sidebarNav h1 {
+  color: #ffffff !important;
+}
+
+.ws-sidebar .ws-brand-portal {
+  color: #60a5fa !important;
+}
+
+.ws-sidebar .ws-sidebar-role {
+  color: #94a3b8 !important;
+}
+
+.ws-sidebar .ws-nav-link,
+#sidebarNav a {
+  color: #94a3b8 !important;
+  border-radius: 10px;
   transition: all 0.15s ease;
 }
 
-.ws-upcoming-item:hover {
-  background: #FFFFFF;
-  border-color: #38BDF8;
-  box-shadow: 0 3px 10px rgba(56, 189, 248, 0.08);
+.ws-sidebar .ws-nav-link i,
+#sidebarNav a i {
+  color: #64748b !important;
+}
+
+.ws-sidebar .ws-nav-link:hover,
+#sidebarNav a:hover {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+}
+
+.ws-sidebar .ws-nav-link:hover i,
+#sidebarNav a:hover i {
+  color: #ffffff !important;
+}
+
+.ws-sidebar .ws-nav-link.active,
+#sidebarNav a.active {
+  background-color: rgba(37, 99, 235, 0.18) !important;
+  color: #60a5fa !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.3) !important;
+}
+
+.ws-sidebar .ws-nav-link.active i,
+#sidebarNav a.active i {
+  color: #60a5fa !important;
+}
+
+/* Header */
+.ws-header {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid var(--ws-header-border) !important;
+}
+
+.ws-header .ws-header-title {
+  color: #0f172a !important;
+}
+
+.ws-header .ws-header-subtitle {
+  color: #64748b !important;
+}
+
+.ws-header #headerSearchInput,
+#globalSearchInput {
+  background-color: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.ws-header #headerSearchInput::placeholder,
+#globalSearchInput::placeholder {
+  color: #94a3b8 !important;
+}
+
+.ws-header .ws-profile-header-btn {
+  background-color: #eff6ff !important;
+  color: #2563eb !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+body,
+body.portal-student,
+body.portal-faculty,
+body.portal-hod,
+body.portal-admin,
+.app-shell,
+.ws-layout,
+.ws-main-wrapper,
+.ws-content,
+.ws-content-body {
+  background-color: #f8fafc !important;
 }

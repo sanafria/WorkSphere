@@ -11,7 +11,7 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- WorkSphere Modern Design System -->
-  <link rel="stylesheet" href="../css/worksphere-modern.css">
+  <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
   <!-- Tailwind CSS CDN v3 with plugins -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <!-- Tailwind Configuration -->
@@ -24,23 +24,23 @@
           },
           colors: {
             brand: {
-              bg: '#F3F8F6',
-              sage: '#B9CBB5',
-              lime: '#A4C956',
-              emerald: '#2F9363',
-              teal: '#196159',
-              pine: '#041E24',
+              bg: '#f8fafc',
+              sage: '#94a3b8',
+              lime: '#3b82f6',
+              emerald: '#10b981',
+              teal: '#2563eb',
+              pine: '#0f172a',
             }
           },
           backgroundImage: {
-            'pine-gradient': 'linear-gradient(135deg, #041E24 0%, #196159 100%)',
-            'emerald-lime-gradient': 'linear-gradient(135deg, #2F9363 0%, #A4C956 100%)',
-            'hero-mesh': 'linear-gradient(135deg, rgba(25, 97, 89, 0.95) 0%, rgba(4, 30, 36, 0.98) 100%)',
-            'card-glass': 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(243, 248, 246, 0.7) 100%)',
+            'pine-gradient': 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+            'emerald-lime-gradient': 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)',
+            'hero-mesh': 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
+            'card-glass': 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.8) 100%)',
           },
           boxShadow: {
-            'card-soft': '0 4px 18px -2px rgba(4, 30, 36, 0.04), 0 1px 4px -1px rgba(4, 30, 36, 0.02)',
-            'card-elevated': '0 8px 24px -4px rgba(4, 30, 36, 0.08), 0 2px 8px -2px rgba(4, 30, 36, 0.03)',
+            'card-soft': '0 4px 18px -2px rgba(15, 23, 42, 0.04), 0 1px 4px -1px rgba(15, 23, 42, 0.02)',
+            'card-elevated': '0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.03)',
           }
         }
       }
@@ -77,26 +77,26 @@
     }
   </style>
 </head>
-<body class="bg-brand-bg text-brand-pine font-sans antialiased min-h-screen flex selection:bg-brand-lime selection:text-brand-pine">
+<body class="bg-brand-bg text-brand-pine font-sans antialiased min-h-screen flex selection:bg-brand-lime selection:text-brand-pine" style="background-color: #f8fafc !important;">
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-brand-pine/60 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity" onclick="toggleMobileSidebar()"></div>
 
-  <!-- BEGIN: SidebarNavigation -->
-  <aside id="sidebarNav" class="w-56 bg-pine-gradient text-white flex-shrink-0 min-h-screen flex flex-col justify-between border-r border-brand-teal/30 z-40 fixed lg:sticky top-0 h-screen transition-transform duration-300 -translate-x-full lg:translate-x-0" data-purpose="sidebar-navigation">
+  <!-- BEGIN: SidebarNavigation (Mockup Harmonized) -->
+  <aside id="sidebarNav" class="w-56 text-white flex-shrink-0 min-h-screen flex flex-col justify-between z-40 fixed lg:sticky top-0 h-screen transition-transform duration-300 -translate-x-full lg:translate-x-0" style="background-color: #0f172a !important; border-right: 1px solid rgba(255, 255, 255, 0.08) !important;" data-purpose="sidebar-navigation">
     <div class="flex flex-col h-full">
       <!-- Portal Brand Identity -->
-      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between">
+      <div class="px-4 py-3.5 border-b flex items-center justify-between" style="border-color: rgba(255, 255, 255, 0.08);">
         <div class="flex items-center gap-2.5">
-          <div class="h-8 w-8 rounded-lg bg-emerald-lime-gradient flex items-center justify-center shadow-md shadow-black/20 text-brand-pine font-extrabold text-base tracking-tight">
+          <div class="h-8 w-8 rounded-lg flex items-center justify-center shadow-md text-white font-extrabold text-base tracking-tight" style="background-color: #2563eb; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);">
             W
           </div>
           <div>
-            <span class="block text-[10px] uppercase tracking-widest text-brand-lime font-bold">SDMCET Portal</span>
+            <span class="block text-[10px] uppercase tracking-widest font-bold" style="color: #60a5fa;">SDMCET Portal</span>
             <h1 class="text-sm font-bold text-white tracking-wide leading-none">WorkSphere</h1>
           </div>
         </div>
-        <button class="lg:hidden text-brand-sage/70 hover:text-white p-1" onclick="toggleMobileSidebar()" title="Close Sidebar">
+        <button class="lg:hidden p-1 text-slate-300 hover:text-white" onclick="toggleMobileSidebar()" title="Close Sidebar">
           <i class="bi bi-x-lg text-sm"></i>
         </button>
       </div>
@@ -104,8 +104,8 @@
       <!-- Navigation Links Container -->
       <nav class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-xs font-medium" data-purpose="sidebar-links">
         <!-- Active Dashboard Link -->
-        <a class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-brand-emerald/25 text-white border-l-[3px] border-brand-lime shadow-xs transition-all" href="dashboard.html">
-          <svg class="w-4 h-4 text-brand-lime" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <a class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-white shadow-xs transition-all" style="background-color: rgba(37, 99, 235, 0.18) !important; border-left: 3px solid #3b82f6 !important; color: #60a5fa !important;" href="dashboard.html">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
           <span class="font-semibold">Faculty Dashboard</span>
@@ -203,23 +203,23 @@
   <!-- BEGIN: MainContentWrapper -->
   <div class="flex-1 flex flex-col min-w-0">
 
-    <!-- BEGIN: TopBar (Compact) -->
-    <header class="h-14 bg-white border-b border-brand-sage/30 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs" data-purpose="top-navigation-bar">
+    <!-- BEGIN: TopBar (Compact, Mockup Themed) -->
+    <header class="h-14 bg-white px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shadow-xs" style="border-bottom: 1px solid #e2e8f0 !important; background-color: #ffffff !important;" data-purpose="top-navigation-bar">
       <!-- Mobile Toggle & Search Bar -->
       <div class="flex items-center gap-3 flex-1 max-w-lg">
-        <button class="lg:hidden p-1.5 rounded-lg text-brand-teal hover:bg-brand-bg" onclick="toggleMobileSidebar()" title="Open Navigation">
+        <button class="lg:hidden p-1.5 rounded-lg text-slate-700 hover:bg-slate-100" onclick="toggleMobileSidebar()" title="Open Navigation">
           <i class="bi bi-list text-lg"></i>
         </button>
 
         <div class="relative w-full">
-          <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-brand-teal/60">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" stroke-linecap="round" stroke-linejoin="round"></path>
             </svg>
           </span>
-          <input id="globalSearchInput" class="w-full pl-9 pr-12 py-1.5 text-xs bg-brand-bg/80 border border-brand-sage/40 rounded-lg focus:outline-none focus:ring-1.5 focus:ring-brand-emerald focus:border-brand-emerald placeholder:text-gray-400 text-brand-pine transition-all" placeholder="Search students (USN), courses, internal marks, workflows..." type="text"/>
+          <input id="globalSearchInput" class="w-full pl-9 pr-12 py-1.5 text-xs rounded-lg focus:outline-none transition-all" style="background-color: #f1f5f9 !important; border: 1px solid #e2e8f0 !important; color: #0f172a !important;" placeholder="Search students (USN), courses, internal marks, workflows..." type="text"/>
           <span class="absolute inset-y-0 right-0 flex items-center pr-2.5 pointer-events-none">
-            <kbd class="text-[9px] font-semibold bg-white border border-brand-sage/40 text-brand-teal px-1 py-0.5 rounded shadow-2xs">⌘ K</kbd>
+            <kbd class="text-[9px] font-semibold bg-white border px-1 py-0.5 rounded shadow-2xs" style="border-color: #e2e8f0; color: #64748b;">⌘ K</kbd>
           </span>
         </div>
       </div>
@@ -290,13 +290,13 @@
     <!-- BEGIN: DashboardBody (High-Density Compact Command Center) -->
     <main class="flex-1 p-3.5 sm:p-5 space-y-4 max-w-[1600px] w-full mx-auto" data-purpose="dashboard-main-content">
 
-      <!-- Top Row: Modern Faculty Hero Card matching Mockup -->
-      <section class="ws-modern-card p-4 sm:p-5 relative overflow-hidden bg-white" data-purpose="welcome-hero-banner">
+      <!-- Top Row: Modern Faculty Hero Card matching Mockup (Panel 4) -->
+      <section class="ws-modern-card p-4 sm:p-5 relative overflow-hidden bg-white" style="border: 1px solid #e2e8f0 !important;" data-purpose="welcome-hero-banner">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <!-- Greeting & Description -->
           <div class="flex-1">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2 border border-blue-100">
-              <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2 border" style="background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">
+              <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: #2563eb;"></span>
               Academic Session 2026-27 Active • SDMCET ISE
             </div>
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
@@ -306,38 +306,38 @@
               Here's what's happening today • <span id="heroClassesScheduled" class="text-slate-800 font-bold">0 classes scheduled today</span>.
             </p>
 
-            <!-- 3 Modern Pastel Stat Pills -->
+            <!-- 3 Modern Pastel Stat Pills (Mockup Panel 4) -->
             <div class="flex flex-wrap items-center gap-3 mt-4">
-              <!-- Pill 1: Today's Classes -->
-              <div class="ws-stat-pill pill-blue">
-                <div class="w-9 h-9 rounded-xl bg-blue-100/80 flex items-center justify-center text-blue-600 font-bold text-base flex-shrink-0">
+              <!-- Pill 1: Today's Classes (Blue) -->
+              <div class="ws-stat-pill pill-blue" style="background-color: #eff6ff !important; border: 1px solid #bfdbfe !important;">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base flex-shrink-0" style="background-color: #dbeafe; color: #2563eb;">
                   <i class="bi bi-calendar4-week"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val text-blue-900" id="kpiClasses">0</div>
-                  <div class="ws-stat-label text-blue-700">Today's Classes</div>
+                  <div class="ws-stat-val" id="kpiClasses" style="color: #1d4ed8;">0</div>
+                  <div class="ws-stat-label" style="color: #3b82f6;">Today's Classes</div>
                 </div>
               </div>
 
-              <!-- Pill 2: Pending Tests / Tasks -->
-              <div class="ws-stat-pill pill-amber">
-                <div class="w-9 h-9 rounded-xl bg-amber-100/80 flex items-center justify-center text-amber-700 font-bold text-base flex-shrink-0">
+              <!-- Pill 2: Pending Tests / Tasks (Warm Amber/Orange) -->
+              <div class="ws-stat-pill pill-amber" style="background-color: #fffbeb !important; border: 1px solid #fde68a !important;">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base flex-shrink-0" style="background-color: #fef3c7; color: #f59e0b;">
                   <i class="bi bi-clipboard2-check"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val text-amber-900" id="kpiTasks">0</div>
-                  <div class="ws-stat-label text-amber-700">Pending Tests</div>
+                  <div class="ws-stat-val" id="kpiTasks" style="color: #b45309;">0</div>
+                  <div class="ws-stat-label" style="color: #d97706;">Pending Tests</div>
                 </div>
               </div>
 
-              <!-- Pill 3: Attendance Rate -->
-              <div class="ws-stat-pill pill-green">
-                <div class="w-9 h-9 rounded-xl bg-emerald-100/80 flex items-center justify-center text-emerald-700 font-bold text-base flex-shrink-0">
+              <!-- Pill 3: Attendance Rate (Emerald Green) -->
+              <div class="ws-stat-pill pill-green" style="background-color: #ecfdf5 !important; border: 1px solid #a7f3d0 !important;">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base flex-shrink-0" style="background-color: #d1fae5; color: #10b981;">
                   <i class="bi bi-pie-chart-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val text-emerald-900" id="kpiAttendanceRate">92%</div>
-                  <div class="ws-stat-label text-emerald-700">Attendance</div>
+                  <div class="ws-stat-val" id="kpiAttendanceRate" style="color: #047857;">92%</div>
+                  <div class="ws-stat-label" style="color: #059669;">Attendance</div>
                 </div>
               </div>
             </div>
@@ -345,12 +345,12 @@
 
           <!-- Right 3D Visual Illustration / Avatar Badge -->
           <div class="hidden lg:flex items-center justify-center p-3">
-            <div class="relative w-36 h-36 rounded-2xl bg-gradient-to-tr from-blue-50 via-indigo-50 to-emerald-50 border border-slate-200/80 p-2 flex flex-col items-center justify-center shadow-xs">
-              <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-md shadow-blue-500/20 mb-2">
+            <div class="relative w-36 h-36 rounded-2xl border p-2 flex flex-col items-center justify-center shadow-xs" style="background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 50%, #ecfdf5 100%); border-color: #e2e8f0;">
+              <div class="w-16 h-16 rounded-full text-white flex items-center justify-center text-2xl font-bold shadow-md mb-2" style="background: linear-gradient(135deg, #2563eb, #0f172a); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
                 <i class="bi bi-person-workspace"></i>
               </div>
               <span class="text-[11px] font-bold text-slate-800">Faculty Desk</span>
-              <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1">Verified &amp; Online</span>
+              <span class="text-[9px] font-semibold px-2 py-0.5 rounded-full border mt-1" style="color: #047857; background: #ecfdf5; border-color: #a7f3d0;">Verified &amp; Online</span>
             </div>
           </div>
         </div>
@@ -369,11 +369,11 @@
       <!-- Row 2: Two-Card Row (Today's Schedule + Quick Actions 2x2 Grid) matching Mockup -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" data-purpose="schedule-and-actions-row">
         <!-- Left Card: Today's Schedule (7 cols) -->
-        <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between">
+        <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between" style="border: 1px solid #dfd1be !important; background-color: #ffffff !important;">
           <div>
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+            <div class="flex items-center justify-between pb-3 mb-3" style="border-bottom: 1px solid #eee4d4;">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold" style="background-color: #f8eff3; color: #5a2f42;">
                   <i class="bi bi-calendar3"></i>
                 </div>
                 <div>
@@ -381,7 +381,7 @@
                   <p id="scheduleDateSubtitle" class="text-[11px] text-slate-500">15 November 2026</p>
                 </div>
               </div>
-              <a href="timetable.html" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+              <a href="timetable.html" class="inline-flex items-center gap-1 text-xs font-bold transition-colors" style="color: #5a2f42;">
                 <span>View Full Schedule</span>
                 <i class="bi bi-arrow-right"></i>
               </a>
@@ -429,11 +429,11 @@
         </div>
 
         <!-- Right Card: Quick Actions 2x2 Grid (5 cols) -->
-        <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between">
+        <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between" style="border: 1px solid #dfd1be !important; background-color: #ffffff !important;">
           <div>
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+            <div class="flex items-center justify-between pb-3 mb-3" style="border-bottom: 1px solid #eee4d4;">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold" style="background-color: #f8eff3; color: #5a2f42;">
                   <i class="bi bi-grid-fill"></i>
                 </div>
                 <div>
@@ -444,10 +444,10 @@
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Shortcuts</span>
             </div>
 
-            <!-- 2x2 Action Tiles -->
+            <!-- 2x2 Action Tiles (Landing Page Palette) -->
             <div class="ws-action-grid">
-              <a href="attendance-cie.html" class="ws-action-tile">
-                <div class="ws-action-icon bg-emerald-50 text-emerald-600">
+              <a href="attendance-cie.html" class="ws-action-tile" style="border: 1px solid #dfd1be !important;">
+                <div class="ws-action-icon" style="background-color: #eef2ea; color: #3c4a32;">
                   <i class="bi bi-calendar2-check-fill"></i>
                 </div>
                 <div>
@@ -456,8 +456,8 @@
                 </div>
               </a>
 
-              <a href="marks-entry.html" class="ws-action-tile">
-                <div class="ws-action-icon bg-purple-50 text-purple-600">
+              <a href="marks-entry.html" class="ws-action-tile" style="border: 1px solid #dfd1be !important;">
+                <div class="ws-action-icon" style="background-color: #f8eff3; color: #5a2f42;">
                   <i class="bi bi-pencil-square"></i>
                 </div>
                 <div>
@@ -466,8 +466,8 @@
                 </div>
               </a>
 
-              <a href="mentees.html" class="ws-action-tile">
-                <div class="ws-action-icon bg-blue-50 text-blue-600">
+              <a href="mentees.html" class="ws-action-tile" style="border: 1px solid #dfd1be !important;">
+                <div class="ws-action-icon" style="background-color: #ecf3f5; color: #213840;">
                   <i class="bi bi-people-fill"></i>
                 </div>
                 <div>
@@ -476,8 +476,8 @@
                 </div>
               </a>
 
-              <a href="documents.html" class="ws-action-tile">
-                <div class="ws-action-icon bg-amber-50 text-amber-600">
+              <a href="documents.html" class="ws-action-tile" style="border: 1px solid #dfd1be !important;">
+                <div class="ws-action-icon" style="background-color: #f6efe4; color: #6c5843;">
                   <i class="bi bi-cloud-arrow-up-fill"></i>
                 </div>
                 <div>
@@ -535,11 +535,11 @@
         </div>
       </section>
 
-      <!-- Compact Quick Actions Bar -->
-      <section class="bg-white px-3.5 py-2 rounded-xl border border-brand-sage/30 shadow-card-soft flex items-center justify-between gap-2 overflow-x-auto" data-purpose="quick-links-ribbon">
-        <div class="flex items-center gap-1.5 flex-shrink-0 pr-2 border-r border-brand-sage/30">
-          <span class="w-2 h-2 rounded-full bg-brand-emerald"></span>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Shortcuts</span>
+      <!-- Compact Quick Actions Bar (Landing Page Palette) -->
+      <section class="bg-white px-3.5 py-2 rounded-xl shadow-card-soft flex items-center justify-between gap-2 overflow-x-auto" style="border: 1px solid #dfd1be !important;" data-purpose="quick-links-ribbon">
+        <div class="flex items-center gap-1.5 flex-shrink-0 pr-2 border-r" style="border-color: #dfd1be;">
+          <span class="w-2 h-2 rounded-full" style="background-color: #3c4a32;"></span>
+          <span class="text-[10px] font-bold uppercase tracking-wider" style="color: #213840;">Shortcuts</span>
         </div>
         <div class="flex items-center gap-2 flex-1 justify-between min-w-[620px]">
           <a href="announcements.html" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100/70 border border-brand-emerald/30 text-brand-emerald font-semibold text-[11px] transition-all">
