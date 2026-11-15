@@ -298,33 +298,39 @@ async function updateTimetableEntry(entryId, data) {
   const conflict = await checkConflict(data, entryId);
   if (conflict) throw new Error(conflict);
 
-  const { semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, room_number } = data;
+  const { semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number } = data;
+  const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
+  const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
+  const eTime = end_time || (slot ? slot.split(' - ')[1]?.trim() : null);
+
   try {
     const query = `
       UPDATE timetable_entries
       SET semester = COALESCE($1, semester),
           section = COALESCE($2, section),
           subject_id = COALESCE($3, subject_id),
-          faculty_id = COALESCE($4, faculty_id),
-          assistant_faculty_id = COALESCE($5, assistant_faculty_id),
+          faculty_id = $4,
+          assistant_faculty_id = $5,
           batch = COALESCE($6, batch),
           day_of_week = COALESCE($7, day_of_week),
           start_time = COALESCE($8, start_time),
           end_time = COALESCE($9, end_time),
-          room_number = COALESCE($10, room_number)
-      WHERE entry_id = $11
+          time_slot = COALESCE($10, time_slot),
+          room_number = COALESCE($11, room_number)
+      WHERE entry_id = $12
       RETURNING *
     `;
     const res = await db.query(query, [
-      semester,
-      section,
-      subject_id,
-      faculty_id,
-      assistant_faculty_id,
-      batch,
+      semester ? parseInt(semester, 10) : null,
+      section ? section.toUpperCase() : null,
+      subject_id ? parseInt(subject_id, 10) : null,
+      faculty_id !== undefined ? (faculty_id || null) : null,
+      assistant_faculty_id !== undefined ? (assistant_faculty_id || null) : null,
+      batch || 'All',
       day_of_week,
-      start_time,
-      end_time,
+      sTime,
+      eTime,
+      slot,
       room_number,
       entryId
     ]);
@@ -335,10 +341,10 @@ async function updateTimetableEntry(entryId, data) {
 
   const idx = fallbackTimetable.findIndex(t => String(t.entry_id) === String(entryId));
   if (idx !== -1) {
-    Object.assign(fallbackTimetable[idx], data);
+    Object.assign(fallbackTimetable[idx], data, { time_slot: slot, start_time: sTime, end_time: eTime });
     return fallbackTimetable[idx];
   }
-  return { entry_id: entryId, ...data };
+  return { entry_id: entryId, ...data, time_slot: slot, start_time: sTime, end_time: eTime };
 }
 
 async function deleteTimetableEntry(entryId) {

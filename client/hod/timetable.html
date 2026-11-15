@@ -68,6 +68,23 @@
       font-size: 0.68rem !important;
       margin-top: 2px;
     }
+    .inst-cell-interactive {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 3px 4px;
+      transition: all 0.15s ease-in-out;
+      border: 1px solid transparent;
+    }
+    .inst-cell-interactive:hover {
+      background-color: #e0f2fe;
+      border-color: #38bdf8;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      transform: translateY(-1px);
+    }
+    .inst-merged-lab-cell .inst-cell-interactive:hover {
+      background-color: #e0e7ff;
+      border-color: #6366f1;
+    }
     @media print {
       .app-shell, #sidebarSlot, #headerSlot, .no-print, .btn, .modal, .alert {
         display: none !important;
@@ -104,9 +121,6 @@
             <div class="text-muted small">Schedule classroom lectures, lab hours, prevent instructor room clashes, and publish timetables.</div>
           </div>
           <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-warning btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#autoGenerateModal">
-              <i class="bi bi-cpu-fill me-1"></i> Auto-Generate Conflict-Free Timetable
-            </button>
             <button class="btn btn-outline-success btn-sm" id="publishTimetableBtn">
               <i class="bi bi-broadcast me-1"></i> Publish Timetable
             </button>
@@ -361,7 +375,7 @@
               </div>
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Standard Period Slot *</label>
+              <label class="form-label small fw-semibold">Standard Period / Lab Slot *</label>
               <select id="hodSlotSelect" class="form-select form-select-sm" onchange="syncHodSlotTimes(this.value)" required>
                 <option value="08:00 - 09:00" selected>Period 1: 08:00 AM - 09:00 AM</option>
                 <option value="09:00 - 10:00">Period 2: 09:00 AM - 10:00 AM</option>
@@ -370,6 +384,9 @@
                 <option value="12:30 - 13:30">Period 5: 12:30 PM - 01:30 PM</option>
                 <option value="14:30 - 15:30">Period 6: 02:30 PM - 03:30 PM</option>
                 <option value="15:30 - 16:30">Period 7: 03:30 PM - 04:30 PM</option>
+                <option value="10:30 - 12:30">Lab Block 1: 10:30 AM - 12:30 PM (2-Hour Merged)</option>
+                <option value="11:30 - 13:30">Lab Block 2: 11:30 AM - 01:30 PM (2-Hour Merged)</option>
+                <option value="14:30 - 16:30">Lab Block 3: 02:30 PM - 04:30 PM (2-Hour Merged)</option>
               </select>
             </div>
             <div class="row g-2 mb-3">
@@ -388,95 +405,150 @@
                 <option value="">-- Select Configured Subject --</option>
               </select>
             </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Primary Faculty Handler *</label>
+                <select name="faculty_id" id="ttFacultySelect" class="form-select" required>
+                  <option value="">-- Select Faculty --</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Batch</label>
+                <select name="batch" id="ttBatchSelect" class="form-select">
+                  <option value="All" selected>All (Entire Class)</option>
+                  <option value="B1">Batch B1</option>
+                  <option value="B2">Batch B2</option>
+                  <option value="B3">Batch B3</option>
+                </select>
+              </div>
+            </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Faculty Handler *</label>
-              <select name="faculty_id" id="ttFacultySelect" class="form-select" required>
-                <option value="">-- Select Faculty --</option>
+              <label class="form-label small fw-semibold">Assistant Faculty (Optional for Labs)</label>
+              <select name="assistant_faculty_id" id="ttAsstFacultySelect" class="form-select">
+                <option value="">-- None (Single Instructor) --</option>
               </select>
             </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Schedule Entry</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>Schedule Entry</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Auto-Generate Conflict-Free Timetable Modal -->
-  <div class="modal fade" id="autoGenerateModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+  <!-- Edit Timetable Slot Modal -->
+  <div class="modal fade" id="editEntryModal" tabindex="-1">
+    <div class="modal-dialog">
       <div class="modal-content">
-        <div class="modal-header bg-warning-subtle text-dark border-bottom">
-          <h5 class="modal-title fw-bold">
-            <i class="bi bi-cpu-fill text-warning me-2"></i>Auto-Generate Conflict-Free Timetable
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="alert alert-primary border-primary-subtle small mb-4">
-            <i class="bi bi-info-circle-fill me-2 text-primary fs-5 align-middle"></i>
-            <strong>Autonomous Constraint Satisfaction Engine:</strong> Schedules all active Core, Elective, and 2-Hour Laboratory courses for <strong>2nd Year (Sem 3)</strong>, <strong>3rd Year (Sem 5)</strong>, and <strong>4th Year (Sem 7)</strong> with <strong>100% ZERO faculty clashes, zero section overlaps, and zero classroom collisions</strong> using live departmental allocations.
+        <form id="editEntryForm">
+          <input type="hidden" name="entry_id" id="editEntryId">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Timetable Entry</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
-
-          <div class="mb-3">
-            <label class="form-label fw-bold small">Scope of Generation</label>
-            <div class="row g-2">
-              <div class="col-md-7">
-                <div class="card p-3 border-primary h-100 bg-primary-subtle bg-opacity-10">
-                  <div class="form-check">
-                    <input class="form-check-input" type="radio" name="genScope" id="genScopeAll" value="all" checked onchange="toggleScopeInputs()">
-                    <label class="form-check-label fw-bold text-primary" for="genScopeAll">
-                      All Years (2nd, 3rd &amp; 4th Year - Sem 3, 5, 7)
-                    </label>
-                    <div class="text-muted small mt-1">Recommended. Solves across all semesters simultaneously to guarantee faculty teaching multiple semesters (e.g. Dr. Varsha Jadhav, Dr. Deepa Kalasad, Tanveer Ahmed) have <strong>zero cross-semester overlaps</strong>.</div>
-                  </div>
-                </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Semester *</label>
+                <select name="semester" id="editSemester" class="form-select" required>
+                  <option value="1">Sem 1</option>
+                  <option value="2">Sem 2</option>
+                  <option value="3">Sem 3</option>
+                  <option value="4">Sem 4</option>
+                  <option value="5">Sem 5</option>
+                  <option value="6">Sem 6</option>
+                  <option value="7">Sem 7</option>
+                  <option value="8">Sem 8</option>
+                </select>
               </div>
-              <div class="col-md-5">
-                <div class="card p-3 border h-100">
-                  <div class="form-check">
-                    <input class="form-check-input" type="radio" name="genScope" id="genScopeSpecific" value="specific" onchange="toggleScopeInputs()">
-                    <label class="form-check-label fw-bold" for="genScopeSpecific">
-                      Single Semester Only
-                    </label>
-                    <div class="mt-2">
-                      <select id="genSpecificSem" class="form-select form-select-sm" disabled>
-                        <option value="3">Semester 3 (2nd Year)</option>
-                        <option value="5" selected>Semester 5 (3rd Year)</option>
-                        <option value="7">Semester 7 (4th Year)</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Section *</label>
+                <select name="section" id="editSection" class="form-select" required>
+                  <option value="A">Sec A</option>
+                  <option value="B">Sec B</option>
+                </select>
               </div>
             </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Day of Week *</label>
+                <select name="day_of_week" id="editDay" class="form-select" required>
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Room / Lab *</label>
+                <input type="text" name="room_number" id="editRoom" class="form-control" placeholder="LH-201 or CS-Lab 2" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Standard Period / Lab Slot</label>
+              <select id="editSlotSelect" class="form-select form-select-sm" onchange="syncEditSlotTimes(this.value)">
+                <option value="">-- Choose Preset or Set Custom Times Below --</option>
+                <option value="08:00 - 09:00">Period 1: 08:00 AM - 09:00 AM</option>
+                <option value="09:00 - 10:00">Period 2: 09:00 AM - 10:00 AM</option>
+                <option value="10:30 - 11:30">Period 3: 10:30 AM - 11:30 AM</option>
+                <option value="11:30 - 12:30">Period 4: 11:30 AM - 12:30 PM</option>
+                <option value="12:30 - 13:30">Period 5: 12:30 PM - 01:30 PM</option>
+                <option value="14:30 - 15:30">Period 6: 02:30 PM - 03:30 PM</option>
+                <option value="15:30 - 16:30">Period 7: 03:30 PM - 04:30 PM</option>
+                <option value="10:30 - 12:30">Lab Block 1: 10:30 AM - 12:30 PM (2-Hour Merged)</option>
+                <option value="11:30 - 13:30">Lab Block 2: 11:30 AM - 01:30 PM (2-Hour Merged)</option>
+                <option value="14:30 - 16:30">Lab Block 3: 02:30 PM - 04:30 PM (2-Hour Merged)</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Start Time *</label>
+                <input type="time" name="start_time" id="editStartTime" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">End Time *</label>
+                <input type="time" name="end_time" id="editEndTime" class="form-control" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Course Subject *</label>
+              <select name="subject_id" id="editSubjectSelect" class="form-select" required>
+                <option value="">-- Select Configured Subject --</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-7">
+                <label class="form-label small fw-semibold">Primary Faculty Handler *</label>
+                <select name="faculty_id" id="editFacultySelect" class="form-select" required>
+                  <option value="">-- Select Faculty --</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Batch</label>
+                <select name="batch" id="editBatch" class="form-select">
+                  <option value="All">All (Entire Class)</option>
+                  <option value="B1">Batch B1</option>
+                  <option value="B2">Batch B2</option>
+                  <option value="B3">Batch B3</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Assistant Faculty (Optional for Labs)</label>
+              <select name="assistant_faculty_id" id="editAsstFacultySelect" class="form-select">
+                <option value="">-- None (Single Instructor) --</option>
+              </select>
+            </div>
           </div>
-
-          <div class="card p-3 bg-light border-0 mb-3">
-            <h6 class="fw-bold small text-dark mb-2"><i class="bi bi-shield-check text-success me-1"></i>Enforced Rules &amp; Bell Timings:</h6>
-            <ul class="small text-muted mb-0 ps-3">
-              <li><strong>Bell Schedule:</strong> Periods 1-7 with protected Tea Break (10:00 - 10:30) and Lunch Break (13:30 - 14:30).</li>
-              <li><strong>2-Hour Consecutive Lab Blocks:</strong> Practical sessions scheduled in Block A (08:00-10:00), Block B (11:30-13:30), or Block C (14:30-16:30) in designated departmental labs.</li>
-              <li><strong>Classroom Assignments:</strong> LH-201 (Sem 3), LH-202 (Sem 5), LH-203 (Sem 7).</li>
-              <li><strong>Faculty Timetable Reflection:</strong> Primary &amp; Assistant instructors will instantly see only their assigned classes in their individual faculty timetables.</li>
-            </ul>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check2-circle me-1"></i>Save Changes</button>
           </div>
-
-          <div class="form-check form-switch mb-2">
-            <input class="form-check-input" type="checkbox" id="genAutoPublish" checked>
-            <label class="form-check-label fw-semibold small" for="genAutoPublish">
-              Immediately publish generated timetable to Faculty &amp; Student dashboards
-            </label>
-          </div>
-        </div>
-        <div class="modal-footer bg-light">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-warning btn-sm fw-bold shadow-sm" id="startGenerateBtn" onclick="runConflictFreeGeneration()">
-            <i class="bi bi-lightning-charge-fill me-1"></i> Generate Conflict-Free Schedule
-          </button>
-        </div>
+        </form>
       </div>
     </div>
   </div>
@@ -547,7 +619,33 @@
           showToast('error', err.message || 'Error creating timetable entry');
         }
       });
+
+      // Edit Timetable Form
+      document.getElementById('editEntryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+        const entryId = data.entry_id;
+        data.time_slot = `${data.start_time} - ${data.end_time}`;
+
+        try {
+          const res = await apiRequest(`/hod/timetable/${entryId}`, 'PUT', data);
+          if (res && res.success) {
+            const modalEl = document.getElementById('editEntryModal');
+            const modalInst = bootstrap.Modal.getInstance(modalEl);
+            if (modalInst) modalInst.hide();
+            showToast('success', 'Timetable slot updated successfully!', 'Slot Updated');
+            loadTimetable();
+          } else {
+            showToast('error', res.message || 'Clash detected: Faculty or Room conflict!');
+          }
+        } catch (err) {
+          showToast('error', err.message || 'Error updating timetable entry');
+        }
+      });
     });
+
+    let loadedTimetableEntries = [];
 
     function switchHodView(view) {
       const sheetView = document.getElementById('hodSheetView');
@@ -573,48 +671,41 @@
       loadTimetable();
     }
 
-    function toggleScopeInputs() {
-      const isSpecific = document.getElementById('genScopeSpecific').checked;
-      document.getElementById('genSpecificSem').disabled = !isSpecific;
-    }
-
-    async function runConflictFreeGeneration() {
-      const isAll = document.getElementById('genScopeAll').checked;
-      const specificSem = parseInt(document.getElementById('genSpecificSem').value, 10);
-      const targetSemesters = isAll ? [3, 5, 7] : [specificSem];
-      const autoPublish = document.getElementById('genAutoPublish').checked;
-
-      const btn = document.getElementById('startGenerateBtn');
-      const originalText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Generating zero-conflict schedule...';
-
-      try {
-        const payload = {
-          semesters: targetSemesters,
-          academic_year: '2026-2027',
-          is_published: autoPublish
-        };
-
-        const res = await apiRequest('/hod/timetable/generate', 'POST', payload);
-        if (res && res.success) {
-          const modalEl = document.getElementById('autoGenerateModal');
-          const modalInst = bootstrap.Modal.getInstance(modalEl);
-          if (modalInst) modalInst.hide();
-
-          showToast('success', res.message || `Timetable generated! ${res.count} slots created with 0 clashes.`, 'Timetable Generated');
-          
-          document.getElementById('filterSem').value = targetSemesters[0] || '5';
-          loadTimetable();
-        } else {
-          showToast('error', res.message || 'Failed to generate conflict-free timetable');
-        }
-      } catch (err) {
-        showToast('error', err.message || 'Error occurred during timetable generation');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalText;
+    function openEditSlotModal(entryId) {
+      const entry = (loadedTimetableEntries || []).find(e => String(e.entry_id) === String(entryId));
+      if (!entry) {
+        showToast('error', 'Timetable slot details not found');
+        return;
       }
+
+      document.getElementById('editEntryId').value = entry.entry_id;
+      document.getElementById('editSemester').value = entry.semester;
+      document.getElementById('editSection').value = entry.section || 'A';
+      document.getElementById('editDay').value = entry.day_of_week;
+      document.getElementById('editRoom').value = entry.room_number || '';
+      document.getElementById('editStartTime').value = entry.start_time || '';
+      document.getElementById('editEndTime').value = entry.end_time || '';
+      
+      const subSelect = document.getElementById('editSubjectSelect');
+      if (subSelect) subSelect.value = entry.subject_id;
+
+      const facSelect = document.getElementById('editFacultySelect');
+      if (facSelect) facSelect.value = entry.faculty_id || '';
+
+      const asstSelect = document.getElementById('editAsstFacultySelect');
+      if (asstSelect) asstSelect.value = entry.assistant_faculty_id || '';
+
+      const batchSelect = document.getElementById('editBatch');
+      if (batchSelect) batchSelect.value = entry.batch || 'All';
+
+      const slotVal = `${entry.start_time} - ${entry.end_time}`;
+      const editSlot = document.getElementById('editSlotSelect');
+      if (editSlot) {
+        editSlot.value = slotVal;
+        if (!editSlot.value) editSlot.value = '';
+      }
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('editEntryModal')).show();
     }
 
     function syncHodSlotTimes(val) {
@@ -623,6 +714,17 @@
       if (parts.length === 2) {
         const startInput = document.getElementById('hodStartTime');
         const endInput = document.getElementById('hodEndTime');
+        if (startInput) startInput.value = parts[0].trim();
+        if (endInput) endInput.value = parts[1].trim();
+      }
+    }
+
+    function syncEditSlotTimes(val) {
+      if (!val) return;
+      const parts = val.split(' - ');
+      if (parts.length === 2) {
+        const startInput = document.getElementById('editStartTime');
+        const endInput = document.getElementById('editEndTime');
         if (startInput) startInput.value = parts[0].trim();
         if (endInput) endInput.value = parts[1].trim();
       }
@@ -729,9 +831,10 @@
         if (!res || !res.success) throw new Error('Failed to load timetable');
 
         const list = res.data || [];
+        loadedTimetableEntries = list;
         if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No timetable entries scheduled. Click <strong>"Auto-Generate Conflict-Free Timetable"</strong>!</td></tr>';
-          sheetTbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No schedule entries recorded for Semester ' + sem + '. Click <strong>"Auto-Generate Conflict-Free Timetable"</strong> above!</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No timetable entries scheduled. Click <strong>"Add Timetable Slot"</strong> above to schedule!</td></tr>';
+          sheetTbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-muted">No schedule entries recorded for Semester ' + sem + '. Click <strong>"Add Timetable Slot"</strong> above to schedule!</td></tr>';
           return;
         }
 
@@ -760,7 +863,10 @@
                   ${t.is_published ? 'Published' : 'Draft'}
                 </span>
               </td>
-              <td class="text-end">
+              <td class="text-end text-nowrap">
+                <button class="btn btn-outline-primary btn-sm me-1" onclick="openEditSlotModal('${t.entry_id}')" title="Edit Slot">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
                 <button class="btn btn-outline-danger btn-sm" onclick="deleteEntry('${t.entry_id}')" title="Delete Slot">
                   <i class="bi bi-trash"></i>
                 </button>
@@ -811,22 +917,30 @@
           }
 
           function formatCellContent(matches) {
-            if (!matches || matches.length === 0) return '-';
+            if (!matches || matches.length === 0) return '<span class="text-muted opacity-50">-</span>';
 
             // Check if parallel lab batches
             if (matches.length > 1) {
-              const titles = matches.map(m => {
+              return matches.map(m => {
                 const sName = getShortSubjectLabel(m.subject_code, m.subject_name);
-                return `${sName}${m.batch && m.batch !== 'All' ? `-${m.batch}` : ''}`;
-              }).join(' / ');
-
-              const codes = matches.map(m => m.subject_code).join(' / ');
-              return `<div class="inst-cell-main">${escapeHtml(titles)}</div><div class="inst-cell-code">${escapeHtml(codes)}</div>`;
+                const bText = m.batch && m.batch !== 'All' ? `-${m.batch}` : '';
+                return `
+                  <div class="inst-cell-interactive p-1 mb-1 rounded" onclick="openEditSlotModal('${m.entry_id}')" title="Click to edit: ${escapeHtml(m.subject_name)} (${escapeHtml(m.faculty_name || 'TBA')})">
+                    <div class="inst-cell-main fw-bold">${escapeHtml(sName)}${escapeHtml(bText)}</div>
+                    <div class="inst-cell-code text-muted" style="font-size:0.68rem;">${escapeHtml(m.subject_code)}</div>
+                  </div>
+                `;
+              }).join('');
             }
 
             const m = matches[0];
             const title = getShortSubjectLabel(m.subject_code, m.subject_name);
-            return `<div class="inst-cell-main">${escapeHtml(title)}</div><div class="inst-cell-code">${escapeHtml(m.subject_code)}</div>`;
+            return `
+              <div class="inst-cell-interactive p-1 rounded" onclick="openEditSlotModal('${m.entry_id}')" title="Click to edit: ${escapeHtml(m.subject_name)} (${escapeHtml(m.faculty_name || 'TBA')})">
+                <div class="inst-cell-main fw-bold">${escapeHtml(title)}</div>
+                <div class="inst-cell-code text-muted" style="font-size:0.72rem;">${escapeHtml(m.subject_code)}</div>
+              </div>
+            `;
           }
 
           // Slot 1 & 2
@@ -938,36 +1052,52 @@
 
     async function loadSubjectsAndFaculty() {
       const subSelect = document.getElementById('ttSubjectSelect');
+      const editSubSelect = document.getElementById('editSubjectSelect');
       const facSelect = document.getElementById('ttFacultySelect');
-      if (subSelect) {
-        try {
-          let res = await apiRequest('/hod/subjects');
-          if (!res || !res.success || !res.data) {
-            res = await apiRequest('/admin/subjects');
-          }
-          const subjects = (res && res.data) ? res.data : [];
-          if (subjects.length > 0) {
-            subSelect.innerHTML = '<option value="">-- Select Subject --</option>' + subjects.map(s => `
-              <option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>
-            `).join('');
-          } else {
-            subSelect.innerHTML = '<option value="">-- No Subjects Configured --</option>';
-          }
-        } catch (e) {
-          subSelect.innerHTML = '<option value="">-- No Subjects Configured --</option>';
+      const editFacSelect = document.getElementById('editFacultySelect');
+      const asstSelect = document.getElementById('ttAsstFacultySelect');
+      const editAsstSelect = document.getElementById('editAsstFacultySelect');
+
+      try {
+        let res = await apiRequest('/hod/subjects');
+        if (!res || !res.success || !res.data) {
+          res = await apiRequest('/admin/subjects');
         }
+        const subjects = (res && res.data) ? res.data : [];
+        if (subjects.length > 0) {
+          const opts = '<option value="">-- Select Subject --</option>' + subjects.map(s => `
+            <option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>
+          `).join('');
+          if (subSelect) subSelect.innerHTML = opts;
+          if (editSubSelect) editSubSelect.innerHTML = opts;
+        } else {
+          const emptyOpts = '<option value="">-- No Subjects Configured --</option>';
+          if (subSelect) subSelect.innerHTML = emptyOpts;
+          if (editSubSelect) editSubSelect.innerHTML = emptyOpts;
+        }
+      } catch (e) {
+        const errOpts = '<option value="">-- No Subjects Configured --</option>';
+        if (subSelect) subSelect.innerHTML = errOpts;
+        if (editSubSelect) editSubSelect.innerHTML = errOpts;
       }
-      if (facSelect) {
-        try {
-          const res = await apiRequest('/hod/faculty');
-          const facList = (res && res.data) ? res.data : [];
-          if (facList.length > 0) {
-            facSelect.innerHTML = facList.map(f => `
-              <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
-            `).join('');
-          }
-        } catch (e) {}
-      }
+
+      try {
+        const res = await apiRequest('/hod/faculty');
+        const facList = (res && res.data) ? res.data : [];
+        if (facList.length > 0) {
+          const primaryOpts = '<option value="">-- Select Faculty --</option>' + facList.map(f => `
+            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+          `).join('');
+          const asstOpts = '<option value="">-- None (Single Instructor) --</option>' + facList.map(f => `
+            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+          `).join('');
+
+          if (facSelect) facSelect.innerHTML = primaryOpts;
+          if (editFacSelect) editFacSelect.innerHTML = primaryOpts;
+          if (asstSelect) asstSelect.innerHTML = asstOpts;
+          if (editAsstSelect) editAsstSelect.innerHTML = asstOpts;
+        }
+      } catch (e) {}
     }
 
     function escapeHtml(text) {

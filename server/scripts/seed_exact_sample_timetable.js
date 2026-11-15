@@ -17,11 +17,13 @@ async function seedExactTimetable() {
 
     console.log('Subject mapping found:', Object.keys(subMap).length);
 
-    // List of sessions (No 2 continuous theory classes, and 2-Hour unified lab blocks)
+    // List of sessions:
+    // 1. Number of classes in a week EQUALS the subject credits
+    // 2. No 2 continuous classes of the same subject on any day
+    // 3. 2-Hour unified lab blocks
     const entries = [
       // ========================== SEMESTER 3 (Hall No: 30) ==========================
-      // Mon: Engineering Maths-III scheduled at 08:00 - 09:00 (non-continuous)
-      { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 30' },
+      // Mon
       { sem: 3, code: '22UISC301', fac: 'ISDT09', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
       { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
       { sem: 3, code: '22UISC302', fac: 'ISDT24', asst: null, batch: 'All', day: 'Monday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
@@ -63,7 +65,6 @@ async function seedExactTimetable() {
 
       // Sat
       { sem: 3, code: '22UISC507', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
-      { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
       { sem: 3, code: '22UISC301', fac: 'ISDT09', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
 
       // ========================== SEMESTER 5 (Hall No: 32) ==========================
@@ -115,14 +116,12 @@ async function seedExactTimetable() {
       { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B1', day: 'Monday', slot: '11:30 - 13:30', start: '11:30', end: '13:30', room: 'ML Lab (B1)' },
 
       // Tue
-      { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM OP)' },
       // Tue Lab (10:30 - 12:30 - 2 Hours Merged Block)
       { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B2', day: 'Tuesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'ML Lab (B2)' },
 
       // Wed
       { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM OP)' },
       { sem: 7, code: '22UISE722', fac: 'ISDT33', asst: null, batch: 'All', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (EC)' },
-      { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM INT)' },
       { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Wednesday', slot: '12:30 - 13:30', start: '12:30', end: '13:30', room: 'Hall 32 (CSC)' },
       // Wed Lab (2:30 - 4:30 PM - 2 Hours Merged Block)
       { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B3', day: 'Wednesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'ML Lab (B3)' },
@@ -141,8 +140,7 @@ async function seedExactTimetable() {
 
       // Sat
       { sem: 7, code: '22UISE732', fac: 'ISDT34', asst: null, batch: 'All', day: 'Saturday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (CC)' },
-      { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (CSC)' },
-      { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM INT)' }
+      { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (CSC)' }
     ];
 
     let inserted = 0;
