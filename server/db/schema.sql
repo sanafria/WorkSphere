@@ -244,7 +244,7 @@ CREATE TABLE task_submissions (
 
 -- ==============================================================================
 -- 14. FACULTY PRIVATE DOCUMENTS TABLE
--- Private document vault for faculty members (up to 10 MB per document).
+-- Private document vault for faculty members (supports all file types, no size limit).
 -- ==============================================================================
 CREATE TABLE documents (
     document_id SERIAL PRIMARY KEY,
@@ -253,7 +253,7 @@ CREATE TABLE documents (
     title VARCHAR(150) NOT NULL,
     category VARCHAR(50) NOT NULL,
     file_path VARCHAR(255) NOT NULL,
-    file_size_bytes INT NOT NULL CHECK (file_size_bytes <= 10485760),
+    file_size_bytes BIGINT NOT NULL,
     upload_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 

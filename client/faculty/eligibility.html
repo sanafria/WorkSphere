@@ -144,14 +144,6 @@
           </div>
         </div>
 
-        <!-- Detention Risk Warning Callout -->
-        <div class="alert alert-warning border-warning-subtle d-flex align-items-center mb-4" id="alertBox">
-          <i class="bi bi-exclamation-triangle-fill fs-4 text-warning me-3"></i>
-          <div>
-            <strong>Early Warning System Active:</strong> Students highlighted with yellow badges are nearing critical thresholds.
-            Timely advising and attendance concession verification can prevent semester detention.
-          </div>
-        </div>
 
         <!-- Eligibility Table -->
         <div class="ws-card p-0 mb-4">
@@ -280,14 +272,21 @@
 
       try {
         if (currentScope === 'ALL') {
-          // Fetch from all subjects
-          const promises = assignedSubjects.map(s => apiFetch(`/faculty/subjects/${s.subject_id}/eligibility`));
+          // Fetch from all subjects resiliently
+          const promises = assignedSubjects.map(s =>
+            apiFetch(`/faculty/subjects/${s.subject_id}/eligibility`)
+              .catch(err => {
+                console.warn(`Could not load eligibility for subject ${s.subject_id} (${s.code}):`, err);
+                return null;
+              })
+          );
           const results = await Promise.all(promises);
 
           allEligibilityRecords = [];
           results.forEach(res => {
-            const subject = res.data?.subject;
-            const students = res.data?.students || [];
+            if (!res || !res.data) return;
+            const subject = res.data.subject;
+            const students = res.data.students || [];
             students.forEach(st => {
               allEligibilityRecords.push({
                 ...st,
@@ -299,8 +298,8 @@
           });
         } else {
           const res = await apiFetch(`/faculty/subjects/${currentScope}/eligibility`);
-          const subject = res.data?.subject;
-          const students = res.data?.students || [];
+          const subject = res?.data?.subject;
+          const students = res?.data?.students || [];
           allEligibilityRecords = students.map(st => ({
             ...st,
             subject_id: subject?.subject_id,
@@ -314,6 +313,9 @@
       } catch (err) {
         console.error('Failed to fetch eligibility:', err);
         WorkSphereShell.showToast('Error loading eligibility records: ' + err.message, 'danger');
+        allEligibilityRecords = [];
+        renderEligibilityTable();
+        updateKpis();
       }
     }
 

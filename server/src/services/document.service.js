@@ -20,7 +20,7 @@ class DocumentService {
    */
   async uploadDocument(facultyId, title, category, file) {
     if (!title || !category || !file) {
-      throw new Error('Title, category, and PDF file are required');
+      throw new Error('Title, category, and file are required');
     }
 
     if (!VALID_CATEGORIES.includes(category)) {

@@ -22,17 +22,14 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
-    cb(null, true);
-  } else {
-    cb(new Error('Only PDF documents are accepted (max 10MB)'), false);
-  }
+  // Accept all kinds of files (no restrictions)
+  cb(null, true);
 };
 
 exports.uploadMiddleware = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter
+  // No limit on file size
 }).single('document');
 
 exports.uploadDocument = async (req, res, next) => {
@@ -69,9 +66,9 @@ exports.downloadDocument = async (req, res, next) => {
     const isHod = req.user.role === 'hod' || req.user.role === 'admin';
     const { doc, fullPath } = await documentService.getDocumentForDownload(req.params.id, facultyId, isHod);
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(doc.title)}.pdf"`);
-    fs.createReadStream(fullPath).pipe(res);
+    const ext = path.extname(fullPath) || path.extname(doc.file_path) || '';
+    const downloadName = doc.title.toLowerCase().endsWith(ext.toLowerCase()) ? doc.title : `${doc.title}${ext}`;
+    res.download(fullPath, downloadName);
   } catch (err) {
     next(err);
   }

@@ -27,14 +27,14 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  // Accept pdf, docx, xlsx, txt
+  // Accept all kinds of files (PDF, DOCX, XLSX, Images, ZIP, Video, Code, etc.)
   cb(null, true);
 };
 
 exports.uploadDocumentMiddleware = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter
+  // No limit on file size
 }).single('document');
 
 exports.getFacultyDocuments = async (req, res, next) => {
@@ -95,7 +95,9 @@ exports.downloadDocument = async (req, res, next) => {
 
     const fullPath = path.resolve(doc.file_path);
     if (fs.existsSync(fullPath)) {
-      return res.download(fullPath, `${doc.title}.pdf`);
+      const ext = path.extname(fullPath) || path.extname(doc.file_path) || '';
+      const downloadName = doc.title.toLowerCase().endsWith(ext.toLowerCase()) ? doc.title : `${doc.title}${ext}`;
+      return res.download(fullPath, downloadName);
     }
 
     // If simulated file doesn't exist on disk, return JSON payload or buffer

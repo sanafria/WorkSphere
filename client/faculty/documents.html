@@ -55,7 +55,7 @@
                 <h6 class="fw-bold mb-0 text-dark">
                   <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Document
                 </h6>
-                <div class="text-muted small">Store confidential academic & research files (max 10MB)</div>
+                <div class="text-muted small">Store confidential academic & research files (all file types, no size limit)</div>
               </div>
 
               <form id="docUploadForm" onsubmit="handleDocUpload(event)" enctype="multipart/form-data">
@@ -79,7 +79,7 @@
                   <div class="drop-zone mb-2" id="dropZone" onclick="document.getElementById('docFile').click()">
                     <i class="bi bi-file-earmark-arrow-up text-primary fs-2"></i>
                     <div class="fw-semibold text-dark mt-1" id="dropZoneText">Click or Drag & Drop File</div>
-                    <div class="text-muted small">PDF, DOCX, XLSX (max 10MB)</div>
+                    <div class="text-muted small">All file types supported &bull; No size limit</div>
                   </div>
                   <input type="file" id="docFile" name="document" class="d-none" onchange="onFileSelected(this)" required>
                 </div>
@@ -156,7 +156,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         title: 'Faculty Private Document Vault',
-        subtitle: 'Confidential PDF & Research Repository',
+        subtitle: 'Confidential Document & Research Repository',
         activeMenu: 'documents',
         allowedRoles: ['faculty', 'hod', 'admin']
       });
@@ -194,13 +194,56 @@
       });
     }
 
+    function formatFileSize(bytes) {
+      if (!bytes || isNaN(bytes) || bytes <= 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function getFileIconHtml(filePath, title) {
+      const target = (filePath || title || '').toLowerCase();
+      if (target.endsWith('.pdf')) {
+        return '<i class="bi bi-file-earmark-pdf-fill text-danger me-2 fs-5"></i>';
+      }
+      if (target.endsWith('.doc') || target.endsWith('.docx')) {
+        return '<i class="bi bi-file-earmark-word-fill text-primary me-2 fs-5"></i>';
+      }
+      if (target.endsWith('.xls') || target.endsWith('.xlsx') || target.endsWith('.csv')) {
+        return '<i class="bi bi-file-earmark-excel-fill text-success me-2 fs-5"></i>';
+      }
+      if (target.endsWith('.ppt') || target.endsWith('.pptx')) {
+        return '<i class="bi bi-file-earmark-ppt-fill text-warning me-2 fs-5"></i>';
+      }
+      if (/\.(png|jpe?g|gif|svg|webp|bmp|ico)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-image-fill text-info me-2 fs-5"></i>';
+      }
+      if (/\.(zip|rar|7z|tar|gz|bz2)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-zip-fill text-secondary me-2 fs-5"></i>';
+      }
+      if (/\.(mp4|mkv|mov|avi|webm)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-play-fill text-danger me-2 fs-5"></i>';
+      }
+      if (/\.(mp3|wav|ogg|m4a|flac)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-music-fill text-info me-2 fs-5"></i>';
+      }
+      if (/\.(js|jsx|ts|tsx|py|java|c|cpp|cs|php|html|css|json|sql)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-code-fill text-dark me-2 fs-5"></i>';
+      }
+      if (/\.(txt|md|rtf)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-text-fill text-secondary me-2 fs-5"></i>';
+      }
+      return '<i class="bi bi-file-earmark-fill text-primary me-2 fs-5"></i>';
+    }
+
     function onFileSelected(input) {
       if (input.files && input.files.length > 0) {
         const file = input.files[0];
-        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        const formattedSize = formatFileSize(file.size);
         document.getElementById('dropZoneText').innerHTML = `
           <span class="text-success"><i class="bi bi-check2-circle me-1"></i>${escapeHtml(file.name)}</span>
-          <div class="text-muted small">${sizeMb} MB</div>
+          <div class="text-muted small">${formattedSize}</div>
         `;
       }
     }
@@ -245,19 +288,20 @@
       }
 
       tbody.innerHTML = docs.map(d => {
-        const sizeMb = ((d.file_size_bytes || 524288) / (1024 * 1024)).toFixed(2);
+        const sizeFormatted = formatFileSize(d.file_size_bytes);
         const downloadUrl = `${API_BASE_URL}/faculty/me/documents/${d.document_id}/download`;
+        const iconHtml = getFileIconHtml(d.file_path, d.title);
 
         return `
           <tr>
             <td>
               <div class="fw-bold text-dark d-flex align-items-center">
-                <i class="bi bi-file-earmark-pdf-fill text-danger me-2 fs-5"></i>
+                ${iconHtml}
                 <span>${escapeHtml(d.title)}</span>
               </div>
             </td>
             <td><span class="badge ${getCategoryBadgeClass(d.category)}">${escapeHtml(d.category)}</span></td>
-            <td class="small font-monospace text-muted">${sizeMb} MB</td>
+            <td class="small font-monospace text-muted">${sizeFormatted}</td>
             <td class="small text-muted font-monospace">${formatDate(d.upload_date)}</td>
             <td class="text-end">
               <a href="${downloadUrl}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Download Document">
@@ -285,11 +329,6 @@
 
       if (!fileInput.files || fileInput.files.length === 0) {
         alert('Please select a file to upload.');
-        return;
-      }
-
-      if (fileInput.files[0].size > 10 * 1024 * 1024) {
-        alert('File size exceeds 10MB limit.');
         return;
       }
 
