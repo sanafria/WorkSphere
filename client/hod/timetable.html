@@ -10,44 +10,62 @@
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
   <style>
+    .inst-timetable-table {
+      width: 100% !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-bottom: 0;
+    }
     .inst-timetable-table th {
-      background: #f6efe4;
-      color: #252726;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-align: center;
-      vertical-align: middle;
-      border: 1px solid #dfd1be;
-      padding: 0.45rem 0.35rem;
+      background: #f6efe4 !important;
+      color: #252726 !important;
+      font-size: clamp(0.66rem, 0.72vw, 0.76rem) !important;
+      font-weight: 700 !important;
+      text-align: center !important;
+      vertical-align: middle !important;
+      border: 1px solid #dfd1be !important;
+      padding: 0.4rem 0.2rem !important;
+      line-height: 1.15 !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
     }
     .inst-timetable-table td {
-      border: 1px solid #dfd1be;
-      vertical-align: middle;
-      text-align: center;
-      padding: 0.45rem 0.35rem;
-      font-size: 0.78rem;
-      min-height: 55px;
+      border: 1px solid #dfd1be !important;
+      vertical-align: middle !important;
+      text-align: center !important;
+      padding: 0.35rem 0.2rem !important;
+      font-size: clamp(0.68rem, 0.74vw, 0.76rem) !important;
+      min-height: 52px;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
     }
     .inst-cell-main {
       font-weight: 700;
       color: #252726;
-      line-height: 1.2;
+      font-size: clamp(0.66rem, 0.72vw, 0.76rem) !important;
+      line-height: 1.15;
+      word-break: break-word;
+      overflow-wrap: break-word;
     }
     .inst-cell-code {
-      font-size: 0.7rem;
+      font-size: clamp(0.58rem, 0.62vw, 0.66rem) !important;
       color: #475569;
+      margin-top: 1px;
     }
     .inst-break-col {
-      background: #f1f5f9;
-      color: #64748b;
-      font-size: 0.68rem;
-      font-weight: 700;
+      background: #f1f5f9 !important;
+      color: #64748b !important;
+      font-size: clamp(0.54rem, 0.58vw, 0.64rem) !important;
+      font-weight: 700 !important;
       letter-spacing: 0.5px;
       writing-mode: vertical-rl;
       text-orientation: mixed;
-      width: 28px;
-      max-width: 32px;
-      padding: 0.5rem 0.2rem;
+      width: 3.5% !important;
+      min-width: 22px;
+      max-width: 30px;
+      padding: 0.4rem 0.15rem !important;
     }
     .inst-merged-lab-cell {
       background: linear-gradient(135deg, rgba(238, 242, 255, 0.95), rgba(224, 231, 255, 0.95)) !important;
@@ -55,17 +73,17 @@
       border-right: 2px solid #4f46e5 !important;
       text-align: center;
       vertical-align: middle;
-      padding: 0.45rem 0.3rem !important;
+      padding: 0.35rem 0.25rem !important;
     }
     .inst-merged-lab-cell .inst-cell-main {
       color: #312e81 !important;
-      font-size: 0.82rem !important;
+      font-size: clamp(0.68rem, 0.73vw, 0.78rem) !important;
       font-weight: 700 !important;
       line-height: 1.25;
     }
     .inst-merged-lab-cell .inst-cell-code {
       color: #4338ca !important;
-      font-size: 0.68rem !important;
+      font-size: clamp(0.58rem, 0.62vw, 0.66rem) !important;
       margin-top: 2px;
     }
     .inst-cell-interactive {
@@ -231,17 +249,17 @@
             <table class="table inst-timetable-table mb-0">
               <thead>
                 <tr>
-                  <th style="width: 80px;">Days</th>
-                  <th style="width: 95px;">8:00 to 9:00 AM</th>
-                  <th style="width: 95px;">9:00 to 10:00 AM</th>
-                  <th class="inst-break-col" style="width: 30px;">Break<br><span style="font-size:0.6rem; font-weight:normal;">10:00 - 10:30 AM</span></th>
-                  <th style="width: 95px;">10:30 to 11:30 AM</th>
-                  <th style="width: 95px;">11:30 to 12:30 PM</th>
-                  <th style="width: 95px;">12:30 to 1:30 PM</th>
-                  <th class="inst-break-col" style="width: 30px; background-color: #fef3c7; color: #92400e;">Lunch Break<br><span style="font-size:0.6rem; font-weight:normal;">1:30 - 2:30 PM</span></th>
-                  <th style="width: 95px;">2:30 to 3:30 PM</th>
-                  <th style="width: 95px;">3:30 to 4:30 PM</th>
-                  <th style="width: 85px;">4:30 to 5:00 PM</th>
+                  <th style="width: 7.5%;">Days</th>
+                  <th style="width: 10.5%;">8:00 to 9:00 AM</th>
+                  <th style="width: 10.5%;">9:00 to 10:00 AM</th>
+                  <th class="inst-break-col" style="width: 3.5%;">Break<br><span style="font-size:0.56rem; font-weight:normal;">10:00 - 10:30</span></th>
+                  <th style="width: 10.5%;">10:30 to 11:30 AM</th>
+                  <th style="width: 10.5%;">11:30 to 12:30 PM</th>
+                  <th style="width: 10.5%;">12:30 to 1:30 PM</th>
+                  <th class="inst-break-col" style="width: 3.5%; background-color: #fef3c7; color: #92400e;">Lunch Break<br><span style="font-size:0.56rem; font-weight:normal;">1:30 - 2:30</span></th>
+                  <th style="width: 11%;">2:30 to 3:30 PM</th>
+                  <th style="width: 11%;">3:30 to 4:30 PM</th>
+                  <th style="width: 11%;">4:30 to 5:00 PM</th>
                 </tr>
               </thead>
               <tbody id="hodSheetTbody">

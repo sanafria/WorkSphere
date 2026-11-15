@@ -404,11 +404,18 @@
      * Render the dark-blue sidebar HTML
      */
     renderSidebarHtml: function (user, activeMenuId) {
-      const role = (user && user.role) ? user.role.toLowerCase() : 'hod';
-      const roleDisplayName = role === 'admin'
-        ? 'ISE Department Office (Clerk)'
-        : (role === 'hod' ? 'HOD Portal' : (role === 'faculty' ? 'Faculty Portal' : 'Student Academic Portal'));
-      const brandName = role === 'student' ? 'WorkSphere Student' : 'WorkSphere';
+      const role = (user && user.role) ? user.role.toLowerCase() : 'student';
+      let roleDisplayName = 'Student Portal';
+      if (role === 'admin') {
+        roleDisplayName = 'ISE Admin Portal';
+      } else if (role === 'hod') {
+        roleDisplayName = 'HOD Portal';
+      } else if (role === 'faculty') {
+        roleDisplayName = 'Faculty Portal';
+      } else if (role === 'student') {
+        roleDisplayName = 'Student Portal';
+      }
+      const brandName = 'WorkSphere';
 
       let brandIconClass = 'bi-mortarboard-fill';
       let brandIconInlineStyle = 'background: #1B4332; color: #ffffff; box-shadow: 0 2px 8px rgba(27, 67, 50, 0.4);';
@@ -449,7 +456,7 @@
 
         const comingSoonClass = item.built === false ? 'coming-soon' : '';
         const comingSoonBadge = item.built === false ? '<span class="badge-coming-soon ms-auto">Soon</span>' : '';
-        const badgeHtml = item.badge ? `<span class="badge ms-auto" style="background-color: #FEF3C7; color: #92400E; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${item.badge}</span>` : '';
+        const badgeHtml = item.badge ? `<span class="badge ms-auto" style="background-color: #FEF3C7; color: #92400E; font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">${item.badge}</span>` : '';
 
         menuHtml += `
           <li class="ws-nav-item">
@@ -469,11 +476,11 @@
         <div class="ws-sidebar-backdrop" id="wsSidebarBackdrop" onclick="WorkSphereShell.toggleMobileSidebar()"></div>
         <aside class="ws-sidebar" id="wsSidebar">
           <div class="ws-sidebar-brand">
-            <a href="${dashUrl}" class="d-flex align-items-center gap-2 text-decoration-none">
+            <a href="${dashUrl}" class="ws-sidebar-brand-link">
               <div class="ws-brand-icon" style="${brandIconInlineStyle}">
                 <i class="bi ${brandIconClass}"></i>
               </div>
-              <div>
+              <div class="ws-brand-text">
                 <span class="ws-brand-name">${brandName}</span>
                 <span class="ws-brand-portal">${roleDisplayName}</span>
               </div>
@@ -522,10 +529,10 @@
               <i class="bi bi-list fs-5"></i>
             </button>
             <div>
-              <h1 class="ws-header-title fw-bold" style="color: #1C1917; font-size: 1.15rem; margin-bottom: 0.15rem;">
+              <h1 class="ws-header-title fw-bold" style="color: #1C1917; font-size: 1.2rem; margin-bottom: 0.2rem; line-height: 1.35;">
                 ${greetingWord}, <span id="headerStudentName">${userName}</span>
               </h1>
-              <p class="ws-header-subtitle mb-0" style="color: #78716C; font-size: 0.78rem;">
+              <p class="ws-header-subtitle mb-0" style="color: #78716C; font-size: 0.82rem; line-height: 1.45;">
                 <span id="headerSemDept">Semester 5 · Department of ISE · Academic Year 2026–2027</span>
               </p>
             </div>
@@ -533,10 +540,10 @@
           <div class="ws-header-right d-flex align-items-center gap-3">
             <div class="ws-header-search position-relative d-none d-md-block">
               <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #78716C; font-size: 0.85rem;"></i>
-              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px; font-size: 0.8rem; width: 220px; color: #1C1917;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
+              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px; font-size: 0.85rem; width: 230px; padding: 0.45rem 0.85rem 0.45rem 2.4rem; color: #1C1917;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
             </div>
             <div class="dropdown">
-              <button class="btn btn-sm btn-light position-relative d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 36px; height: 36px; background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px;" title="Notifications & Announcements">
+              <button class="btn btn-sm btn-light position-relative d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 38px; height: 38px; background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 10px;" title="Notifications & Announcements">
                 <i class="bi bi-bell-fill" style="color: #1C1917; font-size: 0.95rem;"></i>
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="wsHeaderNotifDot" style="display: none; font-size: 0.65rem; padding: 0.25em 0.45em;">0</span>
               </button>
@@ -560,11 +567,11 @@
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-2.5 py-1 ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #E8F5E9; color: #1B4332; cursor: pointer; transition: all 0.2s ease; border: 1px solid #C8E6C9; border-radius: 9px;">
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-3 py-1.5 ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #E8F5E9; color: #1B4332; cursor: pointer; transition: all 0.2s ease; border: 1px solid #C8E6C9; border-radius: 10px;">
               <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #1B4332; color: #FFFFFF; font-size: 0.85rem;">
                 ${avatarHtml}
               </div>
-              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 120px; font-size: 0.82rem; color: #1B4332;">${userName}</span>
+              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 130px; font-size: 0.85rem; color: #1B4332;">${userName}</span>
               <span class="position-relative d-inline-block" style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;" title="Active Session"></span>
             </button>
           </div>
@@ -629,12 +636,12 @@
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-2 px-2.5 py-1 shadow-sm ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View & Edit My Profile" style="cursor: pointer; transition: all 0.2s ease; border-color: #E7E2DA !important; background-color: #ffffff; border-radius: 9px;">
+            <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-2 px-3 py-1.5 shadow-sm ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View & Edit My Profile" style="cursor: pointer; transition: all 0.2s ease; border-color: #E7E2DA !important; background-color: #ffffff; border-radius: 10px;">
               <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: ${avatarBg}; font-size: 0.85rem; color: #FFFFFF;">
                 ${avatarHtml}
               </div>
-              <span class="fw-semibold text-dark text-truncate d-none d-sm-inline" style="max-width: 130px; font-size: 0.82rem;">${userName}</span>
-              <span class="ws-badge-role ${badgeClass} m-0" style="padding: 0.2rem 0.5rem; font-size: 0.7rem; ${badgeStyle}">${roleLabel}</span>
+              <span class="fw-semibold text-dark text-truncate d-none d-sm-inline" style="max-width: 140px; font-size: 0.85rem;">${userName}</span>
+              <span class="ws-badge-role ${badgeClass} m-0" style="padding: 0.28rem 0.65rem; font-size: 0.74rem; ${badgeStyle}">${roleLabel}</span>
             </button>
             <span class="ws-session-pill d-none d-md-inline-flex">
               <span class="ws-status-dot"></span> Active Session

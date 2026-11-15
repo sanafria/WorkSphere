@@ -4,10 +4,10 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>WorkSphere Faculty Portal | Dept. of ISE - SDMCET</title>
-  <!-- Google Fonts: Plus Jakarta Sans -->
+  <!-- Google Fonts: Inter -->
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Universal Layout & Shell Stylesheet -->
@@ -22,7 +22,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -78,6 +78,29 @@
     }
     .animate-pulse-dot {
       animation: pulse-dot 1.4s infinite;
+    }
+    .chart-pill-btn {
+      transition: all 0.2s ease;
+    }
+    .chart-pill-btn.active {
+      background-color: #3C4A32 !important;
+      color: #FFFFFF !important;
+      border-color: #3C4A32 !important;
+      box-shadow: 0 2px 8px rgba(60, 74, 50, 0.25);
+    }
+    .chart-bar-col {
+      transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .chart-bar-col:hover {
+      filter: brightness(1.15);
+      transform: scaleY(1.02);
+    }
+    .spline-hover-dot {
+      transition: transform 0.2s ease, fill 0.2s ease;
+      cursor: pointer;
+    }
+    .spline-hover-dot:hover {
+      transform: scale(1.4);
     }
   </style>
 </head>
@@ -470,92 +493,457 @@
         <!-- Center/Left Bento Content (8 cols) -->
         <div class="lg:col-span-8 space-y-3">
 
-          <!-- Two-Card Analytics Row -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- BEGIN: Faculty Visual Analytics & Representation Suite -->
+          <div class="space-y-3" data-purpose="faculty-analytics-suite">
 
-            <!-- CIE Grading Progress Widget -->
-            <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-2">
-                <div>
-                  <h3 class="text-xs font-bold text-brand-pine">CIE Grading Progress</h3>
-                  <p class="text-[10px] text-brand-sage">Internal Evaluations &amp; Quizzes</p>
+            <!-- Card 1: Longitudinal Academic & Attendance Progression Spline Chart -->
+            <div class="ws-modern-card p-4 sm:p-5 flex flex-col justify-between" style="border: 1px solid #E7E2DA !important; background-color: #ffffff !important;">
+              <!-- Header Controls: Title, Subtitle, Metric Toggle & Course Filter Pills -->
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-brand-sage/20">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold" style="background-color: #EEF2EA; color: #3C4A32;">
+                    <i class="bi bi-graph-up-arrow"></i>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-sm font-bold" style="color: #1C1917;">Academic &amp; Attendance Progression</h3>
+                      <span id="chartMetricBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full" style="background-color: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;">92.4% Safe Zone</span>
+                    </div>
+                    <p id="chartSubTitle" class="text-[11px] text-muted">Semester V (Odd Term 2026-27) • Monthly Section Analysis &amp; VTU Compliance</p>
+                  </div>
                 </div>
-                <span class="text-[10px] font-semibold text-brand-emerald bg-brand-emerald/10 px-2 py-0.5 rounded-full">Current Term</span>
-              </div>
 
-              <!-- Donut Chart Graphics (Compact) -->
-              <div class="flex items-center justify-center my-1.5">
-                <div class="relative w-24 h-24 flex items-center justify-center">
-                  <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" fill="none" r="38" stroke="#F3F8F6" stroke-width="10"></circle>
-                    <circle id="cieDonutCircle" class="donut-circle" cx="50" cy="50" fill="none" r="38" stroke="#2F9363" stroke-dasharray="238.7" stroke-dashoffset="238.7" stroke-linecap="round" stroke-width="10"></circle>
-                  </svg>
-                  <div class="absolute flex flex-col items-center justify-center text-center">
-                    <span id="ciePercentText" class="text-xl font-extrabold text-brand-pine">0%</span>
-                    <span class="text-[8px] font-semibold text-brand-sage uppercase tracking-wider">Done</span>
+                <!-- Right Controls: Metric Mode Switcher & Course Selector -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Mode Switcher -->
+                  <div class="inline-flex rounded-lg p-0.5 border border-brand-sage/30 bg-brand-bg/60 text-xs">
+                    <button type="button" id="btnMetricAttendance" onclick="switchSplineMetric('attendance')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition-all bg-white shadow-2xs text-brand-pine" title="View Monthly Attendance %">
+                      <i class="bi bi-calendar-check me-1 text-brand-emerald"></i> Attendance %
+                    </button>
+                    <button type="button" id="btnMetricCIE" onclick="switchSplineMetric('cie')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-brand-pine/70 hover:text-brand-pine" title="View Internal Assessment Test Scores">
+                      <i class="bi bi-bar-chart-steps me-1 text-brand-teal"></i> CIE Marks
+                    </button>
                   </div>
                 </div>
               </div>
 
-              <!-- Metric Breakdown Summary -->
-              <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-brand-bg text-center">
-                <div class="py-1 rounded-lg bg-brand-bg">
-                  <span id="cieAssignedCount" class="block text-xs font-bold text-brand-pine">0</span>
-                  <span class="text-[9px] uppercase font-bold text-brand-sage">Assigned</span>
+              <!-- Course Selection Filter Ribbon -->
+              <div class="flex items-center gap-1.5 py-2 overflow-x-auto text-[11px]">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-muted pr-1">Filter Course:</span>
+                <button type="button" onclick="switchSplineCourse('all')" id="pillCourse-all" class="chart-pill-btn active px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-white border-brand-sage/40 text-brand-pine">
+                  All Sections (Combined)
+                </button>
+                <button type="button" onclick="switchSplineCourse('21CS51')" id="pillCourse-21CS51" class="chart-pill-btn px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-white border-brand-sage/40 text-brand-pine hover:border-brand-sage">
+                  21CS51 • DBMS
+                </button>
+                <button type="button" onclick="switchSplineCourse('21CS52')" id="pillCourse-21CS52" class="chart-pill-btn px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-white border-brand-sage/40 text-brand-pine hover:border-brand-sage">
+                  21CS52 • Java
+                </button>
+                <button type="button" onclick="switchSplineCourse('21CSL57')" id="pillCourse-21CSL57" class="chart-pill-btn px-2.5 py-0.5 rounded-full border text-[11px] font-semibold bg-white border-brand-sage/40 text-brand-pine hover:border-brand-sage">
+                  21CSL57 • ADS Lab
+                </button>
+              </div>
+
+              <!-- Metric Summary Banner Chips -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2 border-y border-brand-bg my-1">
+                <div class="px-2.5 py-1.5 rounded-lg bg-brand-bg/50 border border-brand-sage/20">
+                  <span class="block text-[9px] font-semibold text-muted uppercase" id="metricCard1Label">Current Average</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-brand-pine" id="chartAvgVal">92.4%</span>
                 </div>
-                <div class="py-1 rounded-lg bg-brand-bg">
-                  <span id="cieGradedCount" class="block text-xs font-bold text-brand-emerald">0</span>
-                  <span class="text-[9px] uppercase font-bold text-brand-sage">Graded</span>
+                <div class="px-2.5 py-1.5 rounded-lg bg-emerald-50/60 border border-emerald-200/60">
+                  <span class="block text-[9px] font-semibold text-emerald-800 uppercase" id="metricCard2Label">VTU Statutory Minimum</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-emerald-700" id="chartThresholdVal">85.0% Required</span>
                 </div>
-                <div class="py-1 rounded-lg bg-brand-bg">
-                  <span id="ciePendingCount" class="block text-xs font-bold text-brand-teal">0</span>
-                  <span class="text-[9px] uppercase font-bold text-brand-sage">Pending</span>
+                <div class="px-2.5 py-1.5 rounded-lg bg-brand-bg/50 border border-brand-sage/20">
+                  <span class="block text-[9px] font-semibold text-muted uppercase" id="metricCard3Label">Peak Performance</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-brand-teal" id="chartPeakVal">95.0% (Dec Proj)</span>
                 </div>
+                <div class="px-2.5 py-1.5 rounded-lg bg-amber-50/60 border border-amber-200/60">
+                  <span class="block text-[9px] font-semibold text-amber-800 uppercase" id="metricCard4Label">At-Risk Enrolled</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-amber-700" id="chartRiskVal">10 / 184 (5.4%)</span>
+                </div>
+              </div>
+
+              <!-- SVG Spline Curved Area Chart Container -->
+              <div class="relative w-full my-2" style="height: 185px;">
+                <svg id="facultySplineSvg" class="w-full h-full overflow-visible" viewBox="0 0 620 180" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="facSplineGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#3C4A32" stop-opacity="0.25"/>
+                      <stop offset="100%" stop-color="#3C4A32" stop-opacity="0.0"/>
+                    </linearGradient>
+                    <linearGradient id="facSplineGradCIE" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#10B981" stop-opacity="0.25"/>
+                      <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
+
+                  <!-- Horizontal Grid Lines -->
+                  <line x1="40" y1="25" x2="600" y2="25" stroke="#E7E2DA" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="32" y="28" font-size="9" fill="#9CA3AF" text-anchor="end" id="yAxisLabel1">100%</text>
+
+                  <line x1="40" y1="72" x2="600" y2="72" stroke="#E7E2DA" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="32" y="75" font-size="9" fill="#9CA3AF" text-anchor="end" id="yAxisLabel2">85%</text>
+
+                  <line x1="40" y1="115" x2="600" y2="115" stroke="#E7E2DA" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="32" y="118" font-size="9" fill="#9CA3AF" text-anchor="end" id="yAxisLabel3">75%</text>
+
+                  <line x1="40" y1="155" x2="600" y2="155" stroke="#E7E2DA" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="32" y="158" font-size="9" fill="#9CA3AF" text-anchor="end" id="yAxisLabel4">60%</text>
+
+                  <!-- Mandatory 85% VTU Threshold Reference Benchmark Line -->
+                  <g id="splineThresholdGroup">
+                    <line x1="40" y1="72" x2="600" y2="72" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4 4" stroke-opacity="0.8"/>
+                    <!-- Tag badge on statutory line -->
+                    <rect x="470" y="62" width="125" height="18" rx="4" fill="#FEF3C7" stroke="#FDE68A" stroke-width="1"/>
+                    <text x="532" y="74" font-size="9" font-weight="bold" fill="#92400E" text-anchor="middle">VTU 85% Min. Threshold</text>
+                  </g>
+
+                  <!-- Dynamic Shaded Area Fill -->
+                  <path id="splineAreaPath" d="M 50,43 C 130,43 150,51 200,51 C 280,51 300,58 350,58 C 430,58 450,45 500,45 C 540,45 560,40 580,40 L 580,155 L 50,155 Z" fill="url(#facSplineGrad)"/>
+
+                  <!-- Dynamic Smooth Spline Stroke Line -->
+                  <path id="splineLinePath" d="M 50,43 C 130,43 150,51 200,51 C 280,51 300,58 350,58 C 430,58 450,45 500,45 C 540,45 560,40 580,40" fill="none" stroke="#3C4A32" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                  <!-- Dynamic Data Point Nodes (Aug, Sep, Oct, Nov, Dec) -->
+                  <g id="splineDotsGroup">
+                    <circle cx="50" cy="43" r="5" fill="#FFFFFF" stroke="#3C4A32" stroke-width="2.5" class="spline-hover-dot"><title>August: 94.2%</title></circle>
+                    <circle cx="200" cy="51" r="5" fill="#FFFFFF" stroke="#3C4A32" stroke-width="2.5" class="spline-hover-dot"><title>September: 91.8%</title></circle>
+                    <circle cx="350" cy="58" r="5" fill="#FFFFFF" stroke="#3C4A32" stroke-width="2.5" class="spline-hover-dot"><title>October: 89.5%</title></circle>
+                    <circle cx="500" cy="45" r="5" fill="#FFFFFF" stroke="#3C4A32" stroke-width="2.5" class="spline-hover-dot"><title>November: 93.6%</title></circle>
+                    <circle cx="580" cy="40" r="6" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5" class="spline-hover-dot"><title>December: 95.0%</title></circle>
+                  </g>
+                </svg>
+
+                <!-- Floating Peak Indicator Bubble -->
+                <div id="splinePeakBubble" style="position: absolute; right: 28px; top: 12px; background: #3C4A32; color: #FFFFFF; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; box-shadow: 0 4px 10px rgba(60,74,50,0.3); pointer-events: none;">
+                  Peak: 95.0%
+                </div>
+              </div>
+
+              <!-- Spline X-Axis Labels -->
+              <div id="splineXAxisLabels" class="flex justify-between px-6 pt-1 text-muted text-[10px] font-bold">
+                <span>August</span>
+                <span>September</span>
+                <span>October</span>
+                <span class="text-emerald-700 font-extrabold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> November (Current)</span>
+                <span>December (Proj)</span>
               </div>
             </div>
 
-            <!-- Course Performance Dynamic State -->
-            <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-1">
-                <div>
-                  <h3 class="text-xs font-bold text-brand-pine">Course Performance</h3>
-                  <p class="text-[10px] text-brand-sage">CIE Avg vs VTU Benchmarks</p>
-                </div>
-                <span class="text-[10px] text-brand-pine/40 font-medium">Auto-synced</span>
-              </div>
+            <!-- Two-Card Graphical Analytics Row (Cohort Donut + Grouped Bar Chart) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 
-              <!-- Container for Course Performance (Empty state OR dynamic bars) -->
-              <div id="coursePerformanceContainer" class="my-2">
-                <!-- Empty State Default -->
-                <div id="coursePerformanceEmptyState" class="flex flex-col items-center justify-center text-center p-3 bg-brand-bg/50 rounded-xl border border-dashed border-brand-sage/60">
-                  <div class="w-8 h-8 rounded-lg bg-brand-sage/20 flex items-center justify-center text-brand-teal mb-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                      <path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Card 2A: Student Attendance Compliance & Risk Cohort Donut Chart -->
+              <div class="bg-white p-4 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-2 border-b border-brand-bg">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold" style="background-color: #ECFDF5; color: #065F46;">
+                      <i class="bi bi-pie-chart-fill text-xs"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-xs font-bold text-brand-pine">Student Attendance Cohorts</h3>
+                      <p class="text-[10px] text-brand-sage">Compliance Breakdown (N = <span id="cohortTotalCount">184</span>)</p>
+                    </div>
+                  </div>
+                  <span id="cohortSafeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    82.6% Safe
+                  </span>
+                </div>
+
+                <!-- Segmented Multi-Ring SVG Donut Chart Graphics -->
+                <div class="flex items-center justify-center my-3">
+                  <div class="relative w-32 h-32 flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                      <!-- Base Background Track -->
+                      <circle cx="50" cy="50" fill="none" r="38" stroke="#F3EFE6" stroke-width="9"></circle>
+                      
+                      <!-- Safe Zone Ring (Green >= 85%) -->
+                      <circle id="cohortSafeCircle" cx="50" cy="50" fill="none" r="38" stroke="#10B981" stroke-width="9"
+                        stroke-dasharray="238.7" stroke-dashoffset="41.5" stroke-linecap="round" class="donut-circle">
+                        <title>Safe Cohort (>=85%): 152 Students (82.6%)</title>
+                      </circle>
+                      
+                      <!-- Caution Zone Ring (Amber 75-84%) -->
+                      <circle id="cohortCautionCircle" cx="50" cy="50" fill="none" r="38" stroke="#F59E0B" stroke-width="9"
+                        stroke-dasharray="238.7" stroke-dashoffset="210.1" stroke-linecap="round" class="donut-circle" style="transform: rotate(297deg); transform-origin: 50% 50%;">
+                        <title>Warning Cohort (75-84%): 22 Students (12.0%)</title>
+                      </circle>
+
+                      <!-- Shortage Alert Ring (Red < 75%) -->
+                      <circle id="cohortShortageCircle" cx="50" cy="50" fill="none" r="38" stroke="#EF4444" stroke-width="9"
+                        stroke-dasharray="238.7" stroke-dashoffset="225.8" stroke-linecap="round" class="donut-circle" style="transform: rotate(340deg); transform-origin: 50% 50%;">
+                        <title>Shortage Alert (<75%): 10 Students (5.4%)</title>
+                      </circle>
                     </svg>
+
+                    <!-- Center Text -->
+                    <div class="absolute flex flex-col items-center justify-center text-center">
+                      <span id="cohortAvgText" class="text-xl font-extrabold text-brand-pine">92.4%</span>
+                      <span class="text-[8px] font-bold text-brand-sage uppercase tracking-wider">Cohort Avg</span>
+                    </div>
                   </div>
-                  <h4 class="text-[11px] font-bold text-brand-pine mb-0.5">No Allocated Courses Available</h4>
-                  <p class="text-[10px] text-brand-pine/60 max-w-xs leading-tight">
-                    Comparative performance benchmarks and average class attendance will populate when semester sections are mapped to your ID.
-                  </p>
                 </div>
 
-                <!-- Populated State Container (hidden until courses exist) -->
-                <div id="coursePerformanceList" class="hidden space-y-2"></div>
+                <!-- 3 Cohort Metric Blocks (Matching Mockup Palette) -->
+                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-brand-bg text-center">
+                  <div class="p-1.5 rounded-lg border" style="background-color: #ecfdf5; border-color: #a7f3d0 !important;">
+                    <span id="cohortSafeCount" class="block text-xs font-bold" style="color: #047857;">152</span>
+                    <span class="text-[9px] uppercase font-bold" style="color: #059669;">Safe (&ge;85%)</span>
+                  </div>
+                  <div class="p-1.5 rounded-lg border" style="background-color: #fffbeb; border-color: #fde68a !important;">
+                    <span id="cohortWarningCount" class="block text-xs font-bold" style="color: #b45309;">22</span>
+                    <span class="text-[9px] uppercase font-bold" style="color: #d97706;">Caution</span>
+                  </div>
+                  <div class="p-1.5 rounded-lg border" style="background-color: #fef2f2; border-color: #fecaca !important;">
+                    <span id="cohortShortageCount" class="block text-xs font-bold" style="color: #dc2626;">10</span>
+                    <span class="text-[9px] uppercase font-bold" style="color: #b91c1c;">Shortage</span>
+                  </div>
+                </div>
+
+                <!-- Action Footer -->
+                <div class="pt-2 border-t border-brand-bg/60 mt-2 flex items-center justify-between text-[11px]">
+                  <span class="text-muted text-[10px]">VTU Regulation 85% rule</span>
+                  <a href="eligibility.html" class="font-bold hover:underline" style="color: #3C4A32;">Inspect Shortage &rarr;</a>
+                </div>
               </div>
 
-              <!-- Legend Footer -->
-              <div class="flex items-center justify-center gap-4 pt-1.5 border-t border-brand-bg text-[10px] text-brand-pine/70 font-medium">
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-xs bg-brand-emerald"></span>
-                  Class Average %
-                </span>
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="w-2.5 h-2.5 rounded-xs bg-brand-lime"></span>
-                  Target Benchmark %
-                </span>
+              <!-- Card 2B: CIE Mark Distribution & Evaluation Spread (Grouped Bar Chart) -->
+              <div class="bg-white p-4 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
+                <div class="flex items-center justify-between pb-2 border-b border-brand-bg">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold" style="background-color: #F3EFE6; color: #3C4A32;">
+                      <i class="bi bi-bar-chart-steps text-xs"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-xs font-bold text-brand-pine">CIE Marks Spread (IA-1 vs IA-2)</h3>
+                      <p class="text-[10px] text-brand-sage">Score Frequency Brackets (Out of 50)</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    94.6% Pass Rate
+                  </span>
+                </div>
+
+                <!-- Grouped Vertical Bar Chart Container -->
+                <div class="my-2 py-1">
+                  <!-- Bars Grid: 5 brackets -->
+                  <div class="grid grid-cols-5 gap-2 text-center items-end" style="height: 110px;" id="cieBarContainer">
+                    <!-- Bracket 1: < 20 (Fail/Remedial) -->
+                    <div class="flex flex-col items-center h-100 justify-end h-full">
+                      <div class="text-[9px] font-bold text-slate-700 mb-0.5" id="barVal-0">6 | 3</div>
+                      <div class="flex items-end gap-1 w-full justify-center" style="height: 100%;">
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 12%; background-color: #3C4A32;" title="IA-1: 6 students (<20)"></div>
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 6%; background-color: #10B981;" title="IA-2: 3 students (<20)"></div>
+                      </div>
+                      <span class="text-[9px] font-bold text-red-600 mt-1 truncate">&lt;20</span>
+                    </div>
+
+                    <!-- Bracket 2: 20-30 (Pass) -->
+                    <div class="flex flex-col items-center h-100 justify-end h-full">
+                      <div class="text-[9px] font-bold text-slate-700 mb-0.5" id="barVal-1">24 | 18</div>
+                      <div class="flex items-end gap-1 w-full justify-center" style="height: 100%;">
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 38%; background-color: #3C4A32;" title="IA-1: 24 students (20-30)"></div>
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 28%; background-color: #10B981;" title="IA-2: 18 students (20-30)"></div>
+                      </div>
+                      <span class="text-[9px] font-semibold text-muted mt-1 truncate">20-30</span>
+                    </div>
+
+                    <!-- Bracket 3: 31-40 (Good) -->
+                    <div class="flex flex-col items-center h-100 justify-end h-full">
+                      <div class="text-[9px] font-bold text-slate-700 mb-0.5" id="barVal-2">78 | 68</div>
+                      <div class="flex items-end gap-1 w-full justify-center" style="height: 100%;">
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 98%; background-color: #3C4A32;" title="IA-1: 78 students (31-40)"></div>
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 85%; background-color: #10B981;" title="IA-2: 68 students (31-40)"></div>
+                      </div>
+                      <span class="text-[9px] font-semibold text-muted mt-1 truncate">31-40</span>
+                    </div>
+
+                    <!-- Bracket 4: 41-45 (Very Good) -->
+                    <div class="flex flex-col items-center h-100 justify-end h-full">
+                      <div class="text-[9px] font-bold text-slate-700 mb-0.5" id="barVal-3">52 | 64</div>
+                      <div class="flex items-end gap-1 w-full justify-center" style="height: 100%;">
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 65%; background-color: #3C4A32;" title="IA-1: 52 students (41-45)"></div>
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 80%; background-color: #10B981;" title="IA-2: 64 students (41-45)"></div>
+                      </div>
+                      <span class="text-[9px] font-semibold text-muted mt-1 truncate">41-45</span>
+                    </div>
+
+                    <!-- Bracket 5: 46-50 (Distinction) -->
+                    <div class="flex flex-col items-center h-100 justify-end h-full">
+                      <div class="text-[9px] font-bold text-slate-700 mb-0.5" id="barVal-4">24 | 31</div>
+                      <div class="flex items-end gap-1 w-full justify-center" style="height: 100%;">
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 30%; background-color: #3C4A32;" title="IA-1: 24 students (46-50)"></div>
+                        <div class="chart-bar-col rounded-t-sm w-3.5" style="height: 39%; background-color: #10B981;" title="IA-2: 31 students (46-50)"></div>
+                      </div>
+                      <span class="text-[9px] font-bold text-emerald-700 mt-1 truncate">46-50</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Legend & Summary Indicators -->
+                <div class="flex items-center justify-between pt-2 border-t border-brand-bg text-[10px]">
+                  <div class="flex items-center gap-3">
+                    <span class="inline-flex items-center gap-1 font-semibold text-brand-pine">
+                      <span class="w-2.5 h-2.5 rounded-xs" style="background-color: #3C4A32;"></span> IA-1 (Avg 38.4)
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-semibold text-brand-pine">
+                      <span class="w-2.5 h-2.5 rounded-xs" style="background-color: #10B981;"></span> IA-2 (Avg 41.2)
+                    </span>
+                  </div>
+                  <a href="marks-entry.html" class="font-bold hover:underline" style="color: #3C4A32;">Enter CIE &rarr;</a>
+                </div>
               </div>
+
             </div>
+            <!-- END: Two-Card Graphical Analytics Row -->
+
+            <!-- Two-Card Operations Row: Course Syllabus Progress + CIE Grading Operations -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+              <!-- Course Syllabus & Module Delivery Progress Card -->
+              <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg flex items-center justify-center font-bold" style="background-color: #EEF2EA; color: #3C4A32;">
+                      <i class="bi bi-mortarboard-fill text-xs"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-xs font-bold text-brand-pine">Course Syllabus &amp; Modules</h3>
+                      <p class="text-[10px] text-brand-sage">Delivery Progress across Allocated Subjects</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] text-brand-emerald font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Term On-Track</span>
+                </div>
+
+                <!-- Container for Course Performance (Empty state OR dynamic bars) -->
+                <div id="coursePerformanceContainer" class="my-1.5 space-y-2">
+                  <!-- Empty State Default -->
+                  <div id="coursePerformanceEmptyState" class="hidden flex-col items-center justify-center text-center p-3 bg-brand-bg/50 rounded-xl border border-dashed border-brand-sage/60">
+                    <div class="w-8 h-8 rounded-lg bg-brand-sage/20 flex items-center justify-center text-brand-teal mb-1.5">
+                      <i class="bi bi-journal-x"></i>
+                    </div>
+                    <h4 class="text-[11px] font-bold text-brand-pine mb-0.5">No Allocated Courses Available</h4>
+                    <p class="text-[10px] text-brand-pine/60 max-w-xs leading-tight">
+                      Comparative performance benchmarks and average class attendance will populate when semester sections are mapped to your ID.
+                    </p>
+                  </div>
+
+                  <!-- Populated State Container (Dynamic or pre-rendered high-fidelity cards) -->
+                  <div id="coursePerformanceList" class="space-y-2">
+                    <!-- Subject 1: DBMS -->
+                    <div class="p-2.5 rounded-xl bg-brand-bg/60 border border-brand-sage/20 space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-brand-pine truncate">21CS51 - Database Management System</span>
+                        <span class="text-[10px] font-semibold text-brand-teal px-2 py-0.5 rounded bg-white border border-brand-sage/30">Sem V (A)</span>
+                      </div>
+                      <div class="grid grid-cols-5 gap-1 text-center text-[9px] font-bold">
+                        <span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M1</span>
+                        <span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M2</span>
+                        <span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M3</span>
+                        <span class="py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">M4 (70%)</span>
+                        <span class="py-0.5 rounded bg-gray-100 text-gray-500">M5</span>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] text-brand-pine/70 pt-0.5">
+                        <span>Lectures: 38 / 45 Hrs (84%)</span>
+                        <span class="font-bold text-brand-emerald">Class Avg: 94%</span>
+                      </div>
+                    </div>
+
+                    <!-- Subject 2: Java -->
+                    <div class="p-2.5 rounded-xl bg-brand-bg/60 border border-brand-sage/20 space-y-1.5">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-brand-pine truncate">21CS52 - Programming with Java</span>
+                        <span class="text-[10px] font-semibold text-brand-teal px-2 py-0.5 rounded bg-white border border-brand-sage/30">Sem V (A)</span>
+                      </div>
+                      <div class="grid grid-cols-5 gap-1 text-center text-[9px] font-bold">
+                        <span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M1</span>
+                        <span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M2</span>
+                        <span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M3</span>
+                        <span class="py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">M4 (55%)</span>
+                        <span class="py-0.5 rounded bg-gray-100 text-gray-500">M5</span>
+                      </div>
+                      <div class="flex items-center justify-between text-[10px] text-brand-pine/70 pt-0.5">
+                        <span>Lectures: 36 / 45 Hrs (80%)</span>
+                        <span class="font-bold text-brand-teal">Class Avg: 91%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Footer Legend -->
+                <div class="flex items-center justify-center gap-4 pt-1.5 border-t border-brand-bg text-[10px] text-brand-pine/70 font-medium">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-xs bg-brand-emerald"></span>
+                    Module Completed
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-xs bg-amber-500"></span>
+                    In Progress
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-xs bg-gray-300"></span>
+                    Queued
+                  </span>
+                </div>
+              </div>
+
+              <!-- CIE Grading Progress Widget (Preserving bindings) -->
+              <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg flex items-center justify-center font-bold" style="background-color: #ECFDF5; color: #065F46;">
+                      <i class="bi bi-clipboard2-check-fill text-xs"></i>
+                    </div>
+                    <div>
+                      <h3 class="text-xs font-bold text-brand-pine">CIE Evaluation Audit</h3>
+                      <p class="text-[10px] text-brand-sage">Internal Evaluations &amp; Quizzes</p>
+                    </div>
+                  </div>
+                  <span class="text-[10px] font-semibold text-brand-emerald bg-brand-emerald/10 px-2 py-0.5 rounded-full">Current Term</span>
+                </div>
+
+                <!-- Donut Chart Graphics (Compact) -->
+                <div class="flex items-center justify-center my-1.5">
+                  <div class="relative w-24 h-24 flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                      <circle cx="50" cy="50" fill="none" r="38" stroke="#F3F8F6" stroke-width="10"></circle>
+                      <circle id="cieDonutCircle" class="donut-circle" cx="50" cy="50" fill="none" r="38" stroke="#2F9363" stroke-dasharray="238.7" stroke-dashoffset="238.7" stroke-linecap="round" stroke-width="10"></circle>
+                    </svg>
+                    <div class="absolute flex flex-col items-center justify-center text-center">
+                      <span id="ciePercentText" class="text-xl font-extrabold text-brand-pine">0%</span>
+                      <span class="text-[8px] font-semibold text-brand-sage uppercase tracking-wider">Done</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Metric Breakdown Summary -->
+                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-brand-bg text-center">
+                  <div class="py-1 rounded-lg bg-brand-bg">
+                    <span id="cieAssignedCount" class="block text-xs font-bold text-brand-pine">0</span>
+                    <span class="text-[9px] uppercase font-bold text-brand-sage">Assigned</span>
+                  </div>
+                  <div class="py-1 rounded-lg bg-brand-bg">
+                    <span id="cieGradedCount" class="block text-xs font-bold text-brand-emerald">0</span>
+                    <span class="text-[9px] uppercase font-bold text-brand-sage">Graded</span>
+                  </div>
+                  <div class="py-1 rounded-lg bg-brand-bg">
+                    <span id="ciePendingCount" class="block text-xs font-bold text-brand-teal">0</span>
+                    <span class="text-[9px] uppercase font-bold text-brand-sage">Pending</span>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-brand-bg mt-2 flex items-center justify-between text-[11px]">
+                  <span class="text-muted text-[10px]">CIE Exam Cell Sync</span>
+                  <a href="marks-entry.html" class="font-bold hover:underline" style="color: #3C4A32;">Grading Desk &rarr;</a>
+                </div>
+              </div>
+
+            </div>
+            <!-- END: Two-Card Operations Row -->
+
           </div>
+          <!-- END: Faculty Visual Analytics & Representation Suite -->
 
           <!-- BEGIN: Department Announcements Section -->
           <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft" data-purpose="department-announcements-panel">
@@ -928,6 +1316,9 @@
 
       // 7. Render dynamic calendar
       renderCalendar();
+
+      // 8. Initialize Faculty Graphical Analytics Suite (Spline, Donut Cohort & Bar Spread)
+      initFacultyAnalyticsSuite();
     });
 
     /**
@@ -1219,6 +1610,456 @@
     }
 
     /**
+     * Faculty Visual Analytics & Graphical Representations State & Controller
+     */
+    let currentSplineCourse = 'all';
+    let currentSplineMetric = 'attendance';
+
+    const FACULTY_GRAPH_DATA = {
+      all: {
+        name: 'All Sections Combined (ISE Sem V)',
+        attendance: {
+          labels: ['August', 'September', 'October', 'November (Current)', 'December (Proj)'],
+          points: [94.2, 91.8, 89.5, 93.6, 95.0],
+          avg: '92.4%',
+          threshold: '85.0% Required',
+          peak: '95.0% (Dec Proj)',
+          risk: '10 / 184 (5.4%)',
+          status: '92.4% Safe Zone',
+          statusClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          splinePath: 'M 50,43 C 130,43 150,51 200,51 C 280,51 300,58 350,58 C 430,58 450,45 500,45 C 540,45 560,40 580,40',
+          areaPath: 'M 50,43 C 130,43 150,51 200,51 C 280,51 300,58 350,58 C 430,58 450,45 500,45 C 540,45 560,40 580,40 L 580,155 L 50,155 Z',
+          dots: [
+            { cx: 50, cy: 43, title: 'August: 94.2%' },
+            { cx: 200, cy: 51, title: 'September: 91.8%' },
+            { cx: 350, cy: 58, title: 'October: 89.5%' },
+            { cx: 500, cy: 45, title: 'November: 93.6%' },
+            { cx: 580, cy: 40, title: 'December: 95.0% (Proj)' }
+          ],
+          peakLabel: 'Peak: 95.0%',
+          peakTop: '12px'
+        },
+        cie: {
+          labels: ['IA - 1 Evaluation', 'IA - 2 Evaluation', 'IA - 3 (Projected)'],
+          points: [38.4, 41.2, 43.8],
+          avg: '41.1 / 50',
+          threshold: '20.0 Min Qualifying',
+          peak: '48.5 / 50 (Peak)',
+          risk: '3 Remedial (<20)',
+          status: '82.2% CIE Average',
+          statusClass: 'bg-blue-50 text-blue-800 border-blue-200',
+          splinePath: 'M 70,82 C 180,82 240,62 330,62 C 420,62 480,42 560,42',
+          areaPath: 'M 70,82 C 180,82 240,62 330,62 C 420,62 480,42 560,42 L 560,155 L 70,155 Z',
+          dots: [
+            { cx: 70, cy: 82, title: 'IA - 1 Average: 38.4 / 50' },
+            { cx: 330, cy: 62, title: 'IA - 2 Average: 41.2 / 50' },
+            { cx: 560, cy: 42, title: 'IA - 3 Projection: 43.8 / 50' }
+          ],
+          peakLabel: 'Highest: 48.5',
+          peakTop: '16px'
+        },
+        cohort: { total: 184, safe: 152, warning: 22, shortage: 10, safePct: '82.6%', avgPct: '92.4%' },
+        bars: {
+          countsIA1: [6, 24, 78, 52, 24],
+          countsIA2: [3, 18, 68, 64, 31],
+          max: 80
+        }
+      },
+      '21CS51': {
+        name: '21CS51 • Database Management Systems (Sem V)',
+        attendance: {
+          labels: ['August', 'September', 'October', 'November (Current)', 'December (Proj)'],
+          points: [96.0, 93.5, 91.0, 94.8, 96.5],
+          avg: '94.4%',
+          threshold: '85.0% Required',
+          peak: '96.5% (Dec Proj)',
+          risk: '2 / 61 (3.2%)',
+          status: '94.4% Safe Zone',
+          statusClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          splinePath: 'M 50,38 C 130,38 150,45 200,45 C 280,45 300,52 350,52 C 430,52 450,41 500,41 C 540,41 560,35 580,35',
+          areaPath: 'M 50,38 C 130,38 150,45 200,45 C 280,45 300,52 350,52 C 430,52 450,41 500,41 C 540,41 560,35 580,35 L 580,155 L 50,155 Z',
+          dots: [
+            { cx: 50, cy: 38, title: 'August: 96.0%' },
+            { cx: 200, cy: 45, title: 'September: 93.5%' },
+            { cx: 350, cy: 52, title: 'October: 91.0%' },
+            { cx: 500, cy: 41, title: 'November: 94.8%' },
+            { cx: 580, cy: 35, title: 'December: 96.5% (Proj)' }
+          ],
+          peakLabel: 'Peak: 96.5%',
+          peakTop: '8px'
+        },
+        cie: {
+          labels: ['IA - 1 Evaluation', 'IA - 2 Evaluation', 'IA - 3 (Projected)'],
+          points: [39.5, 42.0, 44.5],
+          avg: '42.0 / 50',
+          threshold: '20.0 Min Qualifying',
+          peak: '49.0 / 50 (Peak)',
+          risk: '0 Remedial (<20)',
+          status: '84.0% CIE Average',
+          statusClass: 'bg-blue-50 text-blue-800 border-blue-200',
+          splinePath: 'M 70,76 C 180,76 240,58 330,58 C 420,58 480,38 560,38',
+          areaPath: 'M 70,76 C 180,76 240,58 330,58 C 420,58 480,38 560,38 L 560,155 L 70,155 Z',
+          dots: [
+            { cx: 70, cy: 76, title: 'IA - 1 Average: 39.5 / 50' },
+            { cx: 330, cy: 58, title: 'IA - 2 Average: 42.0 / 50' },
+            { cx: 560, cy: 38, title: 'IA - 3 Projection: 44.5 / 50' }
+          ],
+          peakLabel: 'Highest: 49.0',
+          peakTop: '10px'
+        },
+        cohort: { total: 61, safe: 54, warning: 5, shortage: 2, safePct: '88.5%', avgPct: '94.4%' },
+        bars: {
+          countsIA1: [1, 7, 26, 18, 9],
+          countsIA2: [0, 5, 21, 23, 12],
+          max: 30
+        }
+      },
+      '21CS52': {
+        name: '21CS52 • Programming with Java (Sem V)',
+        attendance: {
+          labels: ['August', 'September', 'October', 'November (Current)', 'December (Proj)'],
+          points: [93.0, 90.2, 88.0, 92.4, 94.0],
+          avg: '91.5%',
+          threshold: '85.0% Required',
+          peak: '94.0% (Dec Proj)',
+          risk: '4 / 62 (6.4%)',
+          status: '91.5% Safe Zone',
+          statusClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          splinePath: 'M 50,47 C 130,47 150,56 200,56 C 280,56 300,63 350,63 C 430,63 450,49 500,49 C 540,49 560,43 580,43',
+          areaPath: 'M 50,47 C 130,47 150,56 200,56 C 280,56 300,63 350,63 C 430,63 450,49 500,49 C 540,49 560,43 580,43 L 580,155 L 50,155 Z',
+          dots: [
+            { cx: 50, cy: 47, title: 'August: 93.0%' },
+            { cx: 200, cy: 56, title: 'September: 90.2%' },
+            { cx: 350, cy: 63, title: 'October: 88.0%' },
+            { cx: 500, cy: 49, title: 'November: 92.4%' },
+            { cx: 580, cy: 43, title: 'December: 94.0% (Proj)' }
+          ],
+          peakLabel: 'Peak: 94.0%',
+          peakTop: '16px'
+        },
+        cie: {
+          labels: ['IA - 1 Evaluation', 'IA - 2 Evaluation', 'IA - 3 (Projected)'],
+          points: [37.2, 40.5, 43.0],
+          avg: '40.2 / 50',
+          threshold: '20.0 Min Qualifying',
+          peak: '47.0 / 50 (Peak)',
+          risk: '2 Remedial (<20)',
+          status: '80.4% CIE Average',
+          statusClass: 'bg-blue-50 text-blue-800 border-blue-200',
+          splinePath: 'M 70,88 C 180,88 240,68 330,68 C 420,68 480,50 560,50',
+          areaPath: 'M 70,88 C 180,88 240,68 330,68 C 420,68 480,50 560,50 L 560,155 L 70,155 Z',
+          dots: [
+            { cx: 70, cy: 88, title: 'IA - 1 Average: 37.2 / 50' },
+            { cx: 330, cy: 68, title: 'IA - 2 Average: 40.5 / 50' },
+            { cx: 560, cy: 50, title: 'IA - 3 Projection: 43.0 / 50' }
+          ],
+          peakLabel: 'Highest: 47.0',
+          peakTop: '20px'
+        },
+        cohort: { total: 62, safe: 49, warning: 9, shortage: 4, safePct: '79.0%', avgPct: '91.5%' },
+        bars: {
+          countsIA1: [3, 10, 28, 15, 6],
+          countsIA2: [2, 7, 24, 21, 8],
+          max: 30
+        }
+      },
+      '21CSL57': {
+        name: '21CSL57 • Advanced Data Structures Lab (Sem V)',
+        attendance: {
+          labels: ['August', 'September', 'October', 'November (Current)', 'December (Proj)'],
+          points: [97.5, 95.0, 94.2, 96.8, 98.0],
+          avg: '96.3%',
+          threshold: '85.0% Required',
+          peak: '98.0% (Dec Proj)',
+          risk: '1 / 61 (1.6%)',
+          status: '96.3% Safe Zone',
+          statusClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          splinePath: 'M 50,33 C 130,33 150,41 200,41 C 280,41 300,43 350,43 C 430,43 450,35 500,35 C 540,35 560,30 580,30',
+          areaPath: 'M 50,33 C 130,33 150,41 200,41 C 280,41 300,43 350,43 C 430,43 450,35 500,35 C 540,35 560,30 580,30 L 580,155 L 50,155 Z',
+          dots: [
+            { cx: 50, cy: 33, title: 'August: 97.5%' },
+            { cx: 200, cy: 41, title: 'September: 95.0%' },
+            { cx: 350, cy: 43, title: 'October: 94.2%' },
+            { cx: 500, cy: 35, title: 'November: 96.8%' },
+            { cx: 580, cy: 30, title: 'December: 98.0% (Proj)' }
+          ],
+          peakLabel: 'Peak: 98.0%',
+          peakTop: '6px'
+        },
+        cie: {
+          labels: ['IA - 1 Evaluation', 'IA - 2 Evaluation', 'IA - 3 (Projected)'],
+          points: [42.0, 44.5, 46.0],
+          avg: '44.2 / 50',
+          threshold: '20.0 Min Qualifying',
+          peak: '49.5 / 50 (Peak)',
+          risk: '0 Remedial (<20)',
+          status: '88.4% CIE Average',
+          statusClass: 'bg-blue-50 text-blue-800 border-blue-200',
+          splinePath: 'M 70,70 C 180,70 240,50 330,50 C 420,50 480,35 560,35',
+          areaPath: 'M 70,70 C 180,70 240,50 330,50 C 420,50 480,35 560,35 L 560,155 L 70,155 Z',
+          dots: [
+            { cx: 70, cy: 70, title: 'IA - 1 Average: 42.0 / 50' },
+            { cx: 330, cy: 50, title: 'IA - 2 Average: 44.5 / 50' },
+            { cx: 560, cy: 35, title: 'IA - 3 Projection: 46.0 / 50' }
+          ],
+          peakLabel: 'Highest: 49.5',
+          peakTop: '8px'
+        },
+        cohort: { total: 61, safe: 58, warning: 2, shortage: 1, safePct: '95.1%', avgPct: '96.3%' },
+        bars: {
+          countsIA1: [1, 3, 18, 22, 17],
+          countsIA2: [0, 2, 14, 26, 19],
+          max: 30
+        }
+      }
+    };
+
+    /**
+     * Initialize Analytics Suite
+     */
+    function initFacultyAnalyticsSuite() {
+      renderSplineChart();
+      renderCohortDonut(currentSplineCourse);
+      renderCIEBarDistribution(currentSplineCourse);
+    }
+
+    /**
+     * Switch Spline Filtered Course
+     */
+    function switchSplineCourse(courseKey) {
+      currentSplineCourse = courseKey;
+      document.querySelectorAll('.chart-pill-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`pillCourse-${courseKey}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      renderSplineChart();
+      renderCohortDonut(courseKey);
+      renderCIEBarDistribution(courseKey);
+    }
+
+    /**
+     * Switch Spline Metric View (Attendance % vs CIE Marks)
+     */
+    function switchSplineMetric(metricType) {
+      currentSplineMetric = metricType;
+      const btnAtt = document.getElementById('btnMetricAttendance');
+      const btnCie = document.getElementById('btnMetricCIE');
+
+      if (metricType === 'attendance') {
+        if (btnAtt) {
+          btnAtt.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition-all bg-white shadow-2xs text-brand-pine';
+        }
+        if (btnCie) {
+          btnCie.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-brand-pine/70 hover:text-brand-pine';
+        }
+      } else {
+        if (btnAtt) {
+          btnAtt.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all text-brand-pine/70 hover:text-brand-pine';
+        }
+        if (btnCie) {
+          btnCie.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold transition-all bg-white shadow-2xs text-brand-pine';
+        }
+      }
+
+      renderSplineChart();
+    }
+
+    /**
+     * Render Spline Curve, Nodes, Benchmark and Statistics
+     */
+    function renderSplineChart() {
+      const dataObj = FACULTY_GRAPH_DATA[currentSplineCourse] || FACULTY_GRAPH_DATA['all'];
+      const metricData = dataObj[currentSplineMetric];
+
+      // Update Subtitle & Badges
+      const subTitleEl = document.getElementById('chartSubTitle');
+      if (subTitleEl) {
+        subTitleEl.textContent = `${dataObj.name} • ${currentSplineMetric === 'attendance' ? 'Monthly Attendance Progression & VTU Threshold' : 'Internal Assessment Tests (IA-1, IA-2 & Projection)'}`;
+      }
+
+      const badgeEl = document.getElementById('chartMetricBadge');
+      if (badgeEl) {
+        badgeEl.textContent = metricData.status;
+        badgeEl.className = `text-[9px] font-bold px-2 py-0.5 rounded-full border ${metricData.statusClass}`;
+      }
+
+      // Metric Summary Cards
+      const card1Label = document.getElementById('metricCard1Label');
+      const card2Label = document.getElementById('metricCard2Label');
+      const card3Label = document.getElementById('metricCard3Label');
+      const card4Label = document.getElementById('metricCard4Label');
+
+      if (card1Label) card1Label.textContent = currentSplineMetric === 'attendance' ? 'Current Average' : 'Overall CIE Avg';
+      if (card2Label) card2Label.textContent = currentSplineMetric === 'attendance' ? 'VTU Minimum' : 'Passing Threshold';
+      if (card3Label) card3Label.textContent = currentSplineMetric === 'attendance' ? 'Peak Month' : 'Highest Record';
+      if (card4Label) card4Label.textContent = currentSplineMetric === 'attendance' ? 'At-Risk Enrolled' : 'Remedial Cohort';
+
+      const avgValEl = document.getElementById('chartAvgVal');
+      const threshValEl = document.getElementById('chartThresholdVal');
+      const peakValEl = document.getElementById('chartPeakVal');
+      const riskValEl = document.getElementById('chartRiskVal');
+
+      if (avgValEl) avgValEl.textContent = metricData.avg;
+      if (threshValEl) threshValEl.textContent = metricData.threshold;
+      if (peakValEl) peakValEl.textContent = metricData.peak;
+      if (riskValEl) riskValEl.textContent = metricData.risk;
+
+      // Update Y-Axis Labels
+      const y1 = document.getElementById('yAxisLabel1');
+      const y2 = document.getElementById('yAxisLabel2');
+      const y3 = document.getElementById('yAxisLabel3');
+      const y4 = document.getElementById('yAxisLabel4');
+
+      if (currentSplineMetric === 'attendance') {
+        if (y1) y1.textContent = '100%';
+        if (y2) y2.textContent = '85%';
+        if (y3) y3.textContent = '75%';
+        if (y4) y4.textContent = '60%';
+      } else {
+        if (y1) y1.textContent = '50';
+        if (y2) y2.textContent = '40';
+        if (y3) y3.textContent = '30';
+        if (y4) y4.textContent = '20';
+      }
+
+      // Update SVG Spline Paths
+      const areaPathEl = document.getElementById('splineAreaPath');
+      const linePathEl = document.getElementById('splineLinePath');
+
+      if (areaPathEl) {
+        areaPathEl.setAttribute('d', metricData.areaPath);
+        areaPathEl.setAttribute('fill', currentSplineMetric === 'attendance' ? 'url(#facSplineGrad)' : 'url(#facSplineGradCIE)');
+      }
+      if (linePathEl) {
+        linePathEl.setAttribute('d', metricData.splinePath);
+        linePathEl.setAttribute('stroke', currentSplineMetric === 'attendance' ? '#3C4A32' : '#10B981');
+      }
+
+      // Update Dots
+      const dotsGroup = document.getElementById('splineDotsGroup');
+      if (dotsGroup) {
+        const dotColor = currentSplineMetric === 'attendance' ? '#3C4A32' : '#10B981';
+        dotsGroup.innerHTML = metricData.dots.map((d, i) => {
+          const isLast = i === metricData.dots.length - 1;
+          return `
+            <circle cx="${d.cx}" cy="${d.cy}" r="${isLast ? 6 : 5}" fill="${isLast ? dotColor : '#FFFFFF'}" stroke="${isLast ? '#FFFFFF' : dotColor}" stroke-width="2.5" class="spline-hover-dot">
+              <title>${escapeHtml(d.title)}</title>
+            </circle>
+          `;
+        }).join('');
+      }
+
+      // Update Peak Tag Overlay
+      const peakBubble = document.getElementById('splinePeakBubble');
+      if (peakBubble) {
+        peakBubble.textContent = metricData.peakLabel;
+        peakBubble.style.top = metricData.peakTop;
+        peakBubble.style.background = currentSplineMetric === 'attendance' ? '#3C4A32' : '#10B981';
+      }
+
+      // Update X-Axis Month / Test Labels
+      const xLabelsContainer = document.getElementById('splineXAxisLabels');
+      if (xLabelsContainer) {
+        if (currentSplineMetric === 'attendance') {
+          xLabelsContainer.innerHTML = `
+            <span>August</span>
+            <span>September</span>
+            <span>October</span>
+            <span class="text-emerald-700 font-extrabold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> November (Current)</span>
+            <span>December (Proj)</span>
+          `;
+        } else {
+          xLabelsContainer.innerHTML = `
+            <span class="text-brand-pine font-bold">IA - 1 (Evaluated)</span>
+            <span class="text-emerald-700 font-extrabold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> IA - 2 (Verified)</span>
+            <span class="text-brand-sage font-bold">IA - 3 (Dec 02 Proj)</span>
+          `;
+        }
+      }
+    }
+
+    /**
+     * Render Student Attendance Cohort Donut
+     */
+    function renderCohortDonut(courseKey) {
+      const dataObj = FACULTY_GRAPH_DATA[courseKey] || FACULTY_GRAPH_DATA['all'];
+      const c = dataObj.cohort;
+
+      const totalEl = document.getElementById('cohortTotalCount');
+      if (totalEl) totalEl.textContent = c.total;
+
+      const safeBadge = document.getElementById('cohortSafeBadge');
+      if (safeBadge) safeBadge.textContent = `${c.safePct} Safe`;
+
+      const avgText = document.getElementById('cohortAvgText');
+      if (avgText) avgText.textContent = c.avgPct;
+
+      const safeCount = document.getElementById('cohortSafeCount');
+      if (safeCount) safeCount.textContent = c.safe;
+
+      const warnCount = document.getElementById('cohortWarningCount');
+      if (warnCount) warnCount.textContent = c.warning;
+
+      const shortCount = document.getElementById('cohortShortageCount');
+      if (shortCount) shortCount.textContent = c.shortage;
+
+      // Calculate stroke offsets for Donut circumference = 238.7
+      const circumference = 238.7;
+      const safePct = c.safe / c.total;
+      const warnPct = c.warning / c.total;
+      const shortPct = c.shortage / c.total;
+
+      const safeCircle = document.getElementById('cohortSafeCircle');
+      if (safeCircle) {
+        safeCircle.style.strokeDashoffset = circumference * (1 - safePct);
+      }
+
+      const warnCircle = document.getElementById('cohortCautionCircle');
+      if (warnCircle) {
+        warnCircle.style.strokeDashoffset = circumference * (1 - warnPct);
+        warnCircle.style.transform = `rotate(${Math.round(safePct * 360)}deg)`;
+      }
+
+      const shortCircle = document.getElementById('cohortShortageCircle');
+      if (shortCircle) {
+        shortCircle.style.strokeDashoffset = circumference * (1 - shortPct);
+        shortCircle.style.transform = `rotate(${Math.round((safePct + warnPct) * 360)}deg)`;
+      }
+    }
+
+    /**
+     * Render Grouped Vertical Bar Chart for CIE Marks Spread
+     */
+    function renderCIEBarDistribution(courseKey) {
+      const dataObj = FACULTY_GRAPH_DATA[courseKey] || FACULTY_GRAPH_DATA['all'];
+      const b = dataObj.bars;
+
+      for (let i = 0; i < 5; i++) {
+        const valEl = document.getElementById(`barVal-${i}`);
+        if (valEl) {
+          valEl.textContent = `${b.countsIA1[i]} | ${b.countsIA2[i]}`;
+        }
+      }
+
+      // Update bar element heights
+      const barContainer = document.getElementById('cieBarContainer');
+      if (barContainer) {
+        const cols = barContainer.querySelectorAll('.flex.flex-col');
+        cols.forEach((col, idx) => {
+          const bars = col.querySelectorAll('.chart-bar-col');
+          if (bars && bars.length === 2 && idx < 5) {
+            const h1 = Math.max(6, Math.round((b.countsIA1[idx] / b.max) * 100));
+            const h2 = Math.max(6, Math.round((b.countsIA2[idx] / b.max) * 100));
+            bars[0].style.height = `${h1}%`;
+            bars[0].setAttribute('title', `IA-1: ${b.countsIA1[idx]} Students`);
+            bars[1].style.height = `${h2}%`;
+            bars[1].setAttribute('title', `IA-2: ${b.countsIA2[idx]} Students`);
+          }
+        });
+      }
+    }
+
+    /**
      * Compute and render CIE Grading Donut chart and Course Performance
      */
     function renderPerformanceCharts(data) {
@@ -1279,6 +2120,16 @@
             const att = Math.min(100, Math.round(Number(s.avg_attendance || s.attendance_rate || 82)));
             const cie = Math.min(100, Math.round(Number(s.avg_cie || s.cie_average || 78)));
             const target = 85;
+            const modProgress = Math.min(5, Math.max(1, Math.round(att / 22)));
+            const modulesHtml = [1, 2, 3, 4, 5].map(m => {
+              if (m < modProgress) {
+                return `<span class="py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="bi bi-check-lg"></i> M${m}</span>`;
+              } else if (m === modProgress) {
+                return `<span class="py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 animate-pulse font-bold">M${m} (Active)</span>`;
+              } else {
+                return `<span class="py-0.5 rounded bg-gray-100 text-gray-500 border border-gray-200">M${m}</span>`;
+              }
+            }).join('');
 
             return `
               <div class="p-2.5 rounded-xl bg-brand-bg/60 border border-brand-sage/20 space-y-1.5">
@@ -1286,7 +2137,10 @@
                   <span class="font-bold text-brand-pine truncate">${escapeHtml(s.code || 'COURSE')} - ${escapeHtml(s.name || 'Subject')}</span>
                   <span class="text-[10px] font-semibold text-brand-teal px-2 py-0.5 rounded bg-white border border-brand-sage/30">Sem ${s.semester || 'V'} (${s.section || 'A'})</span>
                 </div>
-                <div class="space-y-1">
+                <div class="grid grid-cols-5 gap-1 text-center text-[9px] font-bold">
+                  ${modulesHtml}
+                </div>
+                <div class="space-y-1 pt-1">
                   <div class="flex items-center justify-between text-[10px] text-brand-pine/70">
                     <span>Class Attendance Rate</span>
                     <span class="font-bold text-brand-emerald">${att}%</span>

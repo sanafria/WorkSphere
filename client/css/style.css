@@ -4,7 +4,10 @@
    Harmonized with Design System Specification (Sections 1 - 10)
    ============================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 :root {
+  --ws-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* ----------------------------------------------------------------------------
      1. Shared Base Palette Tokens — Sage · Sand · Ocean · Plum · Ivory
      (Harmonized with Landing Page Design System)
@@ -53,10 +56,12 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--ws-font, 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   background-color: var(--bg-light);
   color: var(--text-dark);
   min-height: 100vh;
+  line-height: 1.6;
+  letter-spacing: 0.005em;
 }
 
 /* ------------------------------------------------------------------------------

@@ -578,6 +578,71 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM INT)' }
 ];
 
+const FALLBACK_SUBJECTS_MAP = {
+  '22UMAC300': 'Engineering Mathematics-III',
+  '22UISC300': 'Data Structures & Applications',
+  '22UISC301': 'Digital Design & Computer Organization',
+  '22UISC302': 'Operating Systems',
+  '22UISC303': 'Data Communications',
+  '22UISC304': 'Data Structures Laboratory',
+  '22UISC305': 'Unix Shell Programming',
+  '22UISE321': 'Internet & Web Programming',
+  '22UMBA301': 'Management & Entrepreneurship',
+  '22UNSK307': 'NSS / Physical Education',
+  '22UISC507': 'Environmental Studies',
+  '22UISC500': 'Computer Networks',
+  '22UISC501': 'Software Engineering',
+  '22UISC502': 'Database Management Systems',
+  '22UISE522': 'Advanced Data Structures / HCI',
+  '22UISL503': 'DBMS Laboratory',
+  '22UISL504': 'Java & Web Technology Laboratory',
+  '22URMK506': 'Research Methodology & IPR',
+  '22UIES507': 'Environmental Studies',
+  '22UPYS509': 'Physical Education / Yoga',
+  '22UIS0742': 'Software Configuration Management',
+  '22UISE732': 'Cloud Computing',
+  '22UISL701': 'Machine Learning Laboratory',
+  '22UISC700': 'Cyber Security & Cryptography',
+  '22UISE722': 'Embedded Systems & IoT',
+  '22UISL702': 'Major Project-I'
+};
+
+const FALLBACK_FACULTY_MAP = {
+  'ISDT37': 'Prof. Geeta S.',
+  'ISDT42': 'Dr. Jagadeesh B.',
+  'ISDT31': 'Prof. Shridevi S.',
+  'ISDT09': 'Prof. Priya K.',
+  'ISDT24': 'Dr. Varsha P.',
+  'ISDT32': 'Prof. Arun K.',
+  'ISDT33': 'Prof. Shrinivas A.',
+  'ISDT16': 'Prof. Ramesh N.',
+  'ISDT15': 'Dr. Suresh M.',
+  'ISDT28': 'Prof. Rekha B.',
+  'ISDT34': 'Prof. Deepa H.'
+};
+
+fallbackTimetable = OFFICIAL_SDMCET_TIMETABLE_TEMPLATES.map((entry, idx) => ({
+  entry_id: idx + 1,
+  semester: entry.sem,
+  section: 'A',
+  subject_id: idx + 1,
+  subject_code: entry.code,
+  subject_name: FALLBACK_SUBJECTS_MAP[entry.code] || entry.code,
+  course_type: entry.code.includes('L') ? 'Laboratory' : 'Core',
+  faculty_id: entry.fac,
+  faculty_name: FALLBACK_FACULTY_MAP[entry.fac] || 'Department Faculty',
+  assistant_faculty_id: entry.asst,
+  assistant_name: entry.asst ? (FALLBACK_FACULTY_MAP[entry.asst] || 'Assistant Faculty') : null,
+  day_of_week: entry.day,
+  time_slot: entry.slot,
+  batch: entry.batch || 'All',
+  start_time: entry.start,
+  end_time: entry.end,
+  room_number: entry.room || 'Hall 32',
+  academic_year: '2026-2027',
+  is_published: true
+}));
+
 /**
  * Generate Conflict-Free Timetable
  * Generates verified institutional conflict-free schedules for Semesters 3, 5, and 7,
