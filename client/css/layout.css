@@ -2,202 +2,159 @@
    WorkSphere - Departmental Workflow Management System
    Universal Layout & Shared Design System Stylesheet
    Role-Specific Visual Emphasis: Student, Faculty, HOD & Office Portals
-   Complies with IEEE SRS & System Design Specification
+   Non-Blue Human Architecture & Tactile Interaction Specification
    ============================================================================== */
 
 :root {
   /* ----------------------------------------------------------------------------
-     1. Shared Base Palette Tokens (Universal)
+     1. Shared Global Canvas & Non-Blue Architectural Palette Tokens
      ---------------------------------------------------------------------------- */
-  --ws-deep-slate-teal: #264653;
-  /* Main text, sidebar, headings, structural elements */
-  --ws-muted-teal: #2A9D8F;
-  /* Primary actions, progress, active states */
-  --ws-coral: #FF6F61;
-  /* Critical alerts, overdue items, urgent attention */
-  --ws-goldenrod: #FFB703;
-  /* Pending, in-progress, due-soon states */
-  --ws-soft-yellow: #FFD166;
-  /* Warning backgrounds, information highlights */
-  --ws-blue-gray: #ABC5C9;
-  /* Borders, neutral surfaces, disabled elements */
-  --ws-warm-ivory: #FDFBF7;
-  /* Main page background */
+  --ws-canvas: #FAF8F5;
+  --ws-body-bg: #FAF8F5;
+  --ws-surface: #FFFFFF;
+  --ws-card-bg: #FFFFFF;
+  --ws-panel-bg: #F7F5F0;
+  --ws-border: #E7E2DA;
+  --ws-border-neutral: #D3CCC0;
+  --ws-border-hairline: #EFECE6;
+  --ws-progress-track: #EFECE6;
   --ws-white: #FFFFFF;
-  /* Cards, tables, forms */
-  --ws-darker-teal: #237A72;
-  /* Hover and pressed states */
-  --ws-soft-teal: #E4F3F0;
-  /* Teal-tinted backgrounds */
-  --ws-soft-coral: #FFF0ED;
-  /* Critical alert backgrounds */
-  --ws-soft-gold: #FFF6D8;
-  /* Pending and warning backgrounds */
-  --ws-soft-blue-gray: #F2F6F7;
-  /* Neutral panels and empty states */
 
-  /* Text Colors */
-  --ws-text-primary: #264653;
-  /* Primary text */
-  --ws-text-secondary: #526B73;
-  /* Secondary text */
-  --ws-text-muted: #71858A;
-  /* Muted text */
+  /* Typography Hierarchy: Deep Warm Espresso Ink */
+  --ws-text-primary: #1C1917;
+  --ws-text-secondary: #57534E;
+  --ws-text-muted: #78716C;
 
-  /* Semantic State Colors */
-  --ws-success-green: #2E8B57;
-  /* Eligible, approved, completed, safe */
-  --ws-soft-green: #E8F5ED;
-  /* Success backgrounds */
-  --ws-text-success: #245C3A;
-  /* Success text */
-  --ws-text-info: #215F59;
-  /* Info text */
-  --ws-text-warning: #805B00;
-  /* Warning text */
-  --ws-text-warning-dark: #9A6700;
-  /* Deeper warning text */
-  --ws-text-danger: #8E3B35;
-  /* Danger text */
-  --ws-text-danger-dark: #C94B43;
-  /* Highlighted critical text */
-  --ws-faculty-accent: #287D8C;
-  /* Secondary blue-teal for course/academic management */
-  --ws-faculty-hover: #1D665F;
-  /* Faculty button hover */
-  --ws-workload-high: #FF8A65;
-  /* 91-100% workload warning */
+  /* Universal Semantic State Tokens (Strictly Preserved) */
+  --ws-state-safe-bg: #ECFDF5;
+  --ws-state-safe-border: #A7F3D0;
+  --ws-state-safe-text: #065F46;
+  --ws-state-safe-icon: #10B981;
 
-  /* Sidebar Tokens (Universal default) */
-  --ws-sidebar-bg: var(--ws-deep-slate-teal);
-  /* Deep Slate Teal #264653 */
-  --ws-sidebar-hover: #315A63;
-  /* Hover background #315A63 */
-  --ws-sidebar-text: #D8E5E6;
-  /* Default item text #D8E5E6 */
-  --ws-sidebar-text-bright: #FFFFFF;
-  --ws-sidebar-icon: var(--ws-blue-gray);
-  /* Default icon #ABC5C9 */
-  --ws-sidebar-active-bg: var(--ws-muted-teal);
-  /* #2A9D8F */
-  --ws-sidebar-active-text: var(--ws-deep-slate-teal);
-  /* Dark slate text #264653 */
-  --ws-sidebar-active-icon: var(--ws-deep-slate-teal);
-  /* Dark slate icon #264653 */
-  --ws-sidebar-active-indicator: transparent;
+  --ws-state-warning-bg: #FFFBEB;
+  --ws-state-warning-border: #FDE68A;
+  --ws-state-warning-text: #92400E;
+  --ws-state-warning-icon: #F59E0B;
+
+  --ws-state-danger-bg: #FEF2F2;
+  --ws-state-danger-border: #FECACA;
+  --ws-state-danger-text: #991B1B;
+  --ws-state-danger-icon: #EF4444;
+
+  /* Semantic State Aliases */
+  --ws-success-green: #065F46;
+  --ws-soft-green: #ECFDF5;
+  --ws-text-success: #065F46;
+  --ws-text-info: #2D6A4F;
+  --ws-text-warning: #92400E;
+  --ws-text-warning-dark: #78350F;
+  --ws-text-danger: #991B1B;
+  --ws-text-danger-dark: #7F1D1D;
+  --ws-coral: #EF4444;
+  --ws-soft-coral: #FEF2F2;
+  --ws-goldenrod: #F59E0B;
+  --ws-soft-gold: #FFFBEB;
+  --ws-soft-yellow: #FEF3C7;
+  --ws-blue-gray: #D3CCC0;
+  --ws-soft-blue-gray: #F7F5F0;
+
+  /* Dimensions */
   --ws-sidebar-width: 260px;
   --ws-header-height: 64px;
 
-  /* Surfaces & Structural Elements */
-  --ws-body-bg: var(--ws-warm-ivory);
-  /* Warm Ivory #FDFBF7 */
-  --ws-card-bg: var(--ws-white);
-  /* White #FFFFFF */
-  --ws-panel-bg: var(--ws-soft-blue-gray);
-  /* Soft Blue-Gray #F2F6F7 */
-  --ws-border: #D7E2E3;
-  /* Borders */
-  --ws-border-neutral: var(--ws-blue-gray);
-  /* #ABC5C9 */
-  --ws-progress-track: #DDEBE9;
-  /* Progress bar track */
+  /* Fallback Role Defaults (Botanical Forest) */
+  --ws-role-dominant: #1B4332;
+  --ws-role-structure: #132A13;
+  --ws-role-primary-btn-bg: #1B4332;
+  --ws-role-primary-btn-hover: #2D6A4F;
+  --ws-role-primary-btn-active: #143527;
+  --ws-role-primary-btn-text: #FFFFFF;
+  --ws-role-header-border: #E7E2DA;
 
-  /* Role-specific dynamic emphasis defaults (Student / Muted Teal) */
-  --ws-role-dominant: var(--ws-muted-teal);
-  --ws-role-structure: var(--ws-deep-slate-teal);
-  --ws-role-primary-btn-bg: var(--ws-muted-teal);
-  --ws-role-primary-btn-hover: var(--ws-darker-teal);
-  --ws-role-primary-btn-text: var(--ws-deep-slate-teal);
-  --ws-role-header-border: var(--ws-muted-teal);
-
-  /* Role-based sidebar design recommendation tokens (Mockup Harmonized Palette) */
-  --sidebar-student: #0f172a;
-  --active-student: #2563eb;
-  --indicator-student: #3b82f6;
-
-  --sidebar-faculty: #0f172a;
-  --active-faculty: #2563eb;
-  --indicator-faculty: #3b82f6;
-
-  --sidebar-hod: #0f172a;
-  --active-hod: #2563eb;
-  --indicator-hod: #3b82f6;
+  --ws-sidebar-bg: #132A13;
+  --ws-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --ws-sidebar-text: #D8DFD5;
+  --ws-sidebar-text-bright: #FFFFFF;
+  --ws-sidebar-icon: #95B8A2;
+  --ws-sidebar-active-bg: rgba(45, 106, 79, 0.38);
+  --ws-sidebar-active-text: #FAF8F5;
+  --ws-sidebar-active-icon: #A7F3D0;
+  --ws-sidebar-active-indicator: #2D6A4F;
 }
 
 /* ==============================================================================
-   ROLE-SPECIFIC VISUAL EMPHASIS OVERRIDES (Sections 2, 3, 4 & 10)
-   Shared layout, typography, icons, and status colors with modern deep navy sidebar:
-   - Student: Deep Navy Slate (#0f172a sidebar, #2563eb active royal blue)
-   - Faculty: Deep Navy Slate (#0f172a sidebar, #2563eb active royal blue)
-   - HOD & Admin: Deep Navy Slate (#0f172a sidebar, #2563eb active royal blue)
+   ROLE-SPECIFIC PALETTE MATRIX (STRICTLY NON-BLUE)
    ============================================================================== */
 
-/* --- 1. Student Portal Theme (Mockup Harmonized) --- */
+/* --- 1. Student Portal Theme (Fresh Botanical Emerald & Warm Honey) --- */
 [data-portal-role="student"],
 body.portal-student {
-  --ws-role-dominant: #2563eb;
-  --ws-role-structure: #0f172a;
-  --ws-role-primary-btn-bg: #2563eb;
-  --ws-role-primary-btn-hover: #1d4ed8;
+  --ws-role-dominant: #1B4332;
+  --ws-role-structure: #132A13;
+  --ws-role-primary-btn-bg: #1B4332;
+  --ws-role-primary-btn-hover: #2D6A4F;
+  --ws-role-primary-btn-active: #143527;
   --ws-role-primary-btn-text: #FFFFFF;
-  --ws-sidebar-bg: #0f172a;
-  --ws-sidebar-hover: rgba(255, 255, 255, 0.05);
-  --ws-sidebar-text: #94a3b8;
-  --ws-sidebar-icon: #64748b;
-  --ws-sidebar-active-bg: rgba(37, 99, 235, 0.16);
-  --ws-sidebar-active-text: #60a5fa;
-  --ws-sidebar-active-icon: #60a5fa;
-  --ws-sidebar-active-indicator: #3b82f6;
-  --ws-role-header-border: #e2e8f0;
+  
+  --ws-sidebar-bg: #132A13;
+  --ws-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --ws-sidebar-text: #D8DFD5;
+  --ws-sidebar-icon: #95B8A2;
+  --ws-sidebar-active-bg: rgba(45, 106, 79, 0.38);
+  --ws-sidebar-active-text: #FAF8F5;
+  --ws-sidebar-active-icon: #A7F3D0;
+  --ws-sidebar-active-indicator: #2D6A4F;
+  --ws-role-header-border: #E7E2DA;
 }
 
 [data-portal-role="student"] .ws-header,
 body.portal-student .ws-header {
-  border-bottom: 1px solid #e2e8f0 !important;
-  background-color: #ffffff !important;
+  border-bottom: 1px solid #E7E2DA !important;
+  background-color: #FFFFFF !important;
 }
 
 [data-portal-role="student"] .ws-sidebar,
 body.portal-student .ws-sidebar {
-  background-color: #0f172a !important;
+  background-color: #132A13 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-portal-role="student"] .ws-sidebar-brand .ws-brand-icon,
 body.portal-student .ws-sidebar-brand .ws-brand-icon {
-  background: #2563eb !important;
+  background: #1B4332 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(27, 67, 50, 0.4) !important;
   border: none !important;
 }
 
 [data-portal-role="student"] .ws-nav-link,
 body.portal-student .ws-nav-link {
-  color: #94a3b8 !important;
+  color: #D8DFD5 !important;
 }
 [data-portal-role="student"] .ws-nav-link i,
 body.portal-student .ws-nav-link i {
-  color: #64748b !important;
+  color: #95B8A2 !important;
 }
 [data-portal-role="student"] .ws-nav-link:hover,
 body.portal-student .ws-nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
-  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
 }
 [data-portal-role="student"] .ws-nav-link:hover i,
 body.portal-student .ws-nav-link:hover i {
-  color: #ffffff !important;
+  color: #FFFFFF !important;
 }
 
 [data-portal-role="student"] .ws-nav-link.active,
 body.portal-student .ws-nav-link.active {
-  background-color: rgba(37, 99, 235, 0.18) !important;
-  color: #60a5fa !important;
+  background-color: rgba(45, 106, 79, 0.38) !important;
+  color: #FAF8F5 !important;
   font-weight: 600 !important;
   position: relative !important;
 }
 [data-portal-role="student"] .ws-nav-link.active i,
 body.portal-student .ws-nav-link.active i {
-  color: #60a5fa !important;
+  color: #A7F3D0 !important;
 }
 [data-portal-role="student"] .ws-nav-link.active::before,
 body.portal-student .ws-nav-link.active::before {
@@ -207,7 +164,7 @@ body.portal-student .ws-nav-link.active::before {
   top: 0 !important;
   bottom: 0 !important;
   width: 4px !important;
-  background-color: #3b82f6 !important;
+  background-color: #2D6A4F !important;
   border-top-left-radius: 8px !important;
   border-bottom-left-radius: 8px !important;
 }
@@ -216,9 +173,9 @@ body.portal-student .ws-nav-link.active::before {
 [data-portal-role="student"] .ws-btn-primary,
 body.portal-student .btn-primary,
 body.portal-student .ws-btn-primary {
-  background-color: #2563eb !important;
-  border-color: #2563eb !important;
-  color: #ffffff !important;
+  background-color: #1B4332 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+  color: #FFFFFF !important;
   font-weight: 600 !important;
 }
 
@@ -226,9 +183,17 @@ body.portal-student .ws-btn-primary {
 [data-portal-role="student"] .ws-btn-primary:hover,
 body.portal-student .btn-primary:hover,
 body.portal-student .ws-btn-primary:hover {
-  background-color: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
+  background-color: #2D6A4F !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
+}
+
+[data-portal-role="student"] .btn-primary:active,
+[data-portal-role="student"] .ws-btn-primary:active,
+body.portal-student .btn-primary:active,
+body.portal-student .ws-btn-primary:active {
+  background-color: #143527 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
 }
 
 [data-portal-role="student"] .btn-secondary,
@@ -238,100 +203,88 @@ body.portal-student .btn-secondary,
 body.portal-student .btn-outline-secondary,
 body.portal-student .ws-btn-secondary {
   background-color: #FFFFFF !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #0f172a !important;
+  border: 1px solid #E7E2DA !important;
+  color: #1C1917 !important;
 }
 
 [data-portal-role="student"] .btn-secondary:hover,
 [data-portal-role="student"] .btn-outline-secondary:hover,
 body.portal-student .btn-secondary:hover,
 body.portal-student .btn-outline-secondary:hover {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
+  background-color: #F7F5F0 !important;
+  border-color: #D3CCC0 !important;
+  color: #000000 !important;
 }
 
-[data-portal-role="student"] .btn-warning,
-body.portal-student .btn-warning {
-  background-color: #f59e0b !important;
-  border-color: #f59e0b !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-}
-
-[data-portal-role="student"] .btn-danger,
-body.portal-student .btn-danger {
-  background-color: #ef4444 !important;
-  border-color: #ef4444 !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-}
-
-/* --- 2. Faculty Portal Theme (Mockup Harmonized) --- */
+/* --- 2. Faculty Portal Theme (Nordic Olive Sage & Travertine Stone) --- */
 [data-portal-role="faculty"],
 body.portal-faculty {
-  --ws-role-dominant: #2563eb;
-  --ws-role-structure: #0f172a;
-  --ws-role-primary-btn-bg: #2563eb;
-  --ws-role-primary-btn-hover: #1d4ed8;
+  --ws-role-dominant: #3C4A32;
+  --ws-role-structure: #242F20;
+  --ws-role-primary-btn-bg: #3C4A32;
+  --ws-role-primary-btn-hover: #4E5E41;
+  --ws-role-primary-btn-active: #2D3826;
   --ws-role-primary-btn-text: #FFFFFF;
-  --ws-sidebar-bg: #0f172a;
-  --ws-sidebar-hover: rgba(255, 255, 255, 0.05);
-  --ws-sidebar-text: #94a3b8;
-  --ws-sidebar-icon: #64748b;
-  --ws-sidebar-active-bg: rgba(37, 99, 235, 0.16);
-  --ws-sidebar-active-text: #60a5fa;
-  --ws-sidebar-active-icon: #60a5fa;
-  --ws-sidebar-active-indicator: #3b82f6;
-  --ws-role-header-border: #e2e8f0;
+  
+  --ws-sidebar-bg: #242F20;
+  --ws-sidebar-hover: rgba(243, 239, 230, 0.1);
+  --ws-sidebar-text: #C5CCC0;
+  --ws-sidebar-icon: #96A391;
+  --ws-sidebar-active-bg: rgba(78, 94, 65, 0.4);
+  --ws-sidebar-active-text: #FAF8F5;
+  --ws-sidebar-active-icon: #E2E8DC;
+  --ws-sidebar-active-indicator: #4E5E41;
+  --ws-role-header-border: #E7E2DA;
 }
 
 [data-portal-role="faculty"] .ws-header,
 body.portal-faculty .ws-header {
-  border-bottom: 1px solid #e2e8f0 !important;
-  background-color: #ffffff !important;
+  border-bottom: 1px solid #E7E2DA !important;
+  background-color: #FFFFFF !important;
 }
 
 [data-portal-role="faculty"] .ws-sidebar,
 body.portal-faculty .ws-sidebar {
-  background: #0f172a !important;
+  background: #242F20 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-portal-role="faculty"] .ws-sidebar-brand .ws-brand-icon,
 body.portal-faculty .ws-sidebar-brand .ws-brand-icon {
-  background: #2563eb !important;
+  background: #3C4A32 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35) !important;
+  box-shadow: 0 3px 12px rgba(60, 74, 50, 0.4) !important;
   border: none !important;
 }
 
 [data-portal-role="faculty"] .ws-nav-link,
 body.portal-faculty .ws-nav-link {
-  color: #94a3b8 !important;
+  color: #C5CCC0 !important;
 }
 [data-portal-role="faculty"] .ws-nav-link i,
 body.portal-faculty .ws-nav-link i {
-  color: #64748b !important;
+  color: #96A391 !important;
 }
 [data-portal-role="faculty"] .ws-nav-link:hover,
 body.portal-faculty .ws-nav-link:hover {
-  background: rgba(255, 255, 255, 0.05) !important;
-  color: #ffffff !important;
+  background: rgba(243, 239, 230, 0.1) !important;
+  color: #FFFFFF !important;
 }
 [data-portal-role="faculty"] .ws-nav-link:hover i,
 body.portal-faculty .ws-nav-link:hover i {
-  color: #ffffff !important;
+  color: #FFFFFF !important;
 }
 
 [data-portal-role="faculty"] .ws-nav-link.active,
 body.portal-faculty .ws-nav-link.active {
-  background: rgba(37, 99, 235, 0.18) !important;
-  color: #60a5fa !important;
+  background: rgba(78, 94, 65, 0.4) !important;
+  color: #FAF8F5 !important;
   font-weight: 600 !important;
   position: relative !important;
 }
 [data-portal-role="faculty"] .ws-nav-link.active i,
 body.portal-faculty .ws-nav-link.active i {
-  color: #60a5fa !important;
+  color: #E2E8DC !important;
 }
 [data-portal-role="faculty"] .ws-nav-link.active::before,
 body.portal-faculty .ws-nav-link.active::before {
@@ -341,7 +294,7 @@ body.portal-faculty .ws-nav-link.active::before {
   top: 0 !important;
   bottom: 0 !important;
   width: 4px !important;
-  background: #3b82f6 !important;
+  background: #4E5E41 !important;
   border-top-left-radius: 8px !important;
   border-bottom-left-radius: 8px !important;
 }
@@ -350,8 +303,8 @@ body.portal-faculty .ws-nav-link.active::before {
 [data-portal-role="faculty"] .ws-btn-primary,
 body.portal-faculty .btn-primary,
 body.portal-faculty .ws-btn-primary {
-  background: #2563eb !important;
-  border-color: #2563eb !important;
+  background: #3C4A32 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
 }
@@ -360,10 +313,17 @@ body.portal-faculty .ws-btn-primary {
 [data-portal-role="faculty"] .ws-btn-primary:hover,
 body.portal-faculty .btn-primary:hover,
 body.portal-faculty .ws-btn-primary:hover {
-  background: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
+  background: #4E5E41 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+
+[data-portal-role="faculty"] .btn-primary:active,
+[data-portal-role="faculty"] .ws-btn-primary:active,
+body.portal-faculty .btn-primary:active,
+body.portal-faculty .ws-btn-primary:active {
+  background: #2D3826 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
 }
 
 [data-portal-role="faculty"] .btn-secondary,
@@ -372,110 +332,202 @@ body.portal-faculty .ws-btn-primary:hover {
 body.portal-faculty .btn-secondary,
 body.portal-faculty .btn-outline-secondary,
 body.portal-faculty .ws-btn-secondary {
-  background-color: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #0f172a !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E7E2DA !important;
+  color: #1C1917 !important;
 }
 
 [data-portal-role="faculty"] .btn-secondary:hover,
 [data-portal-role="faculty"] .btn-outline-secondary:hover,
 body.portal-faculty .btn-secondary:hover,
 body.portal-faculty .btn-outline-secondary:hover {
-  background-color: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-color: #F7F5F0 !important;
+  border-color: #D3CCC0 !important;
+  color: #000000 !important;
 }
 
-/* --- 3. HOD & Office Portal Theme (Mockup Harmonized) --- */
+/* --- 3. HOD Portal Theme (Imperial Bordeaux & Burnished Gold) --- */
 [data-portal-role="hod"],
-body.portal-hod,
-[data-portal-role="admin"],
-body.portal-admin {
-  --ws-role-dominant: #2563eb;
-  --ws-role-structure: #0f172a;
-  --ws-role-primary-btn-bg: #2563eb;
-  --ws-role-primary-btn-hover: #1d4ed8;
+body.portal-hod {
+  --ws-role-dominant: #4A1525;
+  --ws-role-structure: #220C14;
+  --ws-role-primary-btn-bg: #4A1525;
+  --ws-role-primary-btn-hover: #5E1D31;
+  --ws-role-primary-btn-active: #380F1C;
   --ws-role-primary-btn-text: #FFFFFF;
-  --ws-sidebar-bg: #0f172a;
-  --ws-sidebar-hover: rgba(255, 255, 255, 0.05);
-  --ws-sidebar-text: #94a3b8;
-  --ws-sidebar-icon: #64748b;
-  --ws-sidebar-active-bg: rgba(37, 99, 235, 0.16);
-  --ws-sidebar-active-text: #60a5fa;
-  --ws-sidebar-active-icon: #60a5fa;
-  --ws-sidebar-active-indicator: #3b82f6;
-  --ws-role-header-border: #e2e8f0;
+  
+  --ws-sidebar-bg: #220C14;
+  --ws-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --ws-sidebar-text: #D9C3CB;
+  --ws-sidebar-icon: #B88E9D;
+  --ws-sidebar-active-bg: rgba(74, 21, 37, 0.5);
+  --ws-sidebar-active-text: #FAF8F5;
+  --ws-sidebar-active-icon: #F8D988;
+  --ws-sidebar-active-indicator: #C59B27;
+  --ws-role-header-border: #E7E2DA;
 }
 
 [data-portal-role="hod"] .ws-header,
-body.portal-hod .ws-header,
-[data-portal-role="admin"] .ws-header,
-body.portal-admin .ws-header {
-  border-bottom: 1px solid #e2e8f0 !important;
-  background-color: #ffffff !important;
+body.portal-hod .ws-header {
+  border-bottom: 1px solid #E7E2DA !important;
+  background-color: #FFFFFF !important;
 }
 
 [data-portal-role="hod"] .ws-sidebar,
-body.portal-hod .ws-sidebar,
-[data-portal-role="admin"] .ws-sidebar,
-body.portal-admin .ws-sidebar {
-  background-color: #0f172a !important;
+body.portal-hod .ws-sidebar {
+  background-color: #220C14 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 [data-portal-role="hod"] .ws-sidebar-brand .ws-brand-icon,
-body.portal-hod .ws-sidebar-brand .ws-brand-icon,
-[data-portal-role="admin"] .ws-sidebar-brand .ws-brand-icon,
-body.portal-admin .ws-sidebar-brand .ws-brand-icon {
-  background: #2563eb !important;
+body.portal-hod .ws-sidebar-brand .ws-brand-icon {
+  background: #4A1525 !important;
   border: none !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(74, 21, 37, 0.45) !important;
 }
 
 [data-portal-role="hod"] .ws-nav-link,
-body.portal-hod .ws-nav-link,
-[data-portal-role="admin"] .ws-nav-link,
-body.portal-admin .ws-nav-link {
-  color: #94a3b8 !important;
+body.portal-hod .ws-nav-link {
+  color: #D9C3CB !important;
 }
 [data-portal-role="hod"] .ws-nav-link i,
-body.portal-hod .ws-nav-link i,
-[data-portal-role="admin"] .ws-nav-link i,
-body.portal-admin .ws-nav-link i {
-  color: #64748b !important;
+body.portal-hod .ws-nav-link i {
+  color: #B88E9D !important;
 }
 [data-portal-role="hod"] .ws-nav-link:hover,
-body.portal-hod .ws-nav-link:hover,
-[data-portal-role="admin"] .ws-nav-link:hover,
-body.portal-admin .ws-nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  color: #ffffff !important;
+body.portal-hod .ws-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
 }
 [data-portal-role="hod"] .ws-nav-link:hover i,
-body.portal-hod .ws-nav-link:hover i,
-[data-portal-role="admin"] .ws-nav-link:hover i,
-body.portal-admin .ws-nav-link:hover i {
-  color: #ffffff !important;
+body.portal-hod .ws-nav-link:hover i {
+  color: #FFFFFF !important;
 }
 
 [data-portal-role="hod"] .ws-nav-link.active,
-body.portal-hod .ws-nav-link.active,
-[data-portal-role="admin"] .ws-nav-link.active,
-body.portal-admin .ws-nav-link.active {
-  background-color: rgba(37, 99, 235, 0.18) !important;
-  color: #60a5fa !important;
+body.portal-hod .ws-nav-link.active {
+  background-color: rgba(74, 21, 37, 0.5) !important;
+  color: #FAF8F5 !important;
   font-weight: 600 !important;
   position: relative !important;
 }
 [data-portal-role="hod"] .ws-nav-link.active i,
-body.portal-hod .ws-nav-link.active i,
-[data-portal-role="admin"] .ws-nav-link.active i,
-body.portal-admin .ws-nav-link.active i {
-  color: #60a5fa !important;
+body.portal-hod .ws-nav-link.active i {
+  color: #F8D988 !important;
 }
 
 [data-portal-role="hod"] .ws-nav-link.active::before,
-body.portal-hod .ws-nav-link.active::before,
+body.portal-hod .ws-nav-link.active::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 4px !important;
+  background-color: #C59B27 !important;
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+}
+
+[data-portal-role="hod"] .btn-primary,
+[data-portal-role="hod"] .ws-btn-primary,
+body.portal-hod .btn-primary,
+body.portal-hod .ws-btn-primary {
+  background-color: #4A1525 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+[data-portal-role="hod"] .btn-primary:hover,
+[data-portal-role="hod"] .ws-btn-primary:hover,
+body.portal-hod .btn-primary:hover,
+body.portal-hod .ws-btn-primary:hover {
+  background-color: #5E1D31 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+[data-portal-role="hod"] .btn-primary:active,
+[data-portal-role="hod"] .ws-btn-primary:active,
+body.portal-hod .btn-primary:active,
+body.portal-hod .ws-btn-primary:active {
+  background-color: #380F1C !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+}
+
+/* --- 4. Admin Portal Theme (Warm Basalt Charcoal & Terracotta) --- */
+[data-portal-role="admin"],
+body.portal-admin {
+  --ws-role-dominant: #292524;
+  --ws-role-structure: #181614;
+  --ws-role-primary-btn-bg: #292524;
+  --ws-role-primary-btn-hover: #3E3935;
+  --ws-role-primary-btn-active: #1C1917;
+  --ws-role-primary-btn-text: #FFFFFF;
+  
+  --ws-sidebar-bg: #181614;
+  --ws-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --ws-sidebar-text: #BDB8B3;
+  --ws-sidebar-icon: #8C8681;
+  --ws-sidebar-active-bg: rgba(41, 37, 36, 0.75);
+  --ws-sidebar-active-text: #FAF8F5;
+  --ws-sidebar-active-icon: #FB923C;
+  --ws-sidebar-active-indicator: #C2410C;
+  --ws-role-header-border: #E7E2DA;
+}
+
+[data-portal-role="admin"] .ws-header,
+body.portal-admin .ws-header {
+  border-bottom: 1px solid #E7E2DA !important;
+  background-color: #FFFFFF !important;
+}
+
+[data-portal-role="admin"] .ws-sidebar,
+body.portal-admin .ws-sidebar {
+  background-color: #181614 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-portal-role="admin"] .ws-sidebar-brand .ws-brand-icon,
+body.portal-admin .ws-sidebar-brand .ws-brand-icon {
+  background: #292524 !important;
+  border: none !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(41, 37, 36, 0.45) !important;
+}
+
+[data-portal-role="admin"] .ws-nav-link,
+body.portal-admin .ws-nav-link {
+  color: #BDB8B3 !important;
+}
+[data-portal-role="admin"] .ws-nav-link i,
+body.portal-admin .ws-nav-link i {
+  color: #8C8681 !important;
+}
+[data-portal-role="admin"] .ws-nav-link:hover,
+body.portal-admin .ws-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+[data-portal-role="admin"] .ws-nav-link:hover i,
+body.portal-admin .ws-nav-link:hover i {
+  color: #FFFFFF !important;
+}
+
+[data-portal-role="admin"] .ws-nav-link.active,
+body.portal-admin .ws-nav-link.active {
+  background-color: rgba(41, 37, 36, 0.75) !important;
+  color: #FAF8F5 !important;
+  font-weight: 600 !important;
+  position: relative !important;
+}
+[data-portal-role="admin"] .ws-nav-link.active i,
+body.portal-admin .ws-nav-link.active i {
+  color: #FB923C !important;
+}
+
 [data-portal-role="admin"] .ws-nav-link.active::before,
 body.portal-admin .ws-nav-link.active::before {
   content: "" !important;
@@ -484,105 +536,112 @@ body.portal-admin .ws-nav-link.active::before {
   top: 0 !important;
   bottom: 0 !important;
   width: 4px !important;
-  background-color: #3b82f6 !important;
+  background-color: #C2410C !important;
   border-top-left-radius: 8px !important;
   border-bottom-left-radius: 8px !important;
 }
 
-[data-portal-role="hod"] .btn-primary,
-[data-portal-role="hod"] .ws-btn-primary,
-body.portal-hod .btn-primary,
-body.portal-hod .ws-btn-primary,
 [data-portal-role="admin"] .btn-primary,
 [data-portal-role="admin"] .ws-btn-primary,
 body.portal-admin .btn-primary,
 body.portal-admin .ws-btn-primary {
-  background-color: #2563eb !important;
-  border-color: #2563eb !important;
+  background-color: #292524 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
   font-weight: 600 !important;
 }
 
-[data-portal-role="hod"] .btn-primary:hover,
-[data-portal-role="hod"] .ws-btn-primary:hover,
-body.portal-hod .btn-primary:hover,
-body.portal-hod .ws-btn-primary:hover,
 [data-portal-role="admin"] .btn-primary:hover,
 [data-portal-role="admin"] .ws-btn-primary:hover,
 body.portal-admin .btn-primary:hover,
 body.portal-admin .ws-btn-primary:hover {
-  background-color: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
+  background-color: #3E3935 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
 }
 
-/* HOD Approval Action Button (Goldenrod per Section 4 & 10) */
+[data-portal-role="admin"] .btn-primary:active,
+[data-portal-role="admin"] .ws-btn-primary:active,
+body.portal-admin .btn-primary:active,
+body.portal-admin .ws-btn-primary:active {
+  background-color: #1C1917 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+}
+
+/* HOD & Admin Approval Action Button (Warm Goldenrod) */
 .btn-hod-approval,
 .btn-approval,
 [data-portal-role="hod"] .btn-approval {
-  background-color: #FFB703 !important;
-  border-color: #FFB703 !important;
-  color: #264653 !important;
+  background-color: #F59E0B !important;
+  border-color: #D97706 !important;
+  color: #1C1917 !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 6px rgba(255, 183, 3, 0.25);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
   transition: all 0.16s ease;
 }
 .btn-hod-approval:hover,
 .btn-approval:hover,
 [data-portal-role="hod"] .btn-approval:hover {
-  background-color: #E5A502 !important;
-  border-color: #E5A502 !important;
-  color: #264653 !important;
-  box-shadow: 0 4px 10px rgba(255, 183, 3, 0.35);
+  background-color: #D97706 !important;
+  border-color: #B45309 !important;
+  color: #FFFFFF !important;
 }
 
-/* HOD Soft Blue-Gray Analytics Panels (Section 4) */
-.ws-panel-analytics,
-[data-portal-role="hod"] .ws-panel-analytics {
-  background-color: #F2F6F7 !important;
-  border: 1px solid #D7E2E3 !important;
+/* Analytics Panels */
+.ws-panel-analytics {
+  background-color: #F7F5F0 !important;
+  border: 1px solid #E7E2DA !important;
 }
 
 /* ------------------------------------------------------------------------------
    ROLE-SPECIFIC HERO BANNERS
    ------------------------------------------------------------------------------ */
 .ws-hero-student {
-  background: linear-gradient(135deg, #E4F3F0 0%, #FFFFFF 100%);
-  border: 1px solid #C4E6E1;
-  border-left: 5px solid #2A9D8F;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(42, 157, 143, 0.08);
+  background: linear-gradient(135deg, #E8F5E9 0%, #FFFFFF 100%);
+  border: 1px solid #E7E2DA;
+  border-left: 5px solid #1B4332;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
 }
 
 .ws-hero-faculty {
-  background: linear-gradient(135deg, #041E24 0%, #196159 50%, #2F9363 100%);
-  border: none;
-  border-left: 5px solid #A4C956;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(4, 30, 36, 0.25);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #EEF2EA 0%, #FFFFFF 100%);
+  border: 1px solid #E7E2DA;
+  border-left: 5px solid #3C4A32;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
 }
 
 .ws-hero-hod {
-  background: linear-gradient(135deg, #264653 0%, #1A343E 100%);
-  color: #FFFFFF;
-  border: 1px solid #1F3842;
-  border-left: 6px solid #FFB703;
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(38, 70, 83, 0.22);
+  background: linear-gradient(135deg, #F8EFF3 0%, #FFFFFF 100%);
+  border: 1px solid #E7E2DA;
+  border-left: 6px solid #4A1525;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
+}
+
+.ws-hero-admin {
+  background: linear-gradient(135deg, #F5F2EB 0%, #FFFFFF 100%);
+  border: 1px solid #E7E2DA;
+  border-left: 6px solid #292524;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04);
 }
 
 /* ==============================================================================
    GLOBAL BASE & TYPOGRAPHY
    ============================================================================== */
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: var(--ws-body-bg);
   color: var(--ws-text-primary);
   min-height: 100vh;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -597,7 +656,7 @@ h6,
 .h4,
 .h5,
 .h6 {
-  color: var(--ws-deep-slate-teal);
+  color: var(--ws-text-primary);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -609,7 +668,7 @@ div {
 }
 
 .text-primary {
-  color: var(--ws-muted-teal) !important;
+  color: var(--ws-role-dominant) !important;
 }
 
 .text-secondary {
@@ -621,7 +680,7 @@ div {
 }
 
 .text-slate {
-  color: var(--ws-deep-slate-teal) !important;
+  color: var(--ws-text-primary) !important;
 }
 
 .text-coral {
@@ -637,13 +696,13 @@ div {
 }
 
 a {
-  color: var(--ws-darker-teal);
+  color: var(--ws-role-dominant);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 a:hover {
-  color: var(--ws-faculty-hover);
+  color: var(--ws-role-primary-btn-hover);
   text-decoration: underline;
 }
 
@@ -657,7 +716,7 @@ a:hover {
 }
 
 /* ------------------------------------------------------------------------------
-   Deep Slate Teal Sidebar
+   Universal Architectural Sidebar
    ------------------------------------------------------------------------------ */
 .ws-sidebar {
   width: var(--ws-sidebar-width);
@@ -675,7 +734,7 @@ a:hover {
   overflow: hidden;
   z-index: 1030;
   transition: transform 0.25s ease-in-out;
-  box-shadow: 2px 0 12px rgba(38, 70, 83, 0.25);
+  box-shadow: 2px 0 12px rgba(28, 25, 23, 0.15);
 }
 
 /* Brand Section */
@@ -700,18 +759,16 @@ a:hover {
 .ws-brand-icon {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--ws-role-dominant);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
-  color: var(--ws-deep-slate-teal);
+  color: #FFFFFF;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   transition: background-color 0.2s ease;
 }
-
-/* Brand icon overrides are now applied via inline styles in shell.js renderSidebarHtml() */
 
 .ws-brand-name {
   font-size: 1.1rem;
@@ -723,7 +780,7 @@ a:hover {
 
 .ws-brand-portal {
   font-size: 0.72rem;
-  color: #D8E5E6;
+  color: #D8DFD5;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -737,7 +794,7 @@ a:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #ABC5C9;
+  color: rgba(255, 255, 255, 0.45);
 }
 
 /* Navigation Menu */
@@ -762,13 +819,13 @@ a:hover {
 
 .ws-nav::-webkit-scrollbar-thumb,
 .ws-sidebar-menu::-webkit-scrollbar-thumb {
-  background: rgba(171, 197, 201, 0.25);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 4px;
 }
 
 .ws-nav::-webkit-scrollbar-thumb:hover,
 .ws-sidebar-menu::-webkit-scrollbar-thumb:hover {
-  background: rgba(171, 197, 201, 0.45);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .ws-nav-item {
@@ -780,7 +837,7 @@ a:hover {
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--ws-sidebar-text);
   font-size: 0.86rem;
   font-weight: 500;
@@ -818,8 +875,6 @@ a:hover {
   color: var(--ws-sidebar-active-icon) !important;
 }
 
-/* (HOD Yellow Active Indicator is now in the Role-Specific Emphasis section above) */
-
 /* Sidebar Footer & Sign Out */
 .ws-sidebar-footer {
   padding: 0.85rem 1rem;
@@ -836,10 +891,10 @@ a:hover {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.6rem;
-  border-radius: 8px;
+  border-radius: 9px;
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #D8E5E6;
+  color: var(--ws-sidebar-text);
   font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
@@ -848,9 +903,9 @@ a:hover {
 
 .ws-btn-logout:hover,
 .ws-logout-btn:hover {
-  background-color: var(--ws-coral);
-  border-color: var(--ws-coral);
-  color: var(--ws-deep-slate-teal);
+  background-color: var(--ws-state-danger-bg);
+  border-color: var(--ws-state-danger-border);
+  color: var(--ws-state-danger-text);
   font-weight: 600;
 }
 
@@ -868,8 +923,8 @@ a:hover {
 
 .ws-header {
   height: var(--ws-header-height);
-  background-color: var(--ws-white);
-  border-bottom: 3px solid var(--ws-role-header-border, var(--ws-border));
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--ws-border);
   padding: 0 1.75rem;
   display: flex;
   align-items: center;
@@ -877,7 +932,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 1020;
-  box-shadow: 0 1px 3px rgba(38, 70, 83, 0.04);
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.03);
 }
 
 .ws-header-left {
@@ -889,7 +944,7 @@ a:hover {
 .ws-header-title {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--ws-deep-slate-teal);
+  color: var(--ws-text-primary);
   margin: 0;
   line-height: 1.2;
 }
@@ -912,45 +967,45 @@ a:hover {
 
 /* Role Badges in Header */
 .ws-badge-role {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  padding: 0.35rem 0.75rem;
-  border-radius: 20px;
+  padding: 0.32rem 0.72rem;
+  border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
 }
 
 .ws-badge-role.badge-student {
-  background-color: #E4F3F0;
-  color: #264653;
-  border: 1px solid #C4E6E1;
+  background-color: #E8F5E9;
+  color: #1B4332;
+  border: 1px solid #C8E6C9;
 }
 
 .ws-badge-role.badge-faculty {
-  background: linear-gradient(135deg, #E8F5EC, #D4EDDA);
-  color: #196159;
-  border: 1px solid rgba(47, 147, 99, 0.2);
+  background: #EEF2EA;
+  color: #3C4A32;
+  border: 1px solid #C5CCC0;
 }
 
 .ws-badge-role.badge-hod {
-  background-color: #FFF6D8;
-  color: #805B00;
-  border: 1px solid #FFE28A;
+  background-color: #F8EFF3;
+  color: #4A1525;
+  border: 1px solid #D9C3CB;
 }
 
 .ws-badge-role.badge-admin {
-  background-color: var(--ws-soft-blue-gray);
-  color: var(--ws-deep-slate-teal);
-  border: 1px solid var(--ws-blue-gray);
+  background-color: #F5F2EB;
+  color: #292524;
+  border: 1px solid #D3CCC0;
 }
 
 /* Active Session Pill */
 .ws-session-pill {
   font-size: 0.72rem;
   padding: 0.3rem 0.65rem;
-  border-radius: 20px;
-  background-color: var(--ws-soft-blue-gray);
+  border-radius: 9999px;
+  background-color: var(--ws-panel-bg);
   color: var(--ws-text-secondary);
   border: 1px solid var(--ws-border);
   display: inline-flex;
@@ -962,7 +1017,7 @@ a:hover {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--ws-success-green);
+  background-color: var(--ws-state-safe-icon);
 }
 
 /* Content Container */
@@ -977,121 +1032,277 @@ a:hover {
   background: transparent;
   border: none;
   font-size: 1.35rem;
-  color: var(--ws-deep-slate-teal);
+  color: var(--ws-text-primary);
   padding: 0.25rem 0.5rem;
   cursor: pointer;
 }
 
 /* ==============================================================================
-   2. BUTTON SYSTEM (Section 2, 3, 4)
-   "Use dark slate text on #2A9D8F, #FF6F61, #FFB703, and #FFD166 whenever possible"
+   2. TACTILE BUTTON SYSTEM & MICRO-INTERACTION PHYSICS
    ============================================================================== */
 
-/* Primary Button */
+/* De-pill geometry enforcement */
+.btn,
+.btn-sm,
+.btn-lg,
+.ws-btn,
+.ws-btn-pill {
+  border-radius: 9px !important;
+}
+
+/* Primary Button with Top Inset Bevel + Dual Ambient Shadow + Spring Click */
 .btn-primary,
 .ws-btn-primary {
-  background-color: var(--ws-role-primary-btn-bg) !important;
-  border-color: var(--ws-role-primary-btn-bg) !important;
-  color: var(--ws-role-primary-btn-text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.52rem 1.15rem;
   font-weight: 600;
-  transition: all 0.18s ease;
-  box-shadow: 0 1px 2px rgba(38, 70, 83, 0.08);
+  font-size: 0.84rem;
+  letter-spacing: -0.01em;
+  border-radius: 9px !important;
+  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  cursor: pointer;
+  color: #FFFFFF !important;
+  background-color: var(--ws-role-primary-btn-bg) !important;
+  
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(28, 25, 23, 0.08),
+    0 4px 10px rgba(28, 25, 23, 0.04);
+    
+  transition: 
+    transform 0.12s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s ease !important;
 }
 
 .btn-primary:hover,
-.btn-primary:focus,
 .ws-btn-primary:hover {
+  transform: translateY(-1px);
   background-color: var(--ws-role-primary-btn-hover) !important;
-  border-color: var(--ws-role-primary-btn-hover) !important;
-  color: var(--ws-role-primary-btn-text) !important;
-  box-shadow: 0 2px 6px rgba(38, 70, 83, 0.16);
+  border-color: rgba(0, 0, 0, 0.14) !important;
+  color: #FFFFFF !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 14px rgba(28, 25, 23, 0.14);
+}
+
+.btn-primary:active,
+.ws-btn-primary:active {
+  transform: translateY(1px) scale(0.982);
+  background-color: var(--ws-role-primary-btn-active) !important;
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.22),
+    0 1px 2px rgba(28, 25, 23, 0.06);
+}
+
+.btn-primary:focus-visible,
+.ws-btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.2), 0 1px 2px rgba(28, 25, 23, 0.08) !important;
 }
 
 /* Role-specific button classes */
 .btn-student-primary {
-  background-color: var(--ws-muted-teal) !important;
-  border-color: var(--ws-muted-teal) !important;
-  color: var(--ws-deep-slate-teal) !important;
+  background-color: #1B4332 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
+  color: #FFFFFF !important;
   font-weight: 600;
 }
-
 .btn-student-primary:hover {
-  background-color: var(--ws-darker-teal) !important;
-  border-color: var(--ws-darker-teal) !important;
-  color: var(--ws-deep-slate-teal) !important;
+  background-color: #2D6A4F !important;
+  color: #FFFFFF !important;
+}
+.btn-student-primary:active {
+  background-color: #143527 !important;
+  transform: translateY(1px) scale(0.982);
 }
 
 .btn-faculty-primary {
-  background-color: var(--ws-darker-teal) !important;
-  border-color: var(--ws-darker-teal) !important;
+  background-color: #3C4A32 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
   font-weight: 600;
 }
-
 .btn-faculty-primary:hover {
-  background-color: var(--ws-faculty-hover) !important;
-  border-color: var(--ws-faculty-hover) !important;
+  background-color: #4E5E41 !important;
   color: #FFFFFF !important;
+}
+.btn-faculty-primary:active {
+  background-color: #2D3826 !important;
+  transform: translateY(1px) scale(0.982);
 }
 
 .btn-hod-primary {
-  background-color: var(--ws-deep-slate-teal) !important;
-  border-color: var(--ws-deep-slate-teal) !important;
+  background-color: #4A1525 !important;
+  border-color: rgba(0, 0, 0, 0.14) !important;
   color: #FFFFFF !important;
   font-weight: 600;
 }
-
 .btn-hod-primary:hover {
-  background-color: #1F3842 !important;
-  border-color: #1F3842 !important;
+  background-color: #5E1D31 !important;
   color: #FFFFFF !important;
+}
+.btn-hod-primary:active {
+  background-color: #380F1C !important;
+  transform: translateY(1px) scale(0.982);
 }
 
 /* Secondary Button */
 .btn-secondary,
-.ws-btn-secondary {
-  background-color: var(--ws-white) !important;
-  border: 1px solid var(--ws-blue-gray) !important;
-  color: var(--ws-deep-slate-teal) !important;
-  font-weight: 500;
+.ws-btn-secondary,
+.btn-outline-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.52rem 1.15rem;
+  font-weight: 600;
+  font-size: 0.84rem;
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--ws-border) !important;
+  color: var(--ws-text-primary) !important;
+  border-radius: 9px !important;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
 }
 
 .btn-secondary:hover,
-.btn-secondary:focus,
-.ws-btn-secondary:hover {
-  background-color: var(--ws-soft-blue-gray) !important;
-  border-color: var(--ws-text-muted) !important;
-  color: var(--ws-deep-slate-teal) !important;
+.ws-btn-secondary:hover,
+.btn-outline-secondary:hover {
+  background-color: var(--ws-panel-bg) !important;
+  border-color: var(--ws-border-neutral) !important;
+  color: #000000 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(28, 25, 23, 0.07);
+}
+
+.btn-secondary:active,
+.ws-btn-secondary:active,
+.btn-outline-secondary:active {
+  transform: translateY(1px) scale(0.982);
 }
 
 /* Warning Button */
 .btn-warning,
 .ws-btn-warning {
-  background-color: var(--ws-soft-yellow) !important;
-  border-color: var(--ws-soft-yellow) !important;
-  color: var(--ws-deep-slate-teal) !important;
+  background-color: var(--ws-state-warning-bg) !important;
+  border: 1px solid var(--ws-state-warning-border) !important;
+  color: var(--ws-state-warning-text) !important;
   font-weight: 600;
+  border-radius: 9px !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-warning:hover,
-.btn-warning:focus,
 .ws-btn-warning:hover {
   background-color: var(--ws-goldenrod) !important;
   border-color: var(--ws-goldenrod) !important;
-  color: var(--ws-deep-slate-teal) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+
+.btn-warning:active,
+.ws-btn-warning:active {
+  transform: translateY(1px) scale(0.982);
 }
 
 /* Urgent / Danger Button */
 .btn-danger,
 .btn-urgent,
 .ws-btn-urgent {
-  background-color: var(--ws-coral) !important;
-  border-color: var(--ws-coral) !important;
-  color: var(--ws-deep-slate-teal) !important;
+  background-color: var(--ws-state-danger-bg) !important;
+  border: 1px solid var(--ws-state-danger-border) !important;
+  color: var(--ws-state-danger-text) !important;
   font-weight: 600;
+  border-radius: 9px !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-danger:hover,
+.btn-urgent:hover,
+.ws-btn-urgent:hover {
+  background-color: #DC2626 !important;
+  border-color: #DC2626 !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+
+.btn-danger:active,
+.btn-urgent:active,
+.ws-btn-urgent:active {
+  transform: translateY(1px) scale(0.982);
+}
+
+/* Success Button */
+.btn-success,
+.ws-btn-success {
+  background-color: var(--ws-state-safe-bg) !important;
+  border: 1px solid var(--ws-state-safe-border) !important;
+  color: var(--ws-state-safe-text) !important;
+  font-weight: 600;
+  border-radius: 9px !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-success:hover,
+.ws-btn-success:hover {
+  background-color: var(--ws-success-green) !important;
+  border-color: var(--ws-success-green) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px);
+}
+
+.btn-success:active,
+.ws-btn-success:active {
+  transform: translateY(1px) scale(0.982);
+}
+
+/* Outlined Semantic Buttons */
+.btn-outline-primary {
+  background-color: #FFFFFF !important;
+  border: 1px solid var(--ws-border) !important;
+  color: var(--ws-role-dominant) !important;
+  font-weight: 600;
+  border-radius: 9px !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--ws-panel-bg) !important;
+  border-color: var(--ws-role-dominant) !important;
+  color: var(--ws-role-dominant) !important;
+  transform: translateY(-1px);
+}
+
+.btn-outline-warning {
+  background-color: transparent !important;
+  border: 1px solid var(--ws-state-warning-border) !important;
+  color: var(--ws-state-warning-text) !important;
+  font-weight: 600;
+  border-radius: 9px !important;
+}
+
+.btn-outline-warning:hover {
+  background-color: var(--ws-state-warning-bg) !important;
+  color: var(--ws-state-warning-text) !important;
+}
+
+.btn-outline-danger {
+  background-color: transparent !important;
+  border: 1px solid var(--ws-state-danger-border) !important;
+  color: var(--ws-state-danger-text) !important;
+  font-weight: 600;
+  border-radius: 9px !important;
+}
+
+.btn-outline-danger:hover {
+  background-color: var(--ws-state-danger-bg) !important;
+  color: var(--ws-state-danger-text) !important;
+}
 .btn-urgent:hover,
 .ws-btn-urgent:hover {
   background-color: #F85A4B !important;
@@ -1611,11 +1822,18 @@ a:hover {
    ============================================================================== */
 .ws-card,
 .card {
-  background: var(--ws-card-bg);
-  border-radius: 12px;
-  border: 1px solid var(--ws-border);
-  box-shadow: 0 1px 3px rgba(38, 70, 83, 0.04);
+  background: var(--ws-white) !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--ws-border) !important;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 6px 18px rgba(28, 25, 23, 0.02) !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   overflow: hidden;
+}
+
+.ws-card:hover,
+.card:hover {
+  border-color: var(--ws-border-neutral) !important;
+  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.07) !important;
 }
 
 .ws-card-header,
@@ -1632,7 +1850,7 @@ a:hover {
 .card-title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--ws-deep-slate-teal);
+  color: var(--ws-text-primary);
   margin: 0;
   display: flex;
   align-items: center;
@@ -1658,28 +1876,36 @@ a:hover {
   font-size: 0.86rem;
   border-collapse: separate;
   border-spacing: 0;
-  color: var(--ws-deep-slate-teal);
+  color: var(--ws-text-primary);
+  border-color: var(--ws-border-hairline) !important;
 }
 
 .ws-table th,
 .table th,
 .table thead th {
-  background-color: var(--ws-panel-bg);
-  color: var(--ws-text-secondary);
-  font-weight: 700;
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  background-color: #F7F5F0 !important;
+  color: #57534E !important;
+  font-weight: 700 !important;
+  font-size: 0.75rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--ws-border);
+  border-bottom: 1px solid var(--ws-border) !important;
 }
 
 .ws-table td,
 .table td {
   padding: 0.875rem 1rem;
   vertical-align: middle;
-  border-bottom: 1px solid var(--ws-border);
-  color: var(--ws-deep-slate-teal);
+  border-bottom: 1px solid var(--ws-border-hairline) !important;
+  color: var(--ws-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.ws-table tbody tr,
+.table tbody tr {
+  transition: background-color 0.12s ease !important;
 }
 
 .ws-table tbody tr:last-child td,
@@ -1689,7 +1915,7 @@ a:hover {
 
 .ws-table tbody tr:hover,
 .table-hover tbody tr:hover {
-  background-color: var(--ws-soft-blue-gray);
+  background-color: #FAF8F5 !important;
 }
 
 /* Exam Eligibility Border Variant (Section 2) */
@@ -2128,6 +2354,6 @@ a:hover {
 }
 .hover-shadow:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(38, 70, 83, 0.1);
-  border-color: #2A9D8F !important;
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08);
+  border-color: var(--ws-border-neutral) !important;
 }

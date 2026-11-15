@@ -12,95 +12,95 @@
   <!-- WorkSphere Modern Design System -->
   <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
 </head>
-<body class="portal-hod" data-portal-role="hod" style="background-color: #f8fafc !important;">
-  <div class="app-shell" style="background-color: #f8fafc !important;">
+<body class="portal-hod" data-portal-role="hod" style="background-color: #FAF8F5 !important;">
+  <div class="app-shell" style="background-color: #FAF8F5 !important;">
     <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
     <div id="sidebarSlot"></div>
 
     <!-- Main Content Area -->
-    <div class="ws-main-wrapper" style="background-color: #f8fafc !important;">
+    <div class="ws-main-wrapper" style="background-color: #FAF8F5 !important;">
       <!-- Slot for Dynamic Top Header Bar injected by shell.js -->
       <div id="headerSlot"></div>
 
       <!-- Dashboard Content Body (Figure 8.2 compliant) -->
-      <main class="ws-content" style="background-color: #f8fafc !important;">
-        <!-- Modern HOD Dashboard Header matching Mockup Middle-Center (Panel 5) -->
-        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #e2e8f0 !important;">
+      <main class="ws-content" style="background-color: #FAF8F5 !important;">
+        <!-- Modern HOD Dashboard Header (Imperial Bordeaux & Burnished Gold) -->
+        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
             <div>
               <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                <span class="badge" style="background-color: #2563eb; color: #FFFFFF; font-weight: 700;">HOD Academic Portal</span>
-                <span class="badge text-dark border" style="background-color: #f1f5f9; border-color: #e2e8f0 !important;" id="heroAcademicYearBadge">AY: 2026-2027</span>
-                <span class="badge border" style="background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe !important;" id="heroSemesterTermBadge">Odd Semester (3, 5, 7)</span>
+                <span class="badge" style="background-color: #4A1525; color: #FFFFFF; font-weight: 700;">HOD Academic Portal</span>
+                <span class="badge text-dark border" style="background-color: #F7F5F0; border-color: #E7E2DA !important;" id="heroAcademicYearBadge">AY: 2026-2027</span>
+                <span class="badge border" style="background-color: #F8EFF3; color: #4A1525; border-color: #D9C3CB !important;" id="heroSemesterTermBadge">Odd Semester (3, 5, 7)</span>
               </div>
-              <h3 class="fw-bold mb-0 text-slate-900">
+              <h3 class="fw-bold mb-0" style="color: #1C1917;">
                 ISE Department • Academic Intelligence
               </h3>
-              <p class="mb-0 text-slate-500 small">Executive Oversight &amp; Autonomous Academic Scheduling • SDMCET Dharwad</p>
+              <p class="mb-0 text-muted small">Executive Oversight &amp; Autonomous Academic Scheduling • SDMCET Dharwad</p>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
-              <select class="form-select form-select-sm ws-btn-pill border-slate-300" style="width: auto;">
+              <select class="form-select form-select-sm border-slate-300" style="width: auto;">
                 <option selected>This Semester (Odd 2026)</option>
                 <option>Even Semester 2026</option>
               </select>
-              <a href="timetable.html" class="btn btn-sm btn-primary ws-btn-pill">
+              <a href="timetable.html" class="btn btn-sm btn-primary">
                 <i class="bi bi-calendar3 me-1"></i> Timetable Engine
               </a>
-              <a href="concessions.html" class="btn btn-sm btn-warning ws-btn-pill text-dark fw-bold">
+              <a href="concessions.html" class="btn btn-sm btn-warning text-dark fw-bold">
                 <i class="bi bi-heart-pulse me-1"></i> Concessions
               </a>
             </div>
           </div>
 
-          <!-- 4 Department KPI Pills matching Mockup Middle-Center (Panel 5) -->
+          <!-- 4 Department KPI Pills (Non-Blue Imperial Matrix) -->
           <div class="row g-3">
-            <!-- KPI 1: Enrolled Students (Blue) -->
+            <!-- KPI 1: Enrolled Students (Noble Wine Accent) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-blue h-100" style="background-color: #eff6ff !important; border: 1px solid #bfdbfe !important;">
-                <div class="ws-action-icon" style="background-color: #dbeafe; color: #2563eb;">
+              <div class="ws-stat-pill h-100" style="background-color: #F8EFF3 !important; border: 1px solid #D9C3CB !important;">
+                <div class="ws-action-icon" style="background-color: #EEDBE2; color: #4A1525;">
                   <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiTotalStudents" style="color: #1d4ed8;">482</div>
-                  <div class="ws-stat-label" style="color: #3b82f6;">Enrolled Students</div>
+                  <div class="ws-stat-val" id="kpiTotalStudents" style="color: #4A1525;">482</div>
+                  <div class="ws-stat-label" style="color: #5E1D31;">Enrolled Students</div>
                 </div>
               </div>
             </div>
 
-            <!-- KPI 2: Faculty Roster (Purple) -->
+            <!-- KPI 2: Faculty Roster (Burnished Gold Accent) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-cyan h-100" style="background-color: #f5f3ff !important; border: 1px solid #ddd6fe !important;">
-                <div class="ws-action-icon" style="background-color: #ede9fe; color: #7c3aed;">
+              <div class="ws-stat-pill h-100" style="background-color: #FEF3C7 !important; border: 1px solid #FDE68A !important;">
+                <div class="ws-action-icon" style="background-color: #FDE68A; color: #C59B27;">
                   <i class="bi bi-person-video3"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #6d28d9;">36</div>
-                  <div class="ws-stat-label" style="color: #7c3aed;">Department Faculty</div>
+                  <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #92400E;">36</div>
+                  <div class="ws-stat-label" style="color: #B45309;">Department Faculty</div>
                 </div>
               </div>
             </div>
 
-            <!-- KPI 3: Avg CGPA (Warm Amber) -->
+            <!-- KPI 3: Avg CGPA (Warm Honey / Amber) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-amber h-100" style="background-color: #fffbeb !important; border: 1px solid #fde68a !important;">
-                <div class="ws-action-icon" style="background-color: #fef3c7; color: #f59e0b;">
+              <div class="ws-stat-pill pill-amber h-100" style="background-color: #FFFBEB !important; border: 1px solid #FDE68A !important;">
+                <div class="ws-action-icon" style="background-color: #FEF3C7; color: #F59E0B;">
                   <i class="bi bi-award-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiAvgCgpa" style="color: #b45309;">8.72</div>
-                  <div class="ws-stat-label" style="color: #d97706;">Avg CGPA</div>
+                  <div class="ws-stat-val" id="kpiAvgCgpa" style="color: #92400E;">8.72</div>
+                  <div class="ws-stat-label" style="color: #D97706;">Avg CGPA</div>
                 </div>
               </div>
             </div>
 
-            <!-- KPI 4: Department Attendance (Emerald Green) -->
+            <!-- KPI 4: Department Attendance (Emerald Green Safe State >= 85%) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-green h-100" style="background-color: #ecfdf5 !important; border: 1px solid #a7f3d0 !important;">
-                <div class="ws-action-icon" style="background-color: #d1fae5; color: #10b981;">
+              <div class="ws-stat-pill pill-green h-100" style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
+                <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
                   <i class="bi bi-pie-chart-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiDeptAtt" style="color: #047857;">91.8%</div>
+                  <div class="ws-stat-val" id="kpiDeptAtt" style="color: #065F46;">91.8%</div>
                   <div class="ws-stat-label" style="color: #059669;">Attendance</div>
                 </div>
               </div>
@@ -172,28 +172,28 @@
                 <svg class="ws-spline-svg" viewBox="0 0 500 150" preserveAspectRatio="none" style="width: 100%; height: 100%;">
                   <defs>
                     <linearGradient id="hodSplineGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
-                      <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0"/>
+                      <stop offset="0%" stop-color="#4A1525" stop-opacity="0.22"/>
+                      <stop offset="100%" stop-color="#4A1525" stop-opacity="0.0"/>
                     </linearGradient>
                   </defs>
 
                   <!-- Horizontal Grid Lines -->
-                  <line x1="20" y1="30" x2="480" y2="30" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
-                  <line x1="20" y1="75" x2="480" y2="75" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
-                  <line x1="20" y1="120" x2="480" y2="120" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="30" x2="480" y2="30" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="75" x2="480" y2="75" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="120" x2="480" y2="120" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4"/>
 
                   <!-- Shaded Area Under Spline Curve -->
                   <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35 L 460,140 L 40,140 Z" fill="url(#hodSplineGrad)"/>
 
                   <!-- Smooth Spline Curve -->
-                  <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35" fill="none" stroke="#4A1525" stroke-width="3" stroke-linecap="round"/>
 
                   <!-- Data Point Dots -->
-                  <circle cx="40" cy="95" r="4" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="150" cy="80" r="4" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="250" cy="85" r="4" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="360" cy="55" r="4" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="460" cy="35" r="5.5" fill="#0f172a" stroke="#FFFFFF" stroke-width="2"/>
+                  <circle cx="40" cy="95" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5"/>
+                  <circle cx="150" cy="80" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5"/>
+                  <circle cx="250" cy="85" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5"/>
+                  <circle cx="360" cy="55" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5"/>
+                  <circle cx="460" cy="35" r="5.5" fill="#4A1525" stroke="#FFFFFF" stroke-width="2"/>
                 </svg>
               </div>
 
@@ -309,7 +309,7 @@
             <div class="ws-card ws-panel-analytics mb-0">
               <div class="ws-card-header d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2">
-                  <div class="kpi-icon-box" style="width: 32px; height: 32px; font-size: 1rem; background-color: #EFF6FF; color: #1D4ED8;">
+                  <div class="kpi-icon-box" style="width: 32px; height: 32px; font-size: 1rem; background-color: #F8EFF3; color: #4A1525;">
                     <i class="bi bi-check2-all"></i>
                   </div>
                   <h6 class="ws-card-title mb-0">Department Tasks by Status</h6>
@@ -435,7 +435,7 @@
         const cohortBox = document.getElementById('cohortBreakdownContainer');
         if (cohortBox) {
           if (students_by_semester && students_by_semester.length > 0) {
-            const barColors = ['#1D4ED8', '#0891B2', '#059669', '#D97706'];
+            const barColors = ['#4A1525', '#C59B27', '#3C4A32', '#B45309'];
             cohortBox.innerHTML = students_by_semester.map((c, idx) => `
               <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-1 small">

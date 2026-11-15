@@ -13,19 +13,19 @@
   <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-v4">
   <style>
     :root {
-      --student-slate: #0f172a;
-      --student-teal: #2563eb;
-      --student-coral: #ef4444;
-      --student-gold: #f59e0b;
-      --student-yellow: #fbbf24;
-      --student-border: #e2e8f0;
-      --student-bg: #f8fafc;
-      --student-white: #ffffff;
-      --student-muted-text: #64748b;
-      --student-soft-surf: #f1f5f9;
-      --student-teal-surf: #eff6ff;
-      --student-gold-surf: #fffbeb;
-      --student-coral-surf: #fef2f2;
+      --student-slate: #1C1917;
+      --student-teal: #1B4332;
+      --student-coral: #EF4444;
+      --student-gold: #D97706;
+      --student-yellow: #F59E0B;
+      --student-border: #E7E2DA;
+      --student-bg: #FAF8F5;
+      --student-white: #FFFFFF;
+      --student-muted-text: #78716C;
+      --student-soft-surf: #F7F5F0;
+      --student-teal-surf: #E8F5E9;
+      --student-gold-surf: #FFFBEB;
+      --student-coral-surf: #FEF2F2;
     }
 
     body,
@@ -33,29 +33,28 @@
     .app-shell,
     .ws-main-wrapper,
     .ws-content {
-      background-color: #f8fafc !important;
-      background-image: 
-        radial-gradient(at 0% 0%, rgba(224, 231, 255, 0.65) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(238, 242, 255, 0.55) 0px, transparent 50%),
-        radial-gradient(at 100% 100%, rgba(241, 245, 249, 0.75) 0px, transparent 50%) !important;
-      background-attachment: fixed !important;
-      color: #0f172a !important;
+      background-color: #FAF8F5 !important;
+      background-image: none !important;
+      color: #1C1917 !important;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
     }
 
-    /* Pinterest-style Rounded Cards & Panels */
+    /* Architectural Rounded Cards & Panels */
     .sd-card {
       background: var(--student-white);
-      border-radius: 16px;
-      border: 1px solid rgba(171, 197, 201, 0.35);
-      box-shadow: 0 4px 14px rgba(38, 70, 83, 0.06);
+      border-radius: 14px;
+      border: 1px solid var(--student-border);
+      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 6px 18px rgba(28, 25, 23, 0.02);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
       overflow: hidden;
       margin-bottom: 1.5rem;
     }
 
     .sd-card:hover {
-      box-shadow: 0 6px 20px rgba(38, 70, 83, 0.09);
+      border-color: #D3CCC0;
+      box-shadow: 0 4px 20px rgba(28, 25, 23, 0.07);
     }
 
     .sd-card-header {
@@ -563,86 +562,86 @@
       <!-- Dashboard Content Body -->
       <main class="ws-content">
 
-        <!-- Modern Student Identity & Overview Hero Banner matching Mockup (Landing Page Palette) -->
-        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #dfd1be !important;">
+        <!-- Modern Student Identity & Overview Hero Banner (Botanical Emerald & Warm Honey) -->
+        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
             <div>
               <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                <span class="badge" style="background-color: #5a2f42; color: #FFFFFF; font-weight: 700;">Student Academic Portal</span>
-                <span class="badge" style="background-color: #f6efe4; color: #6c5843; border: 1px solid #c9b396;" id="headerStudentUsnBadge">USN: 2SD22IS001</span>
-                <span class="badge border" style="background-color: #f8eff3; color: #5a2f42; border-color: #b88a9d !important;" id="headerSemesterTermBadge">AY: 2026-2027 · Odd Semester</span>
+                <span class="badge" style="background-color: #1B4332; color: #FFFFFF; font-weight: 700;">Student Academic Portal</span>
+                <span class="badge" style="background-color: #F7F5F0; color: #57534E; border: 1px solid #E7E2DA;" id="headerStudentUsnBadge">USN: 2SD22IS001</span>
+                <span class="badge border" style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9 !important;" id="headerSemesterTermBadge">AY: 2026-2027 · Odd Semester</span>
               </div>
-              <h3 class="fw-bold mb-0 text-slate-900">
+              <h3 class="fw-bold mb-0" style="color: #1C1917;">
                 Good afternoon, <span id="headerStudentName">Shriya</span> 👋
               </h3>
-              <p class="mb-0 text-slate-500 small" id="headerSemDept">Here's your academic overview • Semester 5 · Dept. of ISE · SDMCET Dharwad</p>
+              <p class="mb-0 text-muted small" id="headerSemDept">Here's your academic overview • Semester 5 · Dept. of ISE · SDMCET Dharwad</p>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
-              <a href="concession-apply.html" class="btn btn-sm btn-primary ws-btn-pill">
+              <a href="concession-apply.html" class="btn btn-sm btn-primary">
                 <i class="bi bi-hospital me-1"></i> Medical Concession
               </a>
-              <a href="attendance.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+              <a href="attendance.html" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-pie-chart me-1"></i> Attendance
               </a>
-              <a href="cie.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+              <a href="cie.html" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-award me-1"></i> CIE Marks
               </a>
-              <a href="timetable.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+              <a href="timetable.html" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-calendar3 me-1"></i> Timetable
               </a>
             </div>
           </div>
 
-          <!-- 4 Modern Pastel Metric Pills matching Mockup Top-Right (Panel 3) -->
+          <!-- 4 Non-Blue Academic Metric Pills -->
           <div class="row g-3">
-            <!-- Pill 1: CGPA (Cyan / Blue Accent) -->
+            <!-- Pill 1: CGPA (Soft Botanical Mint Surface) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-cyan h-100" style="background-color: #eff6ff !important; border: 1px solid #bfdbfe !important;">
-                <div class="ws-action-icon" style="background-color: #dbeafe; color: #2563eb;">
+              <div class="ws-stat-pill h-100" style="background-color: #E8F5E9 !important; border: 1px solid #C8E6C9 !important;">
+                <div class="ws-action-icon" style="background-color: #C8E6C9; color: #1B4332;">
                   <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiCgpa" style="color: #1d4ed8;">9.93</div>
-                  <div class="ws-stat-label" style="color: #3b82f6;">CGPA</div>
+                  <div class="ws-stat-val" id="kpiCgpa" style="color: #1B4332;">9.93</div>
+                  <div class="ws-stat-label" style="color: #2D6A4F;">CGPA</div>
                 </div>
               </div>
             </div>
 
-            <!-- Pill 2: Attendance (Emerald Green) -->
+            <!-- Pill 2: Attendance (Emerald Green Safe State >= 85%) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-green h-100" id="kpiAttendanceCard" style="background-color: #ecfdf5 !important; border: 1px solid #a7f3d0 !important;">
-                <div class="ws-action-icon" style="background-color: #d1fae5; color: #10b981;">
+              <div class="ws-stat-pill pill-green h-100" id="kpiAttendanceCard" style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
+                <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
                   <i class="bi bi-calendar2-check-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiAttendance" style="color: #047857;">94.8%</div>
+                  <div class="ws-stat-val" id="kpiAttendance" style="color: #065F46;">94.8%</div>
                   <div class="ws-stat-label" style="color: #059669;">Attendance</div>
                 </div>
               </div>
             </div>
 
-            <!-- Pill 3: Credits (Warm Amber) -->
+            <!-- Pill 3: Credits (Warm Honey Highlight) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-amber h-100" style="background-color: #fffbeb !important; border: 1px solid #fde68a !important;">
-                <div class="ws-action-icon" style="background-color: #fef3c7; color: #f59e0b;">
+              <div class="ws-stat-pill pill-amber h-100" style="background-color: #FFFBEB !important; border: 1px solid #FDE68A !important;">
+                <div class="ws-action-icon" style="background-color: #FEF3C7; color: #F59E0B;">
                   <i class="bi bi-journal-check"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiCredits" style="color: #b45309;">120</div>
-                  <div class="ws-stat-label" style="color: #d97706;">Credits</div>
+                  <div class="ws-stat-val" id="kpiCredits" style="color: #92400E;">120</div>
+                  <div class="ws-stat-label" style="color: #D97706;">Credits</div>
                 </div>
               </div>
             </div>
 
-            <!-- Pill 4: Batch Rank (Lavender Purple) -->
+            <!-- Pill 4: Batch Rank (Warm Honey Accent) -->
             <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill pill-purple h-100" style="background-color: #f5f3ff !important; border: 1px solid #ddd6fe !important;">
-                <div class="ws-action-icon" style="background-color: #ede9fe; color: #7c3aed;">
+              <div class="ws-stat-pill h-100" style="background-color: #FEF3C7 !important; border: 1px solid #FDE68A !important;">
+                <div class="ws-action-icon" style="background-color: #FDE68A; color: #92400E;">
                   <i class="bi bi-trophy-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiRank" style="color: #6d28d9;">Rank #1</div>
-                  <div class="ws-stat-label" style="color: #7c3aed;">Batch Rank</div>
+                  <div class="ws-stat-val" id="kpiRank" style="color: #92400E;">Rank #1</div>
+                  <div class="ws-stat-label" style="color: #B45309;">Batch Rank</div>
                 </div>
               </div>
             </div>
@@ -662,17 +661,17 @@
           </div>
         </div>
 
-        <!-- Academic Performance Spline Chart + Upcoming Events (Mockup 2-Column Row) -->
+        <!-- Academic Performance Spline Chart + Upcoming Events (2-Column Row) -->
         <div class="row g-3 mb-4">
           <!-- Left: Academic Performance Spline Chart (8 cols) -->
           <div class="col-lg-8">
             <div class="ws-modern-card p-4 h-100 d-flex flex-column justify-content-between">
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <div>
-                  <h6 class="fw-bold mb-0 text-slate-900">Academic Performance</h6>
+                  <h6 class="fw-bold mb-0" style="color: #1C1917;">Academic Performance</h6>
                   <p class="text-muted small mb-0">SGPA Trend Across Completed Semesters</p>
                 </div>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                <span class="badge border px-2 py-1" style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;">
                   Peak: 9.93 SGPA
                 </span>
               </div>
@@ -682,32 +681,32 @@
                 <svg class="ws-spline-svg" viewBox="0 0 500 170" preserveAspectRatio="none" style="width: 100%; height: 100%;">
                   <defs>
                     <linearGradient id="splineGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
-                      <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0"/>
+                      <stop offset="0%" stop-color="#1B4332" stop-opacity="0.22"/>
+                      <stop offset="100%" stop-color="#1B4332" stop-opacity="0.0"/>
                     </linearGradient>
                   </defs>
 
                   <!-- Horizontal Grid Lines -->
-                  <line x1="20" y1="30" x2="480" y2="30" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
-                  <line x1="20" y1="75" x2="480" y2="75" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
-                  <line x1="20" y1="120" x2="480" y2="120" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="30" x2="480" y2="30" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="75" x2="480" y2="75" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="120" x2="480" y2="120" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4"/>
 
                   <!-- Shaded Area Under Spline Curve -->
                   <path d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22 L 460,150 L 40,150 Z" fill="url(#splineGrad)"/>
 
                   <!-- Smooth Spline Curve -->
-                  <path d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22" fill="none" stroke="#1B4332" stroke-width="3.5" stroke-linecap="round"/>
 
                   <!-- Data Point Dots -->
-                  <circle cx="40" cy="110" r="4.5" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="210" cy="65" r="4.5" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="330" cy="70" r="4.5" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="390" cy="40" r="4.5" fill="#FFFFFF" stroke="#2563eb" stroke-width="2.5"/>
-                  <circle cx="460" cy="22" r="6" fill="#0f172a" stroke="#FFFFFF" stroke-width="2"/>
+                  <circle cx="40" cy="110" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5"/>
+                  <circle cx="210" cy="65" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5"/>
+                  <circle cx="330" cy="70" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5"/>
+                  <circle cx="390" cy="40" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5"/>
+                  <circle cx="460" cy="22" r="6" fill="#1B4332" stroke="#FFFFFF" stroke-width="2"/>
                 </svg>
 
                 <!-- Peak Tag Overlay -->
-                <div style="position: absolute; right: 18px; top: 0px; background: #0f172a; color: #FFFFFF; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; box-shadow: 0 4px 10px rgba(15,23,42,0.25);">
+                <div style="position: absolute; right: 18px; top: 0px; background: #1B4332; color: #FFFFFF; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; box-shadow: 0 4px 10px rgba(27,67,50,0.25);">
                   9.93
                 </div>
               </div>
@@ -718,7 +717,7 @@
                 <span>S2</span>
                 <span>S3</span>
                 <span>S4</span>
-                <span class="text-primary">S5 (Current)</span>
+                <span class="text-success fw-bold">S5 (Current)</span>
               </div>
             </div>
           </div>
@@ -729,19 +728,19 @@
               <div>
                 <div class="d-flex align-items-center justify-content-between mb-3">
                   <div class="d-flex align-items-center gap-2">
-                    <div class="ws-action-icon" style="width: 32px; height: 32px; background: #EFF6FF; color: #2563EB; font-size: 0.9rem;">
+                    <div class="ws-action-icon" style="width: 32px; height: 32px; background: #E8F5E9; color: #1B4332; font-size: 0.9rem;">
                       <i class="bi bi-bell-fill"></i>
                     </div>
-                    <h6 class="fw-bold mb-0 text-slate-900">Upcoming</h6>
+                    <h6 class="fw-bold mb-0" style="color: #1C1917;">Upcoming</h6>
                   </div>
-                  <a href="#scheduleSection" class="text-primary small fw-bold text-decoration-none">View All &rarr;</a>
+                  <a href="#scheduleSection" class="small fw-bold text-decoration-none" style="color: #1B4332;">View All &rarr;</a>
                 </div>
 
                 <!-- Upcoming Event Items -->
                 <div class="ws-upcoming-item">
                   <div class="d-flex align-items-center gap-3">
-                    <div class="text-center rounded p-1" style="background: #EFF6FF; min-width: 44px;">
-                      <div class="fw-bold small text-primary">NOV</div>
+                    <div class="text-center rounded p-1" style="background: #E8F5E9; min-width: 44px;">
+                      <div class="fw-bold small" style="color: #1B4332;">NOV</div>
                       <div class="fw-extrabold text-dark" style="font-size: 1.1rem; line-height: 1;">18</div>
                     </div>
                     <div>
@@ -749,7 +748,7 @@
                       <div class="text-muted" style="font-size: 0.75rem;">10:00 AM • Hall No: 32</div>
                     </div>
                   </div>
-                  <span class="badge bg-primary-subtle text-primary">Exam</span>
+                  <span class="badge border" style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;">Exam</span>
                 </div>
 
                 <div class="ws-upcoming-item">

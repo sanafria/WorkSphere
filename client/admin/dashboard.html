@@ -12,41 +12,41 @@
   <!-- WorkSphere Modern Design System -->
   <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
 </head>
-<body class="portal-admin" data-portal-role="admin" style="background-color: #f8fafc !important;">
-  <div class="app-shell" style="background-color: #f8fafc !important;">
+<body class="portal-admin" data-portal-role="admin" style="background-color: #FAF8F5 !important;">
+  <div class="app-shell" style="background-color: #FAF8F5 !important;">
     <!-- Slot for Dynamic Dark-Blue Sidebar injected by shell.js -->
     <div id="sidebarSlot"></div>
 
     <!-- Main Content Area -->
-    <div class="ws-main-wrapper" style="background-color: #f8fafc !important;">
+    <div class="ws-main-wrapper" style="background-color: #FAF8F5 !important;">
       <!-- Slot for Dynamic Top Header Bar injected by shell.js -->
       <div id="headerSlot"></div>
 
       <!-- Dashboard Content Body -->
-      <main class="ws-content" style="background-color: #f8fafc !important;">
-        <!-- Admin Command Center Hero Banner matching Mockup Middle-Right (Panel 6) -->
-        <div class="ws-modern-card mb-4 p-4 p-md-5 bg-white" style="border: 1px solid #e2e8f0 !important;">
+      <main class="ws-content" style="background-color: #FAF8F5 !important;">
+        <!-- Admin Command Center Hero Banner (Warm Basalt Charcoal & Terracotta) -->
+        <div class="ws-modern-card mb-4 p-4 p-md-5 bg-white" style="border: 1px solid #E7E2DA !important;">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
               <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
-                <span class="badge" style="background-color: #2563eb; color: #FFFFFF; font-weight: 700;">Admin Control Center</span>
-                <span class="badge text-dark border" style="background-color: #f1f5f9; border-color: #e2e8f0 !important;"><i class="bi bi-shield-lock me-1"></i>Office &amp; Records</span>
-                <span class="badge border" style="background-color: #eff6ff; color: #1d4ed8; border-color: #bfdbfe !important;">AY: 2026-2027</span>
+                <span class="badge" style="background-color: #292524; color: #FFFFFF; font-weight: 700;">Admin Control Center</span>
+                <span class="badge text-dark border" style="background-color: #F7F5F0; border-color: #E7E2DA !important;"><i class="bi bi-shield-lock me-1"></i>Office &amp; Records</span>
+                <span class="badge border" style="background-color: #F5F2EB; color: #292524; border-color: #D3CCC0 !important;">AY: 2026-2027</span>
               </div>
-              <h3 class="fw-bold mb-1 text-slate-900">WorkSphere Control Center</h3>
-              <p class="mb-0 text-slate-500 small">Manage, Monitor, Grow • Dept. of Information Science &amp; Engineering • SDMCET Dharwad</p>
+              <h3 class="fw-bold mb-1" style="color: #1C1917;">WorkSphere Control Center</h3>
+              <p class="mb-0 text-muted small">Manage, Monitor, Grow • Dept. of Information Science &amp; Engineering • SDMCET Dharwad</p>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
-              <a href="bulk-import.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+              <a href="bulk-import.html" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk CSV / Excel
               </a>
-              <a href="students.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+              <a href="students.html" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-person-plus me-1"></i> Add Student
               </a>
-              <a href="faculty.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+              <a href="faculty.html" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-person-badge me-1"></i> Faculty
               </a>
-              <a href="subjects-config.html" class="btn btn-sm btn-primary ws-btn-pill">
+              <a href="subjects-config.html" class="btn btn-sm btn-primary">
                 <i class="bi bi-sliders me-1"></i> Academic Policy
               </a>
             </div>
@@ -54,22 +54,22 @@
         </div>
 
         <!-- Active Institutional Academic Configuration Strip -->
-        <div class="ws-card mb-4 border-0 shadow-sm" style="background-color: #ffffff; border: 1px solid #e2e8f0 !important;">
+        <div class="ws-card mb-4 border-0 shadow-sm" style="background-color: #ffffff; border: 1px solid #E7E2DA !important;">
           <div class="ws-card-body p-3">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
               <div class="d-flex align-items-center gap-2.5">
-                <div class="kpi-icon-box" style="width: 38px; height: 38px; font-size: 1.15rem; background-color: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                <div class="kpi-icon-box" style="width: 38px; height: 38px; font-size: 1.15rem; background-color: #F5F2EB; color: #292524; border: 1px solid #D3CCC0; border-radius: 9px; display: flex; align-items: center; justify-content: center;">
                   <i class="bi bi-sliders"></i>
                 </div>
                 <div>
-                  <h6 class="fw-bold mb-0 text-slate-800" style="font-size: 0.95rem;">Active Academic Policy &amp; Passing Parameters</h6>
+                  <h6 class="fw-bold mb-0" style="font-size: 0.95rem; color: #1C1917;">Active Academic Policy &amp; Passing Parameters</h6>
                   <div class="text-muted small">ISE curriculum requirements applied to eligibility, attendance and CIE calculations</div>
                 </div>
               </div>
               <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="bg-white px-3 py-1.5 rounded border small">
                   <span class="text-muted">Academic Year:</span>
-                  <span class="fw-bold ms-1 text-primary" id="dashAcademicYear">2026-2027</span>
+                  <span class="fw-bold ms-1" style="color: #292524;" id="dashAcademicYear">2026-2027</span>
                 </div>
                 <div class="bg-white px-3 py-1.5 rounded border small">
                   <span class="text-muted">Active Term:</span>
@@ -91,60 +91,60 @@
           </div>
         </div>
 
-        <!-- 4 Top KPI Stat Cards matching Mockup Middle-Right (Panel 6) -->
+        <!-- 4 Top KPI Stat Cards (Warm Basalt & Terracotta Matrix) -->
         <div class="row g-3 mb-4">
-          <!-- Total Students (Blue) -->
+          <!-- Total Students (Basalt Espresso) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill pill-blue h-100" style="background-color: #eff6ff !important; border: 1px solid #bfdbfe !important;">
-              <div class="ws-action-icon" style="background-color: #dbeafe; color: #2563eb;">
+            <div class="ws-stat-pill h-100" style="background-color: #F5F2EB !important; border: 1px solid #D3CCC0 !important;">
+              <div class="ws-action-icon" style="background-color: #E7E2DA; color: #292524;">
                 <i class="bi bi-mortarboard-fill"></i>
               </div>
               <div>
-                <div class="ws-stat-val" id="kpiTotalStudents" style="color: #1d4ed8;">2,480</div>
-                <div class="ws-stat-label" style="color: #3b82f6;">Enrolled Students</div>
+                <div class="ws-stat-val" id="kpiTotalStudents" style="color: #292524;">2,480</div>
+                <div class="ws-stat-label" style="color: #57534E;">Enrolled Students</div>
               </div>
             </div>
           </div>
 
-          <!-- Total Faculty (Purple) -->
+          <!-- Total Faculty (Nordic Sage) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill pill-cyan h-100" style="background-color: #f5f3ff !important; border: 1px solid #ddd6fe !important;">
-              <div class="ws-action-icon" style="background-color: #ede9fe; color: #7c3aed;">
+            <div class="ws-stat-pill pill-cyan h-100" style="background-color: #EEF2EA !important; border: 1px solid #C5CCC0 !important;">
+              <div class="ws-action-icon" style="background-color: #DCE6D5; color: #3C4A32;">
                 <i class="bi bi-person-badge-fill"></i>
               </div>
               <div>
-                <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #6d28d9;">164</div>
-                <div class="ws-stat-label" style="color: #7c3aed;">Department Faculty</div>
+                <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #2D3826;">164</div>
+                <div class="ws-stat-label" style="color: #3C4A32;">Department Faculty</div>
               </div>
             </div>
           </div>
 
-          <!-- Departments / Subjects (Blue / Cyan) -->
+          <!-- Departments / Subjects (Burnished Terracotta) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill pill-amber h-100" style="background-color: #eff6ff !important; border: 1px solid #bfdbfe !important;">
-              <div class="ws-action-icon" style="background-color: #dbeafe; color: #2563eb;">
+            <div class="ws-stat-pill h-100" style="background-color: #FFF7ED !important; border: 1px solid #FFEDD5 !important;">
+              <div class="ws-action-icon" style="background-color: #FFEDD5; color: #C2410C;">
                 <i class="bi bi-building"></i>
               </div>
               <div>
-                <div class="ws-stat-val" id="kpiTotalSubjects" style="color: #1d4ed8;">8</div>
-                <div class="ws-stat-label" style="color: #3b82f6;">Departments</div>
+                <div class="ws-stat-val" id="kpiTotalSubjects" style="color: #C2410C;">8</div>
+                <div class="ws-stat-label" style="color: #9A3412;">Departments</div>
               </div>
             </div>
           </div>
 
-          <!-- System Status (Emerald Green) -->
+          <!-- System Status (Emerald Green Safe State >= 85%) -->
           <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill pill-green h-100" style="background-color: #ecfdf5 !important; border: 1px solid #a7f3d0 !important;">
-              <div class="ws-action-icon" style="background-color: #d1fae5; color: #10b981;">
+            <div class="ws-stat-pill pill-green h-100" style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
+              <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
                 <i class="bi bi-shield-check"></i>
               </div>
               <div>
-                <div class="ws-stat-val" style="color: #047857;">Online</div>
+                <div class="ws-stat-val" style="color: #065F46;">Online</div>
                 <div class="ws-stat-label" style="color: #059669;">System Status</div>
               </div>
             </div>
           </div>
-          </div>
+        </div>
 
           <!-- Hidden elements preserved for JS data bindings -->
           <div class="d-none">
@@ -162,7 +162,7 @@
             <div class="ws-card mb-4">
               <div class="ws-card-header d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2">
-                  <div class="kpi-icon-box" style="width: 32px; height: 32px; font-size: 1rem; background-color: #EFF6FF; color: #2563EB;">
+                  <div class="kpi-icon-box" style="width: 32px; height: 32px; font-size: 1rem; background-color: #F5F2EB; color: #292524;">
                     <i class="bi bi-journal-bookmark"></i>
                   </div>
                   <h6 class="ws-card-title mb-0">ISE Curriculum Subjects Master</h6>

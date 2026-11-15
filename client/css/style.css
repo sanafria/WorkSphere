@@ -6,48 +6,49 @@
 
 :root {
   /* ----------------------------------------------------------------------------
-     1. Shared Base Palette Tokens
+     1. Shared Base Palette Tokens — Sage · Sand · Ocean · Plum · Ivory
+     (Harmonized with Landing Page Design System)
      ---------------------------------------------------------------------------- */
-  --ws-deep-slate-teal: #264653;     /* Main text, sidebar, headings, structural elements */
-  --ws-muted-teal: #2A9D8F;          /* Primary actions, progress, active states */
+  --ws-deep-slate-teal: #252726;     /* Main text, headings, structural elements */
+  --ws-muted-teal: #5a2f42;          /* Primary actions (Plum-800 accent) */
   --ws-coral: #FF6F61;               /* Critical alerts, overdue items, urgent attention */
   --ws-goldenrod: #FFB703;           /* Pending, in-progress, due-soon states */
   --ws-soft-yellow: #FFD166;         /* Warning backgrounds, information highlights */
-  --ws-blue-gray: #ABC5C9;           /* Borders, neutral surfaces, disabled elements */
-  --ws-warm-ivory: #FDFBF7;          /* Main page background */
+  --ws-blue-gray: #c9b396;           /* Borders, neutral surfaces (Sand-300) */
+  --ws-warm-ivory: #fbf8f2;          /* Main page background (Ivory-50) */
   --ws-white: #FFFFFF;               /* Cards, tables, forms */
-  --ws-darker-teal: #237A72;         /* Hover and pressed states */
-  --ws-soft-teal: #E4F3F0;           /* Teal-tinted backgrounds */
+  --ws-darker-teal: #41202f;         /* Hover and pressed states (Plum-900) */
+  --ws-soft-teal: #f8eff3;           /* Plum-tinted backgrounds (Plum-50) */
   --ws-soft-coral: #FFF0ED;          /* Critical alert backgrounds */
   --ws-soft-gold: #FFF6D8;           /* Pending and warning backgrounds */
-  --ws-soft-blue-gray: #F2F6F7;      /* Neutral panels and empty states */
+  --ws-soft-blue-gray: #f6efe4;      /* Neutral panels and empty states (Sand-50) */
 
-  /* Semantic State Colors */
+  /* Semantic State Colors — PRESERVED */
   --ws-success-green: #2E8B57;       /* Eligible, approved, completed, safe */
   --ws-soft-green: #E8F5ED;          /* Success backgrounds */
 
   /* Text Colors */
-  --primary-text: #264653;
-  --secondary-text: #526B73;
-  --muted-text: #71858A;
+  --primary-text: #252726;
+  --secondary-text: #424542;
+  --muted-text: #646662;
 
   /* App Semantic Tokens */
   --primary-color: var(--ws-muted-teal);
   --primary-hover: var(--ws-darker-teal);
   --secondary-color: var(--ws-deep-slate-teal);
-  --secondary-hover: #1D665F;
+  --secondary-hover: #2c151f;
   --accent-color: var(--ws-soft-yellow);
   
   --success-color: var(--ws-success-green);
   --warning-color: var(--ws-goldenrod);
   --danger-color: var(--ws-coral);
-  --info-color: var(--ws-muted-teal);
+  --info-color: #3d626d;
 
   --bg-light: var(--ws-warm-ivory);
   --card-bg: var(--ws-white);
   --text-dark: var(--ws-deep-slate-teal);
   --text-muted: var(--muted-text);
-  --border-color: #D7E2E3;
+  --border-color: #dfd1be;
   --sidebar-width: 260px;
 }
 
@@ -109,8 +110,8 @@ body {
 /* Subtle badge / pill backgrounds */
 .bg-primary-subtle {
   background-color: var(--ws-soft-teal) !important;
-  color: #215F59 !important;
-  border: 1px solid #C4E6E1 !important;
+  color: #5a2f42 !important;
+  border: 1px solid #b88a9d !important;
 }
 
 .bg-success-subtle {
@@ -132,9 +133,9 @@ body {
 }
 
 .bg-info-subtle {
-  background-color: var(--ws-soft-teal) !important;
-  color: var(--ws-darker-teal) !important;
-  border: 1px solid #C4E6E1 !important;
+  background-color: #ecf3f5 !important;
+  color: #213840 !important;
+  border: 1px solid #8fb1bb !important;
 }
 
 .bg-secondary-subtle {
@@ -149,7 +150,7 @@ body {
 .btn-primary {
   background-color: var(--ws-muted-teal);
   border-color: var(--ws-muted-teal);
-  color: var(--ws-deep-slate-teal);
+  color: #ffffff;
   font-weight: 600;
   transition: all 0.2s ease;
 }
@@ -159,8 +160,8 @@ body {
 .btn-primary:active {
   background-color: var(--ws-darker-teal) !important;
   border-color: var(--ws-darker-teal) !important;
-  color: var(--ws-deep-slate-teal) !important;
-  box-shadow: 0 4px 12px rgba(42, 157, 143, 0.25);
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(90, 47, 66, 0.25);
 }
 
 .btn-outline-primary {
@@ -171,7 +172,7 @@ body {
 .btn-outline-primary:hover {
   background-color: var(--ws-muted-teal);
   border-color: var(--ws-muted-teal);
-  color: var(--ws-deep-slate-teal);
+  color: #ffffff;
 }
 
 .btn-success {
@@ -262,7 +263,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 10% 20%, #264653 0%, #1a333d 90%);
+  background: radial-gradient(circle at 10% 20%, #213840 0%, #15242a 90%);
   padding: 1.5rem;
   position: relative;
   overflow: hidden;
@@ -276,7 +277,7 @@ body {
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(42, 157, 143, 0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(90, 47, 66, 0.25) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -288,7 +289,7 @@ body {
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 183, 3, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(78, 94, 65, 0.18) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -297,7 +298,7 @@ body {
   max-width: 440px;
   background: #FFFFFF;
   border-radius: 1.15rem;
-  box-shadow: 0 25px 45px -10px rgba(38, 70, 83, 0.35);
+  box-shadow: 0 25px 45px -10px rgba(33, 56, 64, 0.35);
   border: 1px solid var(--border-color);
   overflow: hidden;
   position: relative;
@@ -305,7 +306,7 @@ body {
 }
 
 .auth-header {
-  background: linear-gradient(180deg, #FDFBF7 0%, #F2F6F7 100%);
+  background: linear-gradient(180deg, #fbf8f2 0%, #f6efe4 100%);
   border-bottom: 1px solid var(--border-color);
   padding: 2.25rem 1.75rem 1.5rem;
   text-align: center;

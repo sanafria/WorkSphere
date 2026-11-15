@@ -411,16 +411,16 @@
       const brandName = role === 'student' ? 'WorkSphere Student' : 'WorkSphere';
 
       let brandIconClass = 'bi-mortarboard-fill';
-      let brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
+      let brandIconInlineStyle = 'background: #1B4332; color: #ffffff; box-shadow: 0 2px 8px rgba(27, 67, 50, 0.4);';
       if (role === 'faculty') {
         brandIconClass = 'bi-person-workspace';
-        brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
+        brandIconInlineStyle = 'background: #3C4A32; color: #ffffff; box-shadow: 0 2px 8px rgba(60, 74, 50, 0.4);';
       } else if (role === 'hod') {
         brandIconClass = 'bi-shield-check';
-        brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
+        brandIconInlineStyle = 'background: #4A1525; color: #ffffff; box-shadow: 0 2px 8px rgba(74, 21, 37, 0.45);';
       } else if (role === 'admin') {
         brandIconClass = 'bi-gear-wide-connected';
-        brandIconInlineStyle = 'background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);';
+        brandIconInlineStyle = 'background: #292524; color: #ffffff; box-shadow: 0 2px 8px rgba(41, 37, 36, 0.45);';
       }
 
       const menuItems = this.getMenuConfig(role, user);
@@ -449,7 +449,7 @@
 
         const comingSoonClass = item.built === false ? 'coming-soon' : '';
         const comingSoonBadge = item.built === false ? '<span class="badge-coming-soon ms-auto">Soon</span>' : '';
-        const badgeHtml = item.badge ? `<span class="badge ms-auto" style="background-color: #FFB703; color: #1E3A8A; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${item.badge}</span>` : '';
+        const badgeHtml = item.badge ? `<span class="badge ms-auto" style="background-color: #FEF3C7; color: #92400E; font-size: 0.65rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${item.badge}</span>` : '';
 
         menuHtml += `
           <li class="ws-nav-item">
@@ -516,33 +516,33 @@
         const greetingWord = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Welcome back');
 
         return `
-        <header class="ws-header student-header" style="border-bottom: 1px solid #e2e8f0; background: #ffffff;">
+        <header class="ws-header student-header" style="border-bottom: 1px solid #E7E2DA; background: #ffffff;">
           <div class="ws-header-left d-flex align-items-center gap-3">
             <button class="ws-sidebar-toggle btn btn-sm btn-light border-0 d-lg-none" onclick="WorkSphereShell.toggleMobileSidebar()">
               <i class="bi bi-list fs-5"></i>
             </button>
             <div>
-              <h1 class="ws-header-title fw-bold" style="color: #0f172a; font-size: 1.15rem; margin-bottom: 0.15rem;">
+              <h1 class="ws-header-title fw-bold" style="color: #1C1917; font-size: 1.15rem; margin-bottom: 0.15rem;">
                 ${greetingWord}, <span id="headerStudentName">${userName}</span>
               </h1>
-              <p class="ws-header-subtitle mb-0" style="color: #64748b; font-size: 0.78rem;">
+              <p class="ws-header-subtitle mb-0" style="color: #78716C; font-size: 0.78rem;">
                 <span id="headerSemDept">Semester 5 · Department of ISE · Academic Year 2026–2027</span>
               </p>
             </div>
           </div>
           <div class="ws-header-right d-flex align-items-center gap-3">
             <div class="ws-header-search position-relative d-none d-md-block">
-              <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #94a3b8; font-size: 0.85rem;"></i>
-              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; font-size: 0.8rem; width: 220px; color: #0f172a;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
+              <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #78716C; font-size: 0.85rem;"></i>
+              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px; font-size: 0.8rem; width: 220px; color: #1C1917;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
             </div>
             <div class="dropdown">
-              <button class="btn btn-sm btn-light position-relative rounded-circle d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 36px; height: 36px; background-color: #f1f5f9; border: 1px solid #e2e8f0;" title="Notifications & Announcements">
-                <i class="bi bi-bell-fill" style="color: #0f172a; font-size: 0.95rem;"></i>
+              <button class="btn btn-sm btn-light position-relative d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 36px; height: 36px; background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px;" title="Notifications & Announcements">
+                <i class="bi bi-bell-fill" style="color: #1C1917; font-size: 0.95rem;"></i>
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="wsHeaderNotifDot" style="display: none; font-size: 0.65rem; padding: 0.25em 0.45em;">0</span>
               </button>
-              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtnStudent" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #e2e8f0; z-index: 1060;">
+              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtnStudent" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #E7E2DA; z-index: 1060;">
                 <div class="d-flex align-items-center justify-content-between p-3 border-bottom bg-light rounded-top">
-                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #0f172a;">
+                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #1C1917;">
                     <i class="bi bi-bell-fill me-1.5 text-danger"></i> Notifications &amp; Alerts
                   </h6>
                   <span class="badge bg-danger-subtle text-danger border" id="wsHeaderNotifCountBadge">0 new</span>
@@ -554,17 +554,17 @@
                   </div>
                 </div>
                 <div class="p-2 border-top text-center bg-light rounded-bottom">
-                  <a href="${notifUrl}" class="btn btn-sm btn-link text-decoration-none fw-semibold" style="font-size: 0.78rem; color: #2563eb;">
+                  <a href="${notifUrl}" class="btn btn-sm btn-link text-decoration-none fw-semibold" style="font-size: 0.78rem; color: #1B4332;">
                     View All in Notification Center &rarr;
                   </a>
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 ws-profile-header-btn border-0" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #eff6ff; color: #1d4ed8; cursor: pointer; transition: all 0.2s ease; border: 1px solid #bfdbfe;">
-              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #2563eb; color: #FFFFFF; font-size: 0.85rem;">
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-2 px-2.5 py-1 ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View Student Profile" style="background-color: #E8F5E9; color: #1B4332; cursor: pointer; transition: all 0.2s ease; border: 1px solid #C8E6C9; border-radius: 9px;">
+              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #1B4332; color: #FFFFFF; font-size: 0.85rem;">
                 ${avatarHtml}
               </div>
-              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 120px; font-size: 0.82rem; color: #1d4ed8;">${userName}</span>
+              <span class="fw-semibold text-truncate d-none d-sm-inline" style="max-width: 120px; font-size: 0.82rem; color: #1B4332;">${userName}</span>
               <span class="position-relative d-inline-block" style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;" title="Active Session"></span>
             </button>
           </div>
@@ -573,20 +573,23 @@
       }
 
       let badgeClass = 'badge-hod';
-      let roleLabel = 'HOD / Admin';
-      let headerBorder = '1px solid #e2e8f0';
-      let badgeStyle = 'background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;';
+      let roleLabel = 'HOD / Executive';
+      let headerBorder = '1px solid #E7E2DA';
+      let badgeStyle = 'background-color: #F8EFF3; color: #4A1525; border: 1px solid #D9C3CB;';
+      let avatarBg = '#4A1525';
 
       if (role === 'admin') {
         badgeClass = 'badge-admin';
         roleLabel = 'Department Office';
-        headerBorder = '1px solid #e2e8f0';
-        badgeStyle = 'background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;';
+        headerBorder = '1px solid #E7E2DA';
+        badgeStyle = 'background-color: #F5F2EB; color: #292524; border: 1px solid #D3CCC0;';
+        avatarBg = '#292524';
       } else if (role === 'faculty') {
         badgeClass = 'badge-faculty';
         roleLabel = 'Faculty Member';
-        headerBorder = '1px solid #e2e8f0';
-        badgeStyle = 'background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;';
+        headerBorder = '1px solid #E7E2DA';
+        badgeStyle = 'background-color: #EEF2EA; color: #3C4A32; border: 1px solid #C5CCC0;';
+        avatarBg = '#3C4A32';
       }
 
       return `
@@ -602,13 +605,13 @@
           </div>
           <div class="ws-header-right d-flex align-items-center gap-3">
             <div class="dropdown">
-              <button class="btn btn-sm btn-outline-secondary position-relative p-2 rounded-circle dropdown-toggle no-caret" type="button" id="wsHeaderBellBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications & Announcements" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;">
+              <button class="btn btn-sm btn-outline-secondary position-relative p-2 dropdown-toggle no-caret" type="button" id="wsHeaderBellBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications & Announcements" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px;">
                 <i class="bi bi-bell-fill fs-6"></i>
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="wsHeaderNotifDot" style="display: none; font-size: 0.65rem; padding: 0.25em 0.45em;">0</span>
               </button>
-              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtn" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #E2E8F0; z-index: 1060;">
+              <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" aria-labelledby="wsHeaderBellBtn" style="width: 340px; max-width: 90vw; border-radius: 14px; border: 1px solid #E7E2DA; z-index: 1060;">
                 <div class="d-flex align-items-center justify-content-between p-3 border-bottom bg-light rounded-top">
-                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #1E293B;">
+                  <h6 class="mb-0 fw-bold" style="font-size: 0.88rem; color: #1C1917;">
                     <i class="bi bi-bell-fill me-1.5 text-danger"></i> Notifications &amp; Alerts
                   </h6>
                   <span class="badge bg-danger-subtle text-danger border" id="wsHeaderNotifCountBadge">0 new</span>
@@ -626,8 +629,8 @@
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-2 rounded-pill px-2.5 py-1 shadow-sm ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View & Edit My Profile" style="cursor: pointer; transition: all 0.2s ease;">
-              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: #e2e8f0; font-size: 0.85rem; color: #334155;">
+            <button type="button" class="btn btn-sm btn-light border d-flex align-items-center gap-2 px-2.5 py-1 shadow-sm ws-profile-header-btn" onclick="WorkSphereShell.openProfileModal()" title="View & Edit My Profile" style="cursor: pointer; transition: all 0.2s ease; border-color: #E7E2DA !important; background-color: #ffffff; border-radius: 9px;">
+              <div id="wsHeaderAvatarWrap" class="d-flex align-items-center justify-content-center rounded-circle" style="width: 28px; height: 28px; overflow: hidden; background: ${avatarBg}; font-size: 0.85rem; color: #FFFFFF;">
                 ${avatarHtml}
               </div>
               <span class="fw-semibold text-dark text-truncate d-none d-sm-inline" style="max-width: 130px; font-size: 0.82rem;">${userName}</span>
@@ -835,20 +838,20 @@
           border-radius: 50%;
           object-fit: cover;
           border: 3px solid #ffffff;
-          box-shadow: 0 4px 12px rgba(90,47,66,0.15);
+          box-shadow: 0 4px 12px rgba(28,25,23,0.15);
         }
         .ws-avatar-placeholder-lg {
           width: 96px;
           height: 96px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #b88a9d 0%, #5a2f42 100%);
+          background: linear-gradient(135deg, var(--ws-border-neutral, #D3CCC0) 0%, var(--ws-role-dominant, #1B4332) 100%);
           color: #ffffff;
           font-size: 2.5rem;
           display: flex;
           align-items: center;
           justify-content: center;
           border: 3px solid #ffffff;
-          box-shadow: 0 4px 12px rgba(90,47,66,0.15);
+          box-shadow: 0 4px 12px rgba(28,25,23,0.15);
         }
         .ws-profile-info-pill {
           background: #f1f5f9;
