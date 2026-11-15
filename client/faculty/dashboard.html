@@ -442,6 +442,10 @@
           <span class="text-[10px] font-bold uppercase tracking-wider text-brand-teal">Shortcuts</span>
         </div>
         <div class="flex items-center gap-2 flex-1 justify-between min-w-[620px]">
+          <a href="announcements.html" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100/70 border border-brand-emerald/30 text-brand-emerald font-semibold text-[11px] transition-all">
+            <i class="bi bi-megaphone-fill text-brand-emerald text-xs"></i>
+            <span>Announcements</span>
+          </a>
           <a href="mentees.html" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-bg hover:bg-brand-emerald/10 border border-brand-sage/20 text-brand-pine hover:text-brand-teal text-[11px] font-semibold transition-all">
             <svg class="w-3.5 h-3.5 text-brand-teal" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             <span>Class Roster</span>
@@ -565,6 +569,37 @@
               </div>
             </div>
           </div>
+
+          <!-- BEGIN: Department Announcements Section -->
+          <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft" data-purpose="department-announcements-panel">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-brand-emerald border border-brand-emerald/20 flex items-center justify-center flex-shrink-0">
+                  <i class="bi bi-megaphone-fill text-xs"></i>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold text-brand-pine">Department Announcements</h3>
+                  <p class="text-[10px] text-brand-sage">Official Circulars, Academic Directives &amp; Notices from HOD</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="mainAnnCountBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-bg text-brand-teal border border-brand-sage/30">0 Notices</span>
+                <a href="announcements.html" class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-teal hover:text-brand-pine transition-colors">
+                  <span>View All Circulars</span>
+                  <i class="bi bi-arrow-right text-[10px]"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Feed Items Container -->
+            <div id="facultyMainAnnouncementsList" class="space-y-2">
+              <div class="p-3 text-center text-[11px] text-brand-sage rounded-xl bg-brand-bg/50 border border-brand-sage/20">
+                <div class="spinner-border spinner-border-sm text-brand-teal me-1.5" role="status"></div>
+                Loading official department circulars...
+              </div>
+            </div>
+          </div>
+          <!-- END: Department Announcements Section -->
 
           <!-- Assigned Department Workflows (Compact Row Table) -->
           <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft">
@@ -715,15 +750,15 @@
             <div class="flex items-center justify-between mb-2">
               <div class="flex items-center gap-1.5">
                 <i class="bi bi-megaphone-fill text-brand-teal text-xs"></i>
-                <h3 class="text-xs font-bold text-brand-pine">Department Directives</h3>
+                <h3 class="text-xs font-bold text-brand-pine">Department Announcements</h3>
               </div>
               <a href="announcements.html" class="text-[10px] font-semibold text-brand-teal hover:underline flex items-center gap-0.5">
-                <span>All Directives</span>
+                <span>View All</span>
                 <i class="bi bi-chevron-right text-[8px]"></i>
               </a>
             </div>
             <div class="space-y-1.5" id="facultyDashboardAnnouncements">
-              <div class="text-center py-2 text-[10px] text-brand-sage">Loading directives...</div>
+              <div class="text-center py-2 text-[10px] text-brand-sage">Loading announcements...</div>
             </div>
           </div>
 
@@ -793,6 +828,57 @@
     </div>
   </div>
 
+  <!-- BEGIN: Announcement Detail Modal -->
+  <div id="facultyAnnouncementDetailModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-pine/60 backdrop-blur-xs hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-card-elevated border border-brand-sage/40 overflow-hidden transform transition-all">
+      <div class="px-5 py-4 border-b border-brand-sage/20 bg-brand-bg/50 flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-brand-emerald/15 text-brand-emerald flex items-center justify-center flex-shrink-0 text-sm">
+            <i class="bi bi-megaphone-fill"></i>
+          </div>
+          <div>
+            <span id="modalAnnBadge" class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-emerald/10 text-brand-emerald mb-0.5">Official Circular</span>
+            <h4 id="modalAnnTitle" class="text-xs sm:text-sm font-bold text-brand-pine leading-snug">Announcement Title</h4>
+          </div>
+        </div>
+        <button onclick="closeFacultyAnnouncementModal()" class="text-brand-sage hover:text-brand-pine p-1 rounded-lg hover:bg-brand-bg transition-colors" title="Close">
+          <i class="bi bi-x-lg text-xs"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs text-brand-pine/80">
+        <div id="modalAnnMessage" class="text-xs sm:text-sm text-brand-pine leading-relaxed whitespace-pre-wrap bg-brand-bg/30 p-3.5 rounded-xl border border-brand-sage/20">
+          Announcement message body...
+        </div>
+
+        <div class="pt-3 border-t border-brand-sage/20 grid grid-cols-2 gap-2 text-[11px]">
+          <div>
+            <span class="block text-[9px] uppercase font-bold text-brand-sage">Published By</span>
+            <span id="modalAnnPublisher" class="font-bold text-brand-pine">Dr. Jagadeesh D. Pujari (HOD)</span>
+          </div>
+          <div>
+            <span class="block text-[9px] uppercase font-bold text-brand-sage">Published On</span>
+            <span id="modalAnnDate" class="font-bold text-brand-pine">Today</span>
+          </div>
+          <div>
+            <span class="block text-[9px] uppercase font-bold text-brand-sage">Target Audience</span>
+            <span id="modalAnnAudience" class="font-bold text-brand-teal">Faculty</span>
+          </div>
+          <div>
+            <span class="block text-[9px] uppercase font-bold text-brand-sage">Status</span>
+            <span id="modalAnnStatus" class="font-bold text-brand-emerald">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-brand-sage/20 bg-brand-bg/50 flex justify-end gap-2">
+        <a href="announcements.html" class="px-3 py-1.5 rounded-lg border border-brand-sage/30 text-brand-pine hover:bg-white text-xs font-semibold transition-all">All Circulars</a>
+        <button onclick="closeFacultyAnnouncementModal()" class="px-3.5 py-1.5 rounded-lg bg-brand-emerald hover:bg-brand-pine text-white text-xs font-bold transition-all shadow-2xs">Close</button>
+      </div>
+    </div>
+  </div>
+  <!-- END: Announcement Detail Modal -->
+
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
 
@@ -815,6 +901,7 @@
 
     let currentFacultyData = CLEAN_FACULTY_DATA;
     let facultyTimetable = [];
+    let gFacultyAnnouncements = [];
     let currentSelectedFacultyId = null;
     let calendarDate = new Date(); // tracks calendar month
 
@@ -846,10 +933,9 @@
       // 5. Setup Mentorship Coordinator Hub (Tanweer Ahmed)
       await setupCoordinatorHubIfTanweer();
 
-      // 6. Fetch live overview and timetable
+      // 6. Fetch live overview, announcements and timetable
       await loadFacultyOverview();
       await loadTodaySchedule();
-      await loadFacultyDashboardAnnouncements();
 
       // 7. Render dynamic calendar
       renderCalendar();
@@ -1132,6 +1218,12 @@
         if (bellDot) {
           bellDot.style.display = (notifications && notifications.length > 0) ? 'block' : 'none';
         }
+
+        // 7. Render Department Announcements (both Main Section and Right Rail)
+        const annList = (data.announcements && data.announcements.length > 0) 
+          ? data.announcements 
+          : ((data.recent_announcements && data.recent_announcements.length > 0) ? data.recent_announcements : []);
+        await renderFacultyAnnouncements(annList);
 
       } catch (err) {
         console.error('[Faculty Dashboard Error]', err);
@@ -1437,31 +1529,89 @@
     }
 
     /**
-     * Load Recent Department Directives & Announcements for Faculty Dashboard
+     * Render Department Announcements in both Main Center Area and Right Rail
      */
-    async function loadFacultyDashboardAnnouncements() {
-      const container = document.getElementById('facultyDashboardAnnouncements');
-      if (!container) return;
-      try {
-        let res;
-        try {
-          res = await apiFetch('/faculty/me/announcements');
-        } catch (_) {
-          res = await apiFetch('/notifications/announcements');
-        }
-        const items = (res && res.data) ? res.data.slice(0, 3) : [];
-        if (!items || items.length === 0) {
-          container.innerHTML = '<div class="p-2.5 text-center rounded-xl bg-brand-bg/60 border border-brand-sage/20 text-[10px] text-brand-sage">No active directives found.</div>';
-          return;
-        }
+    async function renderFacultyAnnouncements(announcements = null) {
+      const mainContainer = document.getElementById('facultyMainAnnouncementsList');
+      const sideContainer = document.getElementById('facultyDashboardAnnouncements');
+      const countBadge = document.getElementById('mainAnnCountBadge');
 
-        container.innerHTML = items.map(a => {
+      let items = (announcements && announcements.length > 0) ? [...announcements] : [];
+
+      // If overview didn't provide announcements, fetch from live endpoint
+      if (items.length === 0) {
+        try {
+          let res = await apiFetch('/faculty/me/announcements').catch(() => null);
+          if (!res || !res.data || res.data.length === 0) {
+            res = await apiFetch('/notifications/announcements').catch(() => null);
+          }
+          if (res && res.data && res.data.length > 0) {
+            items = res.data;
+          }
+        } catch (e) {
+          console.warn('[renderFacultyAnnouncements fetch fallback]', e);
+        }
+      }
+
+      gFacultyAnnouncements = items;
+      if (countBadge) countBadge.textContent = `${items.length} Notice${items.length === 1 ? '' : 's'}`;
+
+      if (items.length === 0) {
+        const emptyHtml = '<div class="p-4 text-center rounded-xl bg-brand-bg/50 border border-brand-sage/20 text-xs text-brand-sage"><i class="bi bi-info-circle me-1"></i>No active department announcements found.</div>';
+        if (mainContainer) mainContainer.innerHTML = emptyHtml;
+        if (sideContainer) sideContainer.innerHTML = '<div class="p-2.5 text-center rounded-xl bg-brand-bg/60 border border-brand-sage/20 text-[10px] text-brand-sage">No active announcements.</div>';
+        return;
+      }
+
+      // 1. Render Main Center Section (prominent cards with details)
+      if (mainContainer) {
+        mainContainer.innerHTML = items.slice(0, 4).map((a, idx) => {
+          const isUrgent = a.is_pinned || (a.title && (a.title.toLowerCase().includes('urgent') || a.title.toLowerCase().includes('directive') || a.title.toLowerCase().includes('important')));
+          const borderStyle = isUrgent ? 'border-l-4 border-l-red-500 bg-red-50/20' : 'border-l-4 border-l-brand-teal bg-white';
+          const badgeClass = isUrgent ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-brand-emerald/10 text-brand-emerald border border-brand-emerald/20';
+          const badgeText = isUrgent ? 'Urgent Directive' : (a.target_audience === 'All' ? 'All Department' : 'Faculty Circular');
+          const authorName = a.published_by_name || 'Dr. Jagadeesh D. Pujari (HOD)';
+          const dateStr = a.published_at || a.created_at ? new Date(a.published_at || a.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recent';
+
+          return `
+            <div onclick="openFacultyAnnouncementDetail('${a.announcement_id || idx}')" class="p-3 rounded-xl border border-brand-sage/30 hover:border-brand-teal/50 shadow-2xs hover:shadow-card-soft transition-all cursor-pointer ${borderStyle}">
+              <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${badgeClass}">
+                    ${badgeText}
+                  </span>
+                  <span class="text-[10px] text-brand-sage">
+                    <i class="bi bi-person-fill me-0.5 text-brand-teal"></i> ${escapeHtml(authorName)}
+                  </span>
+                </div>
+                <span class="text-[10px] font-medium text-brand-sage flex items-center gap-1">
+                  <i class="bi bi-calendar3 text-[9px]"></i> ${dateStr}
+                </span>
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold text-brand-pine mb-1 hover:text-brand-teal transition-colors">
+                ${escapeHtml(a.title)}
+              </h4>
+              <p class="text-[11px] text-brand-pine/70 line-clamp-2 leading-relaxed mb-1.5">
+                ${escapeHtml(a.message || a.body || 'Click to view complete circular.')}
+              </p>
+              <div class="flex items-center justify-between pt-1.5 border-t border-brand-bg text-[10px] text-brand-teal font-semibold">
+                <span class="text-brand-sage/70 font-normal">Click to read full circular</span>
+                <span class="flex items-center gap-0.5">Read More <i class="bi bi-chevron-right text-[8px]"></i></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Right Rail (compact summary items)
+      if (sideContainer) {
+        sideContainer.innerHTML = items.slice(0, 3).map((a, idx) => {
           const isUrgent = a.is_pinned || (a.title && (a.title.toLowerCase().includes('urgent') || a.title.toLowerCase().includes('directive')));
           return `
-            <a href="announcements.html" class="block p-2 rounded-xl bg-brand-bg/60 hover:bg-white border border-brand-sage/20 hover:border-brand-emerald/40 hover:shadow-2xs transition-all text-decoration-none">
+            <div onclick="openFacultyAnnouncementDetail('${a.announcement_id || idx}')" class="p-2 rounded-xl bg-brand-bg/60 hover:bg-white border border-brand-sage/20 hover:border-brand-emerald/40 hover:shadow-2xs transition-all cursor-pointer">
               <div class="flex items-center justify-between gap-1 mb-1">
                 <span class="text-[8px] font-bold uppercase tracking-wider ${isUrgent ? 'text-red-700 bg-red-100' : 'text-brand-teal bg-brand-teal/10'} px-1.5 py-0.5 rounded">
-                  ${isUrgent ? 'Urgent Notice' : (a.target_audience || 'Department')}
+                  ${isUrgent ? 'Urgent' : (a.target_audience || 'Circular')}
                 </span>
                 <span class="text-[9px] text-brand-sage flex items-center gap-1">
                   <i class="bi bi-clock text-[8px]"></i>
@@ -1469,14 +1619,51 @@
                 </span>
               </div>
               <h5 class="text-[11px] font-bold text-brand-pine line-clamp-1 mb-0.5">${escapeHtml(a.title)}</h5>
-              <p class="text-[10px] text-brand-sage/90 line-clamp-2 leading-tight mb-0">${escapeHtml(a.message)}</p>
-            </a>
+              <p class="text-[10px] text-brand-sage/90 line-clamp-2 leading-tight mb-0">${escapeHtml(a.message || a.body || '')}</p>
+            </div>
           `;
         }).join('');
-      } catch (err) {
-        console.warn('[loadFacultyDashboardAnnouncements error]', err);
-        container.innerHTML = '<div class="p-2 text-center text-[10px] text-brand-sage">Directives synchronized with offline cache.</div>';
       }
+    }
+
+    /**
+     * Open Announcement Detail Modal
+     */
+    function openFacultyAnnouncementDetail(idOrIndex) {
+      let ann = gFacultyAnnouncements.find(a => String(a.announcement_id) === String(idOrIndex));
+      if (!ann && gFacultyAnnouncements[idOrIndex]) {
+        ann = gFacultyAnnouncements[idOrIndex];
+      }
+      if (!ann) return;
+
+      const modal = document.getElementById('facultyAnnouncementDetailModal');
+      if (!modal) return;
+
+      const isUrgent = ann.is_pinned || (ann.title && ann.title.toLowerCase().includes('urgent'));
+      document.getElementById('modalAnnTitle').textContent = ann.title || 'Department Notice';
+      document.getElementById('modalAnnMessage').textContent = ann.message || ann.body || 'No message provided.';
+      document.getElementById('modalAnnPublisher').textContent = ann.published_by_name || 'Dr. Jagadeesh D. Pujari (HOD)';
+      document.getElementById('modalAnnAudience').textContent = ann.target_audience || 'Faculty';
+      document.getElementById('modalAnnStatus').textContent = ann.status || 'Active';
+      document.getElementById('modalAnnDate').textContent = (ann.published_at || ann.created_at) 
+        ? new Date(ann.published_at || ann.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) 
+        : 'Recent';
+
+      const badge = document.getElementById('modalAnnBadge');
+      if (badge) {
+        badge.textContent = isUrgent ? 'Urgent Directive' : (ann.target_audience === 'All' ? 'Department Circular' : 'Faculty Notice');
+        badge.className = isUrgent ? 'inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-700 mb-0.5' : 'inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-emerald/10 text-brand-emerald mb-0.5';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    /**
+     * Close Announcement Detail Modal
+     */
+    function closeFacultyAnnouncementModal() {
+      const modal = document.getElementById('facultyAnnouncementDetailModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     /**

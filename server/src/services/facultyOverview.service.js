@@ -29,6 +29,8 @@ const FALLBACK_FACULTY_DATA = {
   concessions_awaiting_update: [],
   my_documents: [],
   latest_notifications: [],
+  announcements: [],
+  recent_announcements: [],
   allocated_subjects: [],
   allocated_by_semester: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] },
   active_semesters: [],
@@ -279,6 +281,36 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
   const totalWeeklyHours = finalAllocations.reduce((sum, s) => sum + (Number(s.hours_per_week) || 0), 0);
   const unreadCount = finalNotifications.filter(n => !n.is_read).length;
 
+  // 8. Query recent department announcements targeted to Faculty or All
+  let recentAnnouncements = [];
+  try {
+    const annRes = await db.query(
+      `SELECT 
+         a.announcement_id,
+         a.title,
+         a.message,
+         a.message AS body,
+         COALESCE(a.target_audience, 'Faculty') AS target_audience,
+         COALESCE(a.status, 'Active') AS status,
+         a.published_at,
+         COALESCE(a.created_at, a.published_at) AS created_at,
+         COALESCE(u.name, 'Dr. Jagadeesh D. Pujari (HOD)') AS published_by_name,
+         u.email AS published_by_email,
+         (LOWER(a.target_audience) = 'faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%' OR a.title ILIKE '%Directive%') AS is_pinned
+       FROM announcements a
+       LEFT JOIN users u ON a.published_by = u.user_id
+       WHERE (LOWER(a.target_audience) IN ('all', 'faculty') OR a.target_audience ILIKE '%faculty%')
+         AND COALESCE(a.status, 'Active') = 'Active'
+       ORDER BY is_pinned DESC, a.published_at DESC
+       LIMIT 6`
+    );
+    if (annRes && annRes.rows && annRes.rows.length > 0) {
+      recentAnnouncements = annRes.rows;
+    }
+  } catch (annErr) {
+    console.warn('[FacultyOverview] Announcements query fallback:', annErr.message);
+  }
+
   return {
     profile,
     kpis: {
@@ -296,6 +328,8 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
     concessions_awaiting_update: finalAwaitingConcessions,
     my_documents: finalDocuments,
     latest_notifications: finalNotifications,
+    announcements: recentAnnouncements,
+    recent_announcements: recentAnnouncements,
     allocated_subjects: finalAllocations,
     allocated_by_semester: allocatedBySemester,
     active_semesters: activeSemesters,
