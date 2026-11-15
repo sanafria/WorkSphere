@@ -1126,11 +1126,18 @@
     }
 
     /**
-     * Sign out helper
+     * Sign out helper - smoothly logs out and redirects directly to the new landing page
      */
     function handleSignOut() {
-      if (confirm('Are you sure you want to sign out of the WorkSphere portal?')) {
-        logout('../login.html');
+      if (typeof WorkSphereShell !== 'undefined' && WorkSphereShell.handleLogout) {
+        WorkSphereShell.handleLogout();
+      } else if (typeof logout === 'function') {
+        logout('../index.html');
+      } else {
+        localStorage.clear();
+        sessionStorage.clear();
+        document.cookie = 'token=; Max-Age=0; path=/;';
+        window.location.replace('../index.html');
       }
     }
 
