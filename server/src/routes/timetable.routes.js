@@ -16,6 +16,9 @@ router.get('/faculty/:facultyId?', timetableController.getFacultySchedule);
 
 // HOD / Admin schedule modification
 router.post('/', roleCheck(['hod', 'admin']), timetableController.createEntry);
+router.put('/:id', roleCheck(['hod', 'admin']), timetableController.updateEntry);
+router.patch('/publish', roleCheck(['hod', 'admin']), timetableController.publishTimetable);
+router.post('/publish', roleCheck(['hod', 'admin']), timetableController.publishTimetable);
 router.post('/generate', roleCheck(['hod', 'admin']), timetableController.generateTimetable);
 router.delete('/:id', roleCheck(['hod', 'admin']), timetableController.deleteEntry);
 

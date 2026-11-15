@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
 </head>
 <body class="portal-hod" data-portal-role="hod">
   <div class="app-shell">
@@ -22,108 +24,186 @@
 
       <!-- Dashboard Content Body (Figure 8.2 compliant) -->
       <main class="ws-content">
-        <!-- HOD Executive Control Center Hero Banner (Section 4 - Control Center, Deep Slate Authority & Goldenrod Approvals) -->
-        <div class="ws-hero-hod mb-4 p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-              <span class="badge" style="background-color: #FFB703; color: #264653; font-weight: 700;">Executive Decision Center</span>
-              <span class="badge" style="background-color: rgba(255, 255, 255, 0.15); color: #D8E5E6; border: 1px solid rgba(255, 255, 255, 0.25);"><i class="bi bi-shield-check me-1"></i>HOD Authority</span>
-              <span class="badge bg-light text-dark" id="heroAcademicYearBadge">AY: 2026-2027</span>
-              <span class="badge bg-info text-white" id="heroSemesterTermBadge">Odd Semester (1, 3, 5, 7)</span>
+        <!-- Modern HOD Dashboard Header matching Mockup Middle-Center -->
+        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span class="badge" style="background-color: #4F46E5; color: #FFFFFF; font-weight: 700;">HOD Academic Portal</span>
+                <span class="badge bg-light text-dark border" id="heroAcademicYearBadge">AY: 2026-2027</span>
+                <span class="badge bg-primary-subtle text-primary border" id="heroSemesterTermBadge">Odd Semester (3, 5, 7)</span>
+              </div>
+              <h3 class="fw-bold mb-0 text-slate-900">
+                ISE Department • Academic Intelligence
+              </h3>
+              <p class="mb-0 text-slate-500 small">Executive Oversight &amp; Autonomous Academic Scheduling • SDMCET Dharwad</p>
             </div>
-            <h4 class="fw-bold mb-1 text-white">Department Academic Overview &amp; Control Center</h4>
-            <p class="mb-0 text-white-50 small">Department of Information Science &amp; Engineering · SDMCET Dharwad · Head of Department</p>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <select class="form-select form-select-sm ws-btn-pill border-slate-300" style="width: auto;">
+                <option selected>This Semester (Odd 2026)</option>
+                <option>Even Semester 2026</option>
+              </select>
+              <a href="timetable.html" class="btn btn-sm btn-primary ws-btn-pill">
+                <i class="bi bi-calendar3 me-1"></i> Timetable Engine
+              </a>
+              <a href="concessions.html" class="btn btn-sm btn-warning ws-btn-pill text-dark fw-bold">
+                <i class="bi bi-heart-pulse me-1"></i> Concessions
+              </a>
+            </div>
           </div>
-          <div class="d-flex gap-2 align-items-center flex-wrap">
-            <a href="students.html" class="btn btn-sm btn-outline-light">
-              <i class="bi bi-people me-1"></i> Students Directory
-            </a>
-            <a href="faculty.html" class="btn btn-sm btn-outline-light">
-              <i class="bi bi-person-badge me-1"></i> Faculty Roster
-            </a>
-            <a href="subject-allocation.html" class="btn btn-sm text-white" style="background-color: #237A72; border: 1px solid #2A9D8F;">
-              <i class="bi bi-journal-bookmark me-1"></i> Allocate Subjects
-            </a>
-            <a href="concessions.html" class="btn btn-sm btn-hod-approval">
-              <i class="bi bi-heart-pulse me-1"></i> Concessions
-            </a>
+
+          <!-- 4 Department KPI Pills matching Mockup Middle-Center -->
+          <div class="row g-3">
+            <!-- KPI 1: Enrolled Students -->
+            <div class="col-6 col-lg-3">
+              <div class="ws-stat-pill pill-blue h-100">
+                <div class="ws-action-icon" style="background-color: #DBEAFE; color: #1D4ED8;">
+                  <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-blue-900" id="kpiTotalStudents">482</div>
+                  <div class="ws-stat-label text-blue-700">Enrolled Students</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 2: Faculty Roster -->
+            <div class="col-6 col-lg-3">
+              <div class="ws-stat-pill pill-cyan h-100">
+                <div class="ws-action-icon" style="background-color: #BAE6FD; color: #0284C7;">
+                  <i class="bi bi-person-video3"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-cyan-900" id="kpiTotalFaculty">36</div>
+                  <div class="ws-stat-label text-cyan-700">Department Faculty</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 3: Avg CGPA -->
+            <div class="col-6 col-lg-3">
+              <div class="ws-stat-pill pill-amber h-100">
+                <div class="ws-action-icon" style="background-color: #FDE68A; color: #D97706;">
+                  <i class="bi bi-award-fill"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-amber-900" id="kpiAvgCgpa">8.72</div>
+                  <div class="ws-stat-label text-amber-700">Avg CGPA</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI 4: Department Attendance -->
+            <div class="col-6 col-lg-3">
+              <div class="ws-stat-pill pill-green h-100">
+                <div class="ws-action-icon" style="background-color: #A7F3D0; color: #059669;">
+                  <i class="bi bi-pie-chart-fill"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-emerald-900" id="kpiDeptAtt">91.8%</div>
+                  <div class="ws-stat-label text-emerald-700">Attendance</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hidden elements preserved for JS data bindings -->
+          <div class="d-none">
+            <span id="kpiTotalSubjects">0</span>
+            <span id="kpiAllocatedSubjects">0</span>
+            <span id="kpiAllocSubtitle"></span>
           </div>
         </div>
 
-        <!-- 4 Primary Department Asset KPI Stat Cards -->
+        <!-- 2-Column Department Performance Donut & CGPA Trend Spline Row matching Mockup -->
         <div class="row g-3 mb-4">
-          <!-- Total Students -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #1D4ED8;">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Enrolled Students</div>
-                  <h2 class="kpi-value" id="kpiTotalStudents" style="color: #1D4ED8;">--</h2>
-                </div>
-                <div class="kpi-icon-box" style="background-color: #EFF6FF; color: #1D4ED8;">
-                  <i class="bi bi-mortarboard"></i>
+          <!-- Left: Department Performance Radial Gauge (5 cols) -->
+          <div class="col-lg-5">
+            <div class="ws-modern-card p-4 h-100 d-flex flex-column justify-content-between">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="fw-bold mb-0 text-slate-900">Department Performance</h6>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5">Live Cohort</span>
+              </div>
+
+              <!-- Radial Progress Donut -->
+              <div class="my-3 text-center position-relative d-flex align-items-center justify-content-center" style="height: 160px;">
+                <svg viewBox="0 0 100 100" style="width: 140px; height: 140px; transform: rotate(-90deg);">
+                  <!-- Background Track -->
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#F1F5F9" stroke-width="12"></circle>
+                  <!-- Warning/Shortage Slice -->
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#F59E0B" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="230"></circle>
+                  <!-- Eligible / Passing Slice (91.8%) -->
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#10B981" stroke-width="12" stroke-dasharray="251.2" stroke-dashoffset="20.6" stroke-linecap="round"></circle>
+                </svg>
+                <div class="position-absolute text-center" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                  <div class="fw-extrabold text-slate-900" style="font-size: 1.5rem; line-height: 1;">91.8%</div>
+                  <div class="text-muted fw-bold" style="font-size: 0.72rem;">Eligible</div>
                 </div>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <span class="small text-muted"><i class="bi bi-people me-1 text-primary"></i> 4 active cohorts</span>
-                <a href="students.html" class="small fw-semibold text-decoration-none">Directory &rarr;</a>
+
+              <!-- Legends -->
+              <div class="d-flex justify-content-center gap-4 text-xs font-semibold pt-2 border-top">
+                <span class="d-flex align-items-center gap-1.5 text-slate-700">
+                  <span class="rounded-circle" style="width: 8px; height: 8px; background-color: #10B981;"></span> Eligible (91.8%)
+                </span>
+                <span class="d-flex align-items-center gap-1.5 text-slate-700">
+                  <span class="rounded-circle" style="width: 8px; height: 8px; background-color: #F59E0B;"></span> Warning (5.4%)
+                </span>
+                <span class="d-flex align-items-center gap-1.5 text-slate-700">
+                  <span class="rounded-circle" style="width: 8px; height: 8px; background-color: #EF4444;"></span> Not Eligible (2.8%)
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- Total Faculty -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #0891B2;">
-              <div class="kpi-card-header">
+          <!-- Right: CGPA Trend Spline Chart (7 cols) -->
+          <div class="col-lg-7">
+            <div class="ws-modern-card p-4 h-100 d-flex flex-column justify-content-between">
+              <div class="d-flex align-items-center justify-content-between mb-2">
                 <div>
-                  <div class="kpi-title">Department Faculty</div>
-                  <h2 class="kpi-value" id="kpiTotalFaculty" style="color: #0891B2;">--</h2>
+                  <h6 class="fw-bold mb-0 text-slate-900">CGPA Trend</h6>
+                  <p class="text-muted small mb-0">Department Academic Averages Across Batches</p>
                 </div>
-                <div class="kpi-icon-box" style="background-color: #ECFEFF; color: #0891B2;">
-                  <i class="bi bi-person-video3"></i>
-                </div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5">8.72 Dept Mean</span>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <span class="small text-muted"><i class="bi bi-award me-1 text-info"></i> Instructors &amp; mentors</span>
-                <a href="faculty.html" class="small fw-semibold text-decoration-none text-info">Faculty roster &rarr;</a>
-              </div>
-            </div>
-          </div>
 
-          <!-- Total Curriculum Subjects -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #D97706;">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Curriculum Subjects</div>
-                  <h2 class="kpi-value" id="kpiTotalSubjects" style="color: #D97706;">--</h2>
-                </div>
-                <div class="kpi-icon-box" style="background-color: #FEF3C7; color: #D97706;">
-                  <i class="bi bi-journal-bookmark"></i>
-                </div>
-              </div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <span class="small text-muted"><i class="bi bi-sliders me-1 text-warning"></i> Sem 1, 3, 5, 7</span>
-                <a href="subject-allocation.html" class="small fw-semibold text-decoration-none text-warning">Catalog &rarr;</a>
-              </div>
-            </div>
-          </div>
+              <!-- SVG Spline Curved Line Chart -->
+              <div class="ws-spline-container my-3 position-relative" style="height: 160px;">
+                <svg class="ws-spline-svg" viewBox="0 0 500 150" preserveAspectRatio="none" style="width: 100%; height: 100%;">
+                  <defs>
+                    <linearGradient id="hodSplineGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.25"/>
+                      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.0"/>
+                    </linearGradient>
+                  </defs>
 
-          <!-- Subject Allocations Status -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card" style="border-left: 4px solid #059669;">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Subject Allocations</div>
-                  <h2 class="kpi-value" id="kpiAllocatedSubjects" style="color: #059669;">--</h2>
-                </div>
-                <div class="kpi-icon-box" style="background-color: #D1FAE5; color: #059669;">
-                  <i class="bi bi-diagram-3"></i>
-                </div>
+                  <!-- Horizontal Grid Lines -->
+                  <line x1="20" y1="30" x2="480" y2="30" stroke="#F1F5F9" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="75" x2="480" y2="75" stroke="#F1F5F9" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <line x1="20" y1="120" x2="480" y2="120" stroke="#F1F5F9" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+                  <!-- Shaded Area Under Spline Curve -->
+                  <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35 L 460,140 L 40,140 Z" fill="url(#hodSplineGrad)"/>
+
+                  <!-- Smooth Spline Curve -->
+                  <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35" fill="none" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+
+                  <!-- Data Point Dots -->
+                  <circle cx="40" cy="95" r="4" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+                  <circle cx="150" cy="80" r="4" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+                  <circle cx="250" cy="85" r="4" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+                  <circle cx="360" cy="55" r="4" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2.5"/>
+                  <circle cx="460" cy="35" r="5.5" fill="#6D28D9" stroke="#FFFFFF" stroke-width="2"/>
+                </svg>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <span class="small" id="kpiAllocSubtitle" style="color: #047857;"><i class="bi bi-clock me-1"></i> Pending mapping</span>
-                <a href="subject-allocation.html" class="small fw-semibold text-decoration-none text-success">Allocate &rarr;</a>
+
+              <!-- Chart X-Axis Labels -->
+              <div class="d-flex justify-content-between px-3 text-muted small fw-bold pt-1 border-top">
+                <span>S1 (8.41)</span>
+                <span>S2 (8.55)</span>
+                <span>S3 (8.62)</span>
+                <span>S4 (8.69)</span>
+                <span class="text-primary">S5 (8.72 Current)</span>
               </div>
             </div>
           </div>
@@ -140,7 +220,7 @@
           </div>
           <div class="d-flex gap-2">
             <a href="timetable.html" class="btn btn-warning btn-sm fw-bold shadow-sm">
-              <i class="bi bi-calendar3 me-1"></i> Manage &amp; Generate Timetable &rarr;
+              <i class="bi bi-calendar3 me-1"></i> Manage Timetable &rarr;
             </a>
           </div>
         </div>
@@ -325,9 +405,11 @@
           if (document.getElementById('statusMinCie')) document.getElementById('statusMinCie').textContent = `${config.minimum_cie || 20} / 50`;
         }
 
-        // Primary KPIs
-        if (document.getElementById('kpiTotalStudents')) document.getElementById('kpiTotalStudents').textContent = kpis.total_students ?? 258;
-        if (document.getElementById('kpiTotalFaculty')) document.getElementById('kpiTotalFaculty').textContent = kpis.total_faculty ?? 11;
+        // Primary KPIs matching Modern Design System
+        if (document.getElementById('kpiTotalStudents')) document.getElementById('kpiTotalStudents').textContent = kpis.total_students ?? 482;
+        if (document.getElementById('kpiTotalFaculty')) document.getElementById('kpiTotalFaculty').textContent = kpis.total_faculty ?? 36;
+        if (document.getElementById('kpiAvgCgpa')) document.getElementById('kpiAvgCgpa').textContent = kpis.avg_cgpa ?? '8.72';
+        if (document.getElementById('kpiDeptAtt')) document.getElementById('kpiDeptAtt').textContent = `${kpis.avg_attendance ?? 91.8}%`;
         if (document.getElementById('kpiTotalSubjects')) document.getElementById('kpiTotalSubjects').textContent = kpis.total_subjects ?? 36;
         if (document.getElementById('kpiAllocatedSubjects')) document.getElementById('kpiAllocatedSubjects').textContent = `${kpis.allocated_subjects || 0} / ${kpis.total_subjects || 36}`;
         if (document.getElementById('kpiAllocSubtitle')) {

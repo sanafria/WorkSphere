@@ -53,4 +53,40 @@ const getMyAllocations = async (req, res, next) => {
   }
 };
 
-module.exports = { getMyOverview, getMyAllocations };
+const db = require('../config/db');
+const timetableService = require('../services/timetable.service');
+
+const getMyTimetable = async (req, res, next) => {
+  try {
+    const rawId = req.user ? (req.user.faculty_id || req.user.identifier || req.user.email || req.user.user_id) : 'ISDT24';
+    const facultyId = await timetableService.resolveFacultyId(rawId);
+    const schedule = await timetableService.getFacultySchedule(facultyId);
+    return res.status(200).json({
+      success: true,
+      faculty_id: facultyId,
+      count: schedule.length,
+      data: schedule
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getFacultyList = async (req, res, next) => {
+  try {
+    const result = await db.query(
+      `SELECT faculty_id, name, email, department, designation, COALESCE(status, 'Active') AS status
+       FROM faculty
+       ORDER BY name ASC`
+    );
+    return res.status(200).json({
+      success: true,
+      count: result.rows.length,
+      data: result.rows
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getMyOverview, getMyAllocations, getFacultyList, getMyTimetable };

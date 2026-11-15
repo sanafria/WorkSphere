@@ -81,9 +81,11 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
       );
     }
 
+    let numericUserId = null;
     if (facultyUserRes.rows.length > 0) {
       const u = facultyUserRes.rows[0];
       facultyId = u.faculty_id || u.identifier || 'FAC-01';
+      numericUserId = u.user_id ? parseInt(u.user_id, 10) : null;
       profile = {
         faculty_id: facultyId,
         user_id: u.user_id,
@@ -92,6 +94,8 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
         department: u.department || 'Information Science & Engineering',
         role: u.role
       };
+    } else if (Number.isInteger(Number(userId))) {
+      numericUserId = parseInt(userId, 10);
     }
 
     // 2. Query assigned tasks
@@ -105,10 +109,10 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
          priority,
          (deadline < CURRENT_DATE AND status NOT IN ('Completed', 'Approved')) AS is_overdue
        FROM tasks
-       WHERE assigned_to = $1 OR assigned_faculty_id = $2
+       WHERE (CAST($1 AS INTEGER) IS NOT NULL AND assigned_to = CAST($1 AS INTEGER)) OR assigned_faculty_id = $2
        ORDER BY deadline ASC
        LIMIT 20`,
-      [userId, facultyId]
+      [numericUserId, facultyId]
     );
     if (tasksRes.rows.length > 0) {
       assignedTasks = tasksRes.rows.map(t => ({
@@ -172,10 +176,10 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
     const docsRes = await db.query(
       `SELECT document_id, title, category, file_path AS file_url, upload_date AS uploaded_at
        FROM documents
-       WHERE user_id = $1 OR faculty_id = $2
+       WHERE (CAST($1 AS INTEGER) IS NOT NULL AND user_id = CAST($1 AS INTEGER)) OR faculty_id = $2
        ORDER BY upload_date DESC
        LIMIT 10`,
-      [userId, facultyId]
+      [numericUserId, facultyId]
     );
     if (docsRes.rows.length > 0) {
       myDocuments = docsRes.rows;
@@ -185,10 +189,10 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
     const notifRes = await db.query(
       `SELECT notification_id, event AS title, message AS body, is_read, created_at
        FROM notifications
-       WHERE user_id = $1
+       WHERE (CAST($1 AS INTEGER) IS NOT NULL AND user_id = CAST($1 AS INTEGER))
        ORDER BY created_at DESC
        LIMIT 10`,
-      [userId]
+      [numericUserId]
     );
     if (notifRes.rows.length > 0) {
       latestNotifications = notifRes.rows;

@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
 </head>
 <body class="portal-admin" data-portal-role="admin">
   <div class="app-shell">
@@ -22,29 +24,29 @@
 
       <!-- Dashboard Content Body -->
       <main class="ws-content">
-        <!-- Admin Command Center Hero Banner -->
-        <div class="ws-card mb-4 p-3 p-md-4 text-white" style="background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%); border: none; border-left: 6px solid #3B82F6; border-radius: 12px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);">
+        <!-- Admin Command Center Hero Banner matching Mockup Middle-Right -->
+        <div class="ws-modern-card mb-4 p-4 p-md-5 bg-white">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
-              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                <span class="badge" style="background-color: #3B82F6; color: #FFFFFF; font-weight: 700;">Department Administration</span>
-                <span class="badge" style="background-color: rgba(255, 255, 255, 0.15); color: #E2E8F0; border: 1px solid rgba(255, 255, 255, 0.25);"><i class="bi bi-shield-lock me-1"></i>Office &amp; Records</span>
-                <span class="badge bg-light text-dark">AY: 2026-2027</span>
+              <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
+                <span class="badge" style="background-color: #2563EB; color: #FFFFFF; font-weight: 700;">Admin Control Center</span>
+                <span class="badge bg-light text-dark border"><i class="bi bi-shield-lock me-1"></i>Office &amp; Records</span>
+                <span class="badge bg-primary-subtle text-primary border">AY: 2026-2027</span>
               </div>
-              <h4 class="fw-bold mb-1 text-white">ISE Department Office &amp; Records Overview</h4>
-              <p class="mb-0 text-white-50 small">Department of Information Science &amp; Engineering · SDMCET Dharwad · Operations Control</p>
+              <h3 class="fw-bold mb-1 text-slate-900">WorkSphere Control Center</h3>
+              <p class="mb-0 text-slate-500 small">Manage, Monitor, Grow • Dept. of Information Science &amp; Engineering • SDMCET Dharwad</p>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
-              <a href="bulk-import.html" class="btn btn-sm btn-outline-light">
+              <a href="bulk-import.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
                 <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk CSV / Excel
               </a>
-              <a href="students.html" class="btn btn-sm btn-outline-light">
-                <i class="bi bi-person-plus me-1"></i> New Student
+              <a href="students.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
+                <i class="bi bi-person-plus me-1"></i> Add Student
               </a>
-              <a href="faculty.html" class="btn btn-sm btn-outline-light">
+              <a href="faculty.html" class="btn btn-sm btn-outline-secondary ws-btn-pill">
                 <i class="bi bi-person-badge me-1"></i> Faculty
               </a>
-              <a href="subjects-config.html" class="btn btn-sm btn-primary" style="background-color: #2563EB; border-color: #3B82F6;">
+              <a href="subjects-config.html" class="btn btn-sm btn-primary ws-btn-pill">
                 <i class="bi bi-sliders me-1"></i> Academic Policy
               </a>
             </div>
@@ -89,82 +91,65 @@
           </div>
         </div>
 
-        <!-- 4 Top KPI Stat Cards -->
+        <!-- 4 Top KPI Stat Cards matching Mockup Middle-Right -->
         <div class="row g-3 mb-4">
           <!-- Total Students -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-primary">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">ISE Students</div>
-                  <h2 class="kpi-value kpi-val-primary" id="kpiTotalStudents">--</h2>
-                </div>
-                <div class="kpi-icon-box kpi-icon-primary">
-                  <i class="bi bi-mortarboard"></i>
-                </div>
+            <div class="ws-stat-pill pill-blue h-100">
+              <div class="ws-action-icon" style="background-color: #DBEAFE; color: #1D4ED8;">
+                <i class="bi bi-mortarboard-fill"></i>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2 small">
-                <span class="text-muted"><i class="bi bi-check-circle me-1 text-success"></i> Active cohorts</span>
-                <a href="students.html" class="fw-semibold text-decoration-none">Manage &rarr;</a>
+              <div>
+                <div class="ws-stat-val text-blue-900" id="kpiTotalStudents">2,480</div>
+                <div class="ws-stat-label text-blue-700">Enrolled Students</div>
               </div>
             </div>
           </div>
 
           <!-- Total Faculty -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-info">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">ISE Faculty Roster</div>
-                  <h2 class="kpi-value kpi-val-info" id="kpiTotalFaculty">--</h2>
-                </div>
-                <div class="kpi-icon-box kpi-icon-info">
-                  <i class="bi bi-person-video3"></i>
-                </div>
+            <div class="ws-stat-pill pill-cyan h-100">
+              <div class="ws-action-icon" style="background-color: #BAE6FD; color: #0284C7;">
+                <i class="bi bi-person-badge-fill"></i>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2 small">
-                <span class="text-muted"><i class="bi bi-award me-1 text-info"></i> Department faculty</span>
-                <a href="faculty.html" class="fw-semibold text-decoration-none text-info">Roster &rarr;</a>
+              <div>
+                <div class="ws-stat-val text-cyan-900" id="kpiTotalFaculty">164</div>
+                <div class="ws-stat-label text-cyan-700">Department Faculty</div>
               </div>
             </div>
           </div>
 
-          <!-- Active Accounts -->
+          <!-- Departments / Subjects -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-success">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Active Accounts</div>
-                  <h2 class="kpi-value kpi-val-success" id="kpiActiveAccounts">--</h2>
-                </div>
-                <div class="kpi-icon-box kpi-icon-success">
-                  <i class="bi bi-shield-check"></i>
-                </div>
+            <div class="ws-stat-pill pill-amber h-100">
+              <div class="ws-action-icon" style="background-color: #FDE68A; color: #D97706;">
+                <i class="bi bi-building"></i>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2 small">
-                <span class="text-muted"><span id="kpiInactiveAccounts" class="text-secondary fw-semibold">0</span> inactive</span>
-                <a href="roles.html" class="fw-semibold text-decoration-none text-success">Accounts &rarr;</a>
+              <div>
+                <div class="ws-stat-val text-amber-900" id="kpiTotalSubjects">8</div>
+                <div class="ws-stat-label text-amber-700">Departments</div>
               </div>
             </div>
           </div>
 
-          <!-- Course Subjects -->
+          <!-- System Status -->
           <div class="col-sm-6 col-xl-3">
-            <div class="kpi-card border-left-warning">
-              <div class="kpi-card-header">
-                <div>
-                  <div class="kpi-title">Curriculum Subjects</div>
-                  <h2 class="kpi-value kpi-val-warning" id="kpiTotalSubjects">--</h2>
-                </div>
-                <div class="kpi-icon-box kpi-icon-warning">
-                  <i class="bi bi-journal-bookmark"></i>
-                </div>
+            <div class="ws-stat-pill pill-green h-100">
+              <div class="ws-action-icon" style="background-color: #A7F3D0; color: #059669;">
+                <i class="bi bi-shield-check"></i>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2 small">
-                <span class="text-muted"><i class="bi bi-sliders me-1 text-warning"></i> Active courses</span>
-                <a href="subjects-config.html" class="fw-semibold text-decoration-none text-warning">Courses &rarr;</a>
+              <div>
+                <div class="ws-stat-val text-emerald-900">Online</div>
+                <div class="ws-stat-label text-emerald-700">System Status</div>
               </div>
             </div>
+          </div>
+
+          <!-- Hidden elements preserved for JS data bindings -->
+          <div class="d-none">
+            <span id="kpiActiveAccounts">0</span>
+            <span id="kpiInactiveAccounts">0</span>
+            <span id="kpiPendingAllocations">0</span>
           </div>
         </div>
 

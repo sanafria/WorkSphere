@@ -1,0 +1,256 @@
+/* ==============================================================================
+   WorkSphere - Modern Design System (Linear / Apple SaaS Aesthetic)
+   High-end UI Polish: Soft pastels, Glassmorphic cards, Curved Splines, Modern Pills
+   ============================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  --ws-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ws-bg-page: #F8FAFC;
+  --ws-card-bg: #FFFFFF;
+  --ws-card-border: #E2E8F0;
+  --ws-card-radius: 20px;
+  --ws-card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+  --ws-card-shadow-hover: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+
+  /* Modern Pastel Pill Themes */
+  --pastel-blue-bg: #EFF6FF;
+  --pastel-blue-border: #DBEAFE;
+  --pastel-blue-text: #1E40AF;
+  --pastel-blue-accent: #3B82F6;
+
+  --pastel-green-bg: #ECFDF5;
+  --pastel-green-border: #D1FAE5;
+  --pastel-green-text: #065F46;
+  --pastel-green-accent: #10B981;
+
+  --pastel-amber-bg: #FFFBEB;
+  --pastel-amber-border: #FEF3C7;
+  --pastel-amber-text: #92400E;
+  --pastel-amber-accent: #F59E0B;
+
+  --pastel-purple-bg: #F5F3FF;
+  --pastel-purple-border: #EDE9FE;
+  --pastel-purple-text: #5B21B6;
+  --pastel-purple-accent: #8B5CF6;
+
+  --pastel-cyan-bg: #E0F2FE;
+  --pastel-cyan-border: #BAE6FD;
+  --pastel-cyan-text: #0369A1;
+  --pastel-cyan-accent: #0284C7;
+}
+
+body {
+  font-family: var(--ws-font) !important;
+  background-color: var(--ws-bg-page) !important;
+}
+
+/* Base Modern Card */
+.ws-modern-card {
+  background: var(--ws-card-bg);
+  border: 1px solid var(--ws-card-border);
+  border-radius: var(--ws-card-radius);
+  box-shadow: var(--ws-card-shadow);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.ws-modern-card:hover {
+  box-shadow: var(--ws-card-shadow-hover);
+  border-color: #CBD5E1;
+}
+
+/* Modern Pastel Stat Badges / Metric Pills */
+.ws-stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ws-stat-pill:hover {
+  transform: translateY(-2px);
+}
+
+.ws-stat-pill.pill-blue {
+  background: var(--pastel-blue-bg);
+  border-color: var(--pastel-blue-border);
+  color: var(--pastel-blue-text);
+}
+
+.ws-stat-pill.pill-green {
+  background: var(--pastel-green-bg);
+  border-color: var(--pastel-green-border);
+  color: var(--pastel-green-text);
+}
+
+.ws-stat-pill.pill-amber {
+  background: var(--pastel-amber-bg);
+  border-color: var(--pastel-amber-border);
+  color: var(--pastel-amber-text);
+}
+
+.ws-stat-pill.pill-purple {
+  background: var(--pastel-purple-bg);
+  border-color: var(--pastel-purple-border);
+  color: var(--pastel-purple-text);
+}
+
+.ws-stat-pill.pill-cyan {
+  background: var(--pastel-cyan-bg);
+  border-color: var(--pastel-cyan-border);
+  color: var(--pastel-cyan-text);
+}
+
+.ws-stat-val {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.ws-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Quick Action Tiles */
+.ws-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.ws-action-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  color: #0F172A;
+  text-decoration: none !important;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ws-action-tile:hover {
+  background: #FFFFFF;
+  border-color: #3B82F6;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.12);
+  transform: translateY(-2px);
+  color: #1E40AF;
+}
+
+.ws-action-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* Modern Timetable / Schedule Tiles */
+.ws-schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  margin-bottom: 8px;
+  transition: all 0.15s ease;
+}
+
+.ws-schedule-item:hover {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.ws-time-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2563EB;
+  background: #EFF6FF;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid #DBEAFE;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Modern Pill Buttons */
+.ws-btn-pill {
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  padding: 0.45rem 1.15rem !important;
+  transition: all 0.15s ease !important;
+}
+
+/* Spline Curves & Charts */
+.ws-spline-container {
+  position: relative;
+  width: 100%;
+  height: 180px;
+}
+
+.ws-spline-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Radial / Donut Gauge Meter */
+.ws-gauge-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ws-gauge-center {
+  position: absolute;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Upcoming Event Card Item */
+.ws-upcoming-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  margin-bottom: 9px;
+  transition: all 0.15s ease;
+}
+
+.ws-upcoming-item:hover {
+  background: #FFFFFF;
+  border-color: #38BDF8;
+  box-shadow: 0 3px 10px rgba(56, 189, 248, 0.08);
+}

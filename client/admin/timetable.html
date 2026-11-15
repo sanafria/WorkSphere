@@ -80,9 +80,14 @@
               <h5 class="ws-card-title mb-0">Weekly Timetable Schedule & Conflict Matrix</h5>
               <div class="text-muted small">Real-time clash detection: prevents room, section, and faculty double-booking</div>
             </div>
-            <button class="btn btn-primary" onclick="openAddSlotModal()">
-              <i class="bi bi-calendar-plus me-1"></i> Add Timetable Slot
-            </button>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-success" onclick="publishTimetable()">
+                <i class="bi bi-broadcast me-1"></i> Publish Timetable
+              </button>
+              <button class="btn btn-primary" onclick="openAddSlotModal()">
+                <i class="bi bi-calendar-plus me-1"></i> Add Timetable Slot
+              </button>
+            </div>
           </div>
 
           <!-- Selector Ribbon -->
@@ -134,6 +139,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <form onsubmit="handleAddSlotSubmit(event)">
+          <input type="hidden" id="editSlotId" value="">
           <div class="modal-header">
             <h5 class="modal-title">Add Timetable Slot</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -306,9 +312,14 @@
               <div class="tt-slot tt-slot-filled">
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="tt-entry-code">${escapeHtml(entry.subject_code)}</div>
-                  <button class="btn btn-sm text-danger p-0 border-0" onclick="deleteSlot(${entry.entry_id})" title="Remove Slot">
-                    <i class="bi bi-x"></i>
-                  </button>
+                  <div class="d-flex align-items-center">
+                    <button class="btn btn-sm text-primary p-0 border-0 me-1.5" onclick="editSlot(${entry.entry_id})" title="Edit Slot">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm text-danger p-0 border-0" onclick="deleteSlot(${entry.entry_id})" title="Remove Slot">
+                      <i class="bi bi-x"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="tt-entry-fac">${escapeHtml(entry.faculty_name)}</div>
                 <div class="tt-entry-room"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(entry.room_number || 'TBA')}</div>
@@ -328,9 +339,16 @@
       wrapper.innerHTML = html;
     }
 
-    function openAddSlotModal() {
+    function openAddSlotModal(resetFields = true) {
       const sem = document.getElementById('selSemester').value;
       const sec = document.getElementById('selSection').value;
+
+      if (resetFields) {
+        document.getElementById('editSlotId').value = '';
+        document.querySelector('#addSlotModal .modal-title').textContent = 'Add Timetable Slot';
+        document.getElementById('btnSaveSlot').textContent = 'Save Slot';
+        document.getElementById('slotRoom').value = '';
+      }
 
       // Filter subjects for this sem & sec
       const subSelect = document.getElementById('slotSubject');
@@ -342,10 +360,44 @@
       addSlotModalInstance.show();
     }
 
+    function editSlot(id) {
+      const entry = currentEntries.find(e => e.entry_id === id);
+      if (!entry) return;
+
+      document.getElementById('editSlotId').value = entry.entry_id;
+      document.querySelector('#addSlotModal .modal-title').textContent = 'Edit Timetable Slot';
+      document.getElementById('btnSaveSlot').textContent = 'Update Slot';
+
+      openAddSlotModal(false);
+
+      document.getElementById('slotDay').value = entry.day_of_week;
+      document.getElementById('slotTime').value = entry.time_slot;
+      document.getElementById('slotSubject').value = entry.subject_id;
+      document.getElementById('slotFaculty').value = entry.faculty_id;
+      document.getElementById('slotRoom').value = entry.room_number || '';
+    }
+
+    async function publishTimetable() {
+      const sem = document.getElementById('selSemester').value;
+      const sec = document.getElementById('selSection').value;
+      const ok = confirm(`Publish official timetable for Semester ${sem} Section ${sec}? It will immediately be live across Student and Faculty portals.`);
+      if (!ok) return;
+      try {
+        await apiFetch('/timetable/publish', {
+          method: 'PATCH',
+          body: JSON.stringify({ semester: sem, section: sec })
+        });
+        alert('Timetable published successfully across all student and faculty portals!');
+        loadTimetable();
+      } catch (err) {
+        alert('Error publishing timetable: ' + err.message);
+      }
+    }
+
     function quickAddSlot(day, slot) {
       document.getElementById('slotDay').value = day;
       document.getElementById('slotTime').value = slot;
-      openAddSlotModal();
+      openAddSlotModal(true);
     }
 
     function onSlotSubjectChange() {
@@ -359,6 +411,7 @@
 
     async function handleAddSlotSubmit(e) {
       e.preventDefault();
+      const editId = document.getElementById('editSlotId').value;
       const payload = {
         semester: parseInt(document.getElementById('selSemester').value, 10),
         section: document.getElementById('selSection').value,
@@ -370,10 +423,17 @@
       };
 
       try {
-        await apiFetch('/timetable', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
+        if (editId) {
+          await apiFetch(`/timetable/${editId}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await apiFetch('/timetable', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+        }
         addSlotModalInstance.hide();
         await loadTimetable();
       } catch (err) {

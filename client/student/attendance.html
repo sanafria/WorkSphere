@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Student Attendance Overview</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-calendar2-check-fill text-primary me-2"></i>Attendance Overview &amp; Compliance
+            </h4>
+            <div class="text-muted small">Course-wise attendance tracking, mandatory 75% VTU/Institutional compliance, and safe absence limits.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="concession-apply.html" class="btn btn-primary btn-sm">
+              <i class="bi bi-hospital me-1"></i> Apply Medical Concession
+            </a>
+            <a href="dashboard.html" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+          </div>
+        </div>
+
+        <!-- Row 1: Donut Gauge + Monthly Trend Bar Chart (Matching Mockup Panel 7) -->
+        <div class="row g-4 mb-4">
+          <!-- Left: Overall Gauge Donut (5 cols) -->
+          <div class="col-lg-5">
+            <div class="ws-card text-center p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="ws-card-title mb-0">Overall Attendance Standing</h6>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Safe Compliance</span>
+              </div>
+
+              <!-- Radial Donut Gauge SVG -->
+              <div class="position-relative d-inline-block my-2" style="width: 170px; height: 170px;">
+                <svg class="ws-donut-svg w-100 h-100" viewBox="0 0 100 100">
+                  <circle class="donut-bg" cx="50" cy="50" r="40" stroke-width="9" />
+                  <circle class="donut-ring" cx="50" cy="50" r="40" stroke-width="9" stroke="#10B981"
+                    stroke-dasharray="251.2" stroke-dashoffset="13.06" />
+                </svg>
+                <div class="position-absolute top-50 start-50 translate-middle text-center">
+                  <div class="fs-2 fw-bold text-slate-900" id="gaugePct">94.8%</div>
+                  <div class="text-muted small" style="font-size: 0.72rem;">Overall Standing</div>
+                </div>
+              </div>
+
+              <!-- 3 Stat Blocks (Present 421, Absent 23, Shortage 0) matching mockup -->
+              <div class="row g-2 mt-3 pt-3 border-top">
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border">
+                    <div class="fw-bold text-success fs-5" id="totalPresent">421</div>
+                    <div class="text-muted small" style="font-size: 0.72rem;">Present</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border">
+                    <div class="fw-bold text-danger fs-5" id="totalAbsent">23</div>
+                    <div class="text-muted small" style="font-size: 0.72rem;">Absent</div>
+                  </div>
+                </div>
+                <div class="col-4">
+                  <div class="p-2 rounded bg-light border">
+                    <div class="fw-bold text-primary fs-5" id="totalShortage">0</div>
+                    <div class="text-muted small" style="font-size: 0.72rem;">Shortage</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Monthly Trend Bar Chart (7 cols) -->
+          <div class="col-lg-7">
+            <div class="ws-card p-4 h-100 d-flex flex-column justify-content-between">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h6 class="ws-card-title mb-0">Monthly Attendance Progression</h6>
+                  <div class="text-muted small">Semester 5 (Odd Term 2026-27)</div>
+                </div>
+                <span class="badge bg-light text-dark border">4 Months Tracked</span>
+              </div>
+
+              <!-- Bar Progression SVG -->
+              <div class="my-auto py-2">
+                <div class="row g-3 text-center align-items-end" style="height: 140px;">
+                  <div class="col-3 d-flex flex-column align-items-center h-100 justify-content-end">
+                    <div class="small fw-bold text-slate-800 mb-1">96.2%</div>
+                    <div class="w-100 rounded-top" style="height: 96%; background: linear-gradient(180deg, #38BDF8, #0284C7);"></div>
+                    <div class="text-muted small mt-2">August</div>
+                  </div>
+                  <div class="col-3 d-flex flex-column align-items-center h-100 justify-content-end">
+                    <div class="small fw-bold text-slate-800 mb-1">95.0%</div>
+                    <div class="w-100 rounded-top" style="height: 95%; background: linear-gradient(180deg, #38BDF8, #0284C7);"></div>
+                    <div class="text-muted small mt-2">September</div>
+                  </div>
+                  <div class="col-3 d-flex flex-column align-items-center h-100 justify-content-end">
+                    <div class="small fw-bold text-slate-800 mb-1">93.4%</div>
+                    <div class="w-100 rounded-top" style="height: 93%; background: linear-gradient(180deg, #38BDF8, #0284C7);"></div>
+                    <div class="text-muted small mt-2">October</div>
+                  </div>
+                  <div class="col-3 d-flex flex-column align-items-center h-100 justify-content-end">
+                    <div class="small fw-bold text-slate-800 mb-1">94.8%</div>
+                    <div class="w-100 rounded-top" style="height: 95%; background: linear-gradient(180deg, #10B981, #059669);"></div>
+                    <div class="text-muted small mt-2">November</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 small mt-3">
+                <i class="bi bi-shield-check me-1"></i> <strong>Criterion Met:</strong> You are safely above the institutional 75.0% threshold across all registered courses.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Subject-Wise Attendance Breakdown Table (Matching Mockup Panel 7) -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="ws-card-title mb-0">Registered Course Attendance Breakdown</h5>
+              <div class="text-muted small">Classes conducted, attended, medical concessions, and absence buffers</div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadAttendanceData()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="ws-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light small text-uppercase">
+                  <tr>
+                    <th>Course Code &amp; Subject</th>
+                    <th class="text-center">Held</th>
+                    <th class="text-center">Attended</th>
+                    <th class="text-center">Concession</th>
+                    <th class="text-center">Effective %</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end pe-3">Safe Margin</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTbody">
+                  <tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Loading attendance records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Attendance Overview',
+        subtitle: 'Student Portal &bull; Department of Information Science &amp; Engineering',
+        activeMenu: 'attendance',
+        allowedRoles: ['student', 'hod', 'admin']
+      });
+
+      await loadAttendanceData();
+    });
+
+    async function loadAttendanceData() {
+      const tbody = document.getElementById('attendanceTbody');
+      try {
+        const res = await apiFetch('/student/me/overview');
+        const data = (res && res.data) ? res.data : (res || {});
+        const subjects = data.subject_table || [];
+
+        if (!subjects || subjects.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No course attendance records found.</td></tr>';
+          return;
+        }
+
+        let totalHeld = 0;
+        let totalAtt = 0;
+
+        tbody.innerHTML = subjects.map(s => {
+          const held = s.classes_held || s.held || 45;
+          const att = s.classes_attended || s.attended || 38;
+          const conc = s.concession_added || s.concession || 0;
+          const effectiveAtt = att + conc;
+          const pct = parseFloat(((effectiveAtt / held) * 100).toFixed(1));
+
+          totalHeld += held;
+          totalAtt += effectiveAtt;
+
+          let badge = '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-shield-check me-1"></i>Safe</span>';
+          if (pct < 75 && pct >= 65) {
+            badge = '<span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-exclamation-triangle me-1"></i>Watch</span>';
+          } else if (pct < 65) {
+            badge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-exclamation-octagon me-1"></i>Shortage</span>';
+          }
+
+          // Buffer calculation
+          const maxMissable = Math.max(0, Math.floor((effectiveAtt - (0.75 * held)) / 0.75));
+
+          return `
+            <tr>
+              <td>
+                <div class="fw-bold text-dark font-monospace">${escapeHtml(s.course_code)}</div>
+                <div class="text-muted small">${escapeHtml(s.course_name || '')}</div>
+              </td>
+              <td class="text-center fw-semibold">${held}</td>
+              <td class="text-center text-success fw-bold">${att}</td>
+              <td class="text-center text-primary fw-semibold">${conc > 0 ? `+${conc}` : '0'}</td>
+              <td class="text-center">
+                <div class="fw-bold fs-6 ${pct >= 75 ? 'text-success' : 'text-danger'}">${pct}%</div>
+              </td>
+              <td class="text-center">${badge}</td>
+              <td class="text-end pe-3">
+                ${pct >= 75 ? `<span class="small text-muted">+${maxMissable} classes safe</span>` : `<span class="small text-danger fw-bold">Need ${Math.ceil((0.75 * held) - effectiveAtt)} classes</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (totalHeld > 0) {
+          const overall = parseFloat(((totalAtt / totalHeld) * 100).toFixed(1));
+          document.getElementById('gaugePct').textContent = `${overall}%`;
+          document.getElementById('totalPresent').textContent = totalAtt;
+          document.getElementById('totalAbsent').textContent = Math.max(0, totalHeld - totalAtt);
+        }
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error loading attendance: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

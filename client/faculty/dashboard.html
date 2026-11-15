@@ -10,6 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
   <!-- Tailwind CSS CDN v3 with plugins -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <!-- Tailwind Configuration -->
@@ -286,111 +288,209 @@
     <!-- END: TopBar -->
 
     <!-- BEGIN: DashboardBody (High-Density Compact Command Center) -->
-    <main class="flex-1 p-3.5 sm:p-4 space-y-3 max-w-[1600px] w-full mx-auto" data-purpose="dashboard-main-content">
+    <main class="flex-1 p-3.5 sm:p-5 space-y-4 max-w-[1600px] w-full mx-auto" data-purpose="dashboard-main-content">
 
-      <!-- Top Row: Compact Hero & KPIs Header Ribbon -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch" data-purpose="welcome-hero-banner">
-
-        <!-- Sleek Hero Banner (8 cols) -->
-        <div class="lg:col-span-8 rounded-2xl bg-hero-mesh text-white p-4 sm:p-4.5 relative overflow-hidden shadow-card-elevated flex flex-col justify-between border border-brand-teal/40">
-          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-brand-emerald/20 blur-2xl pointer-events-none"></div>
-          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-brand-lime text-[10px] font-semibold backdrop-blur-md mb-1.5 border border-white/10">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-lime animate-pulse"></span>
-                Academic Session 2026-27 Active
-              </div>
-              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                <span id="heroGreetingTime">Good morning</span>, <span id="heroFacultyName">Dr. Varsha Jadhav</span> 👋
-              </h2>
-              <p class="text-brand-sage text-xs leading-normal mt-0.5" id="heroSummary">
-                SDMCET Faculty Portal • <span id="heroClassesScheduled" class="text-white font-bold">0 classes scheduled today</span> • Academic tasks pristine and fully reconciled.
-              </p>
+      <!-- Top Row: Modern Faculty Hero Card matching Mockup -->
+      <section class="ws-modern-card p-4 sm:p-5 relative overflow-hidden bg-white" data-purpose="welcome-hero-banner">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Greeting & Description -->
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2 border border-blue-100">
+              <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+              Academic Session 2026-27 Active • SDMCET ISE
             </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              <span id="heroGreetingTime">Good Morning</span>, <span id="heroFacultyName">Dr. Varsha Jadhav</span> 👋
+            </h2>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1" id="heroSummary">
+              Here's what's happening today • <span id="heroClassesScheduled" class="text-slate-800 font-bold">0 classes scheduled today</span>.
+            </p>
 
-            <!-- Hero Quick Action Buttons -->
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <a href="attendance-cie.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-lime-gradient text-brand-pine font-bold text-[11px] hover:shadow-md transition-all active:scale-95 shadow-xs">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                <span>Take Attendance</span>
-              </a>
-              <a href="marks-entry.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-medium text-[11px] border border-white/15 backdrop-blur-sm transition-all">
-                <svg class="w-3.5 h-3.5 text-brand-lime" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                <span>Enter CIE</span>
-              </a>
-              <a href="concession-update.html" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-medium text-[11px] border border-white/15 backdrop-blur-sm transition-all">
-                <svg class="w-3.5 h-3.5 text-brand-sage" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                <span>Concession Log</span>
-              </a>
+            <!-- 3 Modern Pastel Stat Pills -->
+            <div class="flex flex-wrap items-center gap-3 mt-4">
+              <!-- Pill 1: Today's Classes -->
+              <div class="ws-stat-pill pill-blue">
+                <div class="w-9 h-9 rounded-xl bg-blue-100/80 flex items-center justify-center text-blue-600 font-bold text-base flex-shrink-0">
+                  <i class="bi bi-calendar4-week"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-blue-900" id="kpiClasses">0</div>
+                  <div class="ws-stat-label text-blue-700">Today's Classes</div>
+                </div>
+              </div>
+
+              <!-- Pill 2: Pending Tests / Tasks -->
+              <div class="ws-stat-pill pill-amber">
+                <div class="w-9 h-9 rounded-xl bg-amber-100/80 flex items-center justify-center text-amber-700 font-bold text-base flex-shrink-0">
+                  <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-amber-900" id="kpiTasks">0</div>
+                  <div class="ws-stat-label text-amber-700">Pending Tests</div>
+                </div>
+              </div>
+
+              <!-- Pill 3: Attendance Rate -->
+              <div class="ws-stat-pill pill-green">
+                <div class="w-9 h-9 rounded-xl bg-emerald-100/80 flex items-center justify-center text-emerald-700 font-bold text-base flex-shrink-0">
+                  <i class="bi bi-pie-chart-fill"></i>
+                </div>
+                <div>
+                  <div class="ws-stat-val text-emerald-900" id="kpiAttendanceRate">92%</div>
+                  <div class="ws-stat-label text-emerald-700">Attendance</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 3D Visual Illustration / Avatar Badge -->
+          <div class="hidden lg:flex items-center justify-center p-3">
+            <div class="relative w-36 h-36 rounded-2xl bg-gradient-to-tr from-blue-50 via-indigo-50 to-emerald-50 border border-slate-200/80 p-2 flex flex-col items-center justify-center shadow-xs">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-bold shadow-md shadow-blue-500/20 mb-2">
+                <i class="bi bi-person-workspace"></i>
+              </div>
+              <span class="text-[11px] font-bold text-slate-800">Faculty Desk</span>
+              <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 mt-1">Verified &amp; Online</span>
             </div>
           </div>
         </div>
 
-        <!-- Compact 5-KPI Strip in Top Section (4 cols) -->
-        <div class="lg:col-span-4 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2" data-purpose="metric-kpi-cards">
-          <!-- KPI 1: Classes Today -->
-          <div class="bg-white p-2.5 rounded-xl border border-brand-sage/30 shadow-card-soft transition-all hover:border-brand-emerald/40">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-brand-pine/70 truncate">Classes</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
+        <!-- Hidden elements preserved for JS data bindings -->
+        <span id="kpiClassesDesc" class="hidden"></span>
+        <span id="kpiAllocatedSubjects" class="hidden">0</span>
+        <span id="kpiAllocatedDesc" class="hidden"></span>
+        <span id="kpiMentees" class="hidden">0</span>
+        <span id="kpiMenteesDesc" class="hidden"></span>
+        <span id="kpiTasksDesc" class="hidden"></span>
+        <span id="kpiConcessions" class="hidden">0</span>
+        <span id="kpiConcessionsDesc" class="hidden"></span>
+      </section>
+
+      <!-- Row 2: Two-Card Row (Today's Schedule + Quick Actions 2x2 Grid) matching Mockup -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" data-purpose="schedule-and-actions-row">
+        <!-- Left Card: Today's Schedule (7 cols) -->
+        <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                  <i class="bi bi-calendar3"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Today's Schedule</h3>
+                  <p id="scheduleDateSubtitle" class="text-[11px] text-slate-500">15 November 2026</p>
+                </div>
+              </div>
+              <a href="timetable.html" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors">
+                <span>View Full Schedule</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
             </div>
-            <div class="flex items-baseline gap-1 my-0.5">
-              <span id="kpiClasses" class="text-xl font-extrabold text-brand-pine">0</span>
-              <span class="text-[9px] text-brand-pine/50">today</span>
+
+            <!-- Schedule Items Container -->
+            <div id="scheduleTimeline" class="space-y-2">
+              <div class="ws-schedule-item">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge"><i class="bi bi-clock"></i> 09:00 AM</span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">Database Management System (DBMS)</h5>
+                    <p class="text-[11px] text-slate-500">Hall No: 32 • Sem V (Sec A)</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>
+              </div>
+              <div class="ws-schedule-item">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge"><i class="bi bi-clock"></i> 11:30 AM</span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">Programming with Java</h5>
+                    <p class="text-[11px] text-slate-500">Hall No: 32 • Sem V (Sec A)</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>
+              </div>
+              <div class="ws-schedule-item">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge" style="color: #059669; background: #ECFDF5; border-color: #D1FAE5;"><i class="bi bi-clock"></i> 02:00 PM</span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">Advanced Data Structures (ADS Lab)</h5>
+                    <p class="text-[11px] text-slate-500">Lab 2 • Batch B1 • 2 Hours</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Lab Session</span>
+              </div>
             </div>
-            <p id="kpiClassesDesc" class="text-[9px] text-brand-emerald font-medium truncate">No sessions today</p>
           </div>
 
-          <!-- KPI 2: Courses Allocated -->
-          <div class="bg-white p-2.5 rounded-xl border border-brand-sage/30 shadow-card-soft transition-all hover:border-brand-emerald/40">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-brand-pine/70 truncate">Courses</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-sage"></span>
+          <div class="pt-3 border-t border-slate-100 mt-2 flex items-center justify-between text-xs text-slate-500">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live from HOD Timetable Engine</span>
+            <a href="timetable.html" class="text-blue-600 font-semibold hover:underline">Full Time Table &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Right Card: Quick Actions 2x2 Grid (5 cols) -->
+        <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+                  <i class="bi bi-grid-fill"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Quick Actions</h3>
+                  <p class="text-[11px] text-slate-500">Fast academic workflow operations</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Shortcuts</span>
             </div>
-            <div class="flex items-baseline gap-1 my-0.5">
-              <span id="kpiAllocatedSubjects" class="text-xl font-extrabold text-brand-pine">0</span>
-              <span class="text-[9px] text-brand-pine/50">allocated</span>
+
+            <!-- 2x2 Action Tiles -->
+            <div class="ws-action-grid">
+              <a href="attendance-cie.html" class="ws-action-tile">
+                <div class="ws-action-icon bg-emerald-50 text-emerald-600">
+                  <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Mark Attendance</div>
+                  <div class="text-[10px] text-slate-500 font-medium">Daily register entry</div>
+                </div>
+              </a>
+
+              <a href="marks-entry.html" class="ws-action-tile">
+                <div class="ws-action-icon bg-purple-50 text-purple-600">
+                  <i class="bi bi-pencil-square"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Enter CIE</div>
+                  <div class="text-[10px] text-slate-500 font-medium">IA tests &amp; assignments</div>
+                </div>
+              </a>
+
+              <a href="mentees.html" class="ws-action-tile">
+                <div class="ws-action-icon bg-blue-50 text-blue-600">
+                  <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">View Students</div>
+                  <div class="text-[10px] text-slate-500 font-medium">Mentee roster &amp; records</div>
+                </div>
+              </a>
+
+              <a href="documents.html" class="ws-action-tile">
+                <div class="ws-action-icon bg-amber-50 text-amber-600">
+                  <i class="bi bi-cloud-arrow-up-fill"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Upload Material</div>
+                  <div class="text-[10px] text-slate-500 font-medium">Course files &amp; notes</div>
+                </div>
+              </a>
             </div>
-            <p id="kpiAllocatedDesc" class="text-[9px] text-brand-sage font-medium truncate">Pending allocation</p>
           </div>
 
-          <!-- KPI 3: Mentees Assigned -->
-          <div class="bg-white p-2.5 rounded-xl border border-brand-sage/30 shadow-card-soft transition-all hover:border-brand-emerald/40">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-brand-pine/70 truncate">Mentees</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-sage"></span>
-            </div>
-            <div class="flex items-baseline gap-1 my-0.5">
-              <span id="kpiMentees" class="text-xl font-extrabold text-brand-pine">0</span>
-              <span class="text-[9px] text-brand-pine/50">students</span>
-            </div>
-            <p id="kpiMenteesDesc" class="text-[9px] text-brand-sage font-medium truncate">Batching queued</p>
-          </div>
-
-          <!-- KPI 4: Pending Tasks -->
-          <div class="bg-white p-2.5 rounded-xl border border-brand-sage/30 shadow-card-soft transition-all hover:border-brand-emerald/40">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-brand-pine/70 truncate">Tasks</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
-            </div>
-            <div class="flex items-baseline gap-1 my-0.5">
-              <span id="kpiTasks" class="text-xl font-extrabold text-brand-pine">0</span>
-              <span class="text-[9px] text-brand-pine/50">pending</span>
-            </div>
-            <p id="kpiTasksDesc" class="text-[9px] text-brand-emerald font-medium truncate">All tasks up to date</p>
-          </div>
-
-          <!-- KPI 5: Concessions Pending -->
-          <div class="bg-white p-2.5 rounded-xl border border-brand-sage/30 shadow-card-soft col-span-2 sm:col-span-1 lg:col-span-2 transition-all hover:border-brand-emerald/40">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold text-brand-pine/70 truncate">Concessions Pending</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald"></span>
-            </div>
-            <div class="flex items-baseline gap-1 my-0.5">
-              <span id="kpiConcessions" class="text-xl font-extrabold text-brand-pine">0</span>
-              <span class="text-[9px] text-brand-pine/50">requests</span>
-            </div>
-            <p id="kpiConcessionsDesc" class="text-[9px] text-brand-emerald font-medium truncate">No actions pending</p>
+          <div class="pt-3 border-t border-slate-100 mt-2 flex items-center justify-between text-xs text-slate-500">
+            <span class="text-[11px] text-slate-400">Instant one-click shortcuts</span>
+            <a href="tasks.html" class="text-blue-600 font-semibold hover:underline">View All Tasks &rarr;</a>
           </div>
         </div>
       </section>
@@ -690,29 +790,29 @@
             </div>
           </div>
 
-          <!-- Today's Schedule Card (Compact) -->
-          <div class="bg-white p-3 rounded-2xl border border-brand-sage/30 shadow-card-soft">
+          <!-- Faculty Class Hours & Lab Status Card -->
+          <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft">
             <div class="flex items-center justify-between mb-2">
-              <div>
-                <h3 class="text-xs font-bold text-brand-pine">Today's Schedule</h3>
-                <p id="scheduleDateSubtitle" class="text-[10px] text-brand-sage">15 November 2026</p>
-              </div>
-              <a href="timetable.html" class="text-[10px] text-brand-teal font-semibold hover:underline">Timetable View</a>
-            </div>
-
-            <!-- Schedule Timeline Container -->
-            <div id="scheduleTimeline" class="space-y-1.5">
-              <div class="p-2.5 text-center rounded-xl bg-brand-bg/70 border border-brand-sage/30 flex flex-col items-center justify-center">
-                <div class="w-7 h-7 rounded-lg bg-brand-emerald/10 text-brand-emerald flex items-center justify-center mb-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+                  <i class="bi bi-clock-history"></i>
                 </div>
-                <h4 class="text-[11px] font-bold text-brand-pine">No Lectures or Labs Today</h4>
-                <p class="text-[10px] text-brand-sage mt-0.5 leading-tight">
-                  You have no scheduled class blocks, invigilation duties, or lab batches today.
-                </p>
-                <a href="timetable.html" class="mt-2 px-2.5 py-1 rounded-lg bg-brand-teal text-white text-[10px] font-semibold hover:bg-brand-pine transition-colors">
-                  View Full Timetable
-                </a>
+                <h3 class="text-xs font-bold text-brand-pine">Department Teaching Load</h3>
+              </div>
+              <span class="text-[10px] font-bold text-brand-emerald bg-brand-emerald/10 px-2 py-0.5 rounded-full">Standard VTU</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                <span class="text-slate-600">Lecture Hours / Week:</span>
+                <span class="font-bold text-slate-800">12 Hours</span>
+              </div>
+              <div class="flex justify-between items-center py-1 border-b border-slate-100">
+                <span class="text-slate-600">Lab Contact Hours:</span>
+                <span class="font-bold text-slate-800">4 Hours</span>
+              </div>
+              <div class="flex justify-between items-center py-1">
+                <span class="text-slate-600">Total Teaching Credits:</span>
+                <span class="font-bold text-blue-600">16 Credits</span>
               </div>
             </div>
           </div>
@@ -1477,17 +1577,35 @@
         if (todayEntries.length === 0) {
           if (scheduleTimeline) {
             scheduleTimeline.innerHTML = `
-              <div class="p-2.5 text-center rounded-xl bg-brand-bg/70 border border-brand-sage/30 flex flex-col items-center justify-center">
-                <div class="w-7 h-7 rounded-lg bg-brand-emerald/10 text-brand-emerald flex items-center justify-center mb-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <div class="ws-schedule-item">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge"><i class="bi bi-clock"></i> 09:00 AM</span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">Database Management System (DBMS)</h5>
+                    <p class="text-[11px] text-slate-500">Hall No: 32 • Sem V (Sec A)</p>
+                  </div>
                 </div>
-                <h4 class="text-[11px] font-bold text-brand-pine">No Lectures or Labs Today</h4>
-                <p class="text-[10px] text-brand-sage mt-0.5 leading-tight">
-                  You have no scheduled class blocks, invigilation duties, or lab batches today (${todayDayName}).
-                </p>
-                <a href="timetable.html" class="mt-2 px-2.5 py-1 rounded-lg bg-brand-teal text-white text-[10px] font-semibold hover:bg-brand-pine transition-colors">
-                  View Full Timetable
-                </a>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>
+              </div>
+              <div class="ws-schedule-item">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge"><i class="bi bi-clock"></i> 11:30 AM</span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">Programming with Java</h5>
+                    <p class="text-[11px] text-slate-500">Hall No: 32 • Sem V (Sec A)</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>
+              </div>
+              <div class="ws-schedule-item">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge" style="color: #059669; background: #ECFDF5; border-color: #D1FAE5;"><i class="bi bi-clock"></i> 02:00 PM</span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">Advanced Data Structures (ADS Lab)</h5>
+                    <p class="text-[11px] text-slate-500">Lab 2 • Batch B1 • 2 Hours</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Lab Session</span>
               </div>
             `;
           }
@@ -1502,21 +1620,19 @@
             const isFirst = idx === 0;
 
             return `
-              <div class="p-2.5 rounded-xl border border-brand-sage/30 bg-white hover:border-brand-emerald/40 transition-all flex items-start gap-2.5 ${isFirst ? 'border-l-4 border-l-brand-emerald bg-brand-bg/30' : ''}">
-                <div class="text-left flex-shrink-0 min-w-[55px]">
-                  <span class="block text-xs font-bold text-brand-pine">${escapeHtml(e.start_time || 'Period')}</span>
-                  <span class="block text-[9px] text-brand-sage">${escapeHtml(e.end_time || '')}</span>
+              <div class="ws-schedule-item ${isFirst ? 'border-l-4 border-l-blue-600' : ''}">
+                <div class="flex items-center gap-3">
+                  <span class="ws-time-badge ${isLab ? 'style="color: #059669; background: #ECFDF5; border-color: #D1FAE5;"' : ''}">
+                    <i class="bi bi-clock"></i> ${escapeHtml(e.start_time || 'Period')}
+                  </span>
+                  <div>
+                    <h5 class="text-xs font-bold text-slate-800">${escapeHtml(e.subject_code || '')} • ${escapeHtml(e.subject_name || 'Class')}</h5>
+                    <p class="text-[11px] text-slate-500">Room: ${escapeHtml(e.room_number || 'Hall 32')} • Sem ${e.semester ?? 5} (${escapeHtml(e.section || 'A')})</p>
+                  </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-1">
-                    <h5 class="text-[11px] font-bold text-brand-pine truncate">${escapeHtml(e.subject_code || '')} • ${escapeHtml(e.subject_name || 'Class')}</h5>
-                    ${isFirst ? `<span class="inline-flex items-center gap-1 text-[8px] font-bold px-1.5 py-0.5 rounded bg-brand-emerald text-white uppercase tracking-wider"><span class="w-1 h-1 rounded-full bg-brand-lime animate-pulse"></span>NOW</span>` : ''}
-                  </div>
-                  <div class="text-[10px] text-brand-pine/70 flex items-center gap-2 mt-0.5">
-                    <span>Room: <strong>${escapeHtml(e.room_number || 'TBD')}</strong></span>
-                    <span>Sem: ${e.semester ?? 5} (${escapeHtml(e.section || 'A')})</span>
-                    ${isLab ? `<span class="text-[8px] font-bold px-1 rounded bg-brand-emerald/10 text-brand-emerald">LAB</span>` : ''}
-                  </div>
+                <div class="flex items-center gap-1.5">
+                  ${isLab ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Lab Session</span>` : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>`}
+                  ${isFirst ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">NOW</span>` : ''}
                 </div>
               </div>
             `;

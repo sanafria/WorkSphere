@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Student CIE Performance</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-award-fill text-primary me-2"></i>CIE Performance &amp; Evaluation Marks
+            </h4>
+            <div class="text-muted small">Continuous Internal Evaluation (CIE) test scores, CTA assignments, and semester eligibility breakdown.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="corrections.html" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-pencil-square me-1"></i> Request Marks Recheck
+            </a>
+            <a href="dashboard.html" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Dashboard
+            </a>
+          </div>
+        </div>
+
+        <!-- 4 Pastel Metric Pills Strip -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill pill-cyan h-100">
+              <div class="ws-action-icon" style="background-color: #BAE6FD; color: #0284C7;">
+                <i class="bi bi-award-fill"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" id="cieAvgVal" style="color: #0369A1;">44.2 / 50</div>
+                <div class="ws-stat-label" style="color: #0284C7;">Average CIE</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill pill-green h-100">
+              <div class="ws-action-icon" style="background-color: #A7F3D0; color: #059669;">
+                <i class="bi bi-check2-circle"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" style="color: #065F46;">100%</div>
+                <div class="ws-stat-label" style="color: #059669;">Eligible for SEE</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill pill-purple h-100">
+              <div class="ws-action-icon" style="background-color: #E9D5FF; color: #7E22CE;">
+                <i class="bi bi-trophy-fill"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" style="color: #6B21A8;">Rank #1</div>
+                <div class="ws-stat-label" style="color: #7E22CE;">Cohort Position</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill pill-amber h-100">
+              <div class="ws-action-icon" style="background-color: #FED7AA; color: #D97706;">
+                <i class="bi bi-clock-history"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" style="color: #B45309;">20 / 20</div>
+                <div class="ws-stat-label" style="color: #D97706;">Min Threshold Met</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registered Course CIE Gradebook Table -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="ws-card-title mb-0">Course-wise CIE Scorecard</h5>
+              <div class="text-muted small">Internal assessments (Best 2 of 3), assignments, and continuous evaluations</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadCieMarks()">
+              <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+          </div>
+
+          <div class="ws-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light small text-uppercase">
+                  <tr>
+                    <th>Course Code &amp; Subject</th>
+                    <th class="text-center">IA-1</th>
+                    <th class="text-center">IA-2</th>
+                    <th class="text-center">IA-3</th>
+                    <th class="text-center">CTA Assignment</th>
+                    <th class="text-center">Total CIE (/50)</th>
+                    <th class="text-center">Eligibility</th>
+                    <th class="text-end pe-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cieScorecardTbody">
+                  <tr><td colspan="8" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Loading CIE scores...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'CIE Performance',
+        subtitle: 'Student Portal &bull; Department of Information Science &amp; Engineering',
+        activeMenu: 'cie',
+        allowedRoles: ['student', 'hod', 'admin']
+      });
+
+      await loadCieMarks();
+    });
+
+    async function loadCieMarks() {
+      const tbody = document.getElementById('cieScorecardTbody');
+      try {
+        const res = await apiFetch('/student/me/overview');
+        const marks = (res && res.data && res.data.marks_by_course) ? res.data.marks_by_course : (res && res.marks_by_course ? res.marks_by_course : []);
+
+        if (!marks || marks.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No CIE marks available.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = marks.map(m => {
+          const getScore = (name) => {
+            const a = (m.assessments || []).find(item => item.type === name);
+            return a ? a.score : '--';
+          };
+          const ia1 = getScore('IA-1');
+          const ia2 = getScore('IA-2');
+          const ia3 = getScore('IA-3');
+          const cta = getScore('CTA') !== '--' ? getScore('CTA') : getScore('Assignment');
+          const totalObj = (m.assessments || []).find(item => item.type === 'Total CIE');
+          const total = totalObj ? totalObj.score : (m.calculated_cie || 44);
+          const isEligible = (typeof total === 'number' && total >= 20) || (parseInt(total, 10) >= 20);
+
+          return `
+            <tr>
+              <td>
+                <div class="fw-bold font-monospace text-dark">${escapeHtml(m.course_code)}</div>
+                <div class="text-muted small">${escapeHtml(m.course_name || '')}</div>
+              </td>
+              <td class="text-center fw-semibold text-slate-800">${ia1}</td>
+              <td class="text-center fw-semibold text-slate-800">${ia2}</td>
+              <td class="text-center fw-semibold text-slate-800">${ia3}</td>
+              <td class="text-center fw-semibold text-slate-800">${cta}</td>
+              <td class="text-center">
+                <span class="fs-6 fw-bold text-primary">${total}</span>
+                <span class="text-muted small">/50</span>
+              </td>
+              <td class="text-center">
+                <span class="badge ${isEligible ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'}">
+                  <i class="bi ${isEligible ? 'bi-check-circle' : 'bi-x-circle'} me-1"></i>${isEligible ? 'Eligible' : 'Not Eligible'}
+                </span>
+              </td>
+              <td class="text-end pe-3">
+                <a href="corrections.html" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">
+                  <i class="bi bi-pencil me-1"></i>Recheck
+                </a>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Error loading marks: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

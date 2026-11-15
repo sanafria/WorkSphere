@@ -368,14 +368,14 @@
         { section: 'Main Menu' },
         { id: 'dashboard', label: 'Overview', icon: 'bi-grid-1x2', href: this.resolvePath('student', 'dashboard.html'), built: true },
         { section: 'MY ACADEMICS' },
-        { id: 'attendance', label: 'Attendance', icon: 'bi-calendar2-check', href: this.resolvePath('student', 'dashboard.html#attendanceSection'), built: true },
-        { id: 'cie', label: 'CIE Performance', icon: 'bi-award', href: this.resolvePath('student', 'dashboard.html#cieSection'), built: true },
-        { id: 'eligibility', label: 'Eligibility', icon: 'bi-mortarboard', href: this.resolvePath('student', 'dashboard.html#kpiAttendanceCard'), built: true },
-        { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('student', 'dashboard.html#scheduleSection'), built: true },
+        { id: 'attendance', label: 'Attendance', icon: 'bi-calendar2-check', href: this.resolvePath('student', 'attendance.html'), built: true },
+        { id: 'cie', label: 'CIE Performance', icon: 'bi-award', href: this.resolvePath('student', 'cie.html'), built: true },
+        { id: 'eligibility', label: 'Eligibility', icon: 'bi-mortarboard', href: this.resolvePath('student', 'attendance.html'), built: true },
+        { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('student', 'timetable.html'), built: true },
         { section: 'REQUESTS & SUPPORT' },
         { id: 'concession', label: 'Medical Concession', icon: 'bi-hospital', href: this.resolvePath('student', 'concession-apply.html'), built: true },
-        { id: 'corrections', label: 'Correction Requests', icon: 'bi-pencil-square', href: 'javascript:window.openCorrectionModal && window.openCorrectionModal()', built: true },
-        { id: 'mentor', label: 'Contact Mentor', icon: 'bi-chat-dots', href: 'javascript:window.openMentorModal && window.openMentorModal()', built: true },
+        { id: 'corrections', label: 'Correction Requests', icon: 'bi-pencil-square', href: this.resolvePath('student', 'corrections.html'), built: true },
+        { id: 'mentor', label: 'Contact Mentor', icon: 'bi-chat-dots', href: this.resolvePath('student', 'mentor.html'), built: true },
         { section: 'UPDATES' },
         { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('student', 'dashboard.html#announcementsSection'), built: true },
         { id: 'notifications', label: 'Notifications', icon: 'bi-bell', href: this.resolvePath('', 'notifications.html'), built: true },
@@ -394,7 +394,9 @@
       if (!filename || filename === 'dashboard.html' || filename === 'index.html') {
         return 'dashboard';
       }
-      return filename.replace('.html', '');
+      const raw = filename.replace('.html', '');
+      if (raw === 'concession-apply') return 'concession';
+      return raw;
     },
 
     /**
@@ -1518,4 +1520,23 @@
   global.formatDate = WorkSphereShell.formatDate.bind(WorkSphereShell);
   global.showToast = showToast;
   global.showConfirm = showConfirm;
+
+  // Universal Student Modal / Page Redirection Helpers
+  global.openCorrectionModal = function() {
+    const el = document.getElementById('correctionModal');
+    if (el && global.bootstrap && typeof global.bootstrap.Modal === 'function') {
+      global.bootstrap.Modal.getOrCreateInstance(el).show();
+    } else {
+      window.location.href = WorkSphereShell.resolvePath('student', 'corrections.html');
+    }
+  };
+
+  global.openMentorModal = function() {
+    const el = document.getElementById('mentorModal');
+    if (el && global.bootstrap && typeof global.bootstrap.Modal === 'function') {
+      global.bootstrap.Modal.getOrCreateInstance(el).show();
+    } else {
+      window.location.href = WorkSphereShell.resolvePath('student', 'mentor.html');
+    }
+  };
 })(window);

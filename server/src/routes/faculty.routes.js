@@ -26,4 +26,18 @@ router.get('/me/overview', auth, roleCheck('faculty', 'hod', 'admin'), facultyCo
  */
 router.get('/me/allocations', auth, roleCheck('faculty', 'hod', 'admin'), facultyController.getMyAllocations);
 
+/**
+ * @route   GET /api/faculty/me/timetable
+ * @desc    Get weekly timetable schedule for the logged-in faculty
+ * @access  Private (faculty, hod, admin)
+ */
+router.get('/me/timetable', auth, roleCheck('faculty', 'hod', 'admin'), facultyController.getMyTimetable);
+
+/**
+ * @route   GET /api/faculty/list
+ * @desc    Get all faculty members for selection dropdowns
+ * @access  Private
+ */
+router.get('/list', auth, facultyController.getFacultyList);
+
 module.exports = router;

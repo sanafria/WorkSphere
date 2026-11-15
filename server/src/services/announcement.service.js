@@ -32,8 +32,18 @@ async function getAllAnnouncements(target = '') {
     `;
     const params = [];
     if (target && target.toUpperCase() !== 'ALL') {
-      params.push(target.toLowerCase());
-      query += ` AND (LOWER(a.target_audience) = $${params.length} OR LOWER(a.target_audience) = 'all')`;
+      const cleanTarget = target.toLowerCase().trim();
+      if (cleanTarget.includes('fac')) {
+        query += ` AND (LOWER(a.target_audience) = 'all' OR LOWER(a.target_audience) LIKE '%fac%')`;
+      } else if (cleanTarget.includes('stud')) {
+        query += ` AND (LOWER(a.target_audience) = 'all' OR LOWER(a.target_audience) LIKE '%stud%' OR LOWER(a.target_audience) LIKE '%sem%')`;
+      } else if (cleanTarget.startsWith('sem')) {
+        params.push(`%${cleanTarget}%`);
+        query += ` AND (LOWER(a.target_audience) = 'all' OR LOWER(a.target_audience) LIKE '%stud%' OR LOWER(a.target_audience) LIKE $${params.length})`;
+      } else {
+        params.push(`%${cleanTarget}%`);
+        query += ` AND (LOWER(a.target_audience) = 'all' OR LOWER(a.target_audience) LIKE $${params.length})`;
+      }
     }
     query += ` ORDER BY a.published_at DESC`;
 
@@ -44,7 +54,14 @@ async function getAllAnnouncements(target = '') {
   }
 
   if (target && target.toUpperCase() !== 'ALL') {
-    return fallbackAnnouncements.filter(a => a.target_audience.toLowerCase() === target.toLowerCase() || a.target_audience.toLowerCase() === 'all');
+    const cleanTarget = target.toLowerCase().trim();
+    return fallbackAnnouncements.filter(a => {
+      const aud = (a.target_audience || '').toLowerCase();
+      if (aud === 'all') return true;
+      if (cleanTarget.includes('fac') && aud.includes('fac')) return true;
+      if (cleanTarget.includes('stud') && (aud.includes('stud') || aud.includes('sem'))) return true;
+      return aud.includes(cleanTarget);
+    });
   }
   return fallbackAnnouncements;
 }

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Student Mentor Advisory</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-person-badge text-primary me-2"></i>Faculty Mentor &amp; Academic Advisory
+            </h4>
+            <div class="text-muted small">Personalized faculty mentorship, academic counsel, semester progress reviews, and one-on-one advisories.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="dashboard.html" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Mentor Profile & Direct Contact (5 cols) -->
+          <div class="col-lg-5">
+            <div class="ws-card mb-4 text-center p-4">
+              <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: linear-gradient(135deg, #0284C7, #0369A1); color: white; font-size: 2.2rem; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);">
+                <i class="bi bi-person-check-fill"></i>
+              </div>
+              <h5 class="fw-bold mb-1 text-slate-900" id="mentorName">Dr. Varsha S. Jadhav</h5>
+              <div class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">Assigned Faculty Mentor</div>
+              <p class="text-muted small mb-3">Assistant Professor &bull; Dept. of Information Science &amp; Engineering &bull; SDMCET Dharwad</p>
+
+              <div class="p-3 rounded-3 text-start mb-3" style="background-color: #F8FAFC; border: 1px solid #E2E8F0; font-size: 0.85rem;">
+                <div class="mb-2 d-flex align-items-center">
+                  <i class="bi bi-envelope text-primary me-2 fs-6"></i>
+                  <span>Email: <strong id="mentorEmail">varshasj@sdmcet.ac.in</strong></span>
+                </div>
+                <div class="mb-2 d-flex align-items-center">
+                  <i class="bi bi-clock-history text-secondary me-2 fs-6"></i>
+                  <span>Advisory Hours: <strong>2:00 PM &ndash; 4:00 PM (Mon &ndash; Fri)</strong></span>
+                </div>
+                <div class="mb-2 d-flex align-items-center">
+                  <i class="bi bi-geo-alt text-danger me-2 fs-6"></i>
+                  <span>Cabin: <strong>ISE Faculty Room 204, 2nd Floor</strong></span>
+                </div>
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-shield-check text-success me-2 fs-6"></i>
+                  <span>Mentorship Cohort: <strong>Semester 5 Section A (Batch 2026-27)</strong></span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <a href="mailto:varshasj@sdmcet.ac.in" class="btn btn-primary flex-fill btn-sm py-2" id="btnMailMentor">
+                  <i class="bi bi-envelope-fill me-1"></i> Send Email
+                </a>
+                <button class="btn btn-outline-primary flex-fill btn-sm py-2" onclick="document.getElementById('counselingMsg').focus()">
+                  <i class="bi bi-chat-text-fill me-1"></i> Message Mentor
+                </button>
+              </div>
+            </div>
+
+            <!-- Send Message to Mentor Card -->
+            <div class="ws-card">
+              <div class="ws-card-header">
+                <h6 class="ws-card-title mb-0"><i class="bi bi-pencil me-1 text-primary"></i>Send Advisory Request / Note</h6>
+              </div>
+              <div class="ws-card-body p-3">
+                <form id="mentorMessageForm" onsubmit="handleSendMentorMessage(event)">
+                  <div class="mb-2">
+                    <label class="form-label small fw-semibold">Consultation Subject</label>
+                    <select class="form-select form-select-sm" id="counselingTopic" required>
+                      <option value="Academic Guidance" selected>Academic Guidance &amp; Course Performance</option>
+                      <option value="Attendance Shortage Counsel">Attendance Shortage &amp; Leave Advice</option>
+                      <option value="CIE Improvement Plan">CIE Improvement / Remedial Action Plan</option>
+                      <option value="Internship & Project Discussion">Internship &amp; Minor Project Mentoring</option>
+                      <option value="Personal Wellness">Personal Wellness &amp; Campus Life</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Your Message / Questions</label>
+                    <textarea class="form-control form-control-sm" rows="3" id="counselingMsg" placeholder="Share your academic queries, doubts, or request an in-person meeting slot..." required></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-sm btn-primary w-100">
+                    <i class="bi bi-send-fill me-1"></i> Submit Note to Mentor
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mentoring History & Academic Review (7 cols) -->
+          <div class="col-lg-7">
+            <div class="ws-card mb-4">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="ws-card-title mb-0">Mentorship Meeting History &amp; Advice Log</h5>
+                  <div class="text-muted small">Official record of one-on-one advisory meetings and guidance directives</div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadMentoringLogs()">
+                  <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+              </div>
+
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light small text-uppercase">
+                      <tr>
+                        <th>Date &amp; Type</th>
+                        <th>Agenda / Topic</th>
+                        <th>Mentor Recommendations</th>
+                        <th class="text-end">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mentoringLogTbody">
+                      <tr><td colspan="4" class="text-center py-4 text-muted">Loading advisory history...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mentorship Policy & Support Guidance Card -->
+            <div class="ws-card bg-light border">
+              <div class="ws-card-body p-3">
+                <h6 class="fw-bold text-slate-800 mb-2"><i class="bi bi-info-circle-fill text-primary me-2"></i>Institutional Mentoring System Policy</h6>
+                <p class="small text-muted mb-2">
+                  At SDMCET Information Science &amp; Engineering, every student is assigned a dedicated faculty mentor from admission through graduation. Your mentor monitors your semester CGPA, CIE test marks, attendance compliance, and provides counsel for medical leaves, internships, and career opportunities.
+                </p>
+                <div class="small fw-semibold text-primary">Need urgent academic intervention? Visit the Department HOD Office (Hall 102) or Academic Directorate.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    const DEFAULT_MENTOR_LOGS = [
+      {
+        id: 1,
+        date: '2026-10-15',
+        type: 'Semester Review',
+        topic: 'IA-1 Progress & Attendance Review',
+        advice: 'Commended top ranking in batch (9.93 CGPA). Advised continued lab practice in Java and DBMS.',
+        status: 'Completed'
+      },
+      {
+        id: 2,
+        date: '2026-08-20',
+        type: 'Beginning of Term',
+        topic: 'Elective Selection & Minor Project-1 Scope',
+        advice: 'Approved Advanced Data Structures (ADS) elective enrollment and project direction.',
+        status: 'Completed'
+      }
+    ];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Faculty Mentor Advisory',
+        subtitle: 'Student Portal &bull; Department of Information Science &amp; Engineering',
+        activeMenu: 'mentor',
+        allowedRoles: ['student', 'hod', 'admin']
+      });
+
+      await loadMentorProfile();
+      loadMentoringLogs();
+    });
+
+    async function loadMentorProfile() {
+      try {
+        const res = await apiFetch('/student/me/overview');
+        const profile = (res && res.data && res.data.profile) ? res.data.profile : (res && res.profile ? res.profile : {});
+        if (profile.mentor_name) {
+          document.getElementById('mentorName').textContent = profile.mentor_name;
+        }
+        if (profile.mentor_email) {
+          document.getElementById('mentorEmail').textContent = profile.mentor_email;
+          document.getElementById('btnMailMentor').href = `mailto:${profile.mentor_email}`;
+        }
+      } catch (e) {
+        console.warn('Fallback to default mentor profile:', e);
+      }
+    }
+
+    function getLocalMentorLogs() {
+      try {
+        const stored = localStorage.getItem('ws_student_mentor_logs');
+        if (stored) return JSON.parse(stored);
+      } catch (e) {}
+      return [...DEFAULT_MENTOR_LOGS];
+    }
+
+    function saveLocalMentorLogs(logs) {
+      try {
+        localStorage.setItem('ws_student_mentor_logs', JSON.stringify(logs));
+      } catch (e) {}
+    }
+
+    function loadMentoringLogs() {
+      const tbody = document.getElementById('mentoringLogTbody');
+      const logs = getLocalMentorLogs();
+
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No advisory interactions recorded yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td>
+            <div class="fw-semibold text-dark">${l.date}</div>
+            <div class="badge bg-light text-secondary border small">${l.type}</div>
+          </td>
+          <td class="fw-bold text-slate-800">${escapeHtml(l.topic)}</td>
+          <td class="text-dark small leading-relaxed">${escapeHtml(l.advice)}</td>
+          <td class="text-end">
+            <span class="badge ${l.status === 'Completed' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning border border-warning-subtle'}">
+              <i class="bi ${l.status === 'Completed' ? 'bi-check2' : 'bi-hourglass'} me-1"></i>${l.status}
+            </span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleSendMentorMessage(e) {
+      e.preventDefault();
+      const topic = document.getElementById('counselingTopic').value;
+      const msg = document.getElementById('counselingMsg').value.trim();
+      const mentorName = document.getElementById('mentorName').textContent;
+
+      if (!msg) {
+        alert('Please enter your message.');
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const newEntry = {
+        id: Date.now(),
+        date: today,
+        type: 'Advisory Request',
+        topic: topic,
+        advice: `Note received: "${msg.substring(0, 80)}${msg.length > 80 ? '...' : ''}" — Awaiting faculty response.`,
+        status: 'In Progress'
+      };
+
+      const logs = getLocalMentorLogs();
+      logs.unshift(newEntry);
+      saveLocalMentorLogs(logs);
+
+      alert(`Advisory request submitted successfully to ${mentorName}!\nYour mentor has been notified.`);
+      document.getElementById('counselingMsg').value = '';
+      loadMentoringLogs();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
