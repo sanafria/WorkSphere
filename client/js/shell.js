@@ -380,6 +380,7 @@
         { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('student', 'dashboard.html#announcementsSection'), built: true },
         { id: 'notifications', label: 'Notifications', icon: 'bi-bell', href: this.resolvePath('', 'notifications.html'), built: true },
         { section: 'Account' },
+        { id: 'profile', label: 'Student Profile', icon: 'bi-person-badge', href: this.resolvePath('student', 'profile.html'), built: true },
         { id: 'settings', label: 'Settings', icon: 'bi-gear', href: 'javascript:WorkSphereShell.openProfileModal()', built: true },
         { id: 'signout', label: 'Sign Out', icon: 'bi-box-arrow-right', href: 'javascript:WorkSphereShell.handleLogout()', built: true }
       ];

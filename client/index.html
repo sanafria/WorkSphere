@@ -26,8 +26,333 @@
     />
     <script type="module" crossorigin src="./assets/index-BUuIkFAw.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-u_FNbRc3.css">
+    <style id="iseIntroStyle">
+      #iseIntroOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 99999999;
+        background: radial-gradient(circle at 50% 45%, #0b1329 0%, #030712 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+      }
+      #iseIntroOverlay.fade-out {
+        opacity: 0;
+        transform: scale(1.03);
+        filter: blur(10px);
+        pointer-events: none;
+      }
+      .ise-video-box {
+        position: relative;
+        width: min(92vw, 760px);
+        aspect-ratio: 16 / 9;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #020617;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 50px rgba(2, 132, 199, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .ise-video-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .ise-video-tag {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .ise-video-hud {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.5rem;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .ise-hud-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .ise-rec-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 9999px;
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(239, 68, 68, 0.38);
+        color: #f87171;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .ise-rec-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ef4444;
+        animation: iseBlink 0.6s infinite alternate;
+      }
+      @keyframes iseBlink {
+        from { opacity: 0.3; }
+        to { opacity: 1; }
+      }
+      .ise-skip-btn {
+        pointer-events: auto;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #e2e8f0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .ise-skip-btn:hover {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+      }
+      .ise-hud-center {
+        text-align: center;
+        transform: translateY(-4px);
+      }
+      .ise-crest-img {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 0.75rem;
+        filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.7));
+        animation: iseZoomIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .ise-title-text {
+        font-size: clamp(1.3rem, 3.4vw, 2.2rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #ffffff 0%, #38bdf8 50%, #34d399 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.35rem;
+        text-transform: uppercase;
+        animation: iseFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      .ise-sub-text {
+        font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+        color: #94a3b8;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        animation: iseFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      @keyframes iseZoomIn {
+        0% { opacity: 0; transform: scale(0.65); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes iseFadeUp {
+        0% { opacity: 0; transform: translateY(12px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      .ise-hud-bottom {
+        width: 100%;
+      }
+      .ise-progress-track {
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 9999px;
+        overflow: hidden;
+      }
+      .ise-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #38bdf8, #10b981);
+        border-radius: 9999px;
+        transition: width 1500ms linear;
+      }
+      .ise-hud-footer-labels {
+        display: flex;
+        justify-content: space-between;
+        color: #64748b;
+        font-size: 0.7rem;
+        margin-top: 6px;
+        font-family: monospace;
+      }
+    </style>
   </head>
   <body>
+    <!-- 1.5-Second Welcome Video Intro Overlay -->
+    <div id="iseIntroOverlay">
+      <div class="ise-video-box">
+        <video id="iseVideoTag" class="ise-video-tag" autoplay muted playsinline></video>
+        <canvas id="iseCanvas" class="ise-video-canvas"></canvas>
+        <div class="ise-video-hud">
+          <div class="ise-hud-top">
+            <span class="ise-rec-pill"><span class="ise-rec-dot"></span> INTRO &bull; 1.5S</span>
+            <button type="button" class="ise-skip-btn" onclick="dismissIseIntro()">Skip &rarr;</button>
+          </div>
+          <div class="ise-hud-center">
+            <img src="./images/sdmcet-crest.svg" onerror="this.style.display='none'" alt="SDMCET" class="ise-crest-img">
+            <h1 class="ise-title-text">Welcome to ISE Department</h1>
+            <p class="ise-sub-text">Department of Information Science &amp; Engineering &bull; SDM CET Dharwad</p>
+          </div>
+          <div class="ise-hud-bottom">
+            <div class="ise-progress-track">
+              <div id="iseProgressBar" class="ise-progress-bar"></div>
+            </div>
+            <div class="ise-hud-footer-labels">
+              <span>00:00.00</span>
+              <span>1.50s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const overlay = document.getElementById('iseIntroOverlay');
+        const progressBar = document.getElementById('iseProgressBar');
+        const canvas = document.getElementById('iseCanvas');
+        const video = document.getElementById('iseVideoTag');
+
+        // 1. Trigger Progress Bar Animation (0% to 100% over exactly 1500ms)
+        requestAnimationFrame(() => {
+          if (progressBar) progressBar.style.width = '100%';
+        });
+
+        // 2. Audio Chime (Web Audio API Synthesizer) & Voice Announcement
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            const ctx = new AudioContext();
+            const now = ctx.currentTime;
+            const playChime = (freq, start, duration) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + start);
+              gain.gain.setValueAtTime(0.08, now + start);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + start + duration);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + start);
+              osc.stop(now + start + duration);
+            };
+            playChime(523.25, 0.05, 0.7); // C5
+            playChime(659.25, 0.25, 0.9); // E5
+            playChime(783.99, 0.45, 1.0); // G5
+          }
+        } catch (e) {}
+
+        // Voice "Welcome to ISE Department"
+        try {
+          if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance('Welcome to ISE Department');
+            u.rate = 1.1;
+            u.pitch = 1.0;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+
+        // 3. High-definition Canvas Particle Aura Video Stream
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          let width = (canvas.width = 1280);
+          let height = (canvas.height = 720);
+          const startTime = performance.now();
+          const particles = Array.from({ length: 45 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2.5 + 1,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: (Math.random() - 0.5) * 1.5,
+            alpha: Math.random() * 0.6 + 0.2
+          }));
+
+          function drawFrame(now) {
+            const elapsed = now - startTime;
+            ctx.clearRect(0, 0, width, height);
+
+            // Radiant background gradient
+            const bgGrad = ctx.createRadialGradient(width / 2, height / 2, 20, width / 2, height / 2, width * 0.6);
+            bgGrad.addColorStop(0, '#091e3a');
+            bgGrad.addColorStop(0.5, '#040d1a');
+            bgGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Animated light sweep
+            const sweepX = (elapsed / 1500) * width * 1.4 - width * 0.2;
+            const sweepGrad = ctx.createLinearGradient(sweepX - 100, 0, sweepX + 100, height);
+            sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            sweepGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.12)');
+            sweepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = sweepGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Particles
+            particles.forEach(p => {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0) p.x = width;
+              if (p.x > width) p.x = 0;
+              if (p.y < 0) p.y = height;
+              if (p.y > height) p.y = 0;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+              ctx.fill();
+            });
+
+            if (elapsed < 1500) {
+              requestAnimationFrame(drawFrame);
+            }
+          }
+          requestAnimationFrame(drawFrame);
+
+          // Stream to video element if supported
+          try {
+            if (canvas.captureStream && video) {
+              video.srcObject = canvas.captureStream(30);
+              video.play().catch(() => {});
+            }
+          } catch (e) {}
+        }
+
+        // 4. Exact 1.5-second dismissal timer
+        window.dismissIseIntro = function() {
+          if (!overlay || overlay.classList.contains('fade-out')) return;
+          overlay.classList.add('fade-out');
+          setTimeout(() => {
+            overlay.style.display = 'none';
+            overlay.remove();
+          }, 360);
+        };
+
+        setTimeout(window.dismissIseIntro, 1500);
+      })();
+    </script>
     <div id="root"></div>
   </body>
 </html>

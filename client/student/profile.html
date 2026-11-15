@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Student Profile</title>
+  <!-- Google Fonts & Bootstrap -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+    .profile-hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 60%, #e0f2fe 100%);
+      border: 1px solid rgba(186, 230, 253, 0.8);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.08);
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+    }
+    .profile-hero-card::after {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .avatar-wrapper {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      padding: 3px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+    }
+    .stat-metric-pill {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 0.85rem 1.4rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-width: 110px;
+    }
+    .stat-metric-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.08);
+      border-color: #93c5fd;
+    }
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+    .custom-nav-tabs {
+      border-bottom: 2px solid #e2e8f0;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .custom-nav-tabs .nav-link {
+      border: none;
+      background: transparent;
+      padding: 0.65rem 0.2rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #64748b;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .custom-nav-tabs .nav-link.active {
+      color: #2563eb;
+    }
+    .custom-nav-tabs .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #2563eb;
+      border-radius: 3px 3px 0 0;
+    }
+    .detail-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.02);
+      height: 100%;
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .info-value {
+      font-size: 0.9rem;
+      color: #0f172a;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="ws-layout">
+    <!-- Shell Sidebar Container -->
+    <div id="wsSidebarContainer"></div>
+
+    <!-- Main Content Area -->
+    <div class="ws-main-wrapper">
+      <div id="wsHeaderContainer"></div>
+
+      <main class="ws-content-body p-4">
+        <!-- Top Bar with Title & Download Hall Ticket (Panel 9 in mockup) -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary-subtle text-primary fw-semibold px-2.5 py-1 rounded-pill">Student Portal</span>
+              <span class="text-muted fs-7">5th Semester ISE</span>
+            </div>
+            <h2 class="fw-extrabold text-slate-900 mb-0 mt-1" style="font-size: 1.65rem; letter-spacing: -0.02em;">
+              Student Profile
+            </h2>
+            <p class="text-muted small mb-0">Manage. Monitor. Grow.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2" onclick="window.print()">
+              <i class="bi bi-printer"></i>
+              Print Profile
+            </button>
+            <button type="button" class="btn btn-primary rounded-pill px-3.5 py-2 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm" onclick="downloadHallTicket()">
+              <i class="bi bi-download"></i>
+              Download Hall Ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- Profile Hero Card (Exact Match to Panel 9 Mockup) -->
+        <div class="profile-hero-card mb-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-4">
+            <!-- Left: Avatar + Details -->
+            <div class="d-flex align-items-center gap-3.5">
+              <div class="avatar-wrapper">
+                <img src="../images/user-student.jpg" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" alt="Shriya Santosh Daddikar" class="avatar-img" id="studentAvatarImg">
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h3 class="fw-extrabold text-slate-900 mb-0" id="studentName">Shriya Santosh Daddikar</h3>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small fw-bold">Active</span>
+                </div>
+                <div class="text-primary fw-bold small mt-0.5" id="studentDeptSem">5th Semester - ISE</div>
+                <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mt-1 font-mono">
+                  <span><i class="bi bi-credit-card-2-front me-1"></i>USN: <strong class="text-slate-800" id="studentUsn">2SD21IS001</strong></span>
+                  <span>•</span>
+                  <span><i class="bi bi-envelope me-1"></i><a href="mailto:shriya@sdmcet.ac.in" class="text-decoration-none text-muted" id="studentEmail">shriya@sdmcet.ac.in</a></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: 4 Metric Stat Pills (CGPA 9.93, SGPA 10.0, Credits 100, Rank #1) -->
+            <div class="d-flex flex-wrap gap-2.5 w-100 w-md-auto justify-content-start justify-content-md-end">
+              <div class="stat-metric-pill">
+                <div class="stat-val text-primary" id="metricCgpa">9.93</div>
+                <div class="stat-lbl">CGPA</div>
+              </div>
+              <div class="stat-metric-pill">
+                <div class="stat-val text-indigo" id="metricSgpa" style="color: #6366f1;">10.0</div>
+                <div class="stat-lbl">SGPA</div>
+              </div>
+              <div class="stat-metric-pill">
+                <div class="stat-val text-emerald-600" id="metricCredits" style="color: #059669;">100</div>
+                <div class="stat-lbl">Credits</div>
+              </div>
+              <div class="stat-metric-pill">
+                <div class="stat-val text-amber-500" id="metricRank" style="color: #d97706;">#1</div>
+                <div class="stat-lbl">Rank</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Tabs: Overview | Academics | Attendance | Activities -->
+          <ul class="nav custom-nav-tabs" id="profileTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-pane" type="button" role="tab">Overview</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="academics-tab" data-bs-toggle="tab" data-bs-target="#academics-pane" type="button" role="tab">Academics</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#attendance-pane" type="button" role="tab">Attendance</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="activities-tab" data-bs-toggle="tab" data-bs-target="#activities-pane" type="button" role="tab">Activities</button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="profileTabContent">
+          <!-- Pane 1: Overview -->
+          <div class="tab-pane fade show active" id="overview-pane" role="tabpanel">
+            <div class="row g-4">
+              <!-- Left Column: Personal & Academic Info -->
+              <div class="col-lg-6">
+                <div class="detail-card">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-bold text-slate-900 mb-0">Personal & Academic Details</h5>
+                    <button class="btn btn-sm btn-light rounded-pill px-3" onclick="WorkSphereShell.openProfileModal()"><i class="bi bi-pencil me-1"></i>Edit</button>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value">Shriya Santosh Daddikar</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">University Seat Number (USN)</span>
+                    <span class="info-value font-mono">2SD21IS001</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Department</span>
+                    <span class="info-value">Information Science & Engineering</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Current Semester / Section</span>
+                    <span class="info-value">5th Semester / Section A</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Academic Year</span>
+                    <span class="info-value">2026 - 2027</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Faculty Mentor / Advisor</span>
+                    <span class="info-value text-primary"><a href="mentor.html" class="text-decoration-none">Dr. Varsha S. Jadhav</a></span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">Registered Phone</span>
+                    <span class="info-value">+91 98450 12345</span>
+                  </div>
+                  <div class="info-item">
+                    <span class="info-label">College Email</span>
+                    <span class="info-value">shriya@sdmcet.ac.in</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Examination Status & Hall Ticket -->
+              <div class="col-lg-6">
+                <div class="detail-card">
+                  <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-bold text-slate-900 mb-0">Autonomous Examination Clearance</h5>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">Fully Cleared</span>
+                  </div>
+                  <p class="text-muted small mb-3">Continuous evaluation and attendance criteria met for Semester End Examination (SEE) Dec 2026.</p>
+                  
+                  <div class="p-3 bg-light rounded-3 mb-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="small fw-bold text-slate-700">Exam Hall Ticket Status</span>
+                      <span class="badge bg-primary text-white rounded-pill px-2.5">Generated #SEE-26-881</span>
+                    </div>
+                    <div class="small text-muted mb-1"><i class="bi bi-geo-alt me-1 text-danger"></i>Center: SDM College of Engineering & Technology, Dharwad</div>
+                    <div class="small text-muted"><i class="bi bi-door-open me-1 text-primary"></i>Designated Hall: ISE Block LH-204 (Desk 14)</div>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary w-50 rounded-pill fw-semibold py-2" onclick="downloadHallTicket()">
+                      <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                    </button>
+                    <a href="timetable.html" class="btn btn-primary w-50 rounded-pill fw-semibold py-2 d-inline-flex justify-content-center align-items-center">
+                      <i class="bi bi-calendar3 me-1"></i>Exam Schedule
+                    </a>
+                  </div>
+
+                  <hr class="my-3">
+
+                  <div class="d-flex justify-content-between align-items-center text-muted small">
+                    <span>Medical Concessions Granted: <strong class="text-dark">0</strong></span>
+                    <a href="concession-apply.html" class="text-primary text-decoration-none fw-semibold">Apply Concession &rarr;</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 2: Academics -->
+          <div class="tab-pane fade" id="academics-pane" role="tabpanel">
+            <div class="detail-card">
+              <h5 class="fw-bold text-slate-900 mb-3">Semester 5 Registered Courses & Performance</h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-3">Course Code</th>
+                      <th>Course Title</th>
+                      <th>Credits</th>
+                      <th>CIE (/50)</th>
+                      <th>Status</th>
+                      <th class="text-end pe-3">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">21IS501</td>
+                      <td>Database Management Systems (DBMS)</td>
+                      <td>4</td>
+                      <td><span class="fw-bold text-success">48 / 50</span></td>
+                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>
+                    <tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">21IS502</td>
+                      <td>Design and Analysis of Algorithms</td>
+                      <td>4</td>
+                      <td><span class="fw-bold text-success">49 / 50</span></td>
+                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>
+                    <tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">21IS503</td>
+                      <td>Operating Systems & Architecture</td>
+                      <td>4</td>
+                      <td><span class="fw-bold text-success">47 / 50</span></td>
+                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>
+                    <tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">21IS504</td>
+                      <td>Software Engineering & Agile Methodologies</td>
+                      <td>3</td>
+                      <td><span class="fw-bold text-success">46 / 50</span></td>
+                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>
+                    <tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">21IS505</td>
+                      <td>Database Laboratory</td>
+                      <td>1.5</td>
+                      <td><span class="fw-bold text-success">49 / 50</span></td>
+                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>
+                    <tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">21IS506</td>
+                      <td>Algorithms Laboratory</td>
+                      <td>1.5</td>
+                      <td><span class="fw-bold text-success">50 / 50</span></td>
+                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 3: Attendance -->
+          <div class="tab-pane fade" id="attendance-pane" role="tabpanel">
+            <div class="detail-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-slate-900 mb-0">Real-Time Attendance Status</h5>
+                <a href="attendance.html" class="btn btn-sm btn-primary rounded-pill px-3">View Full Attendance Page &rarr;</a>
+              </div>
+              <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                  <div class="p-3 bg-light rounded-3 text-center border">
+                    <div class="fs-4 fw-extrabold text-success">94.8%</div>
+                    <div class="small text-muted fw-semibold">Overall Attendance</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="p-3 bg-light rounded-3 text-center border">
+                    <div class="fs-4 fw-extrabold text-slate-800">421</div>
+                    <div class="small text-muted fw-semibold">Classes Attended</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="p-3 bg-light rounded-3 text-center border">
+                    <div class="fs-4 fw-extrabold text-slate-500">23</div>
+                    <div class="small text-muted fw-semibold">Classes Absent</div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="p-3 bg-light rounded-3 text-center border">
+                    <div class="fs-4 fw-extrabold text-success">0</div>
+                    <div class="small text-muted fw-semibold">Shortage Alerts</div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-muted small mb-0"><i class="bi bi-shield-check text-success me-1"></i>You are above the mandatory 75% VTU/Autonomous attendance threshold across all subjects.</p>
+            </div>
+          </div>
+
+          <!-- Pane 4: Activities -->
+          <div class="tab-pane fade" id="activities-pane" role="tabpanel">
+            <div class="detail-card">
+              <h5 class="fw-bold text-slate-900 mb-3">Co-Curricular Activities & Honors</h5>
+              <div class="list-group list-group-flush">
+                <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                  <div class="p-2.5 bg-amber-100 text-amber-600 rounded-3"><i class="bi bi-trophy-fill fs-5"></i></div>
+                  <div>
+                    <div class="fw-bold text-slate-900">1st Place — Annual Hackathon 2026 (ISE Association)</div>
+                    <div class="small text-muted">Developed an automated IoT smart energy monitoring gateway using embedded controllers.</div>
+                  </div>
+                </div>
+                <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                  <div class="p-2.5 bg-primary-subtle text-primary rounded-3"><i class="bi bi-code-slash fs-5"></i></div>
+                  <div>
+                    <div class="fw-bold text-slate-900">Technical Lead — Open Source Developer Student Club</div>
+                    <div class="small text-muted">Conducted 4 hands-on workshops on React, Node.js, and Docker for 120+ students.</div>
+                  </div>
+                </div>
+                <div class="list-group-item px-0 py-3 d-flex align-items-start gap-3">
+                  <div class="p-2.5 bg-success-subtle text-success rounded-3"><i class="bi bi-award-fill fs-5"></i></div>
+                  <div>
+                    <div class="fw-bold text-slate-900">Smart India Hackathon Finalist 2025</div>
+                    <div class="small text-muted">Selected at national round for smart campus management portal solution.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hall Ticket Printable Modal -->
+  <div class="modal fade" id="hallTicketModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content rounded-4 border-0 shadow-lg">
+        <div class="modal-header border-bottom px-4 py-3 bg-light">
+          <h5 class="modal-title fw-bold text-slate-900"><i class="bi bi-file-earmark-check text-primary me-2"></i>Official Examination Hall Ticket</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4" id="hallTicketPrintArea">
+          <div class="border rounded-4 p-4 bg-white">
+            <div class="text-center pb-3 border-bottom mb-3">
+              <h5 class="fw-bold mb-1 text-slate-900">SDM COLLEGE OF ENGINEERING AND TECHNOLOGY</h5>
+              <div class="small text-muted">Dharwad - 580002, Karnataka | An Autonomous Institution under VTU</div>
+              <div class="badge bg-primary text-white mt-2 px-3 py-1">Semester End Examination (SEE) Hall Ticket — Dec 2026</div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-8">
+                <div class="row g-2 small">
+                  <div class="col-4 text-muted">Candidate Name:</div>
+                  <div class="col-8 fw-bold text-slate-900" id="ticketName">Shriya Santosh Daddikar</div>
+                  <div class="col-4 text-muted">USN:</div>
+                  <div class="col-8 fw-bold font-mono text-primary" id="ticketUsn">2SD21IS001</div>
+                  <div class="col-4 text-muted">Branch / Sem:</div>
+                  <div class="col-8 fw-bold">Information Science & Engg / 5th Sem</div>
+                  <div class="col-4 text-muted">Center:</div>
+                  <div class="col-8 fw-bold">SDMCET Dharwad (Center Code: 2SD)</div>
+                </div>
+              </div>
+              <div class="col-4 text-end">
+                <img src="../images/user-student.jpg" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" alt="Photo" class="rounded border" style="width: 80px; height: 95px; object-fit: cover;">
+              </div>
+            </div>
+            <table class="table table-bordered table-sm small align-middle mb-3">
+              <thead class="table-light">
+                <tr>
+                  <th>Course Code</th>
+                  <th>Course Title</th>
+                  <th>Exam Date</th>
+                  <th>Time Slot</th>
+                  <th>Invigilator Sign</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-mono fw-bold">21IS501</td>
+                  <td>Database Management Systems</td>
+                  <td>18-Dec-2026</td>
+                  <td>09:30 AM - 12:30 PM</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="font-mono fw-bold">21IS502</td>
+                  <td>Design and Analysis of Algorithms</td>
+                  <td>21-Dec-2026</td>
+                  <td>09:30 AM - 12:30 PM</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="font-mono fw-bold">21IS503</td>
+                  <td>Operating Systems & Architecture</td>
+                  <td>24-Dec-2026</td>
+                  <td>09:30 AM - 12:30 PM</td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td class="font-mono fw-bold">21IS504</td>
+                  <td>Software Engineering</td>
+                  <td>28-Dec-2026</td>
+                  <td>09:30 AM - 12:30 PM</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="d-flex justify-content-between pt-4 text-center text-muted small">
+              <div>Candidate Signature</div>
+              <div>Controller of Examinations</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer px-4 py-3 bg-light">
+          <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary rounded-pill px-4" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Hall Ticket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/toast.js"></script>
+  <script src="../js/shell.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Initialize WorkSphere Shell
+      if (window.WorkSphereShell) {
+        WorkSphereShell.init({
+          role: 'student',
+          activeMenu: 'profile',
+          title: 'Student Profile',
+          user: {
+            name: 'Shriya Santosh Daddikar',
+            role: 'student',
+            usn: '2SD21IS001',
+            email: 'shriya@sdmcet.ac.in',
+            semester: 5,
+            section: 'A'
+          }
+        });
+      }
+
+      // 2. Fetch authenticated user data if available
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('token_student');
+        if (token) {
+          const res = await fetch('/api/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const u = data.user || data;
+            if (u.name) {
+              document.getElementById('studentName').textContent = u.name;
+              document.getElementById('ticketName').textContent = u.name;
+            }
+            if (u.usn) {
+              document.getElementById('studentUsn').textContent = u.usn;
+              document.getElementById('ticketUsn').textContent = u.usn;
+            }
+            if (u.email) {
+              document.getElementById('studentEmail').textContent = u.email;
+              document.getElementById('studentEmail').href = `mailto:${u.email}`;
+            }
+            if (u.profile_photo) {
+              document.getElementById('studentAvatarImg').src = u.profile_photo;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Using cached profile display data', e);
+      }
+    });
+
+    function downloadHallTicket() {
+      const modal = new bootstrap.Modal(document.getElementById('hallTicketModal'));
+      modal.show();
+    }
+  </script>
+</body>
+</html>
