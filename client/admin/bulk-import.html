@@ -804,7 +804,17 @@
         const usn = String(cleaned.usn || cleaned.rollnumber || '').toUpperCase().trim();
         const name = String(cleaned.name || '').trim();
         const email = String(cleaned.email || (usn ? `${usn.toLowerCase()}@sdmcet.ac.in` : '')).toLowerCase().trim();
-        const phone = String(cleaned.phone || '').trim();
+        const rawPhone = String(cleaned.phone || '').trim();
+        let cleanPhone = '';
+        let isPhoneValid = true;
+        if (rawPhone) {
+          const digits = rawPhone.replace(/\D/g, '');
+          cleanPhone = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+          if (cleanPhone.length !== 10) {
+            isPhoneValid = false;
+          }
+        }
+        const phone = isPhoneValid && cleanPhone ? cleanPhone : rawPhone;
         const dob = parseDateOfBirth(cleaned.dob || cleaned.dateofbirth || cleaned.birthdate || '');
         const section = String(cleaned.section || 'A').toUpperCase().trim();
         const academic_year = String(cleaned.academic_year || '2026-2027').trim();
@@ -835,13 +845,15 @@
           name,
           email,
           phone,
+          rawPhone,
+          isPhoneValid,
           dob,
           semester,
           section,
           academic_year,
           department,
           year_of_study: yearLabel,
-          isValid: Boolean(usn && name)
+          isValid: Boolean(usn && name && isPhoneValid)
         });
       });
 
@@ -870,14 +882,14 @@
             <td><span class="font-monospace fw-bold text-primary">${r.usn || '<span class="text-danger">Missing</span>'}</span></td>
             <td><strong>${r.name || '<span class="text-danger">Missing</span>'}</strong></td>
             <td><span class="small text-muted">${r.email || '-'}</span></td>
-            <td><span class="small font-monospace">${r.phone || '-'}</span></td>
+            <td><span class="small font-monospace ${!r.isPhoneValid ? 'text-danger fw-bold' : ''}">${r.phone || '-'}${!r.isPhoneValid ? ' <span class="badge bg-danger text-white ms-1" style="font-size: 0.65rem;">Must be 10 digits</span>' : ''}</span></td>
             <td><span class="badge bg-light text-dark font-monospace border">${r.dob || '-'}</span></td>
             <td class="text-center"><span class="badge ${yearClass}">${r.year_of_study}</span></td>
             <td class="text-center"><span class="badge bg-light text-dark border">Sem ${r.semester} - Sec ${r.section}</span></td>
             <td><span class="small text-secondary">${r.academic_year}</span></td>
             <td class="text-center">
               <span class="badge ${r.isValid ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
-                ${r.isValid ? 'Valid' : 'Incomplete'}
+                ${r.isValid ? 'Valid' : (!r.isPhoneValid ? 'Invalid Phone' : 'Incomplete')}
               </span>
             </td>
           </tr>

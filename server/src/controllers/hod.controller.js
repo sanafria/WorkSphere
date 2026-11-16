@@ -119,17 +119,33 @@ const getOverview = async (req, res, next) => {
       }
 
       // 3. 5 Most Recent Announcements
-      const announcementsRes = await db.query(
-        `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, published_at, COALESCE(created_at, published_at) AS created_at
-         FROM announcements
-         ORDER BY published_at DESC
-         LIMIT 5`
-      );
-      if (announcementsRes.rows.length > 0) {
-        recentAnnouncements = announcementsRes.rows.map(a => ({
-          ...a,
-          formatted_date: formatDateDDMMYYYY(a.published_at)
-        }));
+      try {
+        const announcementsRes = await db.query(
+          `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, COALESCE(attachments, '[]'::jsonb) AS attachments, published_at, COALESCE(created_at, published_at) AS created_at
+           FROM announcements
+           ORDER BY published_at DESC
+           LIMIT 5`
+        );
+        if (announcementsRes.rows.length > 0) {
+          recentAnnouncements = announcementsRes.rows.map(a => ({
+            ...a,
+            formatted_date: formatDateDDMMYYYY(a.published_at)
+          }));
+        }
+      } catch (attErr) {
+        const announcementsRes = await db.query(
+          `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, published_at, COALESCE(created_at, published_at) AS created_at
+           FROM announcements
+           ORDER BY published_at DESC
+           LIMIT 5`
+        );
+        if (announcementsRes.rows.length > 0) {
+          recentAnnouncements = announcementsRes.rows.map(a => ({
+            ...a,
+            attachments: [],
+            formatted_date: formatDateDDMMYYYY(a.published_at)
+          }));
+        }
       }
 
       // 4. Pending Concessions List
@@ -247,16 +263,16 @@ const getOverview = async (req, res, next) => {
       detained_students: detainedStudentsCount ?? FALLBACK_DATA.kpis.detained_students
     };
 
-    const finalTasksByStatus = tasksByStatus && tasksByStatus.length > 0 
-      ? tasksByStatus 
+    const finalTasksByStatus = tasksByStatus && tasksByStatus.length > 0
+      ? tasksByStatus
       : FALLBACK_DATA.tasks_by_status;
 
-    const finalAnnouncements = recentAnnouncements && recentAnnouncements.length > 0 
-      ? recentAnnouncements 
+    const finalAnnouncements = recentAnnouncements && recentAnnouncements.length > 0
+      ? recentAnnouncements
       : FALLBACK_DATA.recent_announcements;
 
-    const finalConcessions = pendingConcessionsList && pendingConcessionsList.length > 0 
-      ? pendingConcessionsList 
+    const finalConcessions = pendingConcessionsList && pendingConcessionsList.length > 0
+      ? pendingConcessionsList
       : FALLBACK_DATA.pending_concessions;
 
     const totalTasks = finalTasksByStatus.reduce((sum, item) => sum + item.count, 0);

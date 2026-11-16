@@ -4,6 +4,28 @@
 
 const notificationService = require('../services/notification.service');
 const announcementService = require('../services/announcement.service');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+const annUploadDir = path.join(__dirname, '../../uploads/announcements');
+if (!fs.existsSync(annUploadDir)) {
+  fs.mkdirSync(annUploadDir, { recursive: true });
+}
+
+const annStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, annUploadDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
+    cb(null, `${base}-${Date.now()}-${Math.round(Math.random() * 1E6)}${ext}`);
+  }
+});
+
+exports.uploadAnnouncementMiddleware = multer({
+  storage: annStorage,
+  limits: { fileSize: 25 * 1024 * 1024 }
+}).array('attachments', 10);
 
 // Announcements
 exports.getAnnouncements = async (req, res, next) => {
@@ -18,9 +40,28 @@ exports.getAnnouncements = async (req, res, next) => {
 
 exports.createAnnouncement = async (req, res, next) => {
   try {
-    const publisherUserId = req.user.user_id;
+    const publisherUserId = req.user ? (req.user.user_id || req.user.id) : 2;
     const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
-    const announcement = await announcementService.createAnnouncement(req.body, publisherUserId, userIdentifier);
+
+    let attachments = [];
+    if (req.files && req.files.length > 0) {
+      attachments = req.files.map(f => ({
+        name: f.originalname,
+        url: `/uploads/announcements/${f.filename}`,
+        size: f.size,
+        type: f.mimetype
+      }));
+    }
+    if (req.body.attachments) {
+      try {
+        const bodyAtt = typeof req.body.attachments === 'string' ? JSON.parse(req.body.attachments) : req.body.attachments;
+        if (Array.isArray(bodyAtt)) {
+          attachments = attachments.concat(bodyAtt);
+        }
+      } catch (_) { }
+    }
+
+    const announcement = await announcementService.createAnnouncement({ ...req.body, attachments }, publisherUserId, userIdentifier);
     res.status(201).json({ success: true, message: 'Announcement published successfully', data: announcement });
   } catch (err) {
     next(err);

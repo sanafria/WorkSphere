@@ -241,6 +241,19 @@ const createStudent = async (data, adminIdentifier = 'admin') => {
     throw err;
   }
 
+  // Validate phone number if provided: must be exactly 10 digits
+  let cleanPhone = '';
+  if (phone !== undefined && phone !== null && String(phone).trim() !== '') {
+    const digits = String(phone).trim().replace(/\D/g, '');
+    const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+    if (normalized.length !== 10) {
+      const err = new Error('Student phone number must be exactly 10 digits.');
+      err.status = 400;
+      throw err;
+    }
+    cleanPhone = normalized;
+  }
+
   const cleanUsn = usn.trim().toUpperCase();
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = name.trim();
@@ -284,7 +297,7 @@ const createStudent = async (data, adminIdentifier = 'admin') => {
         `INSERT INTO students (usn, roll_number, user_id, name, department, semester, section, email, phone, dob, mentor_id, status, academic_year)
          VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'Active', $11)
          RETURNING *`,
-        [cleanUsn, userId, cleanName, department, computedSemester, section.toUpperCase(), cleanEmail, phone || '', dob || '', mentor_id, academic_year]
+        [cleanUsn, userId, cleanName, department, computedSemester, section.toUpperCase(), cleanEmail, cleanPhone, dob || '', mentor_id, academic_year]
       );
 
       await client.query(
@@ -312,7 +325,7 @@ const createStudent = async (data, adminIdentifier = 'admin') => {
     student_id: fallbackStudents.length + 10,
     name: cleanName,
     email: cleanEmail,
-    phone: phone || '',
+    phone: cleanPhone,
     dob: dob || '',
     department,
     semester: computedSemester,
@@ -360,6 +373,24 @@ const updateStudent = async (usn, data, adminIdentifier = 'admin') => {
 
   const cleanSemester = parseInt(semester, 10) || current.semester;
 
+  // Validate phone number if updated: must be exactly 10 digits
+  let cleanPhone = current.phone || '';
+  if (data.phone !== undefined) {
+    const rawPhone = String(data.phone || '').trim();
+    if (rawPhone !== '') {
+      const digits = rawPhone.replace(/\D/g, '');
+      const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+      if (normalized.length !== 10) {
+        const err = new Error('Student phone number must be exactly 10 digits.');
+        err.status = 400;
+        throw err;
+      }
+      cleanPhone = normalized;
+    } else {
+      cleanPhone = '';
+    }
+  }
+
   try {
     const client = await db.pool.connect();
     try {
@@ -375,7 +406,7 @@ const updateStudent = async (usn, data, adminIdentifier = 'admin') => {
          SET name = $1, email = $2, department = $3, semester = $4, section = $5, academic_year = $6, mentor_id = $7, status = $8, phone = COALESCE(NULLIF($9, ''), phone), dob = COALESCE(NULLIF($10, ''), dob)
          WHERE usn = $11
          RETURNING *`,
-        [name.trim(), email.trim().toLowerCase(), department, cleanSemester, section.toUpperCase(), academic_year, mentor_id, status, phone || '', dob || '', usn]
+        [name.trim(), email.trim().toLowerCase(), department, cleanSemester, section.toUpperCase(), academic_year, mentor_id, status, cleanPhone, dob || '', usn]
       );
 
       await client.query('COMMIT');
@@ -396,7 +427,7 @@ const updateStudent = async (usn, data, adminIdentifier = 'admin') => {
       ...fallbackStudents[idx],
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      phone: phone || fallbackStudents[idx].phone,
+      phone: cleanPhone,
       dob: dob || fallbackStudents[idx].dob || '',
       department,
       semester: cleanSemester,

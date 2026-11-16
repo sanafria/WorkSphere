@@ -5,6 +5,7 @@ async function migrateAndSeed() {
     console.log('Running ALTER TABLE on announcements...');
     await db.query('ALTER TABLE announcements ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP');
     await db.query("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active'");
+    await db.query("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS attachments JSONB DEFAULT '[]'::jsonb");
     
     // Check if announcements table has rows
     const countRes = await db.query('SELECT COUNT(*) FROM announcements');

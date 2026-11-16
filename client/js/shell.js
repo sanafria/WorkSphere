@@ -377,7 +377,7 @@
         { id: 'corrections', label: 'Correction Requests', icon: 'bi-pencil-square', href: this.resolvePath('student', 'corrections.html'), built: true },
         { id: 'mentor', label: 'Contact Mentor', icon: 'bi-chat-dots', href: this.resolvePath('student', 'mentor.html'), built: true },
         { section: 'UPDATES' },
-        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('student', 'dashboard.html#announcementsSection'), built: true },
+        { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('student', 'announcements.html'), built: true },
         { id: 'notifications', label: 'Notifications', icon: 'bi-bell', href: this.resolvePath('', 'notifications.html'), built: true },
         { section: 'Account' },
         { id: 'profile', label: 'Student Profile', icon: 'bi-person-badge', href: this.resolvePath('student', 'profile.html'), built: true },
@@ -519,9 +519,6 @@
         : `<i class="bi ${roleIcon}" id="wsHeaderAvatarIcon"></i>`;
 
       if (role === 'student') {
-        const hour = new Date().getHours();
-        const greetingWord = hour < 12 ? 'Good morning' : (hour < 17 ? 'Good afternoon' : 'Welcome back');
-
         return `
         <header class="ws-header student-header" style="border-bottom: 1px solid #E7E2DA; background: #ffffff;">
           <div class="ws-header-left d-flex align-items-center gap-3">
@@ -530,10 +527,10 @@
             </button>
             <div>
               <h1 class="ws-header-title fw-bold" style="color: #1C1917; font-size: 1.2rem; margin-bottom: 0.2rem; line-height: 1.35;">
-                ${greetingWord}, <span id="headerStudentName">${userName}</span>
+                ${title || 'Student Academic Portal'}
               </h1>
               <p class="ws-header-subtitle mb-0" style="color: #78716C; font-size: 0.82rem; line-height: 1.45;">
-                <span id="headerSemDept">Semester 5 · Department of ISE · Academic Year 2026–2027</span>
+                ${subtitle || 'Dept. of Information Science & Engineering · SDMCET'}
               </p>
             </div>
           </div>
@@ -718,7 +715,7 @@
           const count = data.data ? (data.data.unread_count ?? items.filter(n => !n.is_read).length) : 0;
           this.populateNotifications(items, count);
         }
-      } catch (e) {}
+      } catch (e) { }
     },
 
     /**
@@ -940,8 +937,9 @@
                   <label class="form-label small fw-semibold text-dark mb-1">Phone Number</label>
                   <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
-                    <input type="tel" class="form-control" id="wsProfilePhone" placeholder="+91 9876543210" />
+                    <input type="tel" class="form-control" id="wsProfilePhone" placeholder="10-digit mobile" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" />
                   </div>
+                  <div class="form-text text-muted" style="font-size: 0.72rem;">Must be exactly 10 digits</div>
                 </div>
                 <div class="col-sm-6">
                   <label class="form-label small fw-semibold text-dark mb-1">Date of Birth</label>
@@ -1178,6 +1176,21 @@
       const dob = dobInput ? dobInput.value.trim() : '';
       const profile_photo = this.pendingProfilePhoto;
 
+      let cleanPhone = '';
+      if (phone) {
+        const digits = phone.replace(/\D/g, '');
+        const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+        if (normalized.length !== 10) {
+          alert('Phone number must be exactly 10 digits.');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="bi bi-check2 me-1"></i> Save Changes';
+          }
+          return;
+        }
+        cleanPhone = normalized;
+      }
+
       const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
@@ -1193,7 +1206,7 @@
           method: 'PUT',
           headers,
           credentials: 'include',
-          body: JSON.stringify({ phone, dob, profile_photo })
+          body: JSON.stringify({ phone: cleanPhone, dob, profile_photo })
         });
 
         const data = await res.json();
@@ -1534,7 +1547,7 @@
   global.showConfirm = showConfirm;
 
   // Universal Student Modal / Page Redirection Helpers
-  global.openCorrectionModal = function() {
+  global.openCorrectionModal = function () {
     const el = document.getElementById('correctionModal');
     if (el && global.bootstrap && typeof global.bootstrap.Modal === 'function') {
       global.bootstrap.Modal.getOrCreateInstance(el).show();
@@ -1543,7 +1556,7 @@
     }
   };
 
-  global.openMentorModal = function() {
+  global.openMentorModal = function () {
     const el = document.getElementById('mentorModal');
     if (el && global.bootstrap && typeof global.bootstrap.Modal === 'function') {
       global.bootstrap.Modal.getOrCreateInstance(el).show();

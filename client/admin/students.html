@@ -218,7 +218,8 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Phone Number</label>
-                <input type="tel" name="phone" class="form-control form-control-sm" placeholder="9876543210">
+                <input type="tel" name="phone" id="newStudentPhone" class="form-control form-control-sm" placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Phone number must be exactly 10 digits">
+                <div class="form-text text-muted" style="font-size: 0.72rem;">Exactly 10 digits (e.g. 9876543210)</div>
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-semibold">Date of Birth (10th Markscard)</label>
@@ -303,7 +304,8 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Phone Number</label>
-                <input type="tel" name="phone" id="editStudentPhone" class="form-control form-control-sm">
+                <input type="tel" name="phone" id="editStudentPhone" class="form-control form-control-sm" placeholder="10-digit number" maxlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Phone number must be exactly 10 digits">
+                <div class="form-text text-muted" style="font-size: 0.72rem;">Exactly 10 digits (e.g. 9876543210)</div>
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-semibold">Date of Birth (10th Markscard)</label>
@@ -535,6 +537,17 @@
         const formData = new FormData(e.target);
         const data = Object.fromEntries(formData.entries());
 
+        // Validate phone number: if provided, must be exactly 10 digits
+        if (data.phone && data.phone.trim()) {
+          const digits = String(data.phone).trim().replace(/\D/g, '');
+          const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+          if (normalized.length !== 10) {
+            showToast('error', 'Student phone number must be exactly 10 digits.', 'Invalid Phone Number');
+            return;
+          }
+          data.phone = normalized;
+        }
+
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
 
@@ -564,6 +577,17 @@
         const formData = new FormData(e.target);
         const data = Object.fromEntries(formData.entries());
         const usn = data.usn;
+
+        // Validate phone number: if provided, must be exactly 10 digits
+        if (data.phone && data.phone.trim()) {
+          const digits = String(data.phone).trim().replace(/\D/g, '');
+          const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+          if (normalized.length !== 10) {
+            showToast('error', 'Student phone number must be exactly 10 digits.', 'Invalid Phone Number');
+            return;
+          }
+          data.phone = normalized;
+        }
 
         try {
           const res = await apiRequest(`/admin/students/${usn}`, 'PUT', data);

@@ -296,6 +296,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
          a.message AS body,
          COALESCE(a.target_audience, 'Faculty') AS target_audience,
          COALESCE(a.status, 'Active') AS status,
+         COALESCE(a.attachments, '[]'::jsonb) AS attachments,
          a.published_at,
          COALESCE(a.created_at, a.published_at) AS created_at,
          COALESCE(u.name, 'Dr. Jagadeesh D. Pujari (HOD)') AS published_by_name,
@@ -312,6 +313,27 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
       recentAnnouncements = annRes.rows;
     }
   } catch (annErr) {
+    try {
+      const annResFallback = await db.query(
+        `SELECT 
+           a.announcement_id, a.title, a.message, a.message AS body,
+           COALESCE(a.target_audience, 'Faculty') AS target_audience,
+           COALESCE(a.status, 'Active') AS status,
+           a.published_at, COALESCE(a.created_at, a.published_at) AS created_at,
+           COALESCE(u.name, 'Dr. Jagadeesh D. Pujari (HOD)') AS published_by_name,
+           u.email AS published_by_email,
+           (LOWER(a.target_audience) = 'faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%' OR a.title ILIKE '%Directive%') AS is_pinned
+         FROM announcements a
+         LEFT JOIN users u ON a.published_by = u.user_id
+         WHERE (LOWER(a.target_audience) IN ('all', 'faculty') OR a.target_audience ILIKE '%faculty%')
+           AND COALESCE(a.status, 'Active') = 'Active'
+         ORDER BY is_pinned DESC, a.published_at DESC
+         LIMIT 6`
+      );
+      if (annResFallback && annResFallback.rows && annResFallback.rows.length > 0) {
+        recentAnnouncements = annResFallback.rows;
+      }
+    } catch (_) {}
     console.warn('[FacultyOverview] Announcements query fallback:', annErr.message);
   }
 

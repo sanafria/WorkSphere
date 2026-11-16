@@ -243,6 +243,18 @@ const importStudents = async (fileInput, filename = 'students_upload.xlsx', admi
       continue;
     }
 
+    // Phone number validation: if provided, must be exactly 10 digits
+    let cleanPhone = '';
+    if (phone) {
+      const digits = phone.replace(/\D/g, '');
+      const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+      if (normalized.length !== 10) {
+        errors.push({ row: rowNum, usn, error: `Invalid Phone Number '${phone}': must be exactly 10 digits.` });
+        continue;
+      }
+      cleanPhone = normalized;
+    }
+
     if (seenUsns.has(usn)) {
       errors.push({ row: rowNum, usn, error: `Duplicate USN in file: '${usn}'` });
       continue;
@@ -258,7 +270,7 @@ const importStudents = async (fileInput, filename = 'students_upload.xlsx', admi
       usn,
       name,
       email,
-      phone,
+      phone: cleanPhone,
       dob,
       semester,
       section,

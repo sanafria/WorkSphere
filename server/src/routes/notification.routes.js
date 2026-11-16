@@ -17,7 +17,7 @@ router.post('/my-notifications/mark-all-read', notificationController.markAllAsR
 
 // Announcements
 router.get('/announcements', notificationController.getAnnouncements);
-router.post('/announcements', roleCheck(['hod', 'admin']), notificationController.createAnnouncement);
+router.post('/announcements', roleCheck(['hod', 'admin']), notificationController.uploadAnnouncementMiddleware, notificationController.createAnnouncement);
 
 module.exports = router;
 

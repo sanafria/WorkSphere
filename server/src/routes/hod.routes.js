@@ -93,7 +93,7 @@ router.put('/meetings/:meetingId/action-items/:itemId/status', hodExt.updateActi
 
 // --- Announcements ---
 router.get('/announcements', hodExt.getAnnouncements);
-router.post('/announcements', hodExt.createAnnouncement);
+router.post('/announcements', hodExt.uploadAnnouncementMiddleware, hodExt.createAnnouncement);
 router.put('/announcements/:announcementId', hodExt.updateAnnouncement);
 router.patch('/announcements/:announcementId/status', hodExt.toggleAnnouncementStatus);
 router.delete('/announcements/:announcementId', hodExt.deleteAnnouncement);

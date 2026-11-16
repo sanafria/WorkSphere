@@ -42,18 +42,18 @@ const initialSubjects = [
 ];
 
 const initialStudents = [
-  { usn: '2SD24IS001', name: 'Aditya Verma', email: 'aditya.verma@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '+91 98765 43210', guardian_name: 'Ramesh Verma', guardian_phone: '+91 98765 43219' },
-  { usn: '2SD24IS002', name: 'Bhavana Reddy', email: 'bhavana.reddy@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '+91 98765 43211', guardian_name: 'Krishna Reddy', guardian_phone: '+91 98765 43220' },
-  { usn: '2SD24IS003', name: 'Chetan Desai', email: 'chetan.desai@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '+91 98765 43212', guardian_name: 'Anand Desai', guardian_phone: '+91 98765 43221' },
-  { usn: '2SD24IS004', name: 'Deepa Nair', email: 'deepa.nair@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '+91 98765 43213', guardian_name: 'Suresh Nair', guardian_phone: '+91 98765 43222' },
-  { usn: '2SD24IS005', name: 'Eshwar Prasad', email: 'eshwar.prasad@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '+91 98765 43214', guardian_name: 'Gopal Prasad', guardian_phone: '+91 98765 43223' },
-  { usn: '2SD24IS006', name: 'Farhan Akhtar', email: 'farhan.akhtar@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '+91 98765 43215', guardian_name: 'Javed Akhtar', guardian_phone: '+91 98765 43224' },
-  { usn: '2SD24IS007', name: 'Gautam Rao', email: 'gautam.rao@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '+91 98765 43216', guardian_name: 'Narayan Rao', guardian_phone: '+91 98765 43225' },
-  { usn: '2SD24IS008', name: 'Harshitha K', email: 'harshitha.k@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '+91 98765 43217', guardian_name: 'Kumaraswamy K', guardian_phone: '+91 98765 43226' },
-  { usn: '2SD24IS009', name: 'Irfan Sheikh', email: 'irfan.sheikh@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '+91 98765 43218', guardian_name: 'Rahim Sheikh', guardian_phone: '+91 98765 43227' },
-  { usn: '2SD24IS010', name: 'Jyothi Bhat', email: 'jyothi.bhat@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '+91 98765 43228', guardian_name: 'Subramanya Bhat', guardian_phone: '+91 98765 43229' },
-  { usn: '2SD24IS011', name: 'Kiran Kumar', email: 'kiran.kumar@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '+91 98765 43230', guardian_name: 'Prakash Kumar', guardian_phone: '+91 98765 43231' },
-  { usn: '2SD24IS046', name: 'Shriya Daddikar', email: 'shriya.daddikar@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '+91 98765 43232', guardian_name: 'Venkatesh Daddikar', guardian_phone: '+91 98765 43233' }
+  { usn: '2SD24IS001', name: 'Aditya Verma', email: 'aditya.verma@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '9876543210', guardian_name: 'Ramesh Verma', guardian_phone: '9876543219' },
+  { usn: '2SD24IS002', name: 'Bhavana Reddy', email: 'bhavana.reddy@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '9876543211', guardian_name: 'Krishna Reddy', guardian_phone: '9876543220' },
+  { usn: '2SD24IS003', name: 'Chetan Desai', email: 'chetan.desai@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '9876543212', guardian_name: 'Anand Desai', guardian_phone: '9876543221' },
+  { usn: '2SD24IS004', name: 'Deepa Nair', email: 'deepa.nair@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '9876543213', guardian_name: 'Suresh Nair', guardian_phone: '9876543222' },
+  { usn: '2SD24IS005', name: 'Eshwar Prasad', email: 'eshwar.prasad@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '9876543214', guardian_name: 'Gopal Prasad', guardian_phone: '9876543223' },
+  { usn: '2SD24IS006', name: 'Farhan Akhtar', email: 'farhan.akhtar@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '9876543215', guardian_name: 'Javed Akhtar', guardian_phone: '9876543224' },
+  { usn: '2SD24IS007', name: 'Gautam Rao', email: 'gautam.rao@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '9876543216', guardian_name: 'Narayan Rao', guardian_phone: '9876543225' },
+  { usn: '2SD24IS008', name: 'Harshitha K', email: 'harshitha.k@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '9876543217', guardian_name: 'Kumaraswamy K', guardian_phone: '9876543226' },
+  { usn: '2SD24IS009', name: 'Irfan Sheikh', email: 'irfan.sheikh@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '9876543218', guardian_name: 'Rahim Sheikh', guardian_phone: '9876543227' },
+  { usn: '2SD24IS010', name: 'Jyothi Bhat', email: 'jyothi.bhat@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '9876543228', guardian_name: 'Subramanya Bhat', guardian_phone: '9876543229' },
+  { usn: '2SD24IS011', name: 'Kiran Kumar', email: 'kiran.kumar@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-02', phone: '9876543230', guardian_name: 'Prakash Kumar', guardian_phone: '9876543231' },
+  { usn: '2SD24IS046', name: 'Shriya Daddikar', email: 'shriya.daddikar@sdmcet.ac.in', semester: 5, section: 'A', mentor_id: 'FAC-01', phone: '9876543232', guardian_name: 'Venkatesh Daddikar', guardian_phone: '9876543233' }
 ];
 
 // Initial attendance records for Subject 1 (18CS51)
@@ -977,9 +977,9 @@ class FacultyMockStore {
         usn: st.usn,
         student_name: st.name,
         email: st.email,
-        phone: st.phone || '+91 98765 00000',
+        phone: st.phone || '9876500000',
         guardian_name: st.guardian_name || 'Parent / Guardian',
-        guardian_phone: st.guardian_phone || '+91 98765 11111',
+        guardian_phone: st.guardian_phone || '9876511111',
         semester: st.semester,
         section: st.section,
         mentor_id: st.mentor_id,
@@ -1048,9 +1048,9 @@ class FacultyMockStore {
         usn: student.usn,
         name: student.name,
         email: student.email,
-        phone: student.phone || '+91 98765 00000',
+        phone: student.phone || '9876500000',
         guardian_name: student.guardian_name || 'Guardian',
-        guardian_phone: student.guardian_phone || '+91 98765 11111',
+        guardian_phone: student.guardian_phone || '9876511111',
         semester: student.semester,
         section: student.section,
         department: student.department || 'Information Science and Engineering',

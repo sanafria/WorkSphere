@@ -13,6 +13,13 @@ try {
 
 let fallbackAnnouncements = [];
 
+// Ensure attachments column exists in announcements table if DB is online
+(async () => {
+  try {
+    await db.query("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS attachments JSONB DEFAULT '[]'::jsonb");
+  } catch (_) {}
+})();
+
 async function getAllAnnouncements(target = '') {
   try {
     let query = `
@@ -22,6 +29,7 @@ async function getAllAnnouncements(target = '') {
         a.message,
         a.target_audience,
         COALESCE(a.status, 'Active') AS status,
+        COALESCE(a.attachments, '[]'::jsonb) AS attachments,
         a.published_at,
         COALESCE(a.created_at, a.published_at) AS created_at,
         COALESCE(u.name, 'Department of ISE') AS published_by_name,
@@ -50,6 +58,28 @@ async function getAllAnnouncements(target = '') {
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;
   } catch (err) {
+    // If column attachments failed, attempt simpler query
+    try {
+      let queryNoAtt = `
+        SELECT 
+          a.announcement_id,
+          a.title,
+          a.message,
+          a.target_audience,
+          COALESCE(a.status, 'Active') AS status,
+          '[]'::jsonb AS attachments,
+          a.published_at,
+          COALESCE(a.created_at, a.published_at) AS created_at,
+          COALESCE(u.name, 'Department of ISE') AS published_by_name,
+          u.email AS published_by_email
+        FROM announcements a
+        LEFT JOIN users u ON a.published_by = u.user_id
+        WHERE 1=1
+        ORDER BY a.published_at DESC
+      `;
+      const resFallback = await db.query(queryNoAtt);
+      if (resFallback && resFallback.rows) return resFallback.rows;
+    } catch (_) {}
     console.warn('[Announcement Service] Live query failed, falling back:', err.message);
   }
 
@@ -72,21 +102,48 @@ async function getAnnouncements(filters = {}) {
 }
 
 async function createAnnouncement(data, publisherUserId = null, userIdentifier = 'HOD') {
-  const { title, message, target_audience = 'All' } = data;
+  const { title, message, target_audience = 'All', attachments = [] } = data;
   if (!title || !message) {
     throw new Error('Title and message are required');
   }
 
   const userId = publisherUserId || data.published_by || 2;
+  const parsedAttachments = Array.isArray(attachments) 
+    ? attachments 
+    : (typeof attachments === 'string' ? (JSON.parse(attachments || '[]')) : []);
 
   try {
-    const query = `
-      INSERT INTO announcements (title, message, target_audience, status, published_by, published_at, created_at)
-      VALUES ($1, $2, $3, 'Active', $4, NOW(), NOW())
-      RETURNING *
-    `;
-    const res = await db.query(query, [title.trim(), message.trim(), target_audience.trim(), userId]);
-    const created = res.rows[0];
+    let created;
+    try {
+      const query = `
+        INSERT INTO announcements (title, message, target_audience, status, published_by, attachments, published_at, created_at)
+        VALUES ($1, $2, $3, 'Active', $4, $5, NOW(), NOW())
+        RETURNING *
+      `;
+      const res = await db.query(query, [title.trim(), message.trim(), target_audience.trim(), userId, JSON.stringify(parsedAttachments)]);
+      created = res.rows[0];
+    } catch (insertErr) {
+      // If table lacks attachments column, add it and retry
+      try {
+        await db.query("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS attachments JSONB DEFAULT '[]'::jsonb");
+        const res = await db.query(
+          `INSERT INTO announcements (title, message, target_audience, status, published_by, attachments, published_at, created_at)
+           VALUES ($1, $2, $3, 'Active', $4, $5, NOW(), NOW())
+           RETURNING *`,
+          [title.trim(), message.trim(), target_audience.trim(), userId, JSON.stringify(parsedAttachments)]
+        );
+        created = res.rows[0];
+      } catch (retryErr) {
+        // Fallback to insertion without attachments column
+        const query = `
+          INSERT INTO announcements (title, message, target_audience, status, published_by, published_at, created_at)
+          VALUES ($1, $2, $3, 'Active', $4, NOW(), NOW())
+          RETURNING *
+        `;
+        const res = await db.query(query, [title.trim(), message.trim(), target_audience.trim(), userId]);
+        created = { ...res.rows[0], attachments: parsedAttachments };
+      }
+    }
 
     // Trigger notifications if targeted
     try {
@@ -134,6 +191,7 @@ async function createAnnouncement(data, publisherUserId = null, userIdentifier =
       message: message.trim(),
       target_audience: target_audience.trim(),
       status: 'Active',
+      attachments: parsedAttachments,
       published_at: new Date().toISOString(),
       created_at: new Date().toISOString()
     };

@@ -52,6 +52,15 @@ app.use(express.static(path.join(__dirname, '../../client'), {
   }
 }));
 
+// Serve uploaded attachments & documents
+const fs = require('fs');
+const uploadsPath = path.join(__dirname, '../uploads');
+const annUploadsDir = path.join(uploadsPath, 'announcements');
+if (!fs.existsSync(annUploadsDir)) {
+  fs.mkdirSync(annUploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsPath));
+
 // Serve landing page at root URL
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../../client/index.html'));

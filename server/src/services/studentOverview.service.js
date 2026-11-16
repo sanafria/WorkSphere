@@ -174,27 +174,50 @@ const getStudentOverview = async (userId) => {
     concessionRequests = conRes.rows;
 
     // 5. Query announcements with publisher details and audience
-    const annRes = await db.query(
-      `SELECT 
-         a.announcement_id, 
-         a.title, 
-         a.message,
-         a.message AS body, 
-         COALESCE(a.target_audience, 'All') AS target_audience,
-         a.published_at,
-         COALESCE(a.created_at, a.published_at) AS created_at,
-         COALESCE(u.name, 'Department of ISE') AS published_by_name
-       FROM announcements a
-       LEFT JOIN users u ON a.published_by = u.user_id
-       WHERE (LOWER(a.target_audience) IN ('all', 'students', 'student') 
-              OR a.target_audience ILIKE '%student%' 
-              OR a.target_audience ILIKE '%sem%')
-         AND COALESCE(a.status, 'Active') = 'Active'
-       ORDER BY a.published_at DESC
-       LIMIT 10`
-    );
-
-    announcements = annRes.rows;
+    try {
+      const annRes = await db.query(
+        `SELECT 
+           a.announcement_id, 
+           a.title, 
+           a.message,
+           a.message AS body, 
+           COALESCE(a.target_audience, 'All') AS target_audience,
+           COALESCE(a.attachments, '[]'::jsonb) AS attachments,
+           a.published_at,
+           COALESCE(a.created_at, a.published_at) AS created_at,
+           COALESCE(u.name, 'Department of ISE') AS published_by_name
+         FROM announcements a
+         LEFT JOIN users u ON a.published_by = u.user_id
+         WHERE (LOWER(a.target_audience) IN ('all', 'students', 'student') 
+                OR a.target_audience ILIKE '%student%' 
+                OR a.target_audience ILIKE '%sem%')
+           AND COALESCE(a.status, 'Active') = 'Active'
+         ORDER BY a.published_at DESC
+         LIMIT 10`
+      );
+      announcements = annRes.rows;
+    } catch (_) {
+      const annRes = await db.query(
+        `SELECT 
+           a.announcement_id, 
+           a.title, 
+           a.message,
+           a.message AS body, 
+           COALESCE(a.target_audience, 'All') AS target_audience,
+           a.published_at,
+           COALESCE(a.created_at, a.published_at) AS created_at,
+           COALESCE(u.name, 'Department of ISE') AS published_by_name
+         FROM announcements a
+         LEFT JOIN users u ON a.published_by = u.user_id
+         WHERE (LOWER(a.target_audience) IN ('all', 'students', 'student') 
+                OR a.target_audience ILIKE '%student%' 
+                OR a.target_audience ILIKE '%sem%')
+           AND COALESCE(a.status, 'Active') = 'Active'
+         ORDER BY a.published_at DESC
+         LIMIT 10`
+      );
+      announcements = annRes.rows;
+    }
 
   } catch (error) {
     console.warn('[StudentOverview] Database query error:', error.message);

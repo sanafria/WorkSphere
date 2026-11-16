@@ -16,6 +16,31 @@ const meetingService = require('../services/meeting.service');
 const announcementService = require('../services/announcement.service');
 const reportService = require('../services/report.service');
 const adminConfigService = require('../services/adminConfig.service');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+const annUploadDir = path.join(__dirname, '../../uploads/announcements');
+if (!fs.existsSync(annUploadDir)) {
+  fs.mkdirSync(annUploadDir, { recursive: true });
+}
+
+const annStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, annUploadDir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const unique = Date.now() + '-' + Math.round(Math.random() * 1E6);
+    cb(null, `${base}-${unique}${ext}`);
+  }
+});
+
+const uploadAnnouncementMiddleware = multer({
+  storage: annStorage,
+  limits: { fileSize: 25 * 1024 * 1024 }
+}).array('attachments', 10);
 
 // ==================== Students ====================
 const getDepartmentStudents = async (req, res, next) => {
@@ -511,7 +536,27 @@ const createAnnouncement = async (req, res, next) => {
   try {
     const publisherId = req.user ? (req.user.user_id || req.user.id) : null;
     const publisherName = req.user ? (req.user.name || req.user.email) : 'HOD';
-    const data = await announcementService.createAnnouncement(req.body, publisherId, publisherName);
+
+    // Parse attachments from files or body
+    let attachments = [];
+    if (req.files && req.files.length > 0) {
+      attachments = req.files.map(f => ({
+        name: f.originalname,
+        url: `/uploads/announcements/${f.filename}`,
+        size: f.size,
+        type: f.mimetype
+      }));
+    }
+    if (req.body.attachments) {
+      try {
+        const bodyAtt = typeof req.body.attachments === 'string' ? JSON.parse(req.body.attachments) : req.body.attachments;
+        if (Array.isArray(bodyAtt)) {
+          attachments = attachments.concat(bodyAtt);
+        }
+      } catch (_) { }
+    }
+
+    const data = await announcementService.createAnnouncement({ ...req.body, attachments }, publisherId, publisherName);
     return res.status(201).json({ success: true, message: 'Announcement published successfully', data });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
@@ -646,6 +691,7 @@ module.exports = {
   getActionItems,
   addActionItem,
   updateActionItemStatus,
+  uploadAnnouncementMiddleware,
   getAnnouncements,
   createAnnouncement,
   updateAnnouncement,

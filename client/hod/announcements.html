@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
 </head>
+
 <body>
   <div class="app-shell">
     <div id="sidebarSlot"></div>
@@ -32,8 +34,10 @@
         <!-- Announcements Table Card -->
         <div class="ws-card">
           <div class="ws-card-header d-flex justify-content-between align-items-center">
-            <h6 class="ws-card-title mb-0"><i class="bi bi-broadcast me-2 text-primary"></i>Broadcast Circulars (<span id="annCount">0</span>)</h6>
-            <button class="btn btn-outline-secondary btn-sm" onclick="loadAnnouncements()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            <h6 class="ws-card-title mb-0"><i class="bi bi-broadcast me-2 text-primary"></i>Broadcast Circulars (<span
+                id="annCount">0</span>)</h6>
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadAnnouncements()"><i
+                class="bi bi-arrow-clockwise"></i> Refresh</button>
           </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
@@ -48,7 +52,9 @@
                   </tr>
                 </thead>
                 <tbody id="annTableBody">
-                  <tr><td colspan="5" class="text-center py-4 text-muted">Loading circulars...</td></tr>
+                  <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">Loading circulars...</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -83,14 +89,89 @@
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Message Content *</label>
-              <textarea name="message" class="form-control" rows="4" placeholder="Enter announcement body text..." required></textarea>
+              <textarea name="message" class="form-control" rows="4" placeholder="Enter announcement body text..."
+                required></textarea>
+            </div>
+
+            <!-- Attachments Drop / Drag Zone -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-paperclip me-1"></i> Attach Files &amp; Images</span>
+                <span class="text-muted" style="font-size: 0.75rem;">Max 25MB (PDF, PNG, JPG, Word, Excel)</span>
+              </label>
+
+              <!-- Drag & Drop Zone -->
+              <div id="dropZone" class="border border-2 border-dashed rounded-3 p-3 text-center bg-light transition"
+                style="cursor: pointer; border-color: #CBD5E1 !important;">
+                <input type="file" id="announcementFileInput" multiple
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt" class="d-none">
+                <div class="mb-2">
+                  <i class="bi bi-cloud-arrow-up fs-2 text-primary"></i>
+                </div>
+                <div class="small fw-semibold text-dark">
+                  Drag and drop files or images here, or
+                  <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 ms-1" id="browseFilesBtn">
+                    <i class="bi bi-paperclip"></i> Browse Files
+                  </button>
+                </div>
+                <div class="text-muted small mt-1" style="font-size: 0.75rem;">Supports photos, diagrams, PDF circulars,
+                  and documents</div>
+              </div>
+
+              <!-- Selected Attachments List Preview -->
+              <div id="selectedFilesContainer" class="mt-2 d-flex flex-column gap-1.5" style="display: none;"></div>
             </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm">Broadcast Notice</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="broadcastSubmitBtn">
+              <i class="bi bi-send me-1"></i> Broadcast Notice
+            </button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcement Full Detail Modal (with close X button in top right corner) -->
+  <div class="modal fade" id="announcementDetailModal" tabindex="-1" aria-labelledby="annModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-light border-bottom px-4 py-3 d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1"
+              id="modalAudienceBadge">All</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1"
+              id="modalStatusBadge">Active</span>
+          </div>
+          <!-- Close X button on top right corner -->
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" title="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <h4 class="fw-bold text-dark mb-2" id="modalTitle">Announcement Title</h4>
+
+          <div class="d-flex flex-wrap gap-3 text-muted small py-2 mb-3 border-bottom">
+            <div><i class="bi bi-person-circle me-1 text-primary"></i> <span id="modalPublisher">Department of
+                ISE</span></div>
+            <div><i class="bi bi-calendar3 me-1 text-primary"></i> <span id="modalDate">-</span></div>
+            <div><i class="bi bi-people me-1 text-primary"></i> <span id="modalAudience">All Department Members</span>
+            </div>
+          </div>
+
+          <div class="text-secondary mb-4" id="modalMessage"
+            style="white-space: pre-wrap; line-height: 1.7; font-size: 0.95rem;"></div>
+
+          <!-- Attachments View Section -->
+          <div id="modalAttachmentsSection" style="display: none;">
+            <h6 class="fw-bold text-dark mb-2">
+              <i class="bi bi-paperclip me-1 text-primary"></i> Attached Documents &amp; Images
+            </h6>
+            <div id="modalAttachmentsList" class="row g-2"></div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light px-4 py-2.5 border-top">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
       </div>
     </div>
   </div>
@@ -104,70 +185,276 @@
 
   <script>
     let allAnnouncements = [];
+    let pendingAttachments = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         activeMenuId: 'announcements',
-        allowedRoles: ['hod'],
+        allowedRoles: ['hod', 'admin'],
         pageTitle: 'WorkSphere Announcements'
       });
 
+      setupAttachmentDropzone();
       loadAnnouncements();
 
       document.getElementById('newAnnouncementForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const data = Object.fromEntries(new FormData(e.target).entries());
+        const submitBtn = document.getElementById('broadcastSubmitBtn');
+        const originalBtnHtml = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Broadcasting...';
 
         try {
-          const res = await apiRequest('/hod/announcements', 'POST', data);
+          const formData = new FormData(e.target);
+          // Append pending attachments
+          pendingAttachments.forEach(file => {
+            formData.append('attachments', file);
+          });
+
+          const res = await apiRequest('/hod/announcements', 'POST', formData, { isFormData: true });
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('newAnnouncementModal')).hide();
             e.target.reset();
+            pendingAttachments = [];
+            renderPendingAttachments();
             alert('Announcement broadcasted successfully!');
             loadAnnouncements();
           } else {
-            alert(res.message || 'Failed to broadcast');
+            alert(res.message || 'Failed to broadcast announcement');
           }
         } catch (err) {
-          alert(err.message);
+          alert(err.message || 'Error broadcasting announcement');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
         }
       });
     });
 
+    function setupAttachmentDropzone() {
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('announcementFileInput');
+      const browseBtn = document.getElementById('browseFilesBtn');
+
+      if (!dropZone || !fileInput) return;
+
+      browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropZone.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          addFiles(Array.from(e.target.files));
+          fileInput.value = '';
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.style.borderColor = '#0D9488';
+          dropZone.style.backgroundColor = '#F0FDFA';
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.style.borderColor = '#CBD5E1';
+          dropZone.style.backgroundColor = '';
+        }, false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length > 0) {
+          addFiles(Array.from(dt.files));
+        }
+      }, false);
+    }
+
+    function addFiles(files) {
+      files.forEach(file => {
+        // Avoid duplicate files by name and size
+        const exists = pendingAttachments.some(f => f.name === file.name && f.size === file.size);
+        if (!exists) {
+          pendingAttachments.push(file);
+        }
+      });
+      renderPendingAttachments();
+    }
+
+    function removePendingAttachment(index) {
+      pendingAttachments.splice(index, 1);
+      renderPendingAttachments();
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function renderPendingAttachments() {
+      const container = document.getElementById('selectedFilesContainer');
+      if (!container) return;
+
+      if (pendingAttachments.length === 0) {
+        container.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      container.style.display = 'flex';
+      container.innerHTML = pendingAttachments.map((f, idx) => {
+        const isImg = f.type.startsWith('image/');
+        const icon = isImg ? 'bi-image text-success' : (f.type.includes('pdf') ? 'bi-file-earmark-pdf text-danger' : 'bi-file-earmark-text text-primary');
+        return `
+          <div class="d-flex align-items-center justify-content-between p-2 rounded-2 border bg-white shadow-xs">
+            <div class="d-flex align-items-center gap-2 text-truncate me-2">
+              <i class="bi ${icon} fs-5"></i>
+              <div class="text-truncate">
+                <div class="fw-semibold small text-truncate" style="max-width: 280px;">${escapeHtml(f.name)}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">${formatFileSize(f.size)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1.5" onclick="removePendingAttachment(${idx})" title="Remove attachment">
+              <i class="bi bi-x-lg" style="font-size: 0.7rem;"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
     async function loadAnnouncements() {
       const tbody = document.getElementById('annTableBody');
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading circulars...</td></tr>';
 
       try {
         const res = await apiRequest('/hod/announcements');
-        if (!res || !res.success) throw new Error('Failed');
+        if (!res || !res.success) throw new Error('Failed to load announcements');
 
         allAnnouncements = res.data || [];
         document.getElementById('annCount').textContent = allAnnouncements.length;
 
-        tbody.innerHTML = allAnnouncements.map(a => `
-          <tr>
-            <td>
-              <strong class="text-dark">${a.title}</strong>
-              <div class="text-muted small text-truncate" style="max-width: 320px;">${a.message}</div>
-            </td>
-            <td><span class="badge bg-primary-subtle text-primary">${a.target_audience}</span></td>
-            <td class="small text-muted">${a.published_at ? new Date(a.published_at).toLocaleDateString() : '-'}</td>
-            <td class="text-center">
-              <span class="badge ${a.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
-                ${a.status || 'Active'}
-              </span>
-            </td>
-            <td class="text-end">
-              <button class="btn btn-outline-${a.status === 'Active' ? 'warning' : 'success'} btn-sm" onclick="toggleStatus('${a.announcement_id}', '${a.status}')">
-                <i class="bi bi-${a.status === 'Active' ? 'pause-circle' : 'play-circle'}"></i> ${a.status === 'Active' ? 'Deactivate' : 'Publish'}
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        if (allAnnouncements.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No circulars broadcasted yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = allAnnouncements.map(a => {
+          let atts = [];
+          if (Array.isArray(a.attachments)) {
+            atts = a.attachments;
+          } else if (typeof a.attachments === 'string') {
+            try { atts = JSON.parse(a.attachments); } catch (_) { atts = []; }
+          }
+          const hasAtt = atts && atts.length > 0;
+
+          return `
+            <tr>
+              <td>
+                <a href="javascript:void(0)" onclick="openAnnouncementDetail('${a.announcement_id}')" class="text-dark fw-bold text-decoration-none hover-primary">
+                  ${escapeHtml(a.title)}
+                </a>
+                ${hasAtt ? `<span class="badge bg-light text-primary border ms-1.5" title="${atts.length} Attachment(s)"><i class="bi bi-paperclip"></i> ${atts.length}</span>` : ''}
+                <div class="text-muted small text-truncate" style="max-width: 320px;">${escapeHtml(a.message || a.body || '')}</div>
+              </td>
+              <td><span class="badge bg-primary-subtle text-primary">${escapeHtml(a.target_audience || 'All')}</span></td>
+              <td class="small text-muted">${a.published_at ? new Date(a.published_at).toLocaleDateString() : '-'}</td>
+              <td class="text-center">
+                <span class="badge ${a.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                  ${escapeHtml(a.status || 'Active')}
+                </span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-outline-primary btn-sm me-1" onclick="openAnnouncementDetail('${a.announcement_id}')" title="View Details">
+                  <i class="bi bi-eye"></i> View
+                </button>
+                <button class="btn btn-outline-${a.status === 'Active' ? 'warning' : 'success'} btn-sm" onclick="toggleStatus('${a.announcement_id}', '${a.status}')">
+                  <i class="bi bi-${a.status === 'Active' ? 'pause-circle' : 'play-circle'}"></i> ${a.status === 'Active' ? 'Deactivate' : 'Publish'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">${escapeHtml(err.message)}</td></tr>`;
       }
+    }
+
+    function openAnnouncementDetail(annId) {
+      const ann = allAnnouncements.find(a => String(a.announcement_id) === String(annId));
+      if (!ann) return;
+
+      document.getElementById('modalTitle').textContent = ann.title || 'Department Notice';
+      document.getElementById('modalMessage').textContent = ann.message || ann.body || '';
+      document.getElementById('modalPublisher').textContent = ann.published_by_name || 'HOD, Dept of ISE';
+      document.getElementById('modalAudience').textContent = ann.target_audience || 'All Department Members';
+      document.getElementById('modalAudienceBadge').textContent = ann.target_audience || 'All';
+      document.getElementById('modalStatusBadge').textContent = ann.status || 'Active';
+      document.getElementById('modalDate').textContent = ann.published_at
+        ? new Date(ann.published_at).toLocaleString()
+        : 'Recent';
+
+      // Parse attachments
+      let atts = [];
+      if (Array.isArray(ann.attachments)) {
+        atts = ann.attachments;
+      } else if (typeof ann.attachments === 'string') {
+        try { atts = JSON.parse(ann.attachments); } catch (_) { atts = []; }
+      }
+
+      const attSec = document.getElementById('modalAttachmentsSection');
+      const attList = document.getElementById('modalAttachmentsList');
+
+      if (atts && atts.length > 0) {
+        attSec.style.display = 'block';
+        attList.innerHTML = atts.map(att => {
+          const isImg = (att.type && att.type.startsWith('image/')) || (att.name && /\.(png|jpe?g|gif|webp|svg)$/i.test(att.name));
+          const url = att.url || '#';
+          const icon = isImg ? 'bi-image text-success' : 'bi-file-earmark-arrow-down text-primary';
+
+          return `
+            <div class="col-md-6">
+              <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <i class="bi ${icon} fs-4 flex-shrink-0"></i>
+                  <div class="min-w-0">
+                    <div class="small fw-bold text-truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">${formatFileSize(att.size)}</div>
+                  </div>
+                </div>
+                <a href="${url}" target="_blank" download class="btn btn-sm btn-outline-primary py-1 px-2.5 flex-shrink-0">
+                  <i class="bi bi-download"></i> View
+                </a>
+              </div>
+              ${isImg ? `
+                <div class="mt-1 text-center">
+                  <a href="${url}" target="_blank">
+                    <img src="${url}" alt="${escapeHtml(att.name)}" class="img-fluid rounded border shadow-xs" style="max-height: 140px; object-fit: cover;">
+                  </a>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        attSec.style.display = 'none';
+        attList.innerHTML = '';
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('announcementDetailModal'));
+      modal.show();
     }
 
     async function toggleStatus(annId, currentStatus) {
@@ -181,7 +468,17 @@
         alert(err.message);
       }
     }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
   </script>
 </body>
-</html>
 
+</html>

@@ -443,6 +443,23 @@ const updateUserProfile = async (authUser, updateData) => {
   const role = (authUser.role || '').toLowerCase();
   const { phone, dob, profile_photo } = updateData;
 
+  // Validate phone number if provided: must be exactly 10 digits
+  let cleanPhone = undefined;
+  if (phone !== undefined) {
+    if (phone === null || String(phone).trim() === '') {
+      cleanPhone = null;
+    } else {
+      const digits = String(phone).trim().replace(/\D/g, '');
+      const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+      if (normalized.length !== 10) {
+        const err = new Error('Phone number must be exactly 10 digits.');
+        err.status = 400;
+        throw err;
+      }
+      cleanPhone = normalized;
+    }
+  }
+
   try {
     // 1. Update users table
     await db.query(
@@ -452,7 +469,7 @@ const updateUserProfile = async (authUser, updateData) => {
            profile_photo = COALESCE($3, profile_photo),
            updated_at = CURRENT_TIMESTAMP
        WHERE user_id = $4 OR (identifier IS NOT NULL AND identifier = $5)`,
-      [phone !== undefined ? phone : null, dob !== undefined ? dob : null, profile_photo !== undefined ? profile_photo : null, userId || null, identifier || '']
+      [cleanPhone !== undefined ? cleanPhone : null, dob !== undefined ? dob : null, profile_photo !== undefined ? profile_photo : null, userId || null, identifier || '']
     );
 
     // 2. Sync with students table if student
@@ -462,7 +479,7 @@ const updateUserProfile = async (authUser, updateData) => {
          SET phone = COALESCE($1, phone),
              dob = COALESCE($2, dob)
          WHERE user_id = $3 OR usn = $4`,
-        [phone !== undefined ? phone : null, dob !== undefined ? dob : null, userId, identifier]
+        [cleanPhone !== undefined ? cleanPhone : null, dob !== undefined ? dob : null, userId, identifier]
       );
     }
 
@@ -473,7 +490,7 @@ const updateUserProfile = async (authUser, updateData) => {
          SET phone = COALESCE($1, phone),
              dob = COALESCE($2, dob)
          WHERE user_id = $3 OR faculty_id = $4`,
-        [phone !== undefined ? phone : null, dob !== undefined ? dob : null, userId, identifier]
+        [cleanPhone !== undefined ? cleanPhone : null, dob !== undefined ? dob : null, userId, identifier]
       );
     }
 

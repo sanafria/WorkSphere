@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Student Announcements</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/worksphere-modern.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Title Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">Department Circulars &amp; Announcements</h4>
+            <div class="text-muted small">Stay updated on institutional circulars, exam schedules, and department directives.</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <input type="text" id="annSearchInput" class="form-control form-control-sm" placeholder="Search announcements..." oninput="filterAnnouncements()" style="width: 220px;">
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadAnnouncements()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Announcements Feed Card -->
+        <div class="ws-card">
+          <div class="ws-card-header d-flex justify-content-between align-items-center">
+            <h6 class="ws-card-title mb-0">
+              <i class="bi bi-megaphone-fill text-primary me-2"></i>Official Broadcasts (<span id="annCountBadge">0</span>)
+            </h6>
+          </div>
+          <div class="ws-card-body p-3">
+            <div id="studentAnnouncementsFeed" class="d-flex flex-column gap-3">
+              <div class="text-center py-5 text-muted">
+                <span class="spinner-border spinner-border-sm me-2"></span>Loading circulars...
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Announcement Full Detail Modal (with close X button in top right corner) -->
+  <div class="modal fade" id="announcementDetailModal" tabindex="-1" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-light border-bottom px-4 py-3 d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2.5 py-1" id="modalAudienceBadge">All</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1" id="modalStatusBadge">Official Notice</span>
+          </div>
+          <!-- Close X button on top right corner -->
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" title="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <h4 class="fw-bold text-dark mb-2" id="modalTitle">Announcement Title</h4>
+          
+          <div class="d-flex flex-wrap gap-3 text-muted small py-2 mb-3 border-bottom">
+            <div><i class="bi bi-person-circle me-1 text-primary"></i> <span id="modalPublisher">Department of ISE</span></div>
+            <div><i class="bi bi-calendar3 me-1 text-primary"></i> <span id="modalDate">-</span></div>
+            <div><i class="bi bi-people me-1 text-primary"></i> <span id="modalAudience">All Students</span></div>
+          </div>
+
+          <div class="text-secondary mb-4" id="modalMessage" style="white-space: pre-wrap; line-height: 1.7; font-size: 0.95rem;"></div>
+
+          <!-- Attachments View Section -->
+          <div id="modalAttachmentsSection" style="display: none;">
+            <h6 class="fw-bold text-dark mb-2">
+              <i class="bi bi-paperclip me-1 text-primary"></i> Attached Documents &amp; Images
+            </h6>
+            <div id="modalAttachmentsList" class="row g-2"></div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light px-4 py-2.5 border-top">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allAnnouncements = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Department Announcements',
+        subtitle: 'Student Portal &bull; Department of Information Science &amp; Engineering',
+        activeMenu: 'announcements',
+        allowedRoles: ['student', 'hod', 'admin']
+      });
+
+      await loadAnnouncements();
+    });
+
+    async function loadAnnouncements() {
+      const container = document.getElementById('studentAnnouncementsFeed');
+      container.innerHTML = '<div class="text-center py-5 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading circulars...</div>';
+
+      try {
+        let res;
+        try {
+          res = await apiFetch('/student/me/overview');
+          if (res && res.data && res.data.announcements) {
+            allAnnouncements = res.data.announcements;
+          } else if (res && res.announcements) {
+            allAnnouncements = res.announcements;
+          }
+        } catch (_) {}
+
+        if (!allAnnouncements || allAnnouncements.length === 0) {
+          try {
+            res = await apiFetch('/notifications/announcements?audience=students');
+            allAnnouncements = (res && res.data) ? res.data : (res || []);
+          } catch (_) {}
+        }
+
+        filterAnnouncements();
+      } catch (err) {
+        container.innerHTML = `<div class="text-center py-4 text-danger">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function filterAnnouncements() {
+      const query = (document.getElementById('annSearchInput').value || '').toLowerCase().trim();
+      let filtered = [...allAnnouncements];
+      if (query) {
+        filtered = filtered.filter(a =>
+          (a.title && a.title.toLowerCase().includes(query)) ||
+          (a.message && a.message.toLowerCase().includes(query)) ||
+          (a.body && a.body.toLowerCase().includes(query))
+        );
+      }
+      renderAnnouncements(filtered);
+    }
+
+    function renderAnnouncements(items) {
+      const container = document.getElementById('studentAnnouncementsFeed');
+      document.getElementById('annCountBadge').textContent = items.length;
+
+      if (!items || items.length === 0) {
+        container.innerHTML = '<div class="text-center py-5 text-muted">No circulars or notices available at this time.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map((a, idx) => {
+        let atts = [];
+        if (Array.isArray(a.attachments)) {
+          atts = a.attachments;
+        } else if (typeof a.attachments === 'string') {
+          try { atts = JSON.parse(a.attachments); } catch(_) { atts = []; }
+        }
+        const hasAtt = atts && atts.length > 0;
+        const dateStr = a.published_at || a.created_at ? new Date(a.published_at || a.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recent';
+
+        return `
+          <div class="p-3.5 bg-white rounded-3 border hover-shadow transition cursor-pointer" onclick="openAnnouncementDetail(${idx})" style="cursor: pointer;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary-subtle text-primary border">${escapeHtml(a.target_audience || 'All Students')}</span>
+                ${hasAtt ? `<span class="badge bg-light text-primary border"><i class="bi bi-paperclip me-1"></i>${atts.length} Attachment${atts.length > 1 ? 's' : ''}</span>` : ''}
+              </div>
+              <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>${dateStr}</span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-2 hover-primary transition">${escapeHtml(a.title)}</h5>
+            <div class="text-secondary small mb-3 line-clamp-2" style="white-space: pre-wrap; line-height: 1.6;">${escapeHtml(a.message || a.body || '')}</div>
+
+            <div class="pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+              <div><i class="bi bi-person-circle me-1"></i>${escapeHtml(a.published_by_name || 'Department Administration')}</div>
+              <span class="text-primary fw-semibold">View Notice &rarr;</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAnnouncementDetail(idx) {
+      const ann = allAnnouncements[idx];
+      if (!ann) return;
+
+      document.getElementById('modalTitle').textContent = ann.title || 'Department Notice';
+      document.getElementById('modalMessage').textContent = ann.message || ann.body || '';
+      document.getElementById('modalPublisher').textContent = ann.published_by_name || 'HOD, Dept of ISE';
+      document.getElementById('modalAudience').textContent = ann.target_audience || 'All Students';
+      document.getElementById('modalAudienceBadge').textContent = ann.target_audience || 'All';
+      document.getElementById('modalStatusBadge').textContent = ann.status || 'Active';
+      document.getElementById('modalDate').textContent = ann.published_at || ann.created_at
+        ? new Date(ann.published_at || ann.created_at).toLocaleString() 
+        : 'Recent';
+
+      let atts = [];
+      if (Array.isArray(ann.attachments)) {
+        atts = ann.attachments;
+      } else if (typeof ann.attachments === 'string') {
+        try { atts = JSON.parse(ann.attachments); } catch(_) { atts = []; }
+      }
+
+      const attSec = document.getElementById('modalAttachmentsSection');
+      const attList = document.getElementById('modalAttachmentsList');
+
+      if (atts && atts.length > 0) {
+        attSec.style.display = 'block';
+        attList.innerHTML = atts.map(att => {
+          const isImg = (att.type && att.type.startsWith('image/')) || (att.name && /\.(png|jpe?g|gif|webp|svg)$/i.test(att.name));
+          const url = att.url || '#';
+          const icon = isImg ? 'bi-image text-success' : 'bi-file-earmark-arrow-down text-primary';
+          
+          return `
+            <div class="col-md-6">
+              <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <i class="bi ${icon} fs-4 flex-shrink-0"></i>
+                  <div class="min-w-0">
+                    <div class="small fw-bold text-truncate" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">${att.size ? (Math.round(att.size/1024) + ' KB') : ''}</div>
+                  </div>
+                </div>
+                <a href="${url}" target="_blank" download class="btn btn-sm btn-outline-primary py-1 px-2.5 flex-shrink-0">
+                  <i class="bi bi-download"></i> View
+                </a>
+              </div>
+              ${isImg ? `
+                <div class="mt-1 text-center">
+                  <a href="${url}" target="_blank">
+                    <img src="${url}" alt="${escapeHtml(att.name)}" class="img-fluid rounded border shadow-xs" style="max-height: 140px; object-fit: cover;">
+                  </a>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      } else {
+        attSec.style.display = 'none';
+        attList.innerHTML = '';
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('announcementDetailModal'));
+      modal.show();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
