@@ -86,7 +86,7 @@ class MentoringService {
    */
   async getFacultyMentees(facultyId, role) {
     const r = (role || '').toLowerCase();
-    const isElevated = r === 'hod' || r === 'admin';
+    const showAllForAdmin = r === 'admin' && !facultyId;
 
     try {
       let query = `
@@ -109,7 +109,7 @@ class MentoringService {
       `;
 
       const params = [];
-      if (!isElevated) {
+      if (!showAllForAdmin) {
         params.push(facultyId);
         query += ` WHERE st.mentor_id = $1 AND st.status != 'Inactive'`;
       } else {

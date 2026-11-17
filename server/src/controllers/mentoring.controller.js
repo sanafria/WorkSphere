@@ -119,6 +119,16 @@ exports.createMentorAllocation = async (req, res, next) => {
   }
 };
 
+exports.autoAllocateYearWise = async (req, res, next) => {
+  try {
+    const coordinator = (req.user && (req.user.name || req.user.identifier)) || 'Tanweer Ahmed';
+    const result = await mentorAllocationService.autoAllocateYearWise(req.body || {}, coordinator);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 exports.deleteMentorAllocation = async (req, res, next) => {
   try {
     const { allocationId } = req.params;
@@ -140,8 +150,11 @@ exports.getMentorFacultyList = async (req, res, next) => {
         COALESCE(f.mentee_capacity, 15) AS mentee_capacity,
         COUNT(s.usn)::INTEGER AS current_mentees
       FROM faculty f
-      LEFT JOIN students s ON f.faculty_id = s.mentor_id
-      WHERE f.status = 'Active' OR f.status IS NULL
+      LEFT JOIN students s ON f.faculty_id = s.mentor_id AND s.status != 'Inactive'
+      WHERE (f.status = 'Active' OR f.status IS NULL)
+        AND f.faculty_id != 'ISDT16'
+        AND LOWER(f.name) NOT LIKE '%tanweer%'
+        AND LOWER(f.name) NOT LIKE '%tanveer%'
       GROUP BY f.faculty_id, f.name, f.email, f.designation, f.mentee_capacity
       ORDER BY f.name ASC
     `;
@@ -160,13 +173,17 @@ exports.getMentorAllocationStats = async (req, res, next) => {
         COUNT(mentor_id)::INTEGER AS assigned_students,
         (COUNT(*) - COUNT(mentor_id))::INTEGER AS unassigned_students
       FROM students
+      WHERE status != 'Inactive'
     `;
     const statsRes = await db.query(statsQuery);
 
     const facultyQuery = `
       SELECT COUNT(DISTINCT faculty_id)::INTEGER AS total_mentors
       FROM faculty
-      WHERE status = 'Active' OR status IS NULL
+      WHERE (status = 'Active' OR status IS NULL)
+        AND faculty_id != 'ISDT16'
+        AND LOWER(name) NOT LIKE '%tanweer%'
+        AND LOWER(name) NOT LIKE '%tanveer%'
     `;
     const facRes = await db.query(facultyQuery);
 

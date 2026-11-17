@@ -308,6 +308,7 @@
           { section: 'Department People' },
           { id: 'students', label: 'Students', icon: 'bi-people', href: this.resolvePath('hod', 'students.html'), built: true },
           { id: 'faculty', label: 'Faculty', icon: 'bi-person-badge', href: this.resolvePath('hod', 'faculty.html'), built: true },
+          { id: 'mentees', label: 'My Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('faculty', 'mentees.html'), built: true },
           { section: 'Academic Allocations' },
           { id: 'subject-allocation', label: 'Subject Allocation', icon: 'bi-journal-bookmark', href: this.resolvePath('hod', 'subject-allocation.html'), built: true },
           { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: this.resolvePath('hod', 'faculty-workload.html'), built: true },

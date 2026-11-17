@@ -461,6 +461,42 @@
                 </div>
               </div>
             </div>
+
+            <!-- HOD Personal Mentees Card (HOD as Faculty Mentor) -->
+            <div class="ws-card mt-4 mb-0">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="kpi-icon-box"
+                    style="width: 32px; height: 32px; font-size: 1rem; background-color: #E0F2FE; color: #0369A1;">
+                    <i class="bi bi-person-lines-fill"></i>
+                  </div>
+                  <div>
+                    <h6 class="ws-card-title mb-0">My Assigned Mentees (<span id="hodMenteesCountBadge">0</span>)</h6>
+                  </div>
+                </div>
+                <a href="../faculty/mentees.html" class="btn btn-sm btn-outline-primary py-0 px-2">Manage &amp; Counsel &rarr;</a>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light">
+                      <tr>
+                        <th>USN</th>
+                        <th>Student Name</th>
+                        <th class="text-center">Sem / Sec</th>
+                        <th class="text-center">Attendance</th>
+                        <th class="text-end">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hodMenteesTableBody">
+                      <tr>
+                        <td colspan="5" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading your assigned mentees...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Right Column: Department Intelligence & Analytics (5 cols) -->
@@ -776,7 +812,42 @@
       loadHodBudgetOverview();
       loadHodMeetings();
       loadDashFacultyOptions();
+      loadHodMyMentees();
     });
+
+    async function loadHodMyMentees() {
+      const tbody = document.getElementById('hodMenteesTableBody');
+      const countBadge = document.getElementById('hodMenteesCountBadge');
+      if (!tbody) return;
+
+      try {
+        const res = await apiRequest('/faculty/me/mentees');
+        const list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+        if (countBadge) countBadge.textContent = list.length;
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">No mentees are currently assigned to you.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(m => {
+          const att = Number(m.overall_attendance || 0);
+          const risk = m.risk_flag || 'Eligible';
+          const badgeClass = risk === 'Detained' ? 'bg-danger-subtle text-danger' : (risk === 'At-Risk' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success');
+          return `
+            <tr>
+              <td><span class="font-monospace fw-bold text-primary">${m.usn}</span></td>
+              <td class="fw-semibold text-dark">${m.student_name}</td>
+              <td class="text-center"><span class="badge bg-light text-dark border">Sem ${m.semester} - ${m.section || 'A'}</span></td>
+              <td class="text-center fw-semibold">${att > 0 ? att.toFixed(1) + '%' : 'N/A'}</td>
+              <td class="text-end"><span class="badge ${badgeClass}">${risk}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-3 text-muted">Could not load mentees.</td></tr>';
+      }
+    }
 
     async function loadHodOverview() {
       try {

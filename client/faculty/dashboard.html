@@ -1743,7 +1743,7 @@
         const userEmail = (user.email || '').toLowerCase();
         const facId = (user.faculty_id || user.identifier || '').toUpperCase();
 
-        const isTanweer = userName.includes('tanweer') || userEmail.includes('tanweer') || facId === 'FAC-ISE-003' || user.role === 'hod' || user.role === 'admin';
+        const isTanweer = userName.includes('tanweer') || userName.includes('tanveer') || userEmail.includes('tanweer') || userEmail.includes('tanveer') || facId === 'FAC-ISE-003' || facId === 'ISDT16' || user.role === 'hod' || user.role === 'admin';
 
         if (isTanweer) {
           const hub = document.getElementById('mentorshipCoordinatorHub');
