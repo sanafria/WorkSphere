@@ -52,12 +52,24 @@ class FacultyMeetingService {
 
     try {
       const res = await db.query(
-        'SELECT action_item_id, responsible_faculty_id, description, status FROM action_items WHERE action_item_id = $1',
+        `SELECT ai.action_item_id, ai.responsible_faculty_id, ai.description, ai.status, f.faculty_id, f.name 
+         FROM action_items ai
+         LEFT JOIN faculty f ON (
+           ai.responsible_faculty_id = f.faculty_id OR 
+           ai.responsible_faculty_id = f.user_id::text OR 
+           LOWER(ai.responsible_faculty_id) = LOWER(f.name)
+         )
+         WHERE ai.action_item_id = $1`,
         [actionItemId]
       );
       if (res && res.rows && res.rows.length > 0) {
         const item = res.rows[0];
-        if (item.responsible_faculty_id !== facultyId) {
+        const match = (
+          item.responsible_faculty_id === facultyId ||
+          item.faculty_id === facultyId ||
+          (item.name && item.name.toLowerCase() === String(facultyId).toLowerCase())
+        );
+        if (!match) {
           return {
             allowed: false,
             reason: `Access denied: Action item #${actionItemId} is assigned to ${item.responsible_faculty_id}, not ${facultyId}.`
@@ -179,7 +191,11 @@ class FacultyMeetingService {
 
       if (!isHodOrAdmin) {
         params.push(facultyId);
-        query += ` AND ai.responsible_faculty_id = $${params.length}`;
+        query += ` AND (
+          ai.responsible_faculty_id = $${params.length} OR 
+          f.faculty_id = $${params.length} OR 
+          LOWER(ai.responsible_faculty_id) = LOWER($${params.length})
+        )`;
       }
 
       query += ` ORDER BY ai.deadline ASC`;

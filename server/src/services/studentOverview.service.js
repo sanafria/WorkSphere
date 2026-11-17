@@ -12,9 +12,9 @@ const { computeAttendance, computeEligibility, subjectAttendanceStatus } = requi
 const FALLBACK_STUDENT_DATA = {
   profile: {
     student_id: 1,
-    usn: '2SD24IS001',
-    roll_number: '2SD24IS001',
-    name: 'Student',
+    usn: '2SD24IS046',
+    roll_number: '2SD24IS046',
+    name: 'Shriya Santosh Daddikar',
     email: 'student@sdmcet.ac.in',
     department: 'Information Science & Engineering',
     semester: 5,

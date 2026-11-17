@@ -615,7 +615,7 @@
                 <span class="badge" style="background-color: #1B4332; color: #FFFFFF; font-weight: 700;">Student
                   Academic Portal</span>
                 <span class="badge" style="background-color: #F7F5F0; color: #57534E; border: 1px solid #E7E2DA;"
-                  id="headerStudentUsnBadge">USN: 2SD22IS001</span>
+                  id="headerStudentUsnBadge">USN: 2SD24IS046</span>
                 <span class="badge border"
                   style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9 !important;"
                   id="headerSemesterTermBadge">AY: 2026-2027 · Odd Semester</span>
@@ -642,10 +642,10 @@
             </div>
           </div>
 
-          <!-- 4 Non-Blue Academic Metric Pills -->
+          <!-- 3 Non-Blue Academic Metric Pills -->
           <div class="row g-3">
             <!-- Pill 1: CGPA (Soft Botanical Mint Surface) -->
-            <div class="col-6 col-lg-3">
+            <div class="col-12 col-md-4">
               <div class="ws-stat-pill h-100"
                 style="background-color: #E8F5E9 !important; border: 1px solid #C8E6C9 !important;">
                 <div class="ws-action-icon" style="background-color: #C8E6C9; color: #1B4332;">
@@ -659,7 +659,7 @@
             </div>
 
             <!-- Pill 2: Attendance (Emerald Green Safe State >= 85%) -->
-            <div class="col-6 col-lg-3">
+            <div class="col-12 col-md-4">
               <div class="ws-stat-pill pill-green h-100" id="kpiAttendanceCard"
                 style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
                 <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
@@ -673,7 +673,7 @@
             </div>
 
             <!-- Pill 3: Credits (Warm Honey Highlight) -->
-            <div class="col-6 col-lg-3">
+            <div class="col-12 col-md-4">
               <div class="ws-stat-pill pill-amber h-100"
                 style="background-color: #FFFBEB !important; border: 1px solid #FDE68A !important;">
                 <div class="ws-action-icon" style="background-color: #FEF3C7; color: #F59E0B;">
@@ -685,24 +685,11 @@
                 </div>
               </div>
             </div>
-
-            <!-- Pill 4: Batch Rank (Warm Honey Accent) -->
-            <div class="col-6 col-lg-3">
-              <div class="ws-stat-pill h-100"
-                style="background-color: #FEF3C7 !important; border: 1px solid #FDE68A !important;">
-                <div class="ws-action-icon" style="background-color: #FDE68A; color: #92400E;">
-                  <i class="bi bi-trophy-fill"></i>
-                </div>
-                <div>
-                  <div class="ws-stat-val" id="kpiRank" style="color: #92400E;">Rank #1</div>
-                  <div class="ws-stat-label" style="color: #B45309;">Batch Rank</div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Hidden elements preserved for JS data bindings -->
           <div class="d-none">
+            <span id="kpiRank"></span>
             <span id="kpiCie">--</span>
             <div id="kpiAttendanceBar"></div>
             <div id="kpiCieBar"></div>

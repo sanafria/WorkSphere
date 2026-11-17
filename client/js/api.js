@@ -174,9 +174,11 @@ async function apiFetch(endpoint, options = {}, maybeBody = null, maybeExtra = {
     requestHeaders['Authorization'] = `Bearer ${token}`;
   }
 
-  if (!isFormData && body && typeof body === 'object' && !(body instanceof FormData)) {
+  if (!isFormData && body && !(body instanceof FormData)) {
     if (!requestHeaders['Content-Type']) {
-      requestHeaders['Content-Type'] = 'application/json';
+      if (typeof body === 'object' || (typeof body === 'string' && (body.trim().startsWith('{') || body.trim().startsWith('[')))) {
+        requestHeaders['Content-Type'] = 'application/json';
+      }
     }
   }
 

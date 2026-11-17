@@ -9,8 +9,57 @@ const db = require('../config/db');
 const SALT_ROUNDS = 10;
 const DEFAULT_PASSWORD = 'dev123';
 
-// In-memory fallback list (empty by default, populated only if user adds faculty while DB is offline)
-let fallbackFaculty = [];
+const defaultFallbackFaculty = [
+  {
+    faculty_id: 'FAC-01',
+    employee_id: 'ISDT24',
+    user_id: 2,
+    name: 'Dr. Varsha S. Jadhav',
+    email: 'faculty@sdmcet.ac.in',
+    phone: '9876543210',
+    dob: '12-05-1980',
+    joining_date: '01-08-2010',
+    department: 'Information Science & Engineering',
+    designation: 'Associate Professor',
+    qualification: 'Ph.D in Image Processing',
+    experience_years: 15,
+    mentee_capacity: 15,
+    status: 'Active'
+  },
+  {
+    faculty_id: 'FAC-02',
+    user_id: 4,
+    name: 'Prof. Rajesh Kulkarni',
+    email: 'rajesh@sdmcet.ac.in',
+    phone: '9876543211',
+    dob: '19-09-1985',
+    joining_date: '15-07-2015',
+    department: 'Information Science & Engineering',
+    designation: 'Assistant Professor',
+    qualification: 'M.Tech in Networks',
+    experience_years: 10,
+    mentee_capacity: 15,
+    status: 'Active'
+  },
+  {
+    faculty_id: 'FAC-03',
+    user_id: 5,
+    name: 'Dr. Sunita Sharma',
+    email: 'sunita@sdmcet.ac.in',
+    phone: '9876543212',
+    dob: '04-03-1988',
+    joining_date: '10-01-2018',
+    department: 'Information Science & Engineering',
+    designation: 'Assistant Professor',
+    qualification: 'Ph.D in Cloud Computing',
+    experience_years: 8,
+    mentee_capacity: 15,
+    status: 'Active'
+  }
+];
+
+// In-memory fallback list
+let fallbackFaculty = [...defaultFallbackFaculty];
 
 /**
  * List all faculty members with search and department filtering
@@ -120,7 +169,12 @@ const getFacultyById = async (facultyId) => {
     console.warn('[adminFaculty.service] getFacultyById error, using fallback:', err.message);
   }
 
-  const found = fallbackFaculty.find(f => f.faculty_id.toUpperCase() === String(facultyId).toUpperCase());
+  const targetId = String(facultyId || '').trim().toUpperCase();
+  const found = fallbackFaculty.find(f => 
+    f.faculty_id.toUpperCase() === targetId || 
+    (f.employee_id && f.employee_id.toUpperCase() === targetId) ||
+    (targetId === 'ISDT24' && f.faculty_id === 'FAC-01')
+  );
   if (found) return found;
 
   const err = new Error(`Faculty member with ID '${facultyId}' not found.`);
@@ -165,12 +219,25 @@ const createFaculty = async (data, adminIdentifier = 'admin') => {
   const cleanEmail = email.trim().toLowerCase();
   const cleanName = name.trim();
 
+  // Validate phone number if provided: must be exactly 10 digits
+  let cleanPhone = '';
+  if (phone !== undefined && phone !== null && String(phone).trim() !== '') {
+    const digits = String(phone).trim().replace(/\D/g, '');
+    const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+    if (normalized.length !== 10) {
+      const err = new Error('Faculty phone number must be exactly 10 digits.');
+      err.status = 400;
+      throw err;
+    }
+    cleanPhone = normalized;
+  }
+
   const newFacultyObj = {
     faculty_id: cleanId,
     user_id: fallbackFaculty.length + 10,
     name: cleanName,
     email: cleanEmail,
-    phone: phone || '',
+    phone: cleanPhone,
     dob: dob || '',
     joining_date: joining_date || '',
     department: 'Information Science & Engineering',
@@ -218,7 +285,7 @@ const createFaculty = async (data, adminIdentifier = 'admin') => {
       `INSERT INTO faculty (faculty_id, user_id, name, email, department, phone, dob, joining_date, designation, qualification, experience_years, mentee_capacity, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'Active')
        RETURNING *`,
-      [cleanId, userId, cleanName, cleanEmail, department, phone || '', dob || '', joining_date || '', designation || 'Assistant Professor', qualification || 'M.Tech / Ph.D', parseInt(experience_years, 10) || 5, parseInt(mentee_capacity, 10) || 15]
+      [cleanId, userId, cleanName, cleanEmail, department, cleanPhone, dob || '', joining_date || '', designation || 'Assistant Professor', qualification || 'M.Tech / Ph.D', parseInt(experience_years, 10) || 5, parseInt(mentee_capacity, 10) || 15]
     );
 
     // 3. Audit
@@ -271,11 +338,29 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
     status = current.status
   } = data;
 
+  // Validate phone number if updated: must be exactly 10 digits
+  let cleanPhone = current.phone || '';
+  if (data.phone !== undefined) {
+    const rawPhone = String(data.phone || '').trim();
+    if (rawPhone !== '') {
+      const digits = rawPhone.replace(/\D/g, '');
+      const normalized = (digits.length === 12 && digits.startsWith('91')) ? digits.slice(2) : digits;
+      if (normalized.length !== 10) {
+        const err = new Error('Faculty phone number must be exactly 10 digits.');
+        err.status = 400;
+        throw err;
+      }
+      cleanPhone = normalized;
+    } else {
+      cleanPhone = '';
+    }
+  }
+
   const updatedObj = {
     ...current,
     name: name.trim(),
     email: email.trim().toLowerCase(),
-    phone: phone || '',
+    phone: cleanPhone,
     dob: dob || '',
     joining_date: joining_date || '',
     department,
@@ -292,8 +377,8 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
     await client.query('BEGIN');
 
     await client.query(
-      `UPDATE users SET name = $1, email = $2, updated_at = NOW() WHERE user_id = $3`,
-      [name.trim(), email.trim().toLowerCase(), current.user_id]
+      `UPDATE users SET name = $1, email = $2, updated_at = NOW() WHERE user_id = $3 OR identifier = $4`,
+      [name.trim(), email.trim().toLowerCase(), current.user_id, facultyId]
     );
 
     const res = await client.query(
@@ -301,7 +386,7 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
        SET name = $1, email = $2, department = $3, mentee_capacity = $4, status = $5, phone = $6, dob = $7, joining_date = $8, designation = $9, qualification = $10, experience_years = $11
        WHERE faculty_id = $12
        RETURNING *`,
-      [name.trim(), email.trim().toLowerCase(), department, parseInt(mentee_capacity, 10), status, phone || '', dob || '', joining_date || '', designation || 'Assistant Professor', qualification || 'M.Tech', parseInt(experience_years, 10) || 5, facultyId]
+      [name.trim(), email.trim().toLowerCase(), department, parseInt(mentee_capacity, 10), status, cleanPhone, dob || '', joining_date || '', designation || 'Assistant Professor', qualification || 'M.Tech', parseInt(experience_years, 10) || 5, facultyId]
     );
 
     await client.query('COMMIT');
@@ -315,7 +400,12 @@ const updateFaculty = async (facultyId, data, adminIdentifier = 'admin') => {
     if (client) client.release();
   }
 
-  const idx = fallbackFaculty.findIndex(f => f.faculty_id.toUpperCase() === facultyId.toUpperCase());
+  const targetId = String(facultyId || '').trim().toUpperCase();
+  const idx = fallbackFaculty.findIndex(f => 
+    f.faculty_id.toUpperCase() === targetId ||
+    (f.employee_id && f.employee_id.toUpperCase() === targetId) ||
+    (targetId === 'ISDT24' && f.faculty_id === 'FAC-01')
+  );
   if (idx >= 0) fallbackFaculty[idx] = updatedObj;
 
   return updatedObj;

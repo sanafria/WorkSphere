@@ -91,6 +91,13 @@
               <label class="form-label small fw-semibold">Venue *</label>
               <input type="text" name="venue" class="form-control" placeholder="e.g. Department Seminar Hall" required>
             </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-journal-text text-primary me-1"></i> Minutes of Meeting (MoM) &amp; Decisions</span>
+                <span class="badge bg-light text-muted border">Optional if meeting already held</span>
+              </label>
+              <textarea name="minutes" class="form-control" rows="3" placeholder="Enter meeting proceedings, resolutions, or council decisions (or leave blank to record later)..."></textarea>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -131,7 +138,9 @@
                 <input type="text" id="aiDescInput" class="form-control form-control-sm" placeholder="Action item description...">
               </div>
               <div class="col-md-3">
-                <input type="text" id="aiAssigneeInput" class="form-control form-control-sm" placeholder="Assignee (e.g. Dr. Varsha)">
+                <select id="aiAssigneeSelect" class="form-select form-select-sm">
+                  <option value="">-- Choose Faculty --</option>
+                </select>
               </div>
               <div class="col-md-2">
                 <input type="date" id="aiDueDateInput" class="form-control form-control-sm">
@@ -185,6 +194,7 @@
       });
 
       loadMeetings();
+      loadFacultyOptions();
 
       // Schedule form
       document.getElementById('scheduleMeetingForm').addEventListener('submit', async (e) => {
@@ -196,8 +206,18 @@
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('scheduleMeetingModal')).hide();
             e.target.reset();
-            showToast('success', 'Meeting scheduled successfully!', 'Meeting Scheduled');
-            loadMeetings();
+            const newMeeting = res.data;
+            await loadMeetings();
+
+            if (!data.minutes || !data.minutes.trim()) {
+              if (confirm('Meeting scheduled successfully!\n\nWould you like to record Minutes of Meeting (MoM) and assign Action Items now?')) {
+                openMomModal(newMeeting.meeting_id || newMeeting.id);
+              } else {
+                showToast('success', 'Meeting scheduled successfully! Click "+ Record MoM" in the list whenever you are ready.', 'Meeting Scheduled');
+              }
+            } else {
+              showToast('success', 'Meeting and Minutes of Meeting (MoM) recorded successfully!', 'Meeting & MoM Saved');
+            }
           } else {
             showToast('error', res?.message || 'Failed to schedule', 'Scheduling Error');
           }
@@ -247,24 +267,27 @@
       document.getElementById('btnAddActionItem').addEventListener('click', async () => {
         const meetingId = document.getElementById('activeMeetingId').value;
         const description = document.getElementById('aiDescInput').value.trim();
-        const assigned_to = document.getElementById('aiAssigneeInput').value.trim();
+        const select = document.getElementById('aiAssigneeSelect');
+        const assigned_to = select ? select.value : '';
+        const assigned_name = select && select.selectedIndex >= 0 ? (select.options[select.selectedIndex].getAttribute('data-name') || select.value) : assigned_to;
         const due_date = document.getElementById('aiDueDateInput').value;
 
         if (!description || !assigned_to) {
-          showToast('warning', 'Description and Assignee are required', 'Fields Required');
+          showToast('warning', 'Please provide a description and choose a faculty member', 'Fields Required');
           return;
         }
 
         try {
           const res = await apiRequest(`/hod/meetings/${meetingId}/action-items`, 'POST', {
             description,
-            assigned_to,
+            responsible_faculty_id: assigned_to,
+            assigned_to: assigned_name,
             due_date
           });
           if (res && res.success) {
             document.getElementById('aiDescInput').value = '';
-            document.getElementById('aiAssigneeInput').value = '';
-            showToast('success', 'Action item assigned successfully', 'Item Assigned');
+            if (select) select.selectedIndex = 0;
+            showToast('success', 'Action item assigned and notification delivered to faculty!', 'Item Assigned');
             loadActionItems(meetingId);
           }
         } catch (err) {
@@ -273,6 +296,21 @@
       });
     });
 
+    async function loadFacultyOptions() {
+      const select = document.getElementById('aiAssigneeSelect');
+      if (!select) return;
+      try {
+        const res = await apiRequest('/hod/faculty');
+        const list = (res && res.data) ? res.data : [];
+        if (list.length > 0) {
+          select.innerHTML = '<option value="">-- Choose Faculty --</option>' + 
+            list.map(f => `<option value="${f.faculty_id}" data-name="${f.name}">${f.name} (${f.designation || 'Faculty'})</option>`).join('');
+        }
+      } catch (e) {
+        console.warn('Could not load faculty options:', e);
+      }
+    }
+
     async function loadMeetings() {
       const tbody = document.getElementById('meetingsTableBody');
       try {
@@ -280,27 +318,37 @@
         if (!res || !res.success) throw new Error('Failed');
 
         allMeetings = res.data || [];
-        tbody.innerHTML = allMeetings.map(m => `
+        if (allMeetings.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><i class="bi bi-calendar-event fs-3 d-block mb-1 text-secondary"></i>No meetings scheduled yet. Click <strong>"Schedule Meeting"</strong> to add one.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = allMeetings.map(m => {
+          const hasMom = m.minutes && String(m.minutes).trim().length > 0;
+          return `
           <tr>
             <td>
-              <strong>${m.title}</strong>
-              ${m.minutes ? '<span class="badge bg-success-subtle text-success ms-2 small">MoM Recorded</span>' : ''}
+              <div class="fw-bold text-dark">${m.title}</div>
+              ${hasMom 
+                ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 small"><i class="bi bi-check2-circle me-1"></i>MoM Finalized</span>' 
+                : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle mt-1 small"><i class="bi bi-clock-history me-1"></i>MoM Pending</span>'}
             </td>
             <td><span class="small font-monospace">${m.meeting_date} (${m.start_time || '15:00'})</span></td>
             <td><span class="badge bg-light text-secondary border">${m.venue}</span></td>
             <td class="text-center"><span class="badge bg-primary-subtle text-primary">${m.action_items_count || 0} items</span></td>
             <td class="text-center">
-              <span class="badge ${m.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-info-subtle text-info'}">
-                ${m.status || 'Scheduled'}
+              <span class="badge ${hasMom || m.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-info-subtle text-info'}">
+                ${hasMom ? 'Completed' : (m.status || 'Scheduled')}
               </span>
             </td>
             <td class="text-end">
-              <button class="btn btn-outline-primary btn-sm" onclick="openMomModal('${m.meeting_id}')">
-                <i class="bi bi-journal-text"></i> MoM & Actions
+              <button class="btn ${hasMom ? 'btn-outline-secondary' : 'btn-primary fw-semibold shadow-xs'} btn-sm" onclick="openMomModal('${m.meeting_id}')">
+                <i class="bi ${hasMom ? 'bi-journal-check' : 'bi-plus-circle'} me-1"></i> ${hasMom ? 'View / Edit MoM' : '+ Record MoM'}
               </button>
             </td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
       }

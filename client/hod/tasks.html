@@ -110,17 +110,14 @@
               <label class="form-label small fw-semibold">Description</label>
               <textarea name="description" class="form-control" rows="3" placeholder="Provide task requirements and submission instructions..."></textarea>
             </div>
-            <div class="row g-2 mb-3">
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold">Assignee *</label>
-                <input type="text" name="assigned_to" class="form-control" placeholder="e.g. Dr. Varsha S. Jadhav" required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label small fw-semibold">Assignee Role</label>
-                <select name="assigned_role" class="form-select">
-                  <option value="faculty" selected>Faculty Member</option>
-                  <option value="student">Student Representative</option>
-                </select>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Assign Faculty Member *</label>
+              <select name="assigned_faculty_id" id="taskAssigneeSelect" class="form-select" required>
+                <option value="">-- Choose Faculty Member --</option>
+              </select>
+              <input type="hidden" name="assigned_to" id="taskAssigneeName">
+              <div class="form-text small" style="color: #64748B;">
+                <i class="bi bi-bell-fill text-warning me-1"></i>An automated instant notification will be delivered to this faculty member upon assignment.
               </div>
             </div>
             <div class="row g-2 mb-3">
@@ -183,6 +180,12 @@
       });
 
       loadTasks();
+      loadFacultyList();
+
+      document.getElementById('taskAssigneeSelect').addEventListener('change', function() {
+        const opt = this.options[this.selectedIndex];
+        document.getElementById('taskAssigneeName').value = opt ? (opt.getAttribute('data-name') || opt.text) : '';
+      });
 
       document.getElementById('applyBtn').addEventListener('click', loadTasks);
       document.getElementById('resetBtn').addEventListener('click', () => {
@@ -197,12 +200,17 @@
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.target).entries());
 
+        if (!data.assigned_faculty_id) {
+          alert('Please select a faculty member to assign the task to.');
+          return;
+        }
+
         try {
           const res = await apiRequest('/hod/tasks', 'POST', data);
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('createTaskModal')).hide();
             e.target.reset();
-            alert('Task assigned successfully!');
+            alert('Task assigned successfully! Notification sent to the assigned faculty member.');
             loadTasks();
           } else {
             alert(res.message || 'Failed to assign task');
@@ -212,6 +220,21 @@
         }
       });
     });
+
+    async function loadFacultyList() {
+      const select = document.getElementById('taskAssigneeSelect');
+      if (!select) return;
+      try {
+        const res = await apiRequest('/hod/faculty');
+        const list = (res && res.data) ? res.data : [];
+        if (list.length > 0) {
+          select.innerHTML = '<option value="">-- Choose Faculty Member --</option>' + 
+            list.map(f => `<option value="${f.faculty_id}" data-name="${f.name}">${f.name} &mdash; ${f.designation || 'Faculty'} (${f.faculty_id})</option>`).join('');
+        }
+      } catch (e) {
+        console.warn('Failed to load faculty options:', e);
+      }
+    }
 
     async function loadTasks() {
       const search = document.getElementById('searchInput').value.trim();

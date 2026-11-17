@@ -132,7 +132,7 @@ export const HeroLoginBox: React.FC = () => {
       }
 
       setTimeout(() => {
-        window.location.href = dest;
+        window.location.replace(dest);
       }, 600);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Login failed.';
@@ -156,7 +156,7 @@ export const HeroLoginBox: React.FC = () => {
 
         setSuccessMsg(`Simulating ${role} login. Redirecting to dashboard...`);
         setTimeout(() => {
-          window.location.href = demoDest;
+          window.location.replace(demoDest);
         }, 600);
       } else {
         setErrorMsg(message);

@@ -297,6 +297,71 @@
           </div>
         </div>
 
+        <!-- Department Annual Budget & Fiscal Governance Card (Executive Matrix) -->
+        <div class="ws-modern-card p-4 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div class="d-flex align-items-center gap-2.5">
+              <div class="rounded-3 d-flex align-items-center justify-content-center"
+                style="width: 42px; height: 42px; background-color: #F8EFF3; color: #4A1525; font-size: 1.25rem;">
+                <i class="bi bi-wallet2"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-0 text-slate-900">Department Annual Budget &amp; Resource Allocation</h6>
+                <p class="text-muted small mb-0">AY 2026–2027 Sanctioned Grants, Capital Expenditure &amp; Operational Reserve</p>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge" style="background-color: #4A1525; color: #FFFFFF;" id="budgetUtilBadge">0.0% Utilized</span>
+              <button class="btn btn-sm btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#sanctionBudgetModal">
+                <i class="bi bi-plus-circle me-1"></i> Add / Update Sanction
+              </button>
+              <a href="budget.html" class="btn btn-sm btn-outline-dark fw-semibold">
+                <i class="bi bi-arrow-up-right-square me-1"></i> Open Budget Manager &rarr;
+              </a>
+            </div>
+          </div>
+
+          <!-- 3 Main Financial Metrics Strip -->
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded-3" style="background-color: #FAF8F5; border: 1px solid #E7E2DA;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em;">Sanctioned Budget</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #4A1525;" id="dashBudgetSanctioned">₹0</div>
+                <div class="text-muted small" id="dashBudgetHeadsCount">0 Designated Allocation Heads</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded-3" style="background-color: #FEF3C7; border: 1px solid #FDE68A;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #92400E !important;">Disbursed &amp; Approved</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #92400E;" id="dashBudgetUtilized">₹0</div>
+                <div class="small fw-semibold" style="color: #B45309;" id="dashBudgetTxnCount">0 Verified Expenditures</div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded-3" style="background-color: #ECFDF5; border: 1px solid #A7F3D0;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #065F46 !important;">Available Balance</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #065F46;" id="dashBudgetBalance">₹0</div>
+                <div class="small fw-semibold text-success"><i class="bi bi-shield-check me-1"></i>Department Reserve</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar & Category Allocation Strip -->
+          <div class="mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1 text-xs font-semibold text-muted">
+              <span>Overall Utilization Progress</span>
+              <span id="dashBudgetPctLabel">0% of ₹0</span>
+            </div>
+            <div class="progress" style="height: 9px; background-color: #E7E2DA;">
+              <div class="progress-bar" id="dashBudgetProgressBar" role="progressbar" style="width: 0%; background-color: #4A1525;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+          </div>
+
+          <div class="row g-2 pt-2 text-xs" id="dashBudgetCategoryStrip">
+            <div class="col-12 text-muted">No budget allocated yet. Click <strong>"Add / Update Sanction"</strong> to set the sanctioned amount.</div>
+          </div>
+        </div>
+
         <!-- Main Operational Grid: Left Priority Queue & Tasks (7 cols) | Right Academic Cohorts & Curriculum (5 cols) -->
         <div class="row g-4 mb-4">
           <!-- Left Column: Priority Approvals & Tasks (7 cols) -->
@@ -354,6 +419,46 @@
               </div>
               <div class="ws-card-body p-3" id="tasksStatusContainer">
                 <div class="text-center py-4 text-muted">Loading task distribution...</div>
+              </div>
+            </div>
+
+            <!-- Department Council Meetings & MoM Action Card -->
+            <div class="ws-card mt-4 mb-0">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="kpi-icon-box"
+                    style="width: 32px; height: 32px; font-size: 1rem; background-color: #FEF3C7; color: #92400E;">
+                    <i class="bi bi-journal-text"></i>
+                  </div>
+                  <div>
+                    <h6 class="ws-card-title mb-0">Department Council Meetings &amp; MoM</h6>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <button class="btn btn-sm btn-primary py-0.5 px-2.5 fw-semibold" onclick="openScheduleMeetingFromDash()">
+                    <i class="bi bi-calendar-plus me-1"></i> Schedule Meeting
+                  </button>
+                  <a href="meetings.html" class="btn btn-sm btn-link p-0 text-decoration-none">Full Register &rarr;</a>
+                </div>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light small">
+                      <tr>
+                        <th>Meeting Title &amp; Agenda</th>
+                        <th>Date &amp; Venue</th>
+                        <th class="text-center">MoM Status</th>
+                        <th class="text-end">Minutes of Meeting (MoM)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashMeetingsTableBody">
+                      <tr>
+                        <td colspan="4" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading department meetings...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -452,6 +557,205 @@
     </div>
   </div>
 
+  <!-- Sanction Budget Modal (Set / Update Department Sanctioned Amount) -->
+  <div class="modal fade" id="sanctionBudgetModal" tabindex="-1" aria-labelledby="sanctionBudgetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-light border-bottom px-4 py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge" style="background-color: #4A1525; color: #FFFFFF;"><i class="bi bi-bank2"></i></span>
+            <h5 class="modal-title fw-bold text-dark" id="sanctionBudgetModalLabel">Set Sanctioned Department Budget</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="sanctionBudgetForm" onsubmit="handleSanctionSubmit(event)">
+          <div class="modal-body p-4">
+            <div class="alert alert-info border-info-subtle py-2 px-3 small mb-3">
+              <i class="bi bi-info-circle me-1"></i> Specify the total annual sanctioned grant for AY 2026–2027 or customize allocations across departmental heads.
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-dark">Total Sanctioned Annual Budget (₹) <span class="text-danger">*</span></label>
+              <div class="input-group input-group-sm mb-1">
+                <span class="input-group-text bg-white fw-bold">₹</span>
+                <input type="number" step="1000" min="0" class="form-control form-control-lg fw-bold text-dark" id="inputTotalSanction" placeholder="e.g. 2500000" oninput="autoDistributeSanction(this.value)">
+                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2500000)">Preset ₹25L</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2000000)">Preset ₹20L</button>
+              </div>
+              <small class="text-muted">Entering a total automatically suggests standard distribution percentages below, which you can adjust freely.</small>
+            </div>
+
+            <h6 class="fw-bold text-dark small text-uppercase mb-2 pt-2 border-top" style="letter-spacing: 0.04em;">Head-wise Sanction Allocations</h6>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">1. Lab Infrastructure &amp; Hardware</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headLab" data-cat="Lab Infrastructure & Hardware" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">2. Software Licenses &amp; Cloud Tools</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headSoftware" data-cat="Software Licenses & Cloud Tools" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">3. Research &amp; Faculty Development</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headResearch" data-cat="Research & Faculty Development" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">4. Student Workshops &amp; Hackathons</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headEvents" data-cat="Student Workshops & Hackathons" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">5. Consumables &amp; Office Supplies</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headConsumables" data-cat="Consumables & Office Supplies" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6 d-flex flex-column justify-content-end">
+                <div class="p-2 rounded bg-light border text-end">
+                  <small class="text-muted d-block">Allocated Sum Total:</small>
+                  <strong class="fs-6 text-primary" id="sanctionSumDisplay">₹0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 border-top">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm text-white px-3 fw-bold" style="background-color: #4A1525;" id="btnSaveSanction">
+              <i class="bi bi-check2-circle me-1"></i> Save Sanctioned Budget
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule Department Meeting Modal (Dashboard) -->
+  <div class="modal fade" id="dashScheduleMeetingModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="dashScheduleMeetingForm" onsubmit="handleDashMeetingSubmit(event)">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus me-2 text-primary"></i>Schedule Department Meeting</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Meeting Agenda / Title *</label>
+              <input type="text" name="title" id="dashMeetTitle" class="form-control" placeholder="e.g. Monthly Academic & NBA Compliance Review" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Date *</label>
+                <input type="date" name="meeting_date" id="dashMeetDate" class="form-control" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Start Time</label>
+                <input type="time" name="start_time" id="dashMeetStartTime" class="form-control" value="15:00">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">End Time</label>
+                <input type="time" name="end_time" id="dashMeetEndTime" class="form-control" value="16:30">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Venue *</label>
+              <input type="text" name="venue" id="dashMeetVenue" class="form-control" placeholder="e.g. Department Seminar Hall" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-journal-text text-primary me-1"></i> Minutes of Meeting (MoM) &amp; Decisions</span>
+                <span class="badge bg-light text-muted border">Optional if meeting already held</span>
+              </label>
+              <textarea name="minutes" id="dashMeetMinutes" class="form-control" rows="3" placeholder="Enter meeting proceedings, resolutions, or council decisions (or leave blank to record later)..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btnDashScheduleSubmit">Schedule Meeting</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MoM & Action Items Modal (Dashboard) -->
+  <div class="modal fade" id="dashMomModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-journal-richtext me-2 text-primary"></i>Minutes of Meeting (MoM) &amp; Action Items</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="dashActiveMeetingId">
+          <h6 class="fw-bold mb-1 text-dark" id="dashModalMeetingTitle">Meeting Details</h6>
+          <div class="text-muted small mb-3" id="dashModalMeetingSub"></div>
+
+          <!-- MoM Record Section -->
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-text me-1"></i>Recorded Minutes &amp; Council Decisions</label>
+            <textarea id="dashMomTextInput" class="form-control" rows="4" placeholder="Record key deliberation points, resolutions, curriculum adjustments, and council decisions..."></textarea>
+            <button class="btn btn-primary btn-sm mt-2" id="btnSaveDashMinutes" onclick="saveDashMomMinutes()">
+              <i class="bi bi-check-lg me-1"></i> Save Minutes &amp; Finalize MoM
+            </button>
+          </div>
+
+          <!-- Action Items Section -->
+          <h6 class="fw-bold border-top pt-3 text-primary"><i class="bi bi-list-check me-2"></i>Action Items Assigned</h6>
+          <div class="p-3 border rounded bg-light mb-3">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <input type="text" id="dashAiDescInput" class="form-control form-control-sm" placeholder="Action item description...">
+              </div>
+              <div class="col-md-3">
+                <select id="dashAiAssigneeSelect" class="form-select form-select-sm">
+                  <option value="">-- Choose Faculty --</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <input type="date" id="dashAiDueDateInput" class="form-control form-control-sm">
+              </div>
+              <div class="col-md-1">
+                <button class="btn btn-success btn-sm w-100" onclick="addDashActionItem()" title="Add Item"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th>Description</th>
+                  <th>Assignee</th>
+                  <th>Due Date</th>
+                  <th class="text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashActionItemsTbody">
+                <tr><td colspan="4" class="text-center py-2 text-muted">No action items recorded</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
@@ -469,6 +773,9 @@
       if (!user) return;
 
       loadHodOverview();
+      loadHodBudgetOverview();
+      loadHodMeetings();
+      loadDashFacultyOptions();
     });
 
     async function loadHodOverview() {
@@ -638,6 +945,348 @@
 
       } catch (err) {
         console.warn('HOD overview error:', err);
+      }
+    }
+
+    async function loadHodBudgetOverview() {
+      try {
+        const res = await apiRequest('/hod/budget/overview');
+        if (!res || !res.success || !res.data) return;
+        const { kpis, categories } = res.data;
+
+        const formatINR = (val) => '₹' + Number(val || 0).toLocaleString('en-IN');
+        const formatLakhs = (val) => '₹' + (Number(val || 0) / 100000).toFixed(2) + 'L';
+
+        if (document.getElementById('dashBudgetSanctioned')) {
+          document.getElementById('dashBudgetSanctioned').textContent = formatINR(kpis.total_allocated);
+        }
+        if (document.getElementById('dashBudgetUtilized')) {
+          document.getElementById('dashBudgetUtilized').textContent = formatINR(kpis.total_spent);
+        }
+        if (document.getElementById('dashBudgetBalance')) {
+          document.getElementById('dashBudgetBalance').textContent = formatINR(kpis.balance_remaining);
+        }
+        if (document.getElementById('budgetUtilBadge')) {
+          document.getElementById('budgetUtilBadge').textContent = `${kpis.utilization_pct}% Utilized`;
+        }
+        if (document.getElementById('dashBudgetProgressBar')) {
+          const bar = document.getElementById('dashBudgetProgressBar');
+          bar.style.width = `${Math.min(100, kpis.utilization_pct)}%`;
+          bar.setAttribute('aria-valuenow', kpis.utilization_pct);
+        }
+        if (document.getElementById('dashBudgetPctLabel')) {
+          document.getElementById('dashBudgetPctLabel').textContent = `${kpis.utilization_pct}% of ${(kpis.total_allocated / 100000).toFixed(1)} Lakhs`;
+        }
+        if (document.getElementById('dashBudgetTxnCount')) {
+          document.getElementById('dashBudgetTxnCount').textContent = `${kpis.total_transactions} Verified Expenditures`;
+        }
+        if (document.getElementById('dashBudgetHeadsCount')) {
+          document.getElementById('dashBudgetHeadsCount').textContent = `${categories ? categories.length : 5} Designated Allocation Heads`;
+        }
+
+        const catStrip = document.getElementById('dashBudgetCategoryStrip');
+        if (catStrip) {
+          if (kpis.total_allocated === 0 || !categories || categories.length === 0) {
+            catStrip.innerHTML = '<div class="col-12 text-muted">No budget allocated yet. Click <strong>"Add / Update Sanction"</strong> to set the sanctioned amount.</div>';
+          } else {
+            catStrip.innerHTML = categories.map(c => `
+              <div class="col-6 col-md-auto text-muted">
+                <span class="fw-bold text-dark">${escapeHtml(c.category)}:</span> ${formatINR(c.spent)} / ${formatINR(c.allocated)}
+                <span class="badge ${c.utilization_pct >= 80 ? 'bg-amber-100 text-amber-800' : 'bg-light text-dark'} border ms-1">${c.utilization_pct}%</span>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (err) {
+        console.warn('Budget overview fetch skipped/fallback:', err);
+      }
+    }
+
+    function autoDistributeSanction(val) {
+      const total = parseFloat(val) || 0;
+      document.getElementById('headLab').value = Math.round(total * 0.36);
+      document.getElementById('headSoftware').value = Math.round(total * 0.24);
+      document.getElementById('headResearch').value = Math.round(total * 0.16);
+      document.getElementById('headEvents').value = Math.round(total * 0.14);
+      document.getElementById('headConsumables').value = Math.round(total * 0.10);
+      recalcSanctionTotal();
+    }
+
+    function applyPresetSanction(amt) {
+      document.getElementById('inputTotalSanction').value = amt;
+      autoDistributeSanction(amt);
+    }
+
+    function recalcSanctionTotal() {
+      const inputs = document.querySelectorAll('.cat-sanction-input');
+      let sum = 0;
+      inputs.forEach(inp => sum += (parseFloat(inp.value) || 0));
+      const disp = document.getElementById('sanctionSumDisplay');
+      if (disp) disp.textContent = '₹' + sum.toLocaleString('en-IN');
+    }
+
+    async function handleSanctionSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveSanction');
+      btn.disabled = true;
+
+      const inputs = document.querySelectorAll('.cat-sanction-input');
+      const allocations = [];
+      inputs.forEach(inp => {
+        allocations.push({
+          category: inp.getAttribute('data-cat'),
+          amount: parseFloat(inp.value) || 0
+        });
+      });
+
+      try {
+        const res = await apiRequest('/hod/budget/sanction', 'POST', { allocations });
+        if (res && res.success) {
+          const modalEl = document.getElementById('sanctionBudgetModal');
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          await loadHodBudgetOverview();
+          if (typeof showToast === 'object' && showToast.success) {
+            showToast.success('Sanctioned budget updated successfully.');
+          } else {
+            alert('Sanctioned budget successfully updated.');
+          }
+        }
+      } catch (err) {
+        alert(err.message || 'Error updating sanctioned budget.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    let gDashMeetings = [];
+
+    async function loadHodMeetings() {
+      const tbody = document.getElementById('dashMeetingsTableBody');
+      if (!tbody) return;
+
+      try {
+        const res = await apiRequest('/hod/meetings');
+        if (!res || !res.success) throw new Error('Failed to load meetings');
+
+        gDashMeetings = res.data || [];
+        if (gDashMeetings.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted"><i class="bi bi-calendar-event fs-4 d-block mb-1 text-secondary"></i>No meetings scheduled yet. Click <strong>"Schedule Meeting"</strong> above to schedule one.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = gDashMeetings.slice(0, 5).map(m => {
+          const hasMom = m.minutes && String(m.minutes).trim().length > 0;
+          return `
+            <tr>
+              <td>
+                <div class="fw-bold text-dark">${escapeHtml(m.title)}</div>
+                <div class="text-muted small">${m.action_items_count || 0} action items assigned</div>
+              </td>
+              <td>
+                <div class="small font-monospace text-dark">${m.meeting_date} (${m.start_time || '15:00'})</div>
+                <div class="text-muted small text-truncate" style="max-width: 140px;">${escapeHtml(m.venue)}</div>
+              </td>
+              <td class="text-center">
+                ${hasMom 
+                  ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2-circle me-1"></i>MoM Finalized</span>' 
+                  : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle"><i class="bi bi-clock-history me-1"></i>MoM Pending</span>'}
+              </td>
+              <td class="text-end">
+                <button class="btn ${hasMom ? 'btn-outline-secondary' : 'btn-primary fw-semibold shadow-xs'} btn-sm py-1 px-2.5" onclick="openDashMomModal('${m.meeting_id}')">
+                  <i class="bi ${hasMom ? 'bi-journal-check' : 'bi-plus-circle'} me-1"></i> ${hasMom ? 'View / Edit MoM' : '+ Add MoM'}
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-danger">Could not load department meetings</td></tr>';
+      }
+    }
+
+    function openScheduleMeetingFromDash() {
+      const today = new Date().toISOString().split('T')[0];
+      const dateEl = document.getElementById('dashMeetDate');
+      if (dateEl) dateEl.value = today;
+      const modal = new bootstrap.Modal(document.getElementById('dashScheduleMeetingModal'));
+      modal.show();
+    }
+
+    async function handleDashMeetingSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnDashScheduleSubmit');
+      btn.disabled = true;
+
+      const data = {
+        title: document.getElementById('dashMeetTitle').value.trim(),
+        meeting_date: document.getElementById('dashMeetDate').value,
+        start_time: document.getElementById('dashMeetStartTime').value,
+        end_time: document.getElementById('dashMeetEndTime').value,
+        venue: document.getElementById('dashMeetVenue').value.trim(),
+        minutes: document.getElementById('dashMeetMinutes').value.trim()
+      };
+
+      try {
+        const res = await apiRequest('/hod/meetings', 'POST', data);
+        if (res && res.success) {
+          const modalEl = document.getElementById('dashScheduleMeetingModal');
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+          e.target.reset();
+
+          const newMeeting = res.data;
+          await loadHodMeetings();
+
+          if (!data.minutes || !data.minutes.trim()) {
+            if (confirm('Meeting scheduled successfully!\n\nWould you like to record Minutes of Meeting (MoM) and assign Action Items now?')) {
+              openDashMomModal(newMeeting.meeting_id || newMeeting.id);
+            } else {
+              if (typeof showToast === 'object' && showToast.success) {
+                showToast.success('Meeting scheduled successfully! Click "+ Add MoM" anytime in the table to record minutes.');
+              } else {
+                alert('Meeting scheduled successfully! Click "+ Add MoM" anytime in the table to record minutes.');
+              }
+            }
+          } else {
+            if (typeof showToast === 'object' && showToast.success) {
+              showToast.success('Meeting and Minutes of Meeting (MoM) recorded successfully!');
+            } else {
+              alert('Meeting and Minutes of Meeting (MoM) recorded successfully!');
+            }
+          }
+        }
+      } catch (err) {
+        alert(err.message || 'Error scheduling meeting.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function openDashMomModal(meetingId) {
+      const m = gDashMeetings.find(item => String(item.meeting_id) === String(meetingId));
+      if (!m) return;
+
+      document.getElementById('dashActiveMeetingId').value = m.meeting_id;
+      document.getElementById('dashModalMeetingTitle').textContent = m.title;
+      document.getElementById('dashModalMeetingSub').textContent = `Date: ${m.meeting_date} | Venue: ${m.venue}`;
+      document.getElementById('dashMomTextInput').value = m.minutes || '';
+
+      await loadDashActionItems(meetingId);
+      const modal = new bootstrap.Modal(document.getElementById('dashMomModal'));
+      modal.show();
+    }
+
+    async function saveDashMomMinutes() {
+      const meetingId = document.getElementById('dashActiveMeetingId').value;
+      const minutes = document.getElementById('dashMomTextInput').value.trim();
+      const btn = document.getElementById('btnSaveDashMinutes');
+
+      if (!minutes) {
+        alert('Please enter minutes text before finalizing.');
+        return;
+      }
+
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
+      try {
+        const res = await apiRequest(`/hod/meetings/${meetingId}/minutes`, 'POST', { minutes });
+        if (res && res.success) {
+          btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Saved & Finalized!';
+          btn.className = 'btn btn-success btn-sm mt-2';
+          setTimeout(() => {
+            btn.innerHTML = origText;
+            btn.className = 'btn btn-primary btn-sm mt-2';
+            btn.disabled = false;
+          }, 2000);
+
+          await loadHodMeetings();
+          const m = gDashMeetings.find(item => String(item.meeting_id) === String(meetingId));
+          if (m) m.minutes = minutes;
+
+          if (typeof showToast === 'object' && showToast.success) {
+            showToast.success('Minutes of meeting recorded and finalized successfully!');
+          }
+        }
+      } catch (err) {
+        btn.innerHTML = origText;
+        btn.disabled = false;
+        alert('Failed to save minutes: ' + (err.message || 'Server error'));
+      }
+    }
+
+    async function loadDashActionItems(meetingId) {
+      const tbody = document.getElementById('dashActionItemsTbody');
+      if (!tbody) return;
+      try {
+        const res = await apiRequest(`/hod/meetings/${meetingId}/action-items`);
+        const items = res.data || [];
+        if (items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2 text-muted">No action items recorded</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = items.map(ai => `
+          <tr>
+            <td><strong>${escapeHtml(ai.description)}</strong></td>
+            <td><span class="badge bg-light text-secondary border">${escapeHtml(ai.assigned_to_name || ai.faculty_name || 'Unassigned')}</span></td>
+            <td><span class="small font-monospace">${ai.due_date || '-'}</span></td>
+            <td class="text-center">
+              <span class="badge ${ai.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">${ai.status || 'Pending'}</span>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-2 text-muted">Could not load action items</td></tr>';
+      }
+    }
+
+    async function addDashActionItem() {
+      const meetingId = document.getElementById('dashActiveMeetingId').value;
+      const description = document.getElementById('dashAiDescInput').value.trim();
+      const select = document.getElementById('dashAiAssigneeSelect');
+      const assigned_to = select ? select.value : '';
+      const assigned_name = select && select.selectedIndex >= 0 ? (select.options[select.selectedIndex].getAttribute('data-name') || select.value) : assigned_to;
+      const due_date = document.getElementById('dashAiDueDateInput').value;
+
+      if (!description || !assigned_to) {
+        alert('Please enter action item description and choose a faculty member');
+        return;
+      }
+
+      try {
+        const res = await apiRequest(`/hod/meetings/${meetingId}/action-items`, 'POST', {
+          description,
+          responsible_faculty_id: assigned_to,
+          assigned_to: assigned_name,
+          due_date
+        });
+        if (res && res.success) {
+          document.getElementById('dashAiDescInput').value = '';
+          if (select) select.selectedIndex = 0;
+          await loadDashActionItems(meetingId);
+          await loadHodMeetings();
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to add action item');
+      }
+    }
+
+    async function loadDashFacultyOptions() {
+      const select = document.getElementById('dashAiAssigneeSelect');
+      if (!select) return;
+      try {
+        const res = await apiRequest('/hod/faculty');
+        const list = (res && res.data) ? res.data : [];
+        if (list.length > 0) {
+          select.innerHTML = '<option value="">-- Choose Faculty --</option>' + 
+            list.map(f => `<option value="${f.faculty_id}" data-name="${f.name}">${f.name} (${f.designation || 'Faculty'})</option>`).join('');
+        }
+      } catch (e) {
+        console.warn('Could not load faculty options for dash:', e);
       }
     }
 

@@ -187,9 +187,9 @@
       }
 
       // If no valid authenticated session exists, do NOT auto-login preview demo sessions.
-      // Immediately hide DOM to prevent any visual flash and redirect to the landing page.
+      // Immediately hide DOM to prevent any visual flash and redirect to the login page.
       if (!token || !cachedUser || token === 'demo-token') {
-        console.warn('[Shell Guard] No active session found. Redirecting to landing page...');
+        console.warn('[Shell Guard] No active session found. Redirecting to login page...');
         localStorage.removeItem('token');
         localStorage.removeItem('role');
         localStorage.removeItem('user');
@@ -198,7 +198,7 @@
         localStorage.removeItem('auth_user');
         sessionStorage.clear();
         document.documentElement.style.display = 'none';
-        window.location.replace(this.getLandingUrl());
+        window.location.replace(this.getLoginUrl());
         return null;
       }
 
@@ -250,7 +250,7 @@
         localStorage.removeItem('auth_user');
         sessionStorage.clear();
         document.documentElement.style.display = 'none';
-        window.location.replace(this.getLandingUrl());
+        window.location.replace(this.getLoginUrl());
         return null;
       }
     },
@@ -316,6 +316,7 @@
           { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: this.resolvePath('hod', 'concessions.html'), built: true },
           { id: 'timetable', label: 'Department Timetable', icon: 'bi-calendar3', href: this.resolvePath('hod', 'timetable.html'), built: true },
           { section: 'Workflows & Operations' },
+          { id: 'budget', label: 'Department Budget', icon: 'bi-wallet2', href: this.resolvePath('hod', 'budget.html'), built: true },
           { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: this.resolvePath('hod', 'meetings.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('hod', 'announcements.html'), built: true },
@@ -945,8 +946,9 @@
                   <label class="form-label small fw-semibold text-dark mb-1">Date of Birth</label>
                   <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white"><i class="bi bi-calendar-event"></i></span>
-                    <input type="date" class="form-control" id="wsProfileDob" />
+                    <input type="text" class="form-control" id="wsProfileDob" placeholder="DD-MM-YYYY" />
                   </div>
+                  <div class="form-text text-muted" style="font-size: 0.72rem;">Format: DD-MM-YYYY</div>
                 </div>
               </div>
             </div>
@@ -1077,6 +1079,12 @@
                 <div class="ws-profile-info-pill">
                   <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Experience</small>
                   <div class="fw-bold text-dark">${profile.experience_years ? profile.experience_years + ' Years' : '5+ Years'}</div>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Date of Joining</small>
+                  <div class="fw-bold text-dark text-truncate">${profile.joining_date || 'Not recorded'}</div>
                 </div>
               </div>
             </div>
@@ -1222,6 +1230,16 @@
           localStorage.setItem('user', JSON.stringify(this.currentUser));
         }
 
+        // Dynamically update on-page badges (e.g. Faculty Dashboard DOB / Phone)
+        const heroDob = document.getElementById('heroFacultyDob');
+        if (heroDob && dob) heroDob.textContent = dob;
+        const menuDob = document.getElementById('menuFacultyDob');
+        if (menuDob && dob) menuDob.textContent = dob;
+        const heroPhone = document.getElementById('heroFacultyPhone');
+        if (heroPhone && (cleanPhone || phone)) heroPhone.textContent = cleanPhone || phone;
+        const menuPhone = document.getElementById('menuFacultyPhone');
+        if (menuPhone && (cleanPhone || phone)) menuPhone.textContent = cleanPhone || phone;
+
         // Update Header Avatar dynamically
         const headerAvatarWrap = document.getElementById('wsHeaderAvatarWrap');
         if (headerAvatarWrap) {
@@ -1262,6 +1280,43 @@
 
       const user = await this.guardPage(allowedRoles);
       if (!user) return null;
+
+      // History state protection: prevent browser back button from leaking user out to login screen
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, document.title, window.location.href);
+        window.addEventListener('popstate', function () {
+          const t = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
+          if (t && t !== 'demo-token') {
+            window.history.pushState(null, document.title, window.location.href);
+          }
+        });
+      }
+
+      // Dynamic background sync of user profile from /api/auth/profile
+      try {
+        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+        const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
+        if (token && token !== 'demo-token') {
+          fetch(`${apiBase}/auth/profile`, {
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            credentials: 'include'
+          }).then(r => r.json()).then(resData => {
+            if (resData && resData.data) {
+              WorkSphereShell.currentUser = { ...WorkSphereShell.currentUser, ...resData.data };
+              localStorage.setItem('user', JSON.stringify(WorkSphereShell.currentUser));
+              // Update faculty badges if present
+              const heroDob = document.getElementById('heroFacultyDob');
+              if (heroDob && resData.data.dob) heroDob.textContent = resData.data.dob;
+              const menuDob = document.getElementById('menuFacultyDob');
+              if (menuDob && resData.data.dob) menuDob.textContent = resData.data.dob;
+              const heroPhone = document.getElementById('heroFacultyPhone');
+              if (heroPhone && resData.data.phone) heroPhone.textContent = resData.data.phone;
+              const menuPhone = document.getElementById('menuFacultyPhone');
+              if (menuPhone && resData.data.phone) menuPhone.textContent = resData.data.phone;
+            }
+          }).catch(() => {});
+        }
+      } catch (_) {}
 
       const userRole = (user && user.role) ? user.role.toLowerCase() : (allowedRoles[0] || 'student');
       applyPortalTheme(userRole);
@@ -1539,6 +1594,31 @@
       okBtn.focus();
     });
   }
+
+  // Global Browser Navigation Guard (Back/Forward Cache & Arrow Protection):
+  // When user uses browser navigation arrows (Back/Forward), if no active session
+  // exists in localStorage (e.g. wiped on login page), immediately redirect to login.
+  // If restored from bfcache, reload the page to enforce strict authentication checks.
+  window.addEventListener('pageshow', function (event) {
+    const p = window.location.pathname.toLowerCase();
+    const isLoginPage = p.endsWith('login.html') || p.endsWith('index.html') || p === '/' || p.endsWith('/client/');
+    if (isLoginPage) return;
+
+    const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
+    const user = localStorage.getItem('user');
+    const inClient = window.location.pathname.includes('/client/');
+    const loginUrl = inClient ? '/client/login.html' : '/login.html';
+
+    if (!token || !user || token === 'demo-token') {
+      document.documentElement.style.display = 'none';
+      window.location.replace(loginUrl);
+      return;
+    }
+
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
 
   // Export to global scope
   global.WorkSphereShell = WorkSphereShell;

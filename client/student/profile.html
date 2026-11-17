@@ -200,14 +200,14 @@
                 </div>
                 <div class="text-primary fw-bold small mt-0.5" id="studentDeptSem">5th Semester - ISE</div>
                 <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mt-1 font-mono">
-                  <span><i class="bi bi-credit-card-2-front me-1"></i>USN: <strong class="text-slate-800" id="studentUsn">2SD21IS001</strong></span>
+                  <span><i class="bi bi-credit-card-2-front me-1"></i>USN: <strong class="text-slate-800" id="studentUsn">2SD24IS046</strong></span>
                   <span>•</span>
-                  <span><i class="bi bi-envelope me-1"></i><a href="mailto:shriya@sdmcet.ac.in" class="text-decoration-none text-muted" id="studentEmail">shriya@sdmcet.ac.in</a></span>
+                  <span><i class="bi bi-envelope me-1"></i><a href="mailto:student@sdmcet.ac.in" class="text-decoration-none text-muted" id="studentEmail">student@sdmcet.ac.in</a></span>
                 </div>
               </div>
             </div>
 
-            <!-- Right: 4 Metric Stat Pills (CGPA 9.93, SGPA 10.0, Credits 100, Rank #1) -->
+            <!-- Right: 3 Metric Stat Pills (CGPA 9.93, SGPA 10.0, Credits 100) -->
             <div class="d-flex flex-wrap gap-2.5 w-100 w-md-auto justify-content-start justify-content-md-end">
               <div class="stat-metric-pill">
                 <div class="stat-val text-primary" id="metricCgpa">9.93</div>
@@ -220,10 +220,6 @@
               <div class="stat-metric-pill">
                 <div class="stat-val text-emerald-600" id="metricCredits" style="color: #059669;">100</div>
                 <div class="stat-lbl">Credits</div>
-              </div>
-              <div class="stat-metric-pill">
-                <div class="stat-val text-amber-500" id="metricRank" style="color: #d97706;">#1</div>
-                <div class="stat-lbl">Rank</div>
               </div>
             </div>
           </div>
@@ -259,35 +255,35 @@
                   </div>
                   <div class="info-item">
                     <span class="info-label">Full Name</span>
-                    <span class="info-value">Shriya Santosh Daddikar</span>
+                    <span class="info-value" id="overviewDetailName">Shriya Santosh Daddikar</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">University Seat Number (USN)</span>
-                    <span class="info-value font-mono">2SD21IS001</span>
+                    <span class="info-value font-mono" id="overviewDetailUsn">2SD24IS046</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Department</span>
-                    <span class="info-value">Information Science & Engineering</span>
+                    <span class="info-value" id="overviewDetailDept">Information Science & Engineering</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Current Semester / Section</span>
-                    <span class="info-value">5th Semester / Section A</span>
+                    <span class="info-value" id="overviewDetailSemSec">5th Semester / Section A</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Academic Year</span>
-                    <span class="info-value">2026 - 2027</span>
+                    <span class="info-value" id="overviewDetailAy">2026 - 2027</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Faculty Mentor / Advisor</span>
-                    <span class="info-value text-primary"><a href="mentor.html" class="text-decoration-none">Dr. Varsha S. Jadhav</a></span>
+                    <span class="info-value text-primary" id="overviewDetailMentor"><a href="mentor.html" class="text-decoration-none">Dr. Varsha S. Jadhav</a></span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Registered Phone</span>
-                    <span class="info-value">9845012345</span>
+                    <span class="info-value" id="overviewDetailPhone">9845012345</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">College Email</span>
-                    <span class="info-value">shriya@sdmcet.ac.in</span>
+                    <span class="info-value" id="overviewDetailEmail">student@sdmcet.ac.in</span>
                   </div>
                 </div>
               </div>
@@ -493,7 +489,7 @@
                   <div class="col-4 text-muted">Candidate Name:</div>
                   <div class="col-8 fw-bold text-slate-900" id="ticketName">Shriya Santosh Daddikar</div>
                   <div class="col-4 text-muted">USN:</div>
-                  <div class="col-8 fw-bold font-mono text-primary" id="ticketUsn">2SD21IS001</div>
+                  <div class="col-8 fw-bold font-mono text-primary" id="ticketUsn">2SD24IS046</div>
                   <div class="col-4 text-muted">Branch / Sem:</div>
                   <div class="col-8 fw-bold">Information Science & Engg / 5th Sem</div>
                   <div class="col-4 text-muted">Center:</div>
@@ -565,47 +561,122 @@
   <script src="../js/shell.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      // 1. Initialize WorkSphere Shell
+      // 1. Resolve user state from localStorage
+      let cachedUser = null;
+      try {
+        const raw = localStorage.getItem('user');
+        cachedUser = raw ? JSON.parse(raw) : null;
+      } catch (_) {}
+
+      const userUsn = (cachedUser && (cachedUser.usn || cachedUser.identifier || cachedUser.roll_number)) || '2SD24IS046';
+      const userName = (cachedUser && cachedUser.name) || 'Shriya Santosh Daddikar';
+      const userEmail = (cachedUser && cachedUser.email) || 'student@sdmcet.ac.in';
+
+      // 2. Initialize WorkSphere Shell
       if (window.WorkSphereShell) {
         WorkSphereShell.init({
           role: 'student',
           activeMenu: 'profile',
           title: 'Student Profile',
           user: {
-            name: 'Shriya Santosh Daddikar',
+            name: userName,
             role: 'student',
-            usn: '2SD21IS001',
-            email: 'shriya@sdmcet.ac.in',
-            semester: 5,
-            section: 'A'
+            usn: userUsn,
+            email: userEmail,
+            semester: (cachedUser && cachedUser.semester) || 5,
+            section: (cachedUser && cachedUser.section) || 'A'
           }
         });
       }
 
-      // 2. Fetch authenticated user data if available
+      // Populate initial values
+      const usnEls = ['studentUsn', 'overviewDetailUsn', 'ticketUsn'];
+      usnEls.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = userUsn;
+      });
+
+      const nameEls = ['studentName', 'overviewDetailName', 'ticketName'];
+      nameEls.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = userName;
+      });
+
+      const emailEls = ['studentEmail', 'overviewDetailEmail'];
+      emailEls.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = userEmail;
+          if (el.tagName === 'A') el.href = `mailto:${userEmail}`;
+        }
+      });
+
+      // 3. Fetch live overview and authenticated student profile
       try {
-        const token = localStorage.getItem('token') || localStorage.getItem('token_student');
-        if (token) {
-          const res = await fetch('/api/auth/me', {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const u = data.user || data;
-            if (u.name) {
-              document.getElementById('studentName').textContent = u.name;
-              document.getElementById('ticketName').textContent = u.name;
+        const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('token_student'));
+        if (token && token !== 'demo-token') {
+          const headers = { 'Authorization': `Bearer ${token}` };
+
+          // Fetch student overview
+          const overviewRes = await fetch('/api/student/me/overview', { headers });
+          if (overviewRes.ok) {
+            const overviewJson = await overviewRes.json();
+            const data = overviewJson.data || overviewJson;
+            const profile = data.profile || {};
+            const kpis = data.kpis || {};
+
+            const liveUsn = profile.usn || profile.roll_number || profile.identifier || userUsn;
+            usnEls.forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = liveUsn;
+            });
+
+            const liveName = profile.name || userName;
+            nameEls.forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.textContent = liveName;
+            });
+
+            if (profile.department) {
+              const deptEl = document.getElementById('overviewDetailDept');
+              if (deptEl) deptEl.textContent = profile.department;
             }
-            if (u.usn) {
-              document.getElementById('studentUsn').textContent = u.usn;
-              document.getElementById('ticketUsn').textContent = u.usn;
+
+            if (profile.semester || profile.section) {
+              const semSecEl = document.getElementById('overviewDetailSemSec');
+              if (semSecEl) semSecEl.textContent = `${profile.semester || 5}th Semester / Section ${profile.section || 'A'}`;
+              const deptSemBadge = document.getElementById('studentDeptSem');
+              if (deptSemBadge) deptSemBadge.textContent = `${profile.semester || 5}th Semester - ISE`;
             }
-            if (u.email) {
-              document.getElementById('studentEmail').textContent = u.email;
-              document.getElementById('studentEmail').href = `mailto:${u.email}`;
+
+            if (profile.mentor_name && profile.mentor_name !== 'Unassigned') {
+              const mentorEl = document.getElementById('overviewDetailMentor');
+              if (mentorEl) mentorEl.innerHTML = `<a href="mentor.html" class="text-decoration-none">${profile.mentor_name}</a>`;
             }
+
+            if (profile.phone) {
+              const phoneEl = document.getElementById('overviewDetailPhone');
+              if (phoneEl) phoneEl.textContent = profile.phone;
+            }
+
+            if (kpis.cgpa) {
+              const cgpaEl = document.getElementById('metricCgpa');
+              if (cgpaEl) cgpaEl.textContent = kpis.cgpa;
+            }
+            if (kpis.credits) {
+              const creditsEl = document.getElementById('metricCredits');
+              if (creditsEl) creditsEl.textContent = kpis.credits;
+            }
+          }
+
+          // Fetch user profile photo if available
+          const meRes = await fetch('/api/auth/me', { headers });
+          if (meRes.ok) {
+            const meJson = await meRes.json();
+            const u = meJson.user || meJson;
             if (u.profile_photo) {
-              document.getElementById('studentAvatarImg').src = u.profile_photo;
+              const avatar = document.getElementById('studentAvatarImg');
+              if (avatar) avatar.src = u.profile_photo;
             }
           }
         }

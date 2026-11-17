@@ -74,7 +74,7 @@
                       <th style="width: 220px;">Meeting Source</th>
                       <th style="width: 140px;">Deadline</th>
                       <th style="width: 150px;">Status</th>
-                      <th style="width: 180px;" class="text-end">Update Status</th>
+                      <th style="width: 220px; min-width: 200px;" class="text-end text-nowrap">Update Status</th>
                     </tr>
                   </thead>
                   <tbody id="actionItemsTableBody">
@@ -248,15 +248,15 @@
               ${formatDate(a.deadline)} ${overdueBadge}
             </td>
             <td>${getActionItemStatusBadge(a.status)}</td>
-            <td class="text-end">
-              <div class="btn-group btn-group-sm" role="group">
-                <button type="button" class="btn btn-outline-secondary ${a.status === 'Pending' ? 'active' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'Pending')" title="Mark Pending">
+            <td class="text-end text-nowrap" style="white-space: nowrap;">
+              <div class="btn-group btn-group-sm text-nowrap" role="group" style="white-space: nowrap;">
+                <button type="button" class="btn btn-sm btn-outline-secondary ${a.status === 'Pending' ? 'active fw-bold' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'Pending')" style="white-space: nowrap; padding: 0.28rem 0.65rem;" title="Mark Pending">
                   Pending
                 </button>
-                <button type="button" class="btn btn-outline-primary ${a.status === 'In Progress' ? 'active' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'In Progress')" title="Mark In Progress">
+                <button type="button" class="btn btn-sm btn-outline-primary ${a.status === 'In Progress' ? 'active fw-bold' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'In Progress')" style="white-space: nowrap; padding: 0.28rem 0.65rem;" title="Mark In Progress">
                   In Progress
                 </button>
-                <button type="button" class="btn btn-outline-success ${a.status === 'Completed' ? 'active' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'Completed')" title="Mark Done">
+                <button type="button" class="btn btn-sm btn-outline-success ${(a.status === 'Completed' || a.status === 'Done') ? 'active fw-bold' : ''}" onclick="updateActionStatus(${a.action_item_id}, 'Completed')" style="white-space: nowrap; padding: 0.28rem 0.65rem;" title="Mark Done">
                   Done
                 </button>
               </div>
@@ -277,11 +277,19 @@
       try {
         await apiFetch(`/faculty/me/action-items/${id}/status`, {
           method: 'PATCH',
-          body: JSON.stringify({ status: newStatus })
+          headers: { 'Content-Type': 'application/json' },
+          body: { status: newStatus }
         });
+        if (typeof showToast === 'function') {
+          showToast('success', `Action item marked as "${newStatus}"`, 'Status Updated');
+        }
         await loadActionItems();
       } catch (err) {
-        alert('Error updating status: ' + err.message);
+        if (typeof showToast === 'function') {
+          showToast('error', err.message || 'Error updating status', 'Action Failed');
+        } else {
+          alert('Error updating status: ' + err.message);
+        }
       }
     }
 

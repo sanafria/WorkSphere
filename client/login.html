@@ -476,6 +476,33 @@
   <script src="js/api.js"></script>
 
   <script>
+    // Immediate Session Invalidation on Login Page:
+    // If the user navigates back to the login screen without signing out,
+    // all cached credentials and session tokens are immediately wiped.
+    // This prevents browser Forward-button re-entry without re-authenticating.
+    function purgeExistingSession() {
+      try {
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('user');
+        localStorage.removeItem('uaas_auth_token');
+        localStorage.removeItem('uaas_user_data');
+        localStorage.removeItem('auth_user');
+        sessionStorage.clear();
+        if (typeof clearSession === 'function') clearSession();
+        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+        fetch(`${apiBase.replace(/\/api$/, '')}/api/auth/logout`, {
+          method: 'POST',
+          credentials: 'include'
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    purgeExistingSession();
+    window.addEventListener('pageshow', () => {
+      purgeExistingSession();
+    });
+
     // Elements
     const loginForm = document.getElementById('loginForm');
     const identifierInput = document.getElementById('identifier');
@@ -648,7 +675,7 @@
         }
 
         setTimeout(() => {
-          window.location.href = dest;
+          window.location.replace(dest);
         }, 600);
 
       } catch (err) {
@@ -664,19 +691,19 @@
           if (normalizedId.includes('admin')) {
             demoRole = 'admin';
             demoDest = '/admin/dashboard.html';
-            demoUser = { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in' };
+            demoUser = { role: 'admin', name: 'System Administrator', identifier: 'admin', email: 'admin@sdmcet.ac.in', phone: '9876543200', dob: '01-01-1980' };
           } else if (normalizedId.includes('hod')) {
             demoRole = 'hod';
             demoDest = '/hod/dashboard.html';
-            demoUser = { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in' };
+            demoUser = { role: 'hod', name: 'Dr. Jagadeesh D. Pujari', identifier: 'HOD-ISE', email: 'hod@sdmcet.ac.in', phone: '9876543201', dob: '15-08-1972' };
           } else if (normalizedId.includes('fac') || normalizedId.includes('isdt24')) {
             demoRole = 'faculty';
             demoDest = '/faculty/dashboard.html';
-            demoUser = { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'ISDT24', email: 'faculty@sdmcet.ac.in' };
+            demoUser = { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'ISDT24', faculty_id: 'FAC-01', email: 'faculty@sdmcet.ac.in', phone: '9876543210', dob: '12-05-1980', designation: 'Associate Professor', department: 'Information Science & Engineering' };
           } else if (normalizedId.includes('2sd') || normalizedId.includes('stud')) {
             demoRole = 'student';
             demoDest = '/student/dashboard.html';
-            demoUser = { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046' };
+            demoUser = { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046', email: 'student@sdmcet.ac.in', roll_number: '2SD24IS046', phone: '9876543299', dob: '20-04-2003' };
           }
 
           if (demoRole) {
@@ -691,7 +718,7 @@
               demoDest = '/client' + demoDest;
             }
             setTimeout(() => {
-              window.location.href = demoDest;
+              window.location.replace(demoDest);
             }, 600);
             return;
           }

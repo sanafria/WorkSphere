@@ -227,7 +227,14 @@
               <div class="px-3 py-2 border-b border-brand-bg">
                 <p id="menuFacultyFullName" class="font-bold truncate text-brand-pine">Dr. Varsha Jadhav</p>
                 <p id="menuFacultyEmail" class="text-[10px] text-brand-sage truncate">faculty@sdmcet.ac.in</p>
+                <div class="mt-1 pt-1 border-t border-brand-bg/60 text-[10px] text-brand-sage">
+                  <div><strong>DOB:</strong> <span id="menuFacultyDob" class="font-semibold text-brand-pine">12-05-1980</span></div>
+                  <div><strong>Phone:</strong> <span id="menuFacultyPhone" class="font-semibold text-brand-pine">9876543210</span></div>
+                </div>
               </div>
+              <a href="javascript:void(0)" onclick="WorkSphereShell.openProfileModal(); toggleProfileDropdown();" class="flex items-center gap-2 px-3 py-1.5 hover:bg-brand-bg transition-colors">
+                <i class="bi bi-person-circle text-brand-teal"></i> <span>My Profile</span>
+              </a>
               <a href="documents.html" class="flex items-center gap-2 px-3 py-1.5 hover:bg-brand-bg transition-colors">
                 <i class="bi bi-folder2-open text-brand-teal"></i> <span>My Course Vault</span>
               </a>
@@ -266,6 +273,18 @@
                 Here's what's happening today • <span id="heroClassesScheduled" class="font-bold"
                   style="color: #1C1917;">0 classes scheduled today</span>.
               </p>
+
+              <!-- Faculty Personal Info & DOB Badge -->
+              <div class="inline-flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs mt-2 border"
+                style="background-color: #F8FAF6; border-color: #E2E8DC;">
+                <span class="text-stone-700"><i class="bi bi-person-badge me-1 text-brand-teal"></i><strong>ID:</strong> <span id="heroFacultyId" class="font-mono font-bold text-brand-pine">FAC-01</span></span>
+                <span class="text-stone-300">•</span>
+                <span class="text-stone-700"><i class="bi bi-calendar-event me-1 text-brand-teal"></i><strong>DOB:</strong> <span id="heroFacultyDob" class="font-bold text-brand-pine">12-05-1980</span></span>
+                <span class="text-stone-300">•</span>
+                <span class="text-stone-700"><i class="bi bi-telephone me-1 text-brand-teal"></i><strong>Phone:</strong> <span id="heroFacultyPhone" class="font-mono font-semibold text-brand-pine">9876543210</span></span>
+                <span class="text-stone-300">•</span>
+                <span class="text-stone-700"><i class="bi bi-briefcase me-1 text-brand-teal"></i><span id="heroFacultyDesignation" class="font-semibold text-brand-emerald">Associate Professor</span></span>
+              </div>
 
               <!-- 3 Modern Pastel Stat Pills (Nordic Olive Sage, Caramel, Emerald Safe) -->
               <div class="flex flex-wrap items-center gap-3 mt-4">
@@ -1568,7 +1587,7 @@
   <script>
     // Clean initial faculty state
     const CLEAN_FACULTY_DATA = {
-      profile: { name: 'Faculty Member', email: '', faculty_id: '', designation: 'Faculty', department: 'Information Science & Engineering' },
+      profile: { name: 'Dr. Varsha S. Jadhav', email: 'faculty@sdmcet.ac.in', faculty_id: 'FAC-01', dob: '12-05-1980', phone: '9876543210', designation: 'Associate Professor', department: 'Information Science & Engineering' },
       kpis: { allocated_subjects_count: 0, assigned_tasks_count: 0, mentees_count: 0, concessions_awaiting_update: 0, total_credits: 0 },
       allocated_subjects: [],
       assigned_tasks: [],
@@ -1844,6 +1863,35 @@
 
         const menuEmailEl = document.getElementById('menuFacultyEmail');
         if (menuEmailEl) menuEmailEl.textContent = email;
+
+        // Personalize DOB, Phone, ID & Designation badges on Dashboard
+        let userCached = null;
+        try {
+          const raw = localStorage.getItem('user');
+          userCached = raw ? JSON.parse(raw) : null;
+        } catch (_) {}
+
+        const dob = profile.dob || (userCached && userCached.dob) || '12-05-1980';
+        const phone = profile.phone || (userCached && userCached.phone) || '9876543210';
+        const facId = profile.faculty_id || profile.identifier || (userCached && (userCached.identifier || userCached.faculty_id)) || 'FAC-01';
+
+        const heroDobEl = document.getElementById('heroFacultyDob');
+        if (heroDobEl) heroDobEl.textContent = dob;
+
+        const menuDobEl = document.getElementById('menuFacultyDob');
+        if (menuDobEl) menuDobEl.textContent = dob;
+
+        const heroPhoneEl = document.getElementById('heroFacultyPhone');
+        if (heroPhoneEl) heroPhoneEl.textContent = phone;
+
+        const menuPhoneEl = document.getElementById('menuFacultyPhone');
+        if (menuPhoneEl) menuPhoneEl.textContent = phone;
+
+        const heroIdEl = document.getElementById('heroFacultyId');
+        if (heroIdEl) heroIdEl.textContent = facId;
+
+        const heroDesigEl = document.getElementById('heroFacultyDesignation');
+        if (heroDesigEl) heroDesigEl.textContent = designation;
 
         // 2. Set KPI Stat Cards
         const allocatedCount = subjects.length || (kpis.allocated_subjects_count ?? 0);

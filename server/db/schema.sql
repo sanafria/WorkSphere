@@ -418,4 +418,37 @@ CREATE TABLE IF NOT EXISTS graduated_students (
 CREATE INDEX IF NOT EXISTS idx_graduated_year ON graduated_students(graduation_year);
 CREATE INDEX IF NOT EXISTS idx_graduated_usn ON graduated_students(usn);
 
+-- ============================================================================
+-- DEPARTMENT BUDGET & EXPENDITURE TABLES (HOD FINANCIAL GOVERNANCE)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS department_budget_heads (
+    id SERIAL PRIMARY KEY,
+    department VARCHAR(100) DEFAULT 'Information Science & Engineering',
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    category VARCHAR(100) NOT NULL,
+    allocated_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_dept_year_cat UNIQUE (department, academic_year, category)
+);
+
+CREATE TABLE IF NOT EXISTS department_budget_expenses (
+    id SERIAL PRIMARY KEY,
+    department VARCHAR(100) DEFAULT 'Information Science & Engineering',
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    category VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    vendor VARCHAR(255),
+    invoice_no VARCHAR(100),
+    requested_by VARCHAR(150),
+    amount NUMERIC(12,2) NOT NULL,
+    status VARCHAR(50) DEFAULT 'Approved',
+    notes TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_budget_heads_dept ON department_budget_heads(department, academic_year);
+CREATE INDEX IF NOT EXISTS idx_budget_exp_dept ON department_budget_expenses(department, academic_year);
+
+
 

@@ -71,7 +71,13 @@ exports.updateActionItemStatus = async (req, res, next) => {
     const role = req.user ? req.user.role : 'faculty';
     const userIdentifier = req.user ? req.user.identifier : facultyId;
     const { actionItemId } = req.params;
-    const { status } = req.body || {};
+    let status = req.body && req.body.status;
+    if (!status && typeof req.body === 'string') {
+      try {
+        const parsed = JSON.parse(req.body);
+        status = parsed.status;
+      } catch (_) {}
+    }
 
     if (!status) {
       return res.status(400).json({ success: false, message: 'Status is required' });

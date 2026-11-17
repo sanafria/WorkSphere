@@ -412,7 +412,8 @@ const getTasks = async (req, res, next) => {
 
 const createTask = async (req, res, next) => {
   try {
-    const data = await hodTaskService.createTask(req.body);
+    const creatorUserId = (req.user && req.user.user_id) ? req.user.user_id : null;
+    const data = await hodTaskService.createTask(req.body, creatorUserId);
     return res.status(201).json({ success: true, message: 'Task assigned successfully', data });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });
@@ -461,7 +462,9 @@ const getMeetings = async (req, res, next) => {
 
 const createMeeting = async (req, res, next) => {
   try {
-    const data = await meetingService.createMeeting(req.body);
+    const creatorUserId = req.user ? (req.user.user_id || req.user.id) : null;
+    const userIdentifier = req.user ? (req.user.identifier || req.user.email) : 'HOD';
+    const data = await meetingService.createMeeting(req.body, creatorUserId, userIdentifier);
     return res.status(201).json({ success: true, message: 'Meeting scheduled successfully', data });
   } catch (error) {
     return res.status(400).json({ success: false, message: error.message });

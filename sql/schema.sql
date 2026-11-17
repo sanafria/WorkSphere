@@ -368,3 +368,33 @@ CREATE TABLE IF NOT EXISTS subject_allocations (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(subject_id, faculty_id, academic_year, semester, section)
 );
+
+-- ==============================================================================
+-- 22. DEPARTMENT BUDGET & EXPENDITURE TABLES (HOD Module)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS department_budget_heads (
+    id SERIAL PRIMARY KEY,
+    department VARCHAR(100) DEFAULT 'Information Science & Engineering',
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    category VARCHAR(100) NOT NULL,
+    allocated_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_dept_year_cat UNIQUE (department, academic_year, category)
+);
+
+CREATE TABLE IF NOT EXISTS department_budget_expenses (
+    id SERIAL PRIMARY KEY,
+    department VARCHAR(100) DEFAULT 'Information Science & Engineering',
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    expense_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    category VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    vendor VARCHAR(255),
+    invoice_no VARCHAR(100),
+    requested_by VARCHAR(150),
+    amount NUMERIC(12,2) NOT NULL,
+    status VARCHAR(50) DEFAULT 'Approved',
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+

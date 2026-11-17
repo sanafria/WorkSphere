@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Department Budget & Resource Allocation</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css?v=ws-palette-final">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
+</head>
+
+<body class="portal-hod" data-portal-role="hod" style="background-color: #FAF8F5 !important;">
+  <div class="app-shell" style="background-color: #FAF8F5 !important;">
+    <!-- Dynamic Sidebar slot -->
+    <div id="sidebarSlot"></div>
+
+    <!-- Main Content Area -->
+    <div class="ws-main-wrapper" style="background-color: #FAF8F5 !important;">
+      <!-- Dynamic Top Header slot -->
+      <div id="headerSlot"></div>
+
+      <main class="ws-content" style="background-color: #FAF8F5 !important;">
+        <!-- Page Title & Header Bar -->
+        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span class="badge" style="background-color: #4A1525; color: #FFFFFF; font-weight: 700;">Financial Governance</span>
+                <span class="badge text-dark border" style="background-color: #F7F5F0; border-color: #E7E2DA !important;">AY: 2026-2027</span>
+                <span class="badge border" style="background-color: #F8EFF3; color: #4A1525; border-color: #D9C3CB !important;">Department of ISE</span>
+              </div>
+              <h3 class="fw-bold mb-0" style="color: #1C1917;">
+                Department Budget &amp; Resource Allocation
+              </h3>
+              <p class="mb-0 text-muted small">Sanctioned Annual Grants, Capital Expenditure Ledger &amp; Category Utilization</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <button class="btn btn-sm btn-outline-secondary" onclick="exportExpensesCSV()">
+                <i class="bi bi-download me-1"></i> Export CSV
+              </button>
+              <button class="btn btn-sm btn-outline-dark" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Summary
+              </button>
+              <button class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#sanctionBudgetModal">
+                <i class="bi bi-pencil-square me-1"></i> Set Sanctioned Budget
+              </button>
+              <button class="btn btn-sm text-white fw-bold shadow-sm" style="background-color: #4A1525;" data-bs-toggle="modal" data-bs-target="#newExpenseModal">
+                <i class="bi bi-plus-circle-fill me-1"></i> Record New Expense
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Top Executive KPI Metric Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill h-100" style="background-color: #F8EFF3 !important; border: 1px solid #D9C3CB !important;">
+              <div class="ws-action-icon" style="background-color: #EEDBE2; color: #4A1525;">
+                <i class="bi bi-bank2"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" id="kpiSanctioned" style="color: #4A1525;">₹0</div>
+                <div class="ws-stat-label" style="color: #5E1D31;">Sanctioned Budget</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill pill-amber h-100" style="background-color: #FEF3C7 !important; border: 1px solid #FDE68A !important;">
+              <div class="ws-action-icon" style="background-color: #FDE68A; color: #92400E;">
+                <i class="bi bi-receipt-cutoff"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" id="kpiSpent" style="color: #92400E;">₹0</div>
+                <div class="ws-stat-label" style="color: #B45309;">Total Disbursed (<span id="kpiUtilPct">0%</span>)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill pill-green h-100" style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
+              <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
+                <i class="bi bi-shield-check"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" id="kpiBalance" style="color: #065F46;">₹0</div>
+                <div class="ws-stat-label" style="color: #059669;">Available Reserve</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-lg-3">
+            <div class="ws-stat-pill h-100" style="background-color: #FAF8F5 !important; border: 1px solid #E7E2DA !important;">
+              <div class="ws-action-icon" style="background-color: #E7E2DA; color: #292524;">
+                <i class="bi bi-tags-fill"></i>
+              </div>
+              <div>
+                <div class="ws-stat-val" id="kpiHeads" style="color: #292524;">5 Heads</div>
+                <div class="ws-stat-label" style="color: #57534E;">Active Budget Heads</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Allocations & Progress Bars Card -->
+        <div class="ws-card mb-4 border bg-white shadow-sm">
+          <div class="ws-card-header bg-light d-flex justify-content-between align-items-center py-2.5 px-3 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-pie-chart-fill text-primary"></i>
+              <h6 class="ws-card-title mb-0 fw-bold">Department Budget Heads &amp; Burn Rates</h6>
+            </div>
+            <span class="badge bg-secondary-subtle text-secondary border">AY 2026-2027</span>
+          </div>
+          <div class="ws-card-body p-4" id="categoriesContainer">
+            <div class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading allocation heads...</div>
+          </div>
+        </div>
+
+        <!-- Expenditure Ledger & Filters -->
+        <div class="ws-card border bg-white shadow-sm mb-4">
+          <div class="ws-card-header bg-light d-flex flex-wrap justify-content-between align-items-center py-2.5 px-3 border-bottom gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-journal-text text-danger"></i>
+              <h6 class="ws-card-title mb-0 fw-bold">Department Expenditure &amp; Disbursement Register</h6>
+            </div>
+            <span class="badge bg-primary text-white" id="txnCountBadge">10 Records</span>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="p-3 border-bottom bg-light-subtle">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-md-4">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                  <input type="text" class="form-control" id="searchInput" placeholder="Search title, vendor, invoice, or requester..." oninput="filterExpenses()">
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <select class="form-select form-select-sm" id="categoryFilter" onchange="filterExpenses()">
+                  <option value="">All Categories</option>
+                  <option value="Lab Infrastructure & Hardware">Lab Infrastructure &amp; Hardware</option>
+                  <option value="Software Licenses & Cloud Tools">Software Licenses &amp; Cloud Tools</option>
+                  <option value="Research & Faculty Development">Research &amp; Faculty Development</option>
+                  <option value="Student Workshops & Hackathons">Student Workshops &amp; Hackathons</option>
+                  <option value="Consumables & Office Supplies">Consumables &amp; Office Supplies</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <select class="form-select form-select-sm" id="statusFilter" onchange="filterExpenses()">
+                  <option value="">All Statuses</option>
+                  <option value="Disbursed">Disbursed</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-2 d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm w-100" onclick="resetFilters()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+              <thead class="table-light small">
+                <tr>
+                  <th style="width: 105px;">Date</th>
+                  <th>Title &amp; Justification</th>
+                  <th>Category</th>
+                  <th>Vendor / Provider</th>
+                  <th>Invoice Ref</th>
+                  <th>Requested By</th>
+                  <th class="text-end">Amount</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center" style="width: 80px;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody">
+                <tr>
+                  <td colspan="9" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading ledger...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Record New Expense -->
+  <div class="modal fade" id="newExpenseModal" tabindex="-1" aria-labelledby="newExpenseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-light border-bottom px-4 py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge" style="background-color: #4A1525; color: #FFFFFF;"><i class="bi bi-wallet2"></i></span>
+            <h5 class="modal-title fw-bold text-dark" id="newExpenseModalLabel">Record Department Expenditure / Proposal</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="newExpenseForm" onsubmit="submitNewExpense(event)">
+          <div class="modal-body p-4">
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label class="form-label small fw-bold text-dark">Expenditure Title / Item Description <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" id="modalExpenseTitle" required placeholder="e.g. GPU Server Hardware Upgrade for AI Research Lab">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-dark">Budget Category Head <span class="text-danger">*</span></label>
+                <select class="form-select form-select-sm" id="modalExpenseCategory" required>
+                  <option value="" disabled selected>Select Budget Category...</option>
+                  <option value="Lab Infrastructure & Hardware">Lab Infrastructure &amp; Hardware</option>
+                  <option value="Software Licenses & Cloud Tools">Software Licenses &amp; Cloud Tools</option>
+                  <option value="Research & Faculty Development">Research &amp; Faculty Development</option>
+                  <option value="Student Workshops & Hackathons">Student Workshops &amp; Hackathons</option>
+                  <option value="Consumables & Office Supplies">Consumables &amp; Office Supplies</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-dark">Amount (₹) <span class="text-danger">*</span></label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="0.01" min="1" class="form-control" id="modalExpenseAmount" required placeholder="e.g. 75000">
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-dark">Expense Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control form-control-sm" id="modalExpenseDate" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-dark">Status</label>
+                <select class="form-select form-select-sm" id="modalExpenseStatus">
+                  <option value="Approved" selected>Approved</option>
+                  <option value="Disbursed">Disbursed</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-dark">Vendor / Agency / Supplier</label>
+                <input type="text" class="form-control form-control-sm" id="modalExpenseVendor" placeholder="e.g. Dell Enterprise India">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold text-dark">Invoice / Voucher / Sanction Ref</label>
+                <input type="text" class="form-control form-control-sm" id="modalExpenseInvoice" placeholder="e.g. INV-2026-881">
+              </div>
+
+              <div class="col-md-12">
+                <label class="form-label small fw-bold text-dark">Sanctioned / Requested By</label>
+                <input type="text" class="form-control form-control-sm" id="modalExpenseRequestedBy" value="HOD - Dr. Jagadeesh D. Pujari" placeholder="e.g. Dr. Varsha S. Jadhav">
+              </div>
+
+              <div class="col-md-12">
+                <label class="form-label small fw-bold text-dark">Academic Justification / Notes</label>
+                <textarea class="form-control form-control-sm" id="modalExpenseNotes" rows="2" placeholder="Briefly specify educational or lab objective..."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 border-top">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm text-white px-3" style="background-color: #4A1525;" id="submitExpenseBtn">
+              <i class="bi bi-check2-circle me-1"></i> Save Expenditure
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Set Sanctioned Annual Budget -->
+  <div class="modal fade" id="sanctionBudgetModal" tabindex="-1" aria-labelledby="sanctionBudgetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-light border-bottom px-4 py-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge" style="background-color: #4A1525; color: #FFFFFF;"><i class="bi bi-bank2"></i></span>
+            <h5 class="modal-title fw-bold text-dark" id="sanctionBudgetModalLabel">Set Sanctioned Department Budget</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="sanctionBudgetForm" onsubmit="handleSanctionSubmit(event)">
+          <div class="modal-body p-4">
+            <div class="alert alert-info border-info-subtle py-2 px-3 small mb-3">
+              <i class="bi bi-info-circle me-1"></i> Specify the total annual sanctioned grant for AY 2026–2027 or customize allocations across departmental heads.
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-dark">Total Sanctioned Annual Budget (₹) <span class="text-danger">*</span></label>
+              <div class="input-group input-group-sm mb-1">
+                <span class="input-group-text bg-white fw-bold">₹</span>
+                <input type="number" step="1000" min="0" class="form-control form-control-lg fw-bold text-dark" id="inputTotalSanction" placeholder="e.g. 2500000" oninput="autoDistributeSanction(this.value)">
+                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2500000)">Preset ₹25L</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2000000)">Preset ₹20L</button>
+              </div>
+              <small class="text-muted">Entering a total automatically suggests standard distribution percentages below, which you can adjust freely.</small>
+            </div>
+
+            <h6 class="fw-bold text-dark small text-uppercase mb-2 pt-2 border-top" style="letter-spacing: 0.04em;">Head-wise Sanction Allocations</h6>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">1. Lab Infrastructure &amp; Hardware</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headLab" data-cat="Lab Infrastructure & Hardware" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">2. Software Licenses &amp; Cloud Tools</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headSoftware" data-cat="Software Licenses & Cloud Tools" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">3. Research &amp; Faculty Development</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headResearch" data-cat="Research & Faculty Development" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">4. Student Workshops &amp; Hackathons</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headEvents" data-cat="Student Workshops & Hackathons" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label text-xs fw-semibold text-muted mb-0">5. Consumables &amp; Office Supplies</label>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text">₹</span>
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headConsumables" data-cat="Consumables & Office Supplies" placeholder="0" oninput="recalcSanctionTotal()">
+                </div>
+              </div>
+              <div class="col-md-6 d-flex flex-column justify-content-end">
+                <div class="p-2 rounded bg-light border text-end">
+                  <small class="text-muted d-block">Allocated Sum Total:</small>
+                  <strong class="fs-6 text-primary" id="sanctionSumDisplay">₹0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 border-top">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm text-white px-3 fw-bold" style="background-color: #4A1525;" id="btnSaveSanction">
+              <i class="bi bi-check2-circle me-1"></i> Save Sanctioned Budget
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- WorkSphere Universal Shell -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let gAllExpenses = [];
+    let gBudgetOverview = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await WorkSphereShell.init({
+        activeMenuId: 'budget',
+        allowedRoles: ['hod', 'admin'],
+        pageTitle: 'WorkSphere HOD Budget'
+      });
+      if (!user) return;
+
+      // Set default date to today
+      const today = new Date().toISOString().split('T')[0];
+      const dateEl = document.getElementById('modalExpenseDate');
+      if (dateEl) dateEl.value = today;
+
+      await loadBudgetData();
+    });
+
+    const formatINR = (val) => '₹' + Number(val || 0).toLocaleString('en-IN');
+    const formatLakhs = (val) => '₹' + (Number(val || 0) / 100000).toFixed(2) + ' Lakhs';
+
+    async function loadBudgetData() {
+      try {
+        const [overviewRes, expensesRes] = await Promise.all([
+          apiRequest('/hod/budget/overview'),
+          apiRequest('/hod/budget/expenses')
+        ]);
+
+        if (overviewRes && overviewRes.success) {
+          gBudgetOverview = overviewRes.data;
+          renderOverview(overviewRes.data);
+        }
+
+        if (expensesRes && expensesRes.success) {
+          gAllExpenses = expensesRes.data || [];
+          renderExpensesTable(gAllExpenses);
+        }
+      } catch (err) {
+        console.error('Error loading budget data:', err);
+      }
+    }
+
+    function renderOverview(data) {
+      const { kpis, categories } = data;
+
+      document.getElementById('kpiSanctioned').textContent = formatINR(kpis.total_allocated);
+      document.getElementById('kpiSpent').textContent = formatINR(kpis.total_spent);
+      document.getElementById('kpiUtilPct').textContent = `${kpis.utilization_pct}%`;
+      document.getElementById('kpiBalance').textContent = formatINR(kpis.balance_remaining);
+      document.getElementById('kpiHeads').textContent = `${categories ? categories.length : 5} Heads`;
+
+      // Render Categories
+      const catContainer = document.getElementById('categoriesContainer');
+      if (kpis.total_allocated === 0 || !categories || categories.length === 0) {
+        catContainer.innerHTML = `
+          <div class="text-center py-4 px-3 bg-light rounded-3 border">
+            <div class="mb-2 text-muted"><i class="bi bi-wallet2 fs-2 text-secondary"></i></div>
+            <h6 class="fw-bold text-dark">No Budget Sanctioned Yet for AY 2026–2027</h6>
+            <p class="text-muted small mb-3">Currently all allocations are at ₹0. Click the button below to assign the sanctioned department budget.</p>
+            <button class="btn btn-sm text-white fw-bold px-3" style="background-color: #4A1525;" data-bs-toggle="modal" data-bs-target="#sanctionBudgetModal">
+              <i class="bi bi-plus-circle me-1"></i> Set Sanctioned Budget Now
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      catContainer.innerHTML = `
+        <div class="row g-3">
+          ${categories.map(c => {
+            let barColor = '#4A1525';
+            if (c.utilization_pct >= 90) barColor = '#DC2626';
+            else if (c.utilization_pct >= 75) barColor = '#D97706';
+            else barColor = '#059669';
+
+            return `
+              <div class="col-12 col-md-6">
+                <div class="p-3 rounded-3 border bg-light h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="text-dark small text-truncate" title="${escapeHtml(c.category)}">${escapeHtml(c.category)}</strong>
+                    <span class="badge border" style="background-color: #F8EFF3; color: #4A1525;">${c.utilization_pct}%</span>
+                  </div>
+                  <div class="d-flex justify-content-between text-muted small mb-2" style="font-size: 0.78rem;">
+                    <span>Spent: <strong class="text-dark">${formatINR(c.spent)}</strong></span>
+                    <span>Allocated: <strong>${formatINR(c.allocated)}</strong></span>
+                  </div>
+                  <div class="progress" style="height: 7px; background-color: #E7E2DA;">
+                    <div class="progress-bar" style="width: ${Math.min(100, c.utilization_pct)}%; background-color: ${barColor};" role="progressbar"></div>
+                  </div>
+                  <div class="d-flex justify-content-between text-muted small mt-1.5" style="font-size: 0.72rem;">
+                    <span>Remaining Reserve: <span class="fw-semibold ${c.balance > 0 ? 'text-success' : 'text-danger'}">${formatINR(c.balance)}</span></span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderExpensesTable(list) {
+      const tbody = document.getElementById('expensesTableBody');
+      const badge = document.getElementById('txnCountBadge');
+      if (badge) badge.textContent = `${list.length} Records`;
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-1 text-secondary"></i>No expenditures recorded yet. Click <strong>"+ Record New Expense"</strong> to log a disbursement.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(item => {
+        let statusBadge = '<span class="badge bg-secondary">Unknown</span>';
+        if (item.status === 'Disbursed') {
+          statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-check2-all me-1"></i>Disbursed</span>';
+        } else if (item.status === 'Approved') {
+          statusBadge = '<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1"><i class="bi bi-check-circle me-1"></i>Approved</span>';
+        } else if (item.status === 'Pending') {
+          statusBadge = '<span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1"><i class="bi bi-clock me-1"></i>Pending</span>';
+        }
+
+        return `
+          <tr>
+            <td class="font-mono text-muted small">${item.expense_date || '-'}</td>
+            <td>
+              <div class="fw-bold text-dark">${escapeHtml(item.title)}</div>
+              ${item.notes ? `<div class="text-muted small text-truncate" style="max-width: 280px;" title="${escapeHtml(item.notes)}">${escapeHtml(item.notes)}</div>` : ''}
+            </td>
+            <td>
+              <span class="badge border" style="background-color: #FAF8F5; color: #4A1525; border-color: #D9C3CB !important;">
+                ${escapeHtml(item.category)}
+              </span>
+            </td>
+            <td><span class="text-dark small">${escapeHtml(item.vendor || 'Internal / Institutional')}</span></td>
+            <td><code class="small text-secondary">${escapeHtml(item.invoice_no || '-')}</code></td>
+            <td class="small text-muted">${escapeHtml(item.requested_by || 'Department Office')}</td>
+            <td class="text-end fw-bold font-mono text-dark">${formatINR(item.amount)}</td>
+            <td class="text-center">${statusBadge}</td>
+            <td class="text-center">
+              <button class="btn btn-outline-danger btn-xs py-0.5 px-1.5" onclick="deleteExpenseItem(${item.id})" title="Delete entry">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterExpenses() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const status = document.getElementById('statusFilter').value;
+
+      let filtered = [...gAllExpenses];
+
+      if (cat) {
+        filtered = filtered.filter(e => e.category === cat);
+      }
+      if (status) {
+        filtered = filtered.filter(e => e.status === status);
+      }
+      if (q) {
+        filtered = filtered.filter(e =>
+          (e.title && e.title.toLowerCase().includes(q)) ||
+          (e.vendor && e.vendor.toLowerCase().includes(q)) ||
+          (e.invoice_no && e.invoice_no.toLowerCase().includes(q)) ||
+          (e.requested_by && e.requested_by.toLowerCase().includes(q)) ||
+          (e.notes && e.notes.toLowerCase().includes(q))
+        );
+      }
+
+      renderExpensesTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      renderExpensesTable(gAllExpenses);
+    }
+
+    async function submitNewExpense(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitExpenseBtn');
+      btn.disabled = true;
+
+      const payload = {
+        title: document.getElementById('modalExpenseTitle').value.trim(),
+        category: document.getElementById('modalExpenseCategory').value,
+        amount: parseFloat(document.getElementById('modalExpenseAmount').value),
+        expense_date: document.getElementById('modalExpenseDate').value,
+        status: document.getElementById('modalExpenseStatus').value,
+        vendor: document.getElementById('modalExpenseVendor').value.trim(),
+        invoice_no: document.getElementById('modalExpenseInvoice').value.trim(),
+        requested_by: document.getElementById('modalExpenseRequestedBy').value.trim(),
+        notes: document.getElementById('modalExpenseNotes').value.trim()
+      };
+
+      try {
+        const res = await apiRequest('/hod/budget/expenses', 'POST', payload);
+        if (res && res.success) {
+          // Close modal
+          const modalEl = document.getElementById('newExpenseModal');
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          // Reset form
+          document.getElementById('newExpenseForm').reset();
+          document.getElementById('modalExpenseDate').value = new Date().toISOString().split('T')[0];
+
+          // Refresh data
+          await loadBudgetData();
+
+          if (typeof showToast === 'object' && showToast.success) {
+            showToast.success('Expense recorded successfully.');
+          } else {
+            alert('Expenditure successfully recorded into the Department Ledger.');
+          }
+        } else {
+          alert((res && res.message) || 'Failed to record expense.');
+        }
+      } catch (err) {
+        alert(err.message || 'Error recording expense.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteExpenseItem(id) {
+      if (!confirm('Are you sure you want to remove this expenditure entry from the ledger?')) return;
+
+      try {
+        const res = await apiRequest(`/hod/budget/expenses/${id}`, 'DELETE');
+        if (res && res.success) {
+          await loadBudgetData();
+          if (typeof showToast === 'object' && showToast.success) {
+            showToast.success('Expense entry deleted.');
+          }
+        }
+      } catch (err) {
+        alert(err.message || 'Error deleting item.');
+      }
+    }
+
+    function autoDistributeSanction(val) {
+      const total = parseFloat(val) || 0;
+      document.getElementById('headLab').value = Math.round(total * 0.36);
+      document.getElementById('headSoftware').value = Math.round(total * 0.24);
+      document.getElementById('headResearch').value = Math.round(total * 0.16);
+      document.getElementById('headEvents').value = Math.round(total * 0.14);
+      document.getElementById('headConsumables').value = Math.round(total * 0.10);
+      recalcSanctionTotal();
+    }
+
+    function applyPresetSanction(amt) {
+      document.getElementById('inputTotalSanction').value = amt;
+      autoDistributeSanction(amt);
+    }
+
+    function recalcSanctionTotal() {
+      const inputs = document.querySelectorAll('.cat-sanction-input');
+      let sum = 0;
+      inputs.forEach(inp => sum += (parseFloat(inp.value) || 0));
+      const disp = document.getElementById('sanctionSumDisplay');
+      if (disp) disp.textContent = '₹' + sum.toLocaleString('en-IN');
+    }
+
+    async function handleSanctionSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveSanction');
+      btn.disabled = true;
+
+      const inputs = document.querySelectorAll('.cat-sanction-input');
+      const allocations = [];
+      inputs.forEach(inp => {
+        allocations.push({
+          category: inp.getAttribute('data-cat'),
+          amount: parseFloat(inp.value) || 0
+        });
+      });
+
+      try {
+        const res = await apiRequest('/hod/budget/sanction', 'POST', { allocations });
+        if (res && res.success) {
+          const modalEl = document.getElementById('sanctionBudgetModal');
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          await loadBudgetData();
+          if (typeof showToast === 'object' && showToast.success) {
+            showToast.success('Sanctioned budget updated successfully.');
+          } else {
+            alert('Sanctioned budget successfully updated.');
+          }
+        }
+      } catch (err) {
+        alert(err.message || 'Error updating sanctioned budget.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function exportExpensesCSV() {
+      if (!gAllExpenses || gAllExpenses.length === 0) {
+        alert('No records available to export.');
+        return;
+      }
+
+      const headers = ['ID', 'Date', 'Category', 'Title', 'Vendor', 'Invoice_No', 'Requested_By', 'Amount_INR', 'Status', 'Notes'];
+      const rows = gAllExpenses.map(e => [
+        e.id,
+        e.expense_date,
+        `"${(e.category || '').replace(/"/g, '""')}"`,
+        `"${(e.title || '').replace(/"/g, '""')}"`,
+        `"${(e.vendor || '').replace(/"/g, '""')}"`,
+        `"${(e.invoice_no || '').replace(/"/g, '""')}"`,
+        `"${(e.requested_by || '').replace(/"/g, '""')}"`,
+        e.amount,
+        e.status,
+        `"${(e.notes || '').replace(/"/g, '""')}"`
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'ISE_Department_Budget_Expenses_2026-2027.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+
+</html>

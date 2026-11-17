@@ -11,12 +11,22 @@ const roleCheck = require('../middleware/roleCheck');
 
 const hodController = require('../controllers/hod.controller');
 const hodExt = require('../controllers/hodExtended.controller');
+const hodBudget = require('../controllers/hodBudget.controller');
 
 // Enforce authentication and allow 'hod' and 'admin' roles across /api/hod routes
 router.use(auth, roleCheck('hod', 'admin'));
 
 // --- Overview ---
 router.get('/overview', hodController.getOverview);
+
+// --- Department Budget & Financial Governance ---
+router.get('/budget/overview', hodBudget.getBudgetOverview);
+router.get('/budget/expenses', hodBudget.getExpenses);
+router.post('/budget/expenses', hodBudget.createExpense);
+router.patch('/budget/expenses/:id/status', hodBudget.updateExpenseStatus);
+router.delete('/budget/expenses/:id', hodBudget.deleteExpense);
+router.put('/budget/sanction', hodBudget.setSanctionedBudget);
+router.post('/budget/sanction', hodBudget.setSanctionedBudget);
 
 // --- Student Management ---
 router.get('/students/at-risk', hodExt.getAtRiskStudents);

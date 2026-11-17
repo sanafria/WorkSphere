@@ -108,7 +108,13 @@ async function createMeeting(data, creatorUserId = null, userIdentifier = 'HOD')
     throw new Error('Title, meeting_date, and venue are required');
   }
 
-  const userId = creatorUserId || 2;
+  let userId = creatorUserId;
+  if (!userId) {
+    try {
+      const uRes = await db.query("SELECT user_id FROM users WHERE LOWER(role) IN ('hod', 'admin') LIMIT 1");
+      if (uRes.rows.length > 0) userId = uRes.rows[0].user_id;
+    } catch (_) {}
+  }
 
   try {
     const query = `
@@ -253,6 +259,31 @@ async function addActionItem(meetingId, data) {
     row.item_id = row.action_item_id;
     row.assigned_to = row.responsible_faculty_id;
     row.due_date = row.deadline;
+
+    // Dispatch real-time in-app notification to the assigned faculty member
+    try {
+      const fRes = await db.query(
+        `SELECT u.user_id, f.name 
+         FROM faculty f 
+         JOIN users u ON f.user_id = u.user_id 
+         WHERE f.faculty_id = $1 OR f.user_id::text = $1 OR LOWER(f.name) LIKE $2
+         LIMIT 1`,
+        [faculty, `%${String(faculty).trim().toLowerCase()}%`]
+      );
+      if (fRes.rows.length > 0) {
+        await db.query(
+          `INSERT INTO notifications (user_id, event, message)
+           VALUES ($1, 'ACTION_ITEM_ASSIGNED', $2)`,
+          [
+            fRes.rows[0].user_id,
+            `New action item assigned from Department Meeting: "${description}". Deadline: ${targetDeadline}.`
+          ]
+        );
+      }
+    } catch (notifErr) {
+      console.warn('[Meeting Service] Notification dispatch error:', notifErr.message);
+    }
+
     return row;
   } catch (err) {
     console.warn('[Meeting Service] addActionItem failed, using fallback:', err.message);
