@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Department of Information Science &amp; Engineering | SDM CET, Dharwad</title>
+    <meta
+      name="description"
+      content="Official academic portal for the Department of Information Science and Engineering at SDM College of Engineering and Technology, Dharwad."
+    />
+    <meta
+      property="og:title"
+      content="Department of Information Science & Engineering | SDM CET, Dharwad"
+    />
+    <meta
+      property="og:description"
+      content="Official academic portal for the Department of Information Science and Engineering at SDM College of Engineering and Technology, Dharwad."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Instant check to avoid any flash for repeat visitors in the same session
+      try {
+        if (sessionStorage.getItem('worksphere_splash_viewed')) {
+          document.documentElement.classList.add('splash-already-viewed');
+        }
+      } catch (e) {}
+    </script>
+    <style id="hotstarSplashStyles">
+      /* If already viewed in this session, immediately hide splash */
+      html.splash-already-viewed #hotstarSplash {
+        display: none !important;
+      }
+      /* Fullscreen Hotstar-style App Splash */
+      #hotstarSplash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999999;
+        background-color: #f8fafc;
+        background: radial-gradient(circle at 50% 48%, #ffffff 0%, #f8fafc 55%, #e2e8f0 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+      }
+      #hotstarSplash.hs-exit {
+        opacity: 0;
+        transform: scale(1.08);
+        filter: blur(8px);
+        pointer-events: none;
+      }
+
+      /* Ambient Bloom Aura behind logo */
+      .hs-bloom-glow {
+        position: absolute;
+        width: min(85vw, 520px);
+        height: min(85vw, 520px);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(99, 102, 241, 0.16) 45%, transparent 70%);
+        animation: hsBloomPulse 2.2s ease-in-out infinite alternate;
+        pointer-events: none;
+        filter: blur(20px);
+      }
+      @keyframes hsBloomPulse {
+        0% { transform: scale(0.85); opacity: 0.6; }
+        100% { transform: scale(1.15); opacity: 1; }
+      }
+
+      /* Splash Content Wrapper */
+      .hs-splash-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 1.5rem;
+      }
+
+      /* Logo Emblem with Hotstar-style pop & shimmer */
+      .hs-logo-wrapper {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        margin-bottom: 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: hsLogoEntrance 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+      @keyframes hsLogoEntrance {
+        0% {
+          opacity: 0;
+          transform: scale(0.5) translateY(20px);
+          filter: blur(6px);
+        }
+        70% {
+          transform: scale(1.08) translateY(-2px);
+          filter: blur(0);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+          filter: blur(0);
+        }
+      }
+
+      /* Emblem Image Container */
+      .hs-crest-box {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 26px;
+        overflow: hidden;
+        box-shadow: 0 16px 36px -8px rgba(62, 31, 45, 0.22), 0 0 0 1px rgba(201, 182, 158, 0.45);
+        background: #3e1f2d;
+      }
+      .hs-crest-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Metallic Shimmer Sweep Glint */
+      .hs-shimmer-sweep {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.75) 50%, transparent 75%);
+        transform: translateX(-150%);
+        animation: hsShimmerGlaze 1.8s ease-in-out 0.35s infinite;
+        pointer-events: none;
+      }
+      @keyframes hsShimmerGlaze {
+        0% { transform: translateX(-150%); }
+        60%, 100% { transform: translateX(150%); }
+      }
+
+      /* Hotstar Celestial Sparkles */
+      .hs-sparkle {
+        position: absolute;
+        color: #dfd1be;
+        font-size: 1.25rem;
+        pointer-events: none;
+        animation: hsTwinkle 1.6s ease-in-out infinite;
+      }
+      .hs-sparkle-1 {
+        top: -8px;
+        right: -8px;
+        animation-delay: 0.3s;
+      }
+      .hs-sparkle-2 {
+        bottom: -6px;
+        left: -6px;
+        animation-delay: 0.7s;
+        font-size: 0.95rem;
+        color: #9db08d;
+      }
+      @keyframes hsTwinkle {
+        0% { opacity: 0; transform: scale(0) rotate(0deg); }
+        50% { opacity: 1; transform: scale(1.3) rotate(90deg); filter: drop-shadow(0 0 6px #ffffff); }
+        100% { opacity: 0; transform: scale(0.3) rotate(180deg); }
+      }
+
+      /* Text Entrance Animations */
+      .hs-tagline {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.38em;
+        text-transform: uppercase;
+        color: #527b87;
+        margin-bottom: 0.5rem;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+      }
+
+      .hs-title {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: clamp(2rem, 5.2vw, 3.4rem);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1.15;
+        margin: 0 0 0.65rem 0;
+        background: linear-gradient(90deg, #3e1f2d 0%, #2d4c56 30%, #887158 50%, #2d4c56 70%, #3e1f2d 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 0;
+        transform: translateY(14px);
+        animation: hsTextShimmer 3s linear infinite, hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+      }
+      @keyframes hsTextShimmer {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 200% 50%; }
+      }
+
+      .hs-institution {
+        font-size: clamp(0.85rem, 1.8vw, 1.05rem);
+        font-weight: 500;
+        color: #6c5843;
+        letter-spacing: 0.04em;
+        margin: 0;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
+      }
+
+      .hs-pill-sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 1rem;
+        padding: 5px 14px;
+        border-radius: 9999px;
+        background: rgba(238, 242, 234, 0.8);
+        border: 1px solid rgba(157, 176, 141, 0.5);
+        color: #3c4a32;
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        opacity: 0;
+        transform: translateY(8px);
+        animation: hsFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+      }
+      .hs-dot-pulse {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #4e5e41;
+        box-shadow: 0 0 0 0 rgba(78, 94, 65, 0.7);
+        animation: hsPulseDot 1.6s infinite;
+      }
+      @keyframes hsPulseDot {
+        0% { box-shadow: 0 0 0 0 rgba(78, 94, 65, 0.7); }
+        70% { box-shadow: 0 0 0 6px rgba(78, 94, 65, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(78, 94, 65, 0); }
+      }
+
+      @keyframes hsFadeUp {
+        0% { opacity: 0; transform: translateY(14px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-CLSwkPnc.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CMrtRUm5.css">
+  </head>
+  <body>
+    <!-- Hotstar-style App Opening Logo Splash -->
+    <div id="hotstarSplash">
+      <div class="hs-bloom-glow"></div>
+      <div class="hs-splash-content">
+        <!-- Logo Emblem -->
+        <div class="hs-logo-wrapper">
+          <div class="hs-crest-box">
+            <img src="./images/sdmcet-crest.svg" alt="SDMCET Crest" class="hs-crest-img">
+            <div class="hs-shimmer-sweep"></div>
+          </div>
+          <div class="hs-sparkle hs-sparkle-1">✦</div>
+          <div class="hs-sparkle hs-sparkle-2">✦</div>
+        </div>
+
+        <!-- Typography -->
+        <div class="hs-tagline">WELCOME TO</div>
+        <h1 class="hs-title">ISE DEPARTMENT</h1>
+        <p class="hs-institution">SDM College of Engineering &amp; Technology</p>
+        <div class="hs-pill-sub">
+          <span class="hs-dot-pulse"></span>
+          <span>Dharwad &bull; Autonomous Institution</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        const splash = document.getElementById('hotstarSplash');
+        if (!splash) return;
+
+        // Session check: skip animation completely for repeat visitors in the same browser session
+        try {
+          if (sessionStorage.getItem('worksphere_splash_viewed')) {
+            splash.remove();
+            return;
+          }
+          sessionStorage.setItem('worksphere_splash_viewed', 'true');
+        } catch (e) {}
+
+        // Play Hotstar-style signature audio chime chord for first-time session visit
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            const ctx = new AudioContext();
+            const now = ctx.currentTime;
+            const playChime = (freq, start, duration, gainLevel = 0.06) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + start);
+              gain.gain.setValueAtTime(gainLevel, now + start);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + start);
+              osc.stop(now + start + duration);
+            };
+            // Warm celestial chord (C5 + G5 + E6)
+            playChime(523.25, 0.12, 0.9, 0.05); // C5
+            playChime(783.99, 0.22, 1.1, 0.05); // G5
+            playChime(1318.51, 0.35, 1.3, 0.04); // E6
+          }
+        } catch (e) {}
+
+        // Dismiss smoothly like Hotstar app launch after 2.1 seconds
+        function dismissSplash() {
+          if (!splash || splash.classList.contains('hs-exit')) return;
+          splash.classList.add('hs-exit');
+          setTimeout(() => {
+            splash.style.display = 'none';
+            splash.remove();
+          }, 520);
+        }
+
+        setTimeout(dismissSplash, 2100);
+
+        // Also dismiss on click anywhere for instant entry
+        splash.addEventListener('click', dismissSplash);
+      })();
+    </script>
+    <div id="root"></div>
+  </body>
+</html>

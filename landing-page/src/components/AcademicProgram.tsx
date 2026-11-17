@@ -180,7 +180,7 @@ export const AcademicProgram: React.FC = () => {
     <section
       id="academics"
       aria-labelledby="academics-heading"
-      className="bg-white py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-white py-[var(--section-padding-y)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>

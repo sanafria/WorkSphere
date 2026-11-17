@@ -24,7 +24,7 @@ export const AboutDepartment: React.FC = () => {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="bg-[var(--color-bg-canvas)] py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-[var(--color-bg-canvas)] py-[var(--section-padding-y)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">

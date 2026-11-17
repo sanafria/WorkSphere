@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, LogIn } from 'lucide-react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import { DEPARTMENT_INFO, HERO_CONTENT } from '../data/departmentData';
 import { HeroLoginBox } from './HeroLoginBox';
@@ -106,7 +106,7 @@ export const Hero: React.FC<HeroProps> = ({
     <section
       id="home"
       aria-label="Department Hero"
-      className={`relative min-h-[600px] lg:min-h-[690px] flex items-center bg-[#FBF3DE] border-b border-[var(--color-border-hairline)] ${
+      className={`relative min-h-[600px] lg:min-h-[690px] flex items-center bg-[#FBF3DE] ${
         showWelcomeScreen ? '' : '[clip-path:inset(0)]'
       }`}
     >
@@ -237,10 +237,18 @@ export const Hero: React.FC<HeroProps> = ({
                 className="mt-8 flex flex-wrap items-center gap-4 [text-shadow:none]"
                 style={{ fontFamily: 'var(--font-body)' }}
               >
+                <a
+                  href="/client/login.html"
+                  className="inline-flex min-h-[46px] items-center gap-2.5 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-[var(--shadow-sm)] transition-colors duration-150 hover:bg-[var(--color-accent-primary-hover)] cursor-pointer"
+                >
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign In to WorkSphere Portal</span>
+                </a>
+
                 <button
                   type="button"
                   onClick={onExploreDepartment}
-                  className="inline-flex min-h-[46px] items-center gap-2.5 rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-[var(--shadow-sm)] transition-colors duration-150 hover:bg-[var(--color-ocean-800)] cursor-pointer"
+                  className="inline-flex min-h-[46px] items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-ocean-700)] bg-white/80 px-6 py-3 text-sm font-semibold text-[var(--color-ocean-900)] whitespace-nowrap shadow-[var(--shadow-sm)] transition-colors duration-150 hover:bg-white cursor-pointer"
                 >
                   <span>Explore Department</span>
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />

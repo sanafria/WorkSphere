@@ -26,7 +26,7 @@ export const Announcements: React.FC = () => {
     <section
       id="announcements"
       aria-labelledby="announcements-heading"
-      className="bg-[var(--color-sage-50)]/85 py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-[var(--color-sage-50)]/85 py-[var(--section-padding-y)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>

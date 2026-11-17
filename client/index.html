@@ -24,9 +24,19 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-COSnMfBi.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CExtF2D3.css">
+    <script>
+      // Instant check to avoid any flash for repeat visitors in the same session
+      try {
+        if (sessionStorage.getItem('worksphere_splash_viewed')) {
+          document.documentElement.classList.add('splash-already-viewed');
+        }
+      } catch (e) {}
+    </script>
     <style id="hotstarSplashStyles">
+      /* If already viewed in this session, immediately hide splash */
+      html.splash-already-viewed #hotstarSplash {
+        display: none !important;
+      }
       /* Fullscreen Hotstar-style App Splash */
       #hotstarSplash {
         position: fixed;
@@ -241,6 +251,8 @@
         100% { opacity: 1; transform: translateY(0); }
       }
     </style>
+    <script type="module" crossorigin src="./assets/index-CLSwkPnc.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CMrtRUm5.css">
   </head>
   <body>
     <!-- Hotstar-style App Opening Logo Splash -->
@@ -271,8 +283,18 @@
     <script>
       (function() {
         const splash = document.getElementById('hotstarSplash');
+        if (!splash) return;
 
-        // Play Hotstar-style signature audio chime chord
+        // Session check: skip animation completely for repeat visitors in the same browser session
+        try {
+          if (sessionStorage.getItem('worksphere_splash_viewed')) {
+            splash.remove();
+            return;
+          }
+          sessionStorage.setItem('worksphere_splash_viewed', 'true');
+        } catch (e) {}
+
+        // Play Hotstar-style signature audio chime chord for first-time session visit
         try {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (AudioContext) {
@@ -313,6 +335,6 @@
         splash.addEventListener('click', dismissSplash);
       })();
     </script>
-    <div id="root"></div>
+    <div id="root"></div>
   </body>
 </html>

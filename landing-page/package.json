@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "deploy": "vite build && powershell -Command \"Copy-Item -Path dist/index.html -Destination ../client/index.html -Force; Copy-Item -Path dist/assets -Destination ../client/ -Recurse -Force; Copy-Item -Path dist/images -Destination ../client/ -Recurse -Force\"",
+    "deploy": "vite build && powershell -Command \"Copy-Item -Path dist/index.html -Destination ../client/index.html -Force; Copy-Item -Path dist/index.html -Destination ../client/resources.html -Force; Copy-Item -Path dist/assets -Destination ../client/ -Recurse -Force; Copy-Item -Path dist/images -Destination ../client/ -Recurse -Force\"",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"

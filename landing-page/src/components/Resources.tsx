@@ -1,382 +1,776 @@
-import React, { useEffect, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
-  ArrowRight,
   BookOpen,
+  Calendar,
   CalendarClock,
-  ChevronDown,
-  Compass,
+  CheckCircle2,
+  ChevronRight,
+  Download,
   ExternalLink,
+  FileCheck,
+  FileDown,
   FileText,
+  Filter,
+  GraduationCap,
   Layers,
-  Target,
+  Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  DEPARTMENT_RESOURCES,
-  DepartmentResource,
-  EDITABLE_DOCUMENT_LINKS,
-  SYLLABUS_LINKS,
+  ACADEMIC_CALENDAR_EVENTS,
+  ACADEMIC_YEAR_RESOURCES,
+  CalendarEventItem,
+  QuestionPaperItem,
+  YearResourceBundle,
 } from '../data/departmentData';
 import { Reveal } from './Reveal';
 
-const RESOURCE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  'res-vision-mission': Compass,
-  'res-peo': Target,
-  'res-po': Layers,
-  'res-pso': BookOpen,
-  'res-syllabus': FileText,
-  'res-timetable': CalendarClock,
-  'res-infrastructure': Layers,
-};
-
-const ICON_TONES = [
-  'bg-[var(--color-ocean-50)] text-[var(--color-ocean-700)]',
-  'bg-[var(--color-sage-50)] text-[var(--color-sage-700)]',
-  'bg-[var(--color-sand-100)] text-[var(--color-sand-700)]',
-  'bg-[var(--color-plum-50)] text-[var(--color-plum-700)]',
-];
+export type ResourceCategoryFilter = 'all' | 'timetables' | 'syllabus' | 'pyq' | 'calendar';
 
 interface ResourcesProps {
-  onNavigateSection: (sectionId: string) => void;
-  isProgramOutcomesOpen: boolean;
-  onToggleProgramOutcomes: () => void;
+  onNavigateSection?: (sectionId: string) => void;
+  isProgramOutcomesOpen?: boolean;
+  onToggleProgramOutcomes?: () => void;
+  initialYear?: 1 | 2 | 3 | 4;
+  initialCategory?: ResourceCategoryFilter;
 }
 
+interface ActivePdfModalData {
+  title: string;
+  subtitle?: string;
+  url: string;
+  badge?: string;
+  examType?: string;
+  academicYear?: string;
+}
+
+const YEAR_TABS: { year: 1 | 2 | 3 | 4; label: string; sub: string }[] = [
+  { year: 1, label: '1st Year', sub: 'Sem 1 & 2' },
+  { year: 2, label: '2nd Year', sub: 'Sem 3 & 4' },
+  { year: 3, label: '3rd Year', sub: 'Sem 5 & 6' },
+  { year: 4, label: '4th Year', sub: 'Sem 7 & 8' },
+];
+
+const CATEGORY_FILTERS: { key: ResourceCategoryFilter; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { key: 'all', label: 'All Resources', icon: Layers },
+  { key: 'pyq', label: 'Question Papers (PYQ)', icon: FileText },
+  { key: 'timetables', label: 'Class & Lab Timetables', icon: CalendarClock },
+  { key: 'syllabus', label: 'Syllabus & Schemes', icon: BookOpen },
+  { key: 'calendar', label: 'Academic Calendar', icon: Calendar },
+];
+
 export const Resources: React.FC<ResourcesProps> = ({
-  onNavigateSection,
-  isProgramOutcomesOpen,
+  initialYear = 3,
+  initialCategory = 'all',
   onToggleProgramOutcomes,
 }) => {
-  const [modalResource, setModalResource] = useState<DepartmentResource | null>(null);
-  const [showSyllabusDocs, setShowSyllabusDocs] = useState<boolean>(false);
+  const [activeYear, setActiveYear] = useState<1 | 2 | 3 | 4>(initialYear);
+  const [activeCategory, setActiveCategory] = useState<ResourceCategoryFilter>(initialCategory);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activePdfModal, setActivePdfModal] = useState<ActivePdfModalData | null>(null);
+  const [selectedExamTypeFilter, setSelectedExamTypeFilter] = useState<'ALL' | 'IA-1' | 'IA-2' | 'IA-3' | 'SEE'>('ALL');
+
+  // Synchronize when changed from Navbar dropdown or external navigation
+  React.useEffect(() => {
+    setActiveYear(initialYear);
+  }, [initialYear]);
+
+  React.useEffect(() => {
+    setActiveCategory(initialCategory);
+  }, [initialCategory]);
+
   const prefersReducedMotion = useReducedMotion();
+  const searchInputId = useId();
 
-  useEffect(() => {
-    if (!modalResource) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setModalResource(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [modalResource]);
+  // Active Year Resource Bundle
+  const currentBundle: YearResourceBundle = ACADEMIC_YEAR_RESOURCES[activeYear];
 
-  const handleResourceClick = (resource: DepartmentResource) => {
-    if (resource.id === 'res-po') {
-      onToggleProgramOutcomes();
-      return;
-    }
-    if (resource.actionType === 'syllabus') {
-      setShowSyllabusDocs((prev) => {
-        const next = !prev;
-        if (next) {
-          window.setTimeout(() => onNavigateSection('syllabus-documents'), 60);
-        }
-        return next;
-      });
-      return;
-    }
-    if (resource.actionType === 'scroll' && resource.target) {
-      const cleanId = resource.target.replace(/^#/, '');
-      onNavigateSection(cleanId);
-      return;
-    }
-    setModalResource(resource);
+  // Filtered Question Papers based on search query & exam type
+  const filteredQuestionPapers = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return currentBundle.questionPapers.filter((qp) => {
+      const matchesSearch =
+        query === '' ||
+        qp.subjectCode.toLowerCase().includes(query) ||
+        qp.subjectName.toLowerCase().includes(query) ||
+        qp.examType.toLowerCase().includes(query) ||
+        qp.academicYear.toLowerCase().includes(query);
+
+      const matchesExamType =
+        selectedExamTypeFilter === 'ALL' || qp.examType === selectedExamTypeFilter;
+
+      return matchesSearch && matchesExamType;
+    });
+  }, [currentBundle.questionPapers, searchQuery, selectedExamTypeFilter]);
+
+  // Filtered Syllabus Links
+  const filteredSyllabus = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return currentBundle.syllabus;
+    return currentBundle.syllabus.filter(
+      (s) =>
+        s.title.toLowerCase().includes(query) ||
+        s.description.toLowerCase().includes(query)
+    );
+  }, [currentBundle.syllabus, searchQuery]);
+
+  // Filtered Timetables
+  const filteredTimetables = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return currentBundle.timetables;
+    return currentBundle.timetables.filter(
+      (t) =>
+        t.title.toLowerCase().includes(query) ||
+        t.semesterType.toLowerCase().includes(query) ||
+        t.academicYear.toLowerCase().includes(query)
+    );
+  }, [currentBundle.timetables, searchQuery]);
+
+  // Open PDF viewer / modal
+  const handleOpenPdf = (data: ActivePdfModalData) => {
+    setActivePdfModal(data);
   };
 
   return (
     <section
       id="resources"
       aria-labelledby="resources-heading"
-      className="bg-[var(--color-bg-ocean)]/80 py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="relative bg-[var(--color-bg-ocean)]/75 py-[var(--section-padding-y)]"
     >
-      <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
+      {/* Background Ambient Spotlight Glow */}
+      <div
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 h-96 w-full max-w-4xl rounded-full bg-[var(--color-ocean-400)]/10 blur-3xl pointer-events-none"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
         <Reveal>
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-sage-700)]">
-              Academic Documents &amp; Downloads
-            </p>
-            <h2
-              id="resources-heading"
-              className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text-primary)]"
-              style={{ textWrap: 'balance' }}
-            >
-              Department Resources
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[var(--color-text-secondary)]">
-              Access official curriculum syllabi, educational frameworks, and editable
-              department documentation links.
-            </p>
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-ocean-400)]/40 bg-white/70 px-3 py-1 text-xs font-semibold text-[var(--color-ocean-800)] backdrop-blur-xs">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--color-ocean-600)]" aria-hidden="true" />
+                <span>SDMCET ISE Central Repository</span>
+              </div>
+              <h2
+                id="resources-heading"
+                className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-text-primary)]"
+                style={{ textWrap: 'balance' }}
+              >
+                Department Academic Resources
+              </h2>
+              <p className="mt-2 text-base leading-relaxed text-[var(--color-text-secondary)]">
+                Autonomous curriculum schemes, semester timetables, Continuous Internal Evaluation (IA) schedules, and Previous Year Question Papers (PYQ Vault).
+              </p>
+            </div>
+
+            {/* Program Outcomes Quick Link */}
+            {onToggleProgramOutcomes && (
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleProgramOutcomes}
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-ocean-700)]/30 bg-white px-4 py-2.5 text-xs font-semibold text-[var(--color-ocean-800)] shadow-xs transition-colors hover:bg-[var(--color-ocean-700)] hover:text-white cursor-pointer"
+                >
+                  <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                  <span>View 12 Program Outcomes (POs)</span>
+                </button>
+              </div>
+            )}
           </div>
         </Reveal>
 
-        {/* Core Resource Directory */}
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {DEPARTMENT_RESOURCES.map((resource, index) => {
-            const Icon = RESOURCE_ICONS[resource.id] ?? FileText;
-            const iconTone = ICON_TONES[index % ICON_TONES.length];
-            const isExpandableCard =
-              resource.id === 'res-po' ||
-              resource.actionType === 'syllabus' ||
-              resource.actionType === 'placeholder';
-            const isExpanded =
-              (resource.id === 'res-po' && isProgramOutcomesOpen) ||
-              (resource.actionType === 'syllabus' && showSyllabusDocs) ||
-              (resource.actionType === 'placeholder' && modalResource?.id === resource.id);
-
-            const actionLabel =
-              resource.id === 'res-po'
-                ? isProgramOutcomesOpen
-                  ? 'Hide Program Outcomes'
-                  : 'Open Program Outcomes'
-                : resource.actionType === 'syllabus'
-                  ? showSyllabusDocs
-                    ? 'Hide Syllabus & Timetable'
-                    : 'Open Syllabus & Timetable'
-                  : resource.actionType === 'placeholder'
-                    ? 'Open Details'
-                    : 'Open Section';
-
-            return (
-              <Reveal key={resource.id} delay={index * 0.04}>
+        {/* 1. Year Switcher Sticky Pill Bar */}
+        <div className="mt-8 rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white/90 p-2 shadow-xs backdrop-blur-md">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {YEAR_TABS.map((tab) => {
+              const isSelected = activeYear === tab.year;
+              return (
                 <button
+                  key={tab.year}
                   type="button"
-                  onClick={() => handleResourceClick(resource)}
-                  aria-expanded={isExpandableCard ? isExpanded : undefined}
-                  className={`group flex h-full w-full flex-col justify-between rounded-[var(--radius-lg)] border bg-white p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[var(--shadow-md)] cursor-pointer ${
-                    isExpanded
-                      ? 'border-[var(--color-accent-primary)] ring-1 ring-[var(--color-accent-primary)]/25 shadow-[var(--shadow-md)]'
-                      : 'border-[var(--color-border-hairline)] hover:border-[var(--color-accent-primary-border)]'
+                  onClick={() => setActiveYear(tab.year)}
+                  className={`group relative flex flex-col items-center justify-center rounded-[var(--radius-lg)] py-3 px-4 text-center transition-all duration-200 cursor-pointer ${
+                    isSelected
+                      ? 'bg-[var(--color-accent-primary)] text-white shadow-[var(--shadow-md)] ring-2 ring-[var(--color-accent-primary)]/20'
+                      : 'bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-sand-100)]/70 hover:text-[var(--color-text-primary)]'
                   }`}
                 >
-                  <div>
-                    <div
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] ${iconTone}`}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3
-                      className="mt-4 text-lg font-bold text-[var(--color-text-primary)]"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
-                      {resource.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[var(--color-text-secondary)]">
-                      {resource.description}
-                    </p>
-                  </div>
-                  <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent-primary)]">
-                    <span>{actionLabel}</span>
-                    {resource.id === 'res-po' || resource.actionType === 'syllabus' ? (
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          isExpanded ? 'rotate-180' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <ArrowRight
-                        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
+                  <span className="text-sm sm:text-base font-bold tracking-tight">
+                    {tab.label}
+                  </span>
+                  <span
+                    className={`mt-0.5 text-xs ${
+                      isSelected
+                        ? 'text-white/80 font-medium'
+                        : 'text-[var(--color-text-muted)] group-hover:text-[var(--color-text-secondary)]'
+                    }`}
+                  >
+                    {tab.sub}
+                  </span>
                 </button>
-              </Reveal>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
-        {/* Official 2026–27 Syllabus Documents + Editable Timetable & Infrastructure Links (Opened on button press) */}
-        <AnimatePresence initial={false}>
-          {showSyllabusDocs && (
-            <motion.div
-              id="syllabus-documents"
-              key="syllabus-documents"
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-10"
-            >
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-accent-primary)]">
-                  Syllabus &amp; Document Slots
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowSyllabusDocs(false)}
-                  aria-label="Close syllabus and document slots"
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-sand-100)] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Close</span>
-                </button>
-              </div>
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <div className="h-full rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 sm:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-hairline)] pb-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-sage-700)]">
-                    Official Curriculum PDFs
-                  </p>
-                  <h3
-                    className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]"
-                    style={{ fontFamily: 'var(--font-display)' }}
-                  >
-                    UG Syllabus 2026–27
-                  </h3>
-                </div>
-                <span className="font-mono-tabular text-xs text-[var(--color-text-muted)]">
-                  B.E. Information Science &amp; Engineering
-                </span>
-              </div>
-
-              <ul className="mt-4 divide-y divide-[var(--color-border-hairline)]">
-                {SYLLABUS_LINKS.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex min-h-[56px] items-center justify-between gap-4 py-3 text-sm transition-colors hover:text-[var(--color-ocean-800)]"
-                    >
-                      <div>
-                        <p className="font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-ocean-800)]">
-                          {item.title} ({item.academicYear})
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-                          Official SDM CET PDF Document
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-ocean-700)]/30 bg-[var(--color-ocean-50)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ocean-800)] whitespace-nowrap shrink-0 group-hover:bg-[var(--color-ocean-700)] group-hover:text-white transition-colors">
-                        <span>Download PDF</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+        {/* 2. Interactive Search & Category Filter Toolbar */}
+        <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          {/* Instant Subject Code & Keyword Search */}
+          <div className="relative flex-1 max-w-2xl">
+            <label htmlFor={searchInputId} className="sr-only">
+              Search by subject code or name
+            </label>
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--color-text-muted)]">
+              <Search className="h-4 w-4" aria-hidden="true" />
             </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="h-full rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-ocean-700)]">
-                Editable Document Slots
-              </p>
-              <h3
-                className="mt-1 text-2xl font-bold text-[var(--color-text-primary)]"
-                style={{ fontFamily: 'var(--font-display)' }}
-              >
-                Timetable &amp; Infrastructure
-              </h3>
-              <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-                Update these links in <code className="font-mono text-xs">src/data/departmentData.ts</code> when
-                new semester files are published.
-              </p>
-
-              <ul className="mt-5 divide-y divide-[var(--color-border-hairline)]">
-                {EDITABLE_DOCUMENT_LINKS.map((doc) => (
-                  <li key={doc.id} className="py-3.5">
-                    {doc.url ? (
-                      <a
-                        href={doc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-between gap-3 text-sm font-semibold text-[var(--color-ocean-800)] hover:underline"
-                      >
-                        <span>{doc.label}</span>
-                        <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                            {doc.label}
-                          </p>
-                          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
-                            {doc.status}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setModalResource({
-                              id: doc.id,
-                              title: doc.label,
-                              description: doc.status,
-                              actionType: 'placeholder',
-                              note: 'Add the official PDF URL to EDITABLE_DOCUMENT_LINKS in src/data/departmentData.ts to enable direct download.',
-                            })
-                          }
-                          className="rounded-[var(--radius-md)] border border-[var(--color-border-hairline)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] whitespace-nowrap shrink-0 hover:bg-[var(--color-sand-50)] cursor-pointer"
-                        >
-                          Configure
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Resource Placeholder Information Modal */}
-      {modalResource && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="resource-modal-title"
-          onClick={() => setModalResource(null)}
-        >
-          <div
-            className="relative w-full max-w-md rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 sm:p-7 shadow-[var(--shadow-lg)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setModalResource(null)}
-              aria-label="Close resource notice"
-              className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border-hairline)] text-[var(--color-text-secondary)] hover:bg-[var(--color-ivory-50)] cursor-pointer"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-ocean-700)]">
-              Editable Resource Link
-            </p>
-            <h3
-              id="resource-modal-title"
-              className="mt-1.5 text-xl font-bold text-[var(--color-text-primary)]"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              {modalResource.title}
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              {modalResource.note || modalResource.description}
-            </p>
-            <div className="mt-6 flex justify-end">
+            <input
+              id={searchInputId}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by subject code (e.g. 21IS51) or name (e.g. Automata, Networks)..."
+              className="block w-full rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-white py-2.5 pl-10 pr-10 text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] shadow-2xs transition-all focus:border-[var(--color-ocean-700)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-ocean-700)]/20"
+            />
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => setModalResource(null)}
-                className="rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--color-ocean-800)] cursor-pointer"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search query"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] cursor-pointer"
               >
-                Got it
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
-            </div>
+            )}
+          </div>
+
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+            {CATEGORY_FILTERS.map((cat) => {
+              const Icon = cat.icon;
+              const isCatActive = activeCategory === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.key)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    isCatActive
+                      ? 'bg-[var(--color-ocean-800)] text-white shadow-2xs'
+                      : 'border border-[var(--color-border-hairline)] bg-white text-[var(--color-text-secondary)] hover:bg-[var(--color-sand-50)]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{cat.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      )}
+
+        {/* Active Year Scheme Meta Banner */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-ocean-400)]/30 bg-[var(--color-ocean-50)]/70 px-4 py-2.5 text-xs text-[var(--color-ocean-900)]">
+          <div className="flex items-center gap-2 font-medium">
+            <span className="font-bold">{currentBundle.yearTitle}</span>
+            <span className="text-[var(--color-text-muted)]">&bull;</span>
+            <span>{currentBundle.semesters}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-ocean-800)] border border-[var(--color-ocean-400)]/30">
+              {currentBundle.scheme}
+            </span>
+          </div>
+        </div>
+
+        {/* 3. Three-Card Grid Layout for the Active Year */}
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* CARD 1: Class & Lab Timetables (Odd & Even Semester) */}
+          {(activeCategory === 'all' || activeCategory === 'timetables') && (
+            <div className={activeCategory === 'timetables' ? 'lg:col-span-12' : 'lg:col-span-4'}>
+              <div className="flex h-full flex-col justify-between rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 shadow-xs transition-shadow duration-200 hover:shadow-[var(--shadow-md)]">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-ocean-50)] text-[var(--color-ocean-700)]">
+                      <CalendarClock className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-[var(--color-ocean-50)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ocean-800)] border border-[var(--color-ocean-400)]/30">
+                      {filteredTimetables.length} Schedules
+                    </span>
+                  </div>
+
+                  <h3
+                    className="mt-4 text-xl font-bold text-[var(--color-text-primary)]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    Class &amp; Lab Timetables
+                  </h3>
+                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                    Theory lecture slots, laboratory batches &amp; classroom allocations.
+                  </p>
+
+                  <div className="mt-5 space-y-3">
+                    {filteredTimetables.length > 0 ? (
+                      filteredTimetables.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="group rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-bg-canvas)] p-3.5 transition-all hover:border-[var(--color-ocean-400)] hover:bg-white"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span className="inline-block rounded-md bg-[var(--color-ocean-100)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-ocean-900)]">
+                                  {item.semesterType}
+                                </span>
+                                <span className="text-[11px] text-[var(--color-text-muted)] font-mono">
+                                  {item.academicYear}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-xs font-semibold text-[var(--color-text-primary)]">
+                                {item.title}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="mt-3 flex items-center justify-end gap-2 border-t border-[var(--color-border-hairline)] pt-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleOpenPdf({
+                                  title: item.title,
+                                  subtitle: `${item.semesterType} · Academic Year ${item.academicYear}`,
+                                  url: item.url,
+                                  badge: 'Official Timetable',
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--color-ocean-50)] px-2.5 py-1 text-xs font-semibold text-[var(--color-ocean-800)] hover:bg-[var(--color-ocean-700)] hover:text-white transition-colors cursor-pointer"
+                            >
+                              <span>View PDF</span>
+                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                            <a
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              download
+                              className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border-hairline)] px-2 py-1 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors"
+                              title="Download to computer"
+                            >
+                              <Download className="h-3 w-3" aria-hidden="true" />
+                            </a>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-[var(--color-text-muted)] italic py-3 text-center">
+                        No timetables matching your search query.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-[var(--color-border-hairline)] pt-3 text-[11px] text-[var(--color-text-muted)]">
+                  <span>Room: IT Block Wing B &bull; Updated for current academic session</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CARD 2: Syllabus & Curriculum (Scheme copies, COs, Bloom's Taxonomy) */}
+          {(activeCategory === 'all' || activeCategory === 'syllabus') && (
+            <div className={activeCategory === 'syllabus' ? 'lg:col-span-12' : 'lg:col-span-4'}>
+              <div className="flex h-full flex-col justify-between rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 shadow-xs transition-shadow duration-200 hover:shadow-[var(--shadow-md)]">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-sage-50)] text-[var(--color-sage-700)]">
+                      <BookOpen className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-[var(--color-sage-50)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-sage-800)] border border-[var(--color-sage-400)]/40">
+                      Curriculum Vault
+                    </span>
+                  </div>
+
+                  <h3
+                    className="mt-4 text-xl font-bold text-[var(--color-text-primary)]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    Syllabus &amp; Curriculum
+                  </h3>
+                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                    Autonomous scheme copies, Course Outcomes (COs) &amp; Bloom's taxonomy.
+                  </p>
+
+                  <div className="mt-5 space-y-3">
+                    {filteredSyllabus.length > 0 ? (
+                      filteredSyllabus.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="group rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-bg-canvas)] p-3.5 transition-all hover:border-[var(--color-sage-400)] hover:bg-white"
+                        >
+                          <h4 className="text-xs font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-sage-900)]">
+                            {item.title}
+                          </h4>
+                          <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-text-secondary)] line-clamp-2">
+                            {item.description}
+                          </p>
+
+                          <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border-hairline)] pt-2">
+                            <span className="text-[10px] text-[var(--color-sage-700)] font-semibold">
+                              SDM CET Autonomous Scheme
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleOpenPdf({
+                                  title: item.title,
+                                  subtitle: item.description,
+                                  url: item.url,
+                                  badge: 'Official Syllabus Scheme',
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--color-sage-50)] px-2.5 py-1 text-xs font-semibold text-[var(--color-sage-800)] hover:bg-[var(--color-sage-700)] hover:text-white transition-colors cursor-pointer"
+                            >
+                              <span>View Syllabus</span>
+                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-[var(--color-text-muted)] italic py-3 text-center">
+                        No syllabus links matching your query.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-[var(--color-border-hairline)] pt-3 text-[11px] text-[var(--color-text-muted)]">
+                  <span>Approved by Academic Council &bull; SDM CET Autonomous</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* CARD 3: Previous Years' Question Papers (PYQ Vault) */}
+          {(activeCategory === 'all' || activeCategory === 'pyq') && (
+            <div className={activeCategory === 'pyq' ? 'lg:col-span-12' : 'lg:col-span-4'}>
+              <div className="flex h-full flex-col justify-between rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 shadow-xs transition-shadow duration-200 hover:shadow-[var(--shadow-md)]">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-plum-50)] text-[var(--color-plum-800)]">
+                      <FileText className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full bg-[var(--color-plum-50)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-plum-800)] border border-[var(--color-plum-400)]/40">
+                      {filteredQuestionPapers.length} Question Papers
+                    </span>
+                  </div>
+
+                  <h3
+                    className="mt-4 text-xl font-bold text-[var(--color-text-primary)]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    Question Papers (PYQ Vault)
+                  </h3>
+                  <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                    Internal Assessments (IA-1, IA-2, IA-3) &amp; Semester End Exams (SEE).
+                  </p>
+
+                  {/* Exam Type Sub-Filter Tabs */}
+                  <div className="mt-4 flex flex-wrap gap-1">
+                    {(['ALL', 'IA-1', 'IA-2', 'IA-3', 'SEE'] as const).map((type) => (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setSelectedExamTypeFilter(type)}
+                        className={`rounded-md px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          selectedExamTypeFilter === type
+                            ? 'bg-[var(--color-plum-800)] text-white'
+                            : 'bg-[var(--color-sand-100)] text-[var(--color-text-secondary)] hover:bg-[var(--color-sand-200)]'
+                        }`}
+                      >
+                        {type}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* PYQ Scrollable List */}
+                  <div className="mt-4 space-y-3 max-h-[360px] overflow-y-auto pr-1">
+                    {filteredQuestionPapers.length > 0 ? (
+                      filteredQuestionPapers.map((qp) => {
+                        const isSee = qp.examType === 'SEE';
+                        return (
+                          <div
+                            key={qp.id}
+                            className="group rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-bg-canvas)] p-3 transition-all hover:border-[var(--color-plum-400)] hover:bg-white"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="rounded-sm bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--color-ocean-900)] border border-[var(--color-border-hairline)]">
+                                    {qp.subjectCode}
+                                  </span>
+                                  <span
+                                    className={`rounded-sm px-1.5 py-0.5 text-[10px] font-bold ${
+                                      isSee
+                                        ? 'bg-[var(--color-plum-800)] text-white'
+                                        : 'bg-[var(--color-ocean-100)] text-[var(--color-ocean-900)]'
+                                    }`}
+                                  >
+                                    {qp.examType}
+                                  </span>
+                                  <span className="font-mono text-[10px] text-[var(--color-text-muted)]">
+                                    {qp.academicYear}
+                                  </span>
+                                </div>
+                                <h4 className="mt-1 text-xs font-bold text-[var(--color-text-primary)] leading-tight truncate">
+                                  {qp.subjectName}
+                                </h4>
+                              </div>
+                            </div>
+
+                            <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border-hairline)] pt-2">
+                              {qp.solutionKeyUrl ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleOpenPdf({
+                                      title: `${qp.subjectCode}: ${qp.subjectName} — Solution Key / Scheme of Evaluation`,
+                                      subtitle: `${qp.examType} · Academic Year ${qp.academicYear}`,
+                                      url: qp.solutionKeyUrl!,
+                                      badge: 'Solution Key / Scheme',
+                                      examType: qp.examType,
+                                      academicYear: qp.academicYear,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-sage-800)] hover:underline cursor-pointer"
+                                >
+                                  <CheckCircle2 className="h-3 w-3 text-[var(--color-sage-700)]" aria-hidden="true" />
+                                  <span>Scheme Key</span>
+                                </button>
+                              ) : (
+                                <span className="text-[10px] text-[var(--color-text-muted)] italic">
+                                  Standard Evaluation
+                                </span>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleOpenPdf({
+                                    title: `${qp.subjectCode}: ${qp.subjectName}`,
+                                    subtitle: `${qp.examType} Question Paper · Academic Year ${qp.academicYear}`,
+                                    url: qp.fileUrl,
+                                    badge: `${qp.examType} Question Paper`,
+                                    examType: qp.examType,
+                                    academicYear: qp.academicYear,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--color-plum-50)] px-2.5 py-1 text-xs font-semibold text-[var(--color-plum-800)] hover:bg-[var(--color-plum-800)] hover:text-white transition-colors cursor-pointer"
+                              >
+                                <span>View PDF</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className="text-xs text-[var(--color-text-muted)] italic py-4 text-center">
+                        No question papers found matching filters.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-6 border-t border-[var(--color-border-hairline)] pt-3 text-[11px] text-[var(--color-text-muted)] flex justify-between items-center">
+                  <span>Continuous Internal Evaluation (CIE) &amp; SEE</span>
+                  <span className="font-semibold text-[var(--color-plum-800)]">SDMCET Exam Section</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 4. Academic Calendar of Events Section (Shown when 'all' or 'calendar' active) */}
+        {(activeCategory === 'all' || activeCategory === 'calendar') && (
+          <div className="mt-8 rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white p-6 sm:p-7 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--color-border-hairline)] pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-sand-100)] text-[var(--color-sand-700)]">
+                  <Calendar className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3
+                    className="text-lg font-bold text-[var(--color-text-primary)]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    Academic Calendar of Events (2024–25)
+                  </h3>
+                  <p className="text-xs text-[var(--color-text-muted)]">
+                    Key semester milestones: commencement, CIE / IA assessment windows, practical exams &amp; vacation.
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-[var(--color-sand-50)] px-3 py-1 font-mono text-xs font-semibold text-[var(--color-sand-700)] border border-[var(--color-sand-200)] self-start sm:self-auto">
+                Odd &amp; Even Semesters
+              </span>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {ACADEMIC_CALENDAR_EVENTS.map((event) => (
+                <div
+                  key={event.id}
+                  className="flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-bg-canvas)] p-4 transition-all hover:border-[var(--color-sand-300)] hover:bg-white"
+                >
+                  <div>
+                    <span className="inline-block rounded-md bg-[var(--color-sand-100)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-sand-700)]">
+                      {event.category}
+                    </span>
+                    <h4 className="mt-2 text-xs font-bold leading-snug text-[var(--color-text-primary)]">
+                      {event.title}
+                    </h4>
+                    <p className="mt-1 text-[11px] font-medium text-[var(--color-ocean-800)]">
+                      {event.semester}
+                    </p>
+                    <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
+                      Timeline: <span className="font-semibold text-[var(--color-text-secondary)]">{event.dateRange}</span>
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[var(--color-border-hairline)] flex items-center justify-between">
+                    <span className="text-[10px] text-[var(--color-text-muted)]">
+                      Official SDMCET PDF
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleOpenPdf({
+                          title: event.title,
+                          subtitle: `${event.semester} · ${event.dateRange}`,
+                          url: event.fileUrl,
+                          badge: 'Academic Calendar',
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--color-sand-100)] px-2.5 py-1 text-xs font-semibold text-[var(--color-sand-700)] hover:bg-[var(--color-sand-700)] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <span>View PDF</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 5. Clean Modal / Embedded PDF Viewer or Safe Fallback */}
+      <AnimatePresence>
+        {activePdfModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pdf-modal-title"
+            onClick={() => setActivePdfModal(null)}
+          >
+            <motion.div
+              initial={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="relative flex flex-col w-full max-w-4xl max-h-[90vh] rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white shadow-[var(--shadow-lg)] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[var(--color-border-hairline)] bg-[var(--color-ivory-50)] px-6 py-4">
+                <div className="min-w-0 pr-4">
+                  {activePdfModal.badge && (
+                    <span className="inline-block rounded-md bg-[var(--color-ocean-50)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-ocean-800)] border border-[var(--color-ocean-400)]/30">
+                      {activePdfModal.badge}
+                    </span>
+                  )}
+                  <h3
+                    id="pdf-modal-title"
+                    className="mt-1 text-base sm:text-lg font-bold text-[var(--color-text-primary)] truncate"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {activePdfModal.title}
+                  </h3>
+                  {activePdfModal.subtitle && (
+                    <p className="mt-0.5 text-xs text-[var(--color-text-muted)] truncate">
+                      {activePdfModal.subtitle}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={activePdfModal.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-sand-100)] transition-colors"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Open in New Tab</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setActivePdfModal(null)}
+                    aria-label="Close document viewer"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border-hairline)] bg-white text-[var(--color-text-secondary)] hover:bg-[var(--color-sand-100)] hover:text-[var(--color-text-primary)] transition-colors cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Body / Embedded Preview or Safe Fallback View */}
+              <div className="flex-1 overflow-y-auto p-6 bg-[var(--color-bg-canvas)] min-h-[350px]">
+                <div className="h-full flex flex-col items-center justify-center rounded-[var(--radius-lg)] border-2 border-dashed border-[var(--color-border-strong)] bg-white p-8 text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-ocean-50)] text-[var(--color-ocean-700)] shadow-xs">
+                    <FileDown className="h-8 w-8" aria-hidden="true" />
+                  </div>
+                  <h4
+                    className="mt-4 text-xl font-bold text-[var(--color-text-primary)]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {activePdfModal.title}
+                  </h4>
+                  <p className="mt-2 max-w-md text-sm text-[var(--color-text-secondary)]">
+                    Official SDM College of Engineering &amp; Technology academic record. Click below to inspect the document or download the copy directly.
+                  </p>
+
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                    <a
+                      href={activePdfModal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[var(--color-ocean-800)] transition-colors"
+                    >
+                      <span>Open Full PDF in Browser</span>
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={activePdfModal.url}
+                      download
+                      className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-sand-100)] transition-colors"
+                    >
+                      <Download className="h-4 w-4" aria-hidden="true" />
+                      <span>Download PDF</span>
+                    </a>
+                  </div>
+
+                  <p className="mt-5 text-[11px] text-[var(--color-text-muted)]">
+                    Department of Information Science &amp; Engineering &bull; SDM CET, Dharwad
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };

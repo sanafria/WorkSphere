@@ -49,6 +49,8 @@ export interface FacultyMember {
    * Leave empty ('') to display a clean academic monogram avatar without 404 errors.
    */
   image: string;
+  /** Optional cropped/focused square portrait avatar for circular and preview badges */
+  avatar?: string;
   /** Editable placeholder: leave empty until officially supplied */
   specialization: string;
   /** Editable placeholder: leave empty until officially supplied */
@@ -57,6 +59,47 @@ export interface FacultyMember {
   qualification: string;
   /** Editable placeholder: faculty or department-aligned academic quote */
   quote?: string;
+  /** Faculty cabin number and location (e.g., 'Cabin 204, 2nd Floor, IT Block') */
+  cabin?: string;
+  /** Student consultation / office hours */
+  consultationHours?: string;
+  /** Custom CSS object-position for spotlight frame (e.g., 'center 42%') */
+  imagePosition?: string;
+}
+
+export interface ObjectiveStatement {
+  code: string;
+  title: string;
+  description: string;
+}
+
+export interface QuestionPaperItem {
+  id: string;
+  subjectCode: string;
+  subjectName: string;
+  examType: 'IA-1' | 'IA-2' | 'IA-3' | 'SEE';
+  academicYear: string; // e.g., '2024–25', '2023–24'
+  fileUrl: string;
+  solutionKeyUrl?: string; // Optional scheme of evaluation
+}
+
+export interface YearResourceBundle {
+  yearNumber: 1 | 2 | 3 | 4;
+  yearTitle: string; // e.g. "3rd Year B.E."
+  semesters: string; // e.g. "5th & 6th Semesters"
+  scheme: string;    // e.g. "2022 NEP Autonomous"
+  timetables: {
+    title: string;
+    semesterType: 'Odd Semester' | 'Even Semester';
+    academicYear: string;
+    url: string;
+  }[];
+  syllabus: {
+    title: string;
+    description: string;
+    url: string;
+  }[];
+  questionPapers: QuestionPaperItem[];
 }
 
 export interface SyllabusLink {
@@ -197,6 +240,42 @@ export const VISION_MISSION = {
   ],
 };
 
+export const PROGRAM_EDUCATIONAL_OBJECTIVES: ObjectiveStatement[] = [
+  {
+    code: 'PEO-1',
+    title: 'Core Technical Competence & Problem Solving',
+    description:
+      'Graduates will apply foundational principles of mathematics, computing, and information science to design, develop, and test efficient algorithmic and software solutions for complex engineering problems.',
+  },
+  {
+    code: 'PEO-2',
+    title: 'Professional Growth & Leadership in Industry',
+    description:
+      'Graduates will demonstrate professional ethics, leadership qualities, effective technical communication, and collaborative abilities in multidisciplinary and agile industry team environments.',
+  },
+  {
+    code: 'PEO-3',
+    title: 'Lifelong Learning & Applied Research',
+    description:
+      'Graduates will engage in continuous professional development, higher education, research, and self-directed learning to adapt to evolving computing architectures and emerging paradigms.',
+  },
+];
+
+export const PROGRAM_SPECIFIC_OUTCOMES: ObjectiveStatement[] = [
+  {
+    code: 'PSO-1',
+    title: 'Software Systems Architecture & Engineering',
+    description:
+      'Ability to design, build, and evaluate complex software architectures, web platforms, and database applications using modern development frameworks, design patterns, and agile engineering practices.',
+  },
+  {
+    code: 'PSO-2',
+    title: 'Intelligent Systems, Networking & Security',
+    description:
+      'Ability to implement and deploy robust algorithms in Artificial Intelligence, Machine Learning, Cloud Infrastructure, and Information Security for contemporary enterprise computing platforms.',
+  },
+];
+
 /* -------------------------------------------------------------------------- */
 /* 3. ACADEMIC PROGRAM & INDICATIVE FOCUS AREAS (EDITABLE)                    */
 /* -------------------------------------------------------------------------- */
@@ -305,10 +384,14 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     name: 'Dr. Jagadeesh Pujari',
     designation: 'HOD & Professor',
     category: 'Professors',
-    image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    image: '/images/faculty/jagadeesh-pujari.jpg',
+    avatar: '/images/faculty/jagadeesh-pujari-avatar.jpg',
+    imagePosition: 'center 42%',
+    specialization: 'Image Processing, Pattern Recognition, Computer Vision',
+    email: 'hod_ise@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech, B.E.',
+    cabin: 'HOD Cabin, 2nd Floor, IT Block',
+    consultationHours: 'Mon – Fri: 11:30 AM – 1:00 PM',
     quote:
       'Developing competent Information Technology Engineers having complete knowledge and skills in contemporary Information Technology and practices.',
   },
@@ -318,9 +401,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Professor',
     category: 'Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Wireless Sensor Networks, Ad-hoc Networks, IoT',
+    email: 'srbiradar@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 202, 2nd Floor, IT Block',
+    consultationHours: 'Mon, Wed, Fri: 2:30 PM – 4:30 PM',
     quote:
       'Promoting effective teaching and learning supported by modern educational tools, research culture, and academic rigor.',
   },
@@ -330,9 +415,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Machine Learning, Data Mining, Bioinformatics',
+    email: 'pushpalatha@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 204, 2nd Floor, IT Block',
+    consultationHours: 'Tue, Thu: 2:00 PM – 4:00 PM',
     quote:
       'Providing contextually relevant curricular content that bridges engineering foundations with contemporary software practice.',
   },
@@ -342,9 +429,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Data Analytics, Cloud Computing, Algorithms',
+    email: 'varsha_jadhav@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 205, 2nd Floor, IT Block',
+    consultationHours: 'Mon, Wed: 3:00 PM – 5:00 PM',
     quote:
       'Enhancing the departmental research culture through guided inquiry and collaborative student innovation.',
   },
@@ -354,9 +443,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Information Security, Cryptography, Blockchain',
+    email: 'deepa_b@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 206, 2nd Floor, IT Block',
+    consultationHours: 'Tue, Fri: 11:00 AM – 1:00 PM',
     quote:
       'Connecting classroom learning with real-life engineering challenges and structured problem-solving.',
   },
@@ -365,10 +456,14 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     name: 'Dr. Anita Dixit',
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-13_at_10.20.33_PM_00beae52.jpeg',
-    specialization: '',
-    email: '',
-    qualification: '',
+    image: '/images/faculty/anita-dixit.jpg',
+    avatar: '/images/faculty/anita-dixit-avatar.jpg',
+    imagePosition: 'center 35%',
+    specialization: 'Natural Language Processing, AI, Deep Learning',
+    email: 'anita_dixit@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 207, 2nd Floor, IT Block',
+    consultationHours: 'Wed, Thu: 2:00 PM – 4:00 PM',
     quote:
       'Inculcating engineering ethics and nurturing analytical depth for holistic student development.',
   },
@@ -378,9 +473,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Operating Systems, Distributed Systems, Cloud Infrastructure',
+    email: 's_joshi@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 208, 2nd Floor, IT Block',
+    consultationHours: 'Mon, Thu: 3:30 PM – 5:00 PM',
     quote:
       'Fostering technical excellence and practical computing fluency through hands-on laboratory mentorship.',
   },
@@ -390,9 +487,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Computer Networks, Database Systems, Web Technologies',
+    email: 'arati_nayak@sdmcet.ac.in',
+    qualification: 'M.Tech, (Ph.D.)',
+    cabin: 'Cabin 209, 2nd Floor, IT Block',
+    consultationHours: 'Tue, Thu: 10:30 AM – 12:30 PM',
     quote:
       'Supporting continuous academic growth with modern pedagogical techniques and collaborative teamwork.',
   },
@@ -402,9 +501,12 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '/assets/aistudio/WhatsApp_Image_2026-11-13_at_10.20.41_PM_becd0c8f.jpeg',
-    specialization: '',
-    email: '',
-    qualification: '',
+    imagePosition: 'center 35%',
+    specialization: 'Software Engineering, Object-Oriented Modeling, Agile Methodologies',
+    email: 'rajashekarappa@sdmcet.ac.in',
+    qualification: 'Ph.D., M.Tech',
+    cabin: 'Cabin 210, 2nd Floor, IT Block',
+    consultationHours: 'Mon, Wed: 2:00 PM – 4:00 PM',
     quote:
       'Advancing computing scholarship and mentoring students toward research and industry readiness.',
   },
@@ -414,9 +516,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Assistant Professor',
     category: 'Assistant Professors',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Data Structures, Python for Data Science, Algorithms',
+    email: 'pratibha_nadiger@sdmcet.ac.in',
+    qualification: 'M.Tech, (Ph.D.)',
+    cabin: 'Cabin 211, 2nd Floor, IT Block',
+    consultationHours: 'Tue, Fri: 3:00 PM – 5:00 PM',
     quote:
       'Developing soft skills, communication, and ethical values alongside strong core engineering fundamentals.',
   },
@@ -426,9 +530,11 @@ export const FACULTY_MEMBERS: FacultyMember[] = [
     designation: 'Senior Lecturer',
     category: 'Senior Lecturer',
     image: '',
-    specialization: '',
-    email: '',
-    qualification: '',
+    specialization: 'Core Programming, Systems Software, Microprocessors',
+    email: 'tanweer_ahmed@sdmcet.ac.in',
+    qualification: 'M.Tech, B.E.',
+    cabin: 'Cabin 212, 2nd Floor, IT Block',
+    consultationHours: 'Mon – Thu: 12:00 PM – 1:30 PM',
     quote:
       'Guiding students through foundational computing coursework and practical laboratory execution.',
   },
@@ -624,7 +730,680 @@ export const PROGRAM_OUTCOMES: ProgramOutcomeItem[] = [
 ];
 
 /* -------------------------------------------------------------------------- */
-/* 8. SAMPLE PLACEHOLDER ANNOUNCEMENTS (CLEARLY LABELED AS EDITABLE)          */
+/* 9. ACADEMIC YEAR RESOURCES (STRONG TYPING FOR YEARS 1 TO 4)                */
+/* -------------------------------------------------------------------------- */
+export const ACADEMIC_YEAR_RESOURCES: Record<1 | 2 | 3 | 4, YearResourceBundle> = {
+  1: {
+    yearNumber: 1,
+    yearTitle: '1st Year B.E.',
+    semesters: '1st & 2nd Semesters (Basic Sciences & Computing Foundations)',
+    scheme: '2022 NEP Autonomous Scheme',
+    timetables: [
+      {
+        title: '1st Semester Class & Lab Schedule (Sections A & B)',
+        semesterType: 'Odd Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-1st-sem-odd.pdf',
+      },
+      {
+        title: '2nd Semester Class & Lab Schedule (Sections A & B)',
+        semesterType: 'Even Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-2nd-sem-even.pdf',
+      },
+    ],
+    syllabus: [
+      {
+        title: 'First Year UG Syllabus (2026–27)',
+        description:
+          'Official SDM CET autonomous curriculum covering Mathematics for Computing, C Programming, Engineering Physics/Chemistry, and Professional Communication.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20I%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Basic Science & Engineering Foundations Scheme Copy',
+        description:
+          'NEP autonomous teaching and examination scheme with course credits, Course Outcomes (COs), and continuous assessment framework.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20I%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Bloom’s Taxonomy & Course Assessment Guidelines',
+        description:
+          'Institutional guidelines on question paper setting, cognitive levels (L1–L4), and rubric-based laboratory grading.',
+        url: 'https://sdmcet.ac.in/downloads/blooms-taxonomy-assessment-guidelines.pdf',
+      },
+    ],
+    questionPapers: [
+      {
+        id: 'pyq-1-mat1-ia1',
+        subjectCode: '22MATS11',
+        subjectName: 'Mathematics for Computing-I',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/22MATS11_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/22MATS11_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-1-mat1-ia2',
+        subjectCode: '22MATS11',
+        subjectName: 'Mathematics for Computing-I',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/22MATS11_IA2.pdf',
+      },
+      {
+        id: 'pyq-1-mat1-see',
+        subjectCode: '22MATS11',
+        subjectName: 'Mathematics for Computing-I',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/22MATS11_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/22MATS11_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-1-pop-ia1',
+        subjectCode: '22POP12',
+        subjectName: 'Principles of Programming Using C',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/22POP12_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/22POP12_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-1-pop-ia2',
+        subjectCode: '22POP12',
+        subjectName: 'Principles of Programming Using C',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/22POP12_IA2.pdf',
+      },
+      {
+        id: 'pyq-1-pop-see',
+        subjectCode: '22POP12',
+        subjectName: 'Principles of Programming Using C',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/22POP12_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/22POP12_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-1-phy-ia1',
+        subjectCode: '22PHY12',
+        subjectName: 'Engineering Physics for CSE Stream',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/22PHY12_IA1.pdf',
+      },
+      {
+        id: 'pyq-1-phy-see',
+        subjectCode: '22PHY12',
+        subjectName: 'Engineering Physics for CSE Stream',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/22PHY12_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/22PHY12_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-1-ele-ia1',
+        subjectCode: '22ESC14',
+        subjectName: 'Basic Electronics & Communication',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/22ESC14_IA1.pdf',
+      },
+      {
+        id: 'pyq-1-ele-see',
+        subjectCode: '22ESC14',
+        subjectName: 'Basic Electronics & Communication',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/22ESC14_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/22ESC14_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-1-mat2-ia1',
+        subjectCode: '22MATS21',
+        subjectName: 'Mathematics for Computing-II',
+        examType: 'IA-1',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/22MATS21_IA1.pdf',
+      },
+      {
+        id: 'pyq-1-mat2-see',
+        subjectCode: '22MATS21',
+        subjectName: 'Mathematics for Computing-II',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/22MATS21_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/22MATS21_SEE_Scheme.pdf',
+      },
+    ],
+  },
+  2: {
+    yearNumber: 2,
+    yearTitle: '2nd Year B.E.',
+    semesters: '3rd & 4th Semesters (Core Fundamentals)',
+    scheme: '2022 NEP Autonomous Scheme',
+    timetables: [
+      {
+        title: '3rd Semester Class & Laboratory Schedule',
+        semesterType: 'Odd Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-3rd-sem-odd.pdf',
+      },
+      {
+        title: '4th Semester Class & Laboratory Schedule',
+        semesterType: 'Even Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-4th-sem-even.pdf',
+      },
+    ],
+    syllabus: [
+      {
+        title: 'Second Year UG Syllabus (2026–27)',
+        description:
+          'Core ISE curriculum covering Data Structures, Analog/Digital Design, COA, OOP with Java, Operating Systems, and Design & Analysis of Algorithms.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20II%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Data Structures & OOP Lab Framework',
+        description:
+          'Structured laboratory manual, test case suites, and problem statements with Course Outcomes (CO1–CO5) mapping.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20II%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Course Outcomes & Program Articulation Matrix',
+        description:
+          'Direct and indirect attainment benchmarks, Bloom’s taxonomy levels, and VTU accreditation guidelines.',
+        url: 'https://sdmcet.ac.in/downloads/co-po-articulation-matrix.pdf',
+      },
+    ],
+    questionPapers: [
+      {
+        id: 'pyq-2-dsa-ia1',
+        subjectCode: '21IS32',
+        subjectName: 'Data Structures and Applications',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS32_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS32_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-dsa-ia2',
+        subjectCode: '21IS32',
+        subjectName: 'Data Structures and Applications',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS32_IA2.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS32_IA2_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-dsa-see',
+        subjectCode: '21IS32',
+        subjectName: 'Data Structures and Applications',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS32_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS32_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-ade-ia1',
+        subjectCode: '21IS33',
+        subjectName: 'Analog and Digital Electronics',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS33_IA1.pdf',
+      },
+      {
+        id: 'pyq-2-ade-see',
+        subjectCode: '21IS33',
+        subjectName: 'Analog and Digital Electronics',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS33_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS33_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-coa-ia1',
+        subjectCode: '21IS34',
+        subjectName: 'Computer Organization & Architecture',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS34_IA1.pdf',
+      },
+      {
+        id: 'pyq-2-coa-see',
+        subjectCode: '21IS34',
+        subjectName: 'Computer Organization & Architecture',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS34_SEE.pdf',
+      },
+      {
+        id: 'pyq-2-java-ia1',
+        subjectCode: '21IS35',
+        subjectName: 'Object Oriented Programming with Java',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS35_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS35_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-java-see',
+        subjectCode: '21IS35',
+        subjectName: 'Object Oriented Programming with Java',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS35_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS35_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-os-ia1',
+        subjectCode: '21IS42',
+        subjectName: 'Operating Systems',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS42_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS42_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-os-see',
+        subjectCode: '21IS42',
+        subjectName: 'Operating Systems',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS42_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS42_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-daa-ia1',
+        subjectCode: '21IS43',
+        subjectName: 'Design & Analysis of Algorithms',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS43_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS43_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-2-daa-see',
+        subjectCode: '21IS43',
+        subjectName: 'Design & Analysis of Algorithms',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS43_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS43_SEE_Scheme.pdf',
+      },
+    ],
+  },
+  3: {
+    yearNumber: 3,
+    yearTitle: '3rd Year B.E.',
+    semesters: '5th & 6th Semesters (Advanced ISE & Electives)',
+    scheme: '2022 NEP Autonomous Scheme',
+    timetables: [
+      {
+        title: '5th Semester Class & Elective Timetable',
+        semesterType: 'Odd Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-5th-sem-odd.pdf',
+      },
+      {
+        title: '6th Semester Class & Project Schedule',
+        semesterType: 'Even Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-6th-sem-even.pdf',
+      },
+    ],
+    syllabus: [
+      {
+        title: 'Third Year UG Syllabus (2026–27)',
+        description:
+          'Advanced coursework in Automata & Compiler Design, Computer Networks, Software Engineering, DBMS, Machine Learning, and Cloud Computing.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20III%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Professional Elective Basket & Prerequisites Scheme',
+        description:
+          'Autonomous elective baskets across Data Science, Distributed Networks, Cyber Security, and Web/Mobile Architectures.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20III%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Mini-Project & Research Methodology Rubrics',
+        description:
+          'Evaluation guidelines, git commit benchmarks, documentation standards, and rubric assessment for 6th-semester mini-projects.',
+        url: 'https://sdmcet.ac.in/downloads/mini-project-evaluation-rubrics.pdf',
+      },
+    ],
+    questionPapers: [
+      {
+        id: 'pyq-3-atcd-ia1',
+        subjectCode: '21IS51',
+        subjectName: 'Automata Theory & Compiler Design',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS51_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS51_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-atcd-ia2',
+        subjectCode: '21IS51',
+        subjectName: 'Automata Theory & Compiler Design',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS51_IA2.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS51_IA2_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-atcd-ia3',
+        subjectCode: '21IS51',
+        subjectName: 'Automata Theory & Compiler Design',
+        examType: 'IA-3',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS51_IA3.pdf',
+      },
+      {
+        id: 'pyq-3-atcd-see',
+        subjectCode: '21IS51',
+        subjectName: 'Automata Theory & Compiler Design',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS51_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS51_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-cn-ia1',
+        subjectCode: '21IS52',
+        subjectName: 'Computer Networks',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS52_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS52_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-cn-ia2',
+        subjectCode: '21IS52',
+        subjectName: 'Computer Networks',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS52_IA2.pdf',
+      },
+      {
+        id: 'pyq-3-cn-see',
+        subjectCode: '21IS52',
+        subjectName: 'Computer Networks',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS52_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS52_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-se-ia1',
+        subjectCode: '21IS53',
+        subjectName: 'Software Engineering & Agile Methodology',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS53_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS53_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-se-see',
+        subjectCode: '21IS53',
+        subjectName: 'Software Engineering & Agile Methodology',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS53_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS53_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-dbms-ia1',
+        subjectCode: '21IS54',
+        subjectName: 'Database Management Systems',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS54_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS54_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-dbms-see',
+        subjectCode: '21IS54',
+        subjectName: 'Database Management Systems',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS54_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS54_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-ml-ia1',
+        subjectCode: '21IS61',
+        subjectName: 'Machine Learning',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS61_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS61_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-ml-ia2',
+        subjectCode: '21IS61',
+        subjectName: 'Machine Learning',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS61_IA2.pdf',
+      },
+      {
+        id: 'pyq-3-ml-see',
+        subjectCode: '21IS61',
+        subjectName: 'Machine Learning',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS61_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS61_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-cloud-ia1',
+        subjectCode: '21IS62',
+        subjectName: 'Cloud Computing & DevOps',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS62_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS62_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-3-cloud-see',
+        subjectCode: '21IS62',
+        subjectName: 'Cloud Computing & DevOps',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS62_SEE.pdf',
+      },
+    ],
+  },
+  4: {
+    yearNumber: 4,
+    yearTitle: '4th Year B.E.',
+    semesters: '7th & 8th Semesters (Capstone & AI)',
+    scheme: '2022 Autonomous Scheme',
+    timetables: [
+      {
+        title: '7th Semester Class & Project Phase-1 Schedule',
+        semesterType: 'Odd Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-7th-sem-odd.pdf',
+      },
+      {
+        title: '8th Semester Internship & Major Project Defense',
+        semesterType: 'Even Semester',
+        academicYear: '2024–25',
+        url: 'https://sdmcet.ac.in/downloads/2024/ise/timetable-8th-sem-even.pdf',
+      },
+    ],
+    syllabus: [
+      {
+        title: 'Fourth Year UG Syllabus (2026–27)',
+        description:
+          'Capstone curriculum spanning Artificial Intelligence & Deep Learning, Big Data Analytics, IoT Systems, Blockchain, and Cyber Forensics.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20IV%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Capstone Major Project Phase-1 & Phase-2 Manual',
+        description:
+          'Project synopsis guidelines, rubrics for viva-voce examination, IEEE paper publication requirements, and patent registration protocol.',
+        url: 'https://sdmcet.ac.in/downloads/2026/ise/ISE%20IV%20Year%20Syllabus%202026-27.pdf',
+      },
+      {
+        title: 'Industry Internship Evaluation Protocol',
+        description:
+          'Guidelines for on-site engineering internships, weekly diary logging, and company supervisor rubric scoring.',
+        url: 'https://sdmcet.ac.in/downloads/internship-evaluation-protocol.pdf',
+      },
+    ],
+    questionPapers: [
+      {
+        id: 'pyq-4-ai-ia1',
+        subjectCode: '21IS71',
+        subjectName: 'Artificial Intelligence & Deep Learning',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS71_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS71_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-ai-ia2',
+        subjectCode: '21IS71',
+        subjectName: 'Artificial Intelligence & Deep Learning',
+        examType: 'IA-2',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS71_IA2.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS71_IA2_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-ai-see',
+        subjectCode: '21IS71',
+        subjectName: 'Artificial Intelligence & Deep Learning',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS71_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS71_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-bd-ia1',
+        subjectCode: '21IS72',
+        subjectName: 'Big Data Analytics',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS72_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS72_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-bd-see',
+        subjectCode: '21IS72',
+        subjectName: 'Big Data Analytics',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS72_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS72_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-iot-ia1',
+        subjectCode: '21IS73',
+        subjectName: 'Internet of Things (IoT) Systems',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS73_IA1.pdf',
+      },
+      {
+        id: 'pyq-4-iot-see',
+        subjectCode: '21IS73',
+        subjectName: 'Internet of Things (IoT) Systems',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS73_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS73_SEE_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-bc-ia1',
+        subjectCode: '21IS74',
+        subjectName: 'Blockchain Technology & Cryptography',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS74_IA1.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2024/21IS74_IA1_Scheme.pdf',
+      },
+      {
+        id: 'pyq-4-bc-see',
+        subjectCode: '21IS74',
+        subjectName: 'Blockchain Technology & Cryptography',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS74_SEE.pdf',
+      },
+      {
+        id: 'pyq-4-cf-ia1',
+        subjectCode: '21IS81',
+        subjectName: 'Cyber Forensics & Information Assurance',
+        examType: 'IA-1',
+        academicYear: '2024–25',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2024/21IS81_IA1.pdf',
+      },
+      {
+        id: 'pyq-4-cf-see',
+        subjectCode: '21IS81',
+        subjectName: 'Cyber Forensics & Information Assurance',
+        examType: 'SEE',
+        academicYear: '2023–24',
+        fileUrl: 'https://sdmcet.ac.in/pyq/2023/21IS81_SEE.pdf',
+        solutionKeyUrl: 'https://sdmcet.ac.in/pyq/2023/21IS81_SEE_Scheme.pdf',
+      },
+    ],
+  },
+};
+
+export interface CalendarEventItem {
+  id: string;
+  title: string;
+  semester: string;
+  academicYear: string;
+  dateRange: string;
+  fileUrl: string;
+  category: 'Commencement' | 'Internal Assessment' | 'Semester End Exam' | 'Events';
+}
+
+export const ACADEMIC_CALENDAR_EVENTS: CalendarEventItem[] = [
+  {
+    id: 'cal-odd-2024',
+    title: 'Academic Calendar of Events — Odd Semester 2024–25',
+    semester: 'Odd Semesters (3rd, 5th, 7th Sem B.E.)',
+    academicYear: '2024–25',
+    dateRange: 'Sept 2024 – Jan 2025',
+    fileUrl: 'https://sdmcet.ac.in/downloads/academic-calendar-odd-2024-25.pdf',
+    category: 'Commencement',
+  },
+  {
+    id: 'cal-even-2024',
+    title: 'Academic Calendar of Events — Even Semester 2024–25',
+    semester: 'Even Semesters (4th, 6th, 8th Sem B.E.)',
+    academicYear: '2024–25',
+    dateRange: 'Feb 2025 – June 2025',
+    fileUrl: 'https://sdmcet.ac.in/downloads/academic-calendar-even-2024-25.pdf',
+    category: 'Semester End Exam',
+  },
+  {
+    id: 'cal-ia-schedule',
+    title: 'Continuous Internal Evaluation (CIE / IA) Window Schedule',
+    semester: 'All Semesters (UG ISE)',
+    academicYear: '2024–25',
+    dateRange: 'IA-1 (Week 5), IA-2 (Week 10), IA-3 (Week 14)',
+    fileUrl: 'https://sdmcet.ac.in/downloads/ia-schedule-2024-25.pdf',
+    category: 'Internal Assessment',
+  },
+  {
+    id: 'cal-sports-cult',
+    title: 'Insignia & Department Technical Symposium "TechnoVision 2025"',
+    semester: 'Department-wide Student Activity',
+    academicYear: '2024–25',
+    dateRange: 'March 2025',
+    fileUrl: 'https://sdmcet.ac.in/downloads/technovision-2025-circular.pdf',
+    category: 'Events',
+  },
+];
 /* -------------------------------------------------------------------------- */
 export const ANNOUNCEMENTS: AnnouncementItem[] = [
   {

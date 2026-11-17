@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
+  Clock,
   GraduationCap,
   Mail,
+  MapPin,
   User,
   Users,
   X,
@@ -22,17 +24,17 @@ import { Reveal } from './Reveal';
 const AUTO_ADVANCE_MS = 5000;
 
 const AVATAR_TONES = [
-  'bg-[var(--color-sage-700)] text-[var(--color-ivory-50)]',
-  'bg-[var(--color-ocean-700)] text-[var(--color-ivory-50)]',
-  'bg-[var(--color-sand-700)] text-[var(--color-ivory-50)]',
-  'bg-[var(--color-plum-800)] text-[var(--color-ivory-50)]',
+  'bg-amber-900/90 text-amber-100 border border-amber-400/40',
+  'bg-[#3a2810] text-amber-100 border border-amber-400/40',
+  'bg-[#4c3516] text-amber-100 border border-amber-400/40',
+  'bg-[#2d1f0b] text-amber-100 border border-amber-400/40',
 ];
 
 const BACKDROP_GRADIENTS = [
-  'linear-gradient(125deg, #1d2f36 0%, #2d4c56 52%, #3d4a32 100%)',
-  'linear-gradient(125deg, #273222 0%, #3c4a32 50%, #2d4c56 100%)',
-  'linear-gradient(125deg, #331a25 0%, #5a2f42 52%, #2d4c56 100%)',
-  'linear-gradient(125deg, #213840 0%, #3d626d 50%, #5a2f42 100%)',
+  'linear-gradient(135deg, #1c1409 0%, #3a280e 45%, #593f14 100%)',
+  'linear-gradient(135deg, #22180a 0%, #433012 48%, #664917 100%)',
+  'linear-gradient(135deg, #2a1d0b 0%, #4f3715 50%, #75521b 100%)',
+  'linear-gradient(135deg, #1f1508 0%, #3d2a10 52%, #5e4315 100%)',
 ];
 
 function getInitials(fullName: string): string {
@@ -49,15 +51,16 @@ const FacultyAvatar: React.FC<{ member: FacultyMember; index: number }> = ({
   index,
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const avatarSrc = member.avatar || member.image;
 
-  if (member.image && !imgFailed) {
+  if (avatarSrc && !imgFailed) {
     return (
       <img
-        src={member.image}
+        src={avatarSrc}
         alt={`Portrait of ${member.name}, ${member.designation}`}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
-        className="h-20 w-20 rounded-full object-cover object-[center_20%] border border-[var(--color-border-hairline)] shrink-0"
+        className="h-20 w-20 rounded-full object-cover object-center border-2 border-amber-400/50 shadow-sm shrink-0"
       />
     );
   }
@@ -67,7 +70,7 @@ const FacultyAvatar: React.FC<{ member: FacultyMember; index: number }> = ({
   return (
     <div
       aria-label={`${member.name} academic portrait placeholder`}
-      className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-hairline)] text-lg font-bold ${toneClass}`}
+      className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-amber-400/50 shadow-sm text-lg font-bold ${toneClass}`}
       style={{ fontFamily: 'var(--font-display)' }}
     >
       {getInitials(member.name)}
@@ -159,7 +162,7 @@ export const Faculty: React.FC = () => {
     <section
       id="faculty"
       aria-labelledby="faculty-heading"
-      className="bg-[var(--color-bg-canvas)] py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-[var(--color-bg-canvas)] py-[var(--section-padding-y)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -191,8 +194,11 @@ export const Faculty: React.FC = () => {
             ref={showcaseCardRef}
             className="sticky top-[76px] md:top-[88px]"
           >
-            <div className="relative flex min-h-[500px] sm:min-h-[530px] w-full flex-col justify-between overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-border-strong)] bg-[#1f2f35] shadow-[var(--shadow-lg)]">
-              {/* Background Profile Portrait / Editorial Atmosphere */}
+            <div className="relative flex min-h-[500px] sm:min-h-[530px] w-full flex-col justify-between overflow-hidden rounded-[var(--radius-xl)] border-2 border-amber-400/50 bg-[#1c150b] shadow-[0_16px_50px_rgba(217,119,6,0.22),0_4px_16px_rgba(0,0,0,0.35)]">
+              {/* Top ambient golden edge highlight */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-amber-400/70 to-transparent z-20" aria-hidden="true" />
+
+              {/* Background Profile Portrait / Editorial Golden Atmosphere */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeMember.id}
@@ -204,12 +210,21 @@ export const Faculty: React.FC = () => {
                   aria-hidden="true"
                 >
                   {activeMember.image ? (
-                    <img
-                      src={activeMember.image}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover object-[center_22%]"
-                    />
+                    <div className="relative h-full w-full">
+                      <img
+                        src={activeMember.image}
+                        alt={`Portrait of ${activeMember.name}`}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-all duration-700"
+                        style={{
+                          objectPosition: activeMember.imagePosition || 'center 40%',
+                        }}
+                      />
+                      {/* Golden ambient warmth and gradient scrim (NO black screen or dark filter) */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-[#181105]/85 via-[#251a08]/40 to-transparent pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#181105]/75 via-transparent to-amber-500/10 pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-tr from-amber-500/15 via-transparent to-amber-300/15 pointer-events-none mix-blend-screen" />
+                    </div>
                   ) : (
                     <div
                       className="relative h-full w-full overflow-hidden"
@@ -218,9 +233,9 @@ export const Faculty: React.FC = () => {
                           BACKDROP_GRADIENTS[activeIndex % BACKDROP_GRADIENTS.length],
                       }}
                     >
-                      {/* Subtle atmospheric monogram watermark when official portrait is awaiting upload */}
+                      {/* Subtle atmospheric golden monogram watermark when official portrait is awaiting upload */}
                       <div
-                        className="absolute -right-6 top-1/2 -translate-y-1/2 select-none text-[12rem] sm:text-[16rem] font-bold leading-none text-white/[0.06]"
+                        className="absolute -right-6 top-1/2 -translate-y-1/2 select-none text-[12rem] sm:text-[16rem] font-bold leading-none text-amber-300/[0.08]"
                         style={{ fontFamily: 'var(--font-display)' }}
                       >
                         {getInitials(activeMember.name)}
@@ -241,35 +256,49 @@ export const Faculty: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
                       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                      className="[text-shadow:0_2px_12px_rgba(0,0,0,0.85),0_0_24px_rgba(0,0,0,0.65)]"
+                      className="[text-shadow:0_2px_12px_rgba(24,17,5,0.9),0_0_24px_rgba(24,17,5,0.7)]"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="h-0.5 w-7 bg-[var(--color-sand-300)] shadow-sm" aria-hidden="true" />
-                        <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[var(--color-sand-200)]">
+                        <span className="h-0.5 w-8 bg-gradient-to-r from-amber-400 to-amber-200 shadow-sm" aria-hidden="true" />
+                        <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-amber-300">
                           {activeMember.designation} · Dept. of ISE
                         </p>
                       </div>
 
                       <h3
-                        className="mt-3 text-3xl sm:text-4xl lg:text-[2.6rem] font-bold leading-[1.12] tracking-tight text-white"
+                        className="mt-3 text-3xl sm:text-4xl lg:text-[2.6rem] font-bold leading-[1.12] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(20,14,5,0.9)]"
                         style={{ fontFamily: 'var(--font-display)', textWrap: 'balance' }}
                       >
                         {activeMember.name}
                       </h3>
 
-                      <div className="mt-3 flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--color-sand-100)]">
-                        <GraduationCap
-                          className="h-4 w-4 shrink-0 text-[var(--color-sand-300)]"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {activeMember.qualification ||
-                            'Academic Qualification: Official profile editable in departmentData.ts'}
-                        </span>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-medium text-amber-100">
+                        <div className="flex items-center gap-1.5 rounded-full bg-amber-950/40 border border-amber-500/30 px-3 py-1 backdrop-blur-xs">
+                          <GraduationCap
+                            className="h-4 w-4 shrink-0 text-amber-300"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {activeMember.qualification ||
+                              'Academic Qualification: Official profile editable in departmentData.ts'}
+                          </span>
+                        </div>
+                        {activeMember.cabin && (
+                          <div className="flex items-center gap-1.5 rounded-full bg-amber-950/40 border border-amber-500/30 px-3 py-1 backdrop-blur-xs text-amber-200">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
+                            <span>{activeMember.cabin}</span>
+                          </div>
+                        )}
+                        {activeMember.consultationHours && (
+                          <div className="flex items-center gap-1.5 rounded-full bg-amber-950/40 border border-amber-500/30 px-3 py-1 backdrop-blur-xs text-amber-200">
+                            <Clock className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                            <span>Student Consultation: {activeMember.consultationHours}</span>
+                          </div>
+                        )}
                       </div>
 
                       {activeMember.quote && (
-                        <blockquote className="mt-4 border-l-2 border-[var(--color-plum-400)] pl-3.5 text-sm leading-relaxed italic text-white/95 max-w-xl">
+                        <blockquote className="mt-4 border-l-2 border-amber-400 pl-3.5 text-sm leading-relaxed italic text-amber-50/95 max-w-xl drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)]">
                           “{activeMember.quote}”
                         </blockquote>
                       )}
@@ -283,7 +312,7 @@ export const Faculty: React.FC = () => {
                     type="button"
                     onClick={goPrev}
                     aria-label="Previous faculty profile"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-white/30 bg-black/35 text-white backdrop-blur-xs transition-colors hover:border-[var(--color-sand-300)] hover:bg-[var(--color-accent-primary)] cursor-pointer"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-amber-400/40 bg-amber-950/60 text-amber-200 backdrop-blur-xs transition-all hover:border-amber-300 hover:bg-amber-500 hover:text-black cursor-pointer shadow-md"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -296,14 +325,14 @@ export const Faculty: React.FC = () => {
                         type="button"
                         onClick={() => goToIndex(index)}
                         aria-label={`Preview ${member.name}, ${member.designation}`}
-                        className="group relative h-[126px] w-[92px] shrink-0 overflow-hidden rounded-[var(--radius-md)] border border-white/30 bg-[#243b42] text-left shadow-md transition-transform duration-300 hover:-translate-y-1 hover:border-[var(--color-sand-300)] cursor-pointer"
+                        className="group relative h-[126px] w-[92px] shrink-0 overflow-hidden rounded-[var(--radius-md)] border border-amber-400/40 bg-[#251a0d] text-left shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_0_15px_rgba(245,158,11,0.35)] cursor-pointer"
                       >
-                        {member.image ? (
+                        {member.avatar || member.image ? (
                           <img
-                            src={member.image}
+                            src={member.avatar || member.image}
                             alt={member.name}
                             referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover object-[center_20%] transition-transform duration-500 group-hover:scale-105"
+                            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <div
@@ -317,8 +346,8 @@ export const Faculty: React.FC = () => {
                             </span>
                           </div>
                         )}
-                        <div className="absolute inset-x-0 bottom-0 p-2 [text-shadow:0_1px_8px_rgba(0,0,0,0.95),0_0_14px_rgba(0,0,0,0.85)]">
-                          <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-sand-200)] truncate">
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1b1206]/95 via-[#1b1206]/65 to-transparent p-2 [text-shadow:0_1px_8px_rgba(0,0,0,0.95)]">
+                          <p className="text-[9px] font-semibold uppercase tracking-wider text-amber-300 truncate">
                             {member.designation}
                           </p>
                           <p
@@ -336,7 +365,7 @@ export const Faculty: React.FC = () => {
                     type="button"
                     onClick={goNext}
                     aria-label="Next faculty profile"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-white/30 bg-black/35 text-white backdrop-blur-xs transition-colors hover:border-[var(--color-sand-300)] hover:bg-[var(--color-accent-primary)] cursor-pointer"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-amber-400/40 bg-amber-950/60 text-amber-200 backdrop-blur-xs transition-all hover:border-amber-300 hover:bg-amber-500 hover:text-black cursor-pointer shadow-md"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -388,7 +417,23 @@ export const Faculty: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[var(--color-border-hairline)] pt-4">
+                {/* Cabin & Consultation Hours Badges */}
+                <div className="mt-4 space-y-1.5 text-xs text-[var(--color-text-secondary)] border-t border-[var(--color-border-hairline)] pt-3">
+                  {member.cabin && (
+                    <div className="flex items-center gap-2 text-[var(--color-text-secondary)]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--color-sage-700)]" aria-hidden="true" />
+                      <span className="truncate font-medium">{member.cabin}</span>
+                    </div>
+                  )}
+                  {member.consultationHours && (
+                    <div className="flex items-center gap-2 text-[var(--color-text-muted)]">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--color-ocean-700)]" aria-hidden="true" />
+                      <span className="truncate">Consultation: {member.consultationHours}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-hairline)] pt-4">
                   <button
                     type="button"
                     onClick={() => {
@@ -470,6 +515,22 @@ export const Faculty: React.FC = () => {
                   Information Science &amp; Engineering
                 </dd>
               </div>
+              {selectedMember.cabin && (
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-[var(--color-text-muted)]">Faculty Cabin</dt>
+                  <dd className="font-medium text-right text-[var(--color-text-primary)]">
+                    {selectedMember.cabin}
+                  </dd>
+                </div>
+              )}
+              {selectedMember.consultationHours && (
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-[var(--color-text-muted)]">Consultation Hours</dt>
+                  <dd className="font-medium text-right text-[var(--color-ocean-800)]">
+                    {selectedMember.consultationHours}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-4 py-3">
                 <dt className="text-[var(--color-text-muted)]">Qualification</dt>
                 <dd className="font-medium text-right text-[var(--color-text-secondary)]">

@@ -21,7 +21,7 @@ export const Laboratories: React.FC = () => {
     <section
       id="laboratories"
       aria-labelledby="laboratories-heading"
-      className="bg-[var(--color-sand-50)] py-[var(--section-padding-y)] border-b border-[var(--color-border-hairline)]"
+      className="bg-[var(--color-sand-50)] py-[var(--section-padding-y)]"
     >
       <div className="mx-auto max-w-[var(--container-max-width)] px-4 sm:px-6 lg:px-8">
         <Reveal>
