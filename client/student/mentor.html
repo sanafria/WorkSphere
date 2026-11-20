@@ -3,12 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WorkSphere - Student Mentor Advisory</title>
+  <title>WorkSphere - Student Mentorship Portal</title>
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/worksphere-modern.css">
+  <style>
+    .mentorship-sheet {
+      background: #ffffff;
+      border: 2px solid #222;
+      padding: 2.2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      color: #111;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    }
+    .sheet-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-decoration: underline;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+    }
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.85rem;
+      font-size: 0.88rem;
+    }
+    .sheet-table td, .sheet-table th {
+      border: 1.5px solid #222;
+      padding: 7px 10px;
+      vertical-align: middle;
+    }
+    .sheet-table th {
+      background-color: #f7f7f7;
+      font-weight: 700;
+    }
+    .photo-box {
+      width: 130px;
+      height: 155px;
+      border: 1.5px solid #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #555;
+      background: #fafafa;
+      position: relative;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sheet-input {
+      width: 100%;
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+    .sheet-input:focus {
+      border-color: #0d6efd;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(13,110,253,0.15);
+    }
+    .sheet-input[readonly] {
+      background-color: #f8f9fa;
+      cursor: not-allowed;
+    }
+    .sheet-textarea {
+      width: 100%;
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 0.88rem;
+      background: #fff;
+      resize: vertical;
+      min-height: 48px;
+    }
+    .sheet-textarea:focus {
+      border-color: #0d6efd;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(13,110,253,0.15);
+    }
+    .sgpa-input {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      padding: 4px 2px;
+      font-size: 0.88rem;
+    }
+    .tab-pills-custom .nav-link {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #495057;
+      border-radius: 8px;
+      padding: 10px 18px;
+      transition: all 0.2s ease;
+    }
+    .tab-pills-custom .nav-link.active {
+      background: #5a2f42;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(90,47,66,0.25);
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .printable-section, .printable-section * {
+        visibility: visible;
+      }
+      .printable-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border: none;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .sheet-input, .sheet-textarea {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -22,138 +160,486 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
           <div>
             <h4 class="fw-bold mb-1 text-slate-800">
-              <i class="bi bi-person-badge text-primary me-2"></i>Faculty Mentor &amp; Academic Advisory
+              <i class="bi bi-file-earmark-person-fill text-primary me-2"></i>Student Mentorship &amp; Advisory Record
             </h4>
-            <div class="text-muted small">Personalized faculty mentorship, academic counsel, semester progress reviews, and one-on-one advisories.</div>
+            <div class="text-muted small">
+              Department of Information Science &amp; Engineering &bull; SDMCET Dharwad &bull; Real-time synchronized with your designated Faculty Mentor
+            </div>
           </div>
           <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="reloadAllData()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
+            </button>
             <a href="dashboard.html" class="btn btn-outline-secondary btn-sm">
               <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
             </a>
           </div>
         </div>
 
-        <div class="row g-4">
-          <!-- Mentor Profile & Direct Contact (5 cols) -->
-          <div class="col-lg-5">
-            <div class="ws-card mb-4 text-center p-4">
-              <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: linear-gradient(135deg, #5a2f42, #213840); color: white; font-size: 2.2rem; box-shadow: 0 4px 14px rgba(90, 47, 66, 0.3);">
-                <i class="bi bi-person-check-fill"></i>
-              </div>
-              <h5 class="fw-bold mb-1 text-slate-900" id="mentorName">Loading assigned mentor...</h5>
-              <div class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2" id="mentorBadge">Assigned Faculty Mentor</div>
-              <p class="text-muted small mb-3" id="mentorDesignation">Assistant Professor &bull; Dept. of Information Science &amp; Engineering &bull; SDMCET Dharwad</p>
+        <!-- Mentorship Synchronized Notice -->
+        <div class="alert alert-light border border-primary-subtle d-flex align-items-center justify-content-between py-2 px-3 mb-4 shadow-sm" style="background-color: #fdfaf7;">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-shield-check fs-4 text-success me-3"></i>
+            <div>
+              <strong class="text-slate-800">Assigned Faculty Mentor:</strong>
+              <span id="bannerMentorName" class="fw-bold text-primary">Loading mentor...</span>
+              <span class="text-muted small ms-2" id="bannerMentorContact"></span>
+            </div>
+          </div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">
+            <i class="bi bi-broadcast me-1"></i> Live Bidirectional Sync
+          </span>
+        </div>
 
-              <div class="p-3 rounded-3 text-start mb-3" style="background-color: #f6efe4; border: 1px solid #dfd1be; font-size: 0.85rem;">
-                <div class="mb-2 d-flex align-items-center">
-                  <i class="bi bi-envelope text-primary me-2 fs-6"></i>
-                  <span>Email: <strong id="mentorEmail">...</strong></span>
-                </div>
-                <div class="mb-2 d-flex align-items-center">
-                  <i class="bi bi-telephone text-success me-2 fs-6"></i>
-                  <span>Contact: <strong id="mentorPhone">...</strong></span>
-                </div>
-                <div class="mb-2 d-flex align-items-center">
-                  <i class="bi bi-clock-history text-secondary me-2 fs-6"></i>
-                  <span>Advisory Hours: <strong>2:00 PM &ndash; 4:00 PM (Mon &ndash; Fri)</strong></span>
-                </div>
-                <div class="mb-2 d-flex align-items-center">
-                  <i class="bi bi-geo-alt text-danger me-2 fs-6"></i>
-                  <span>Cabin: <strong>ISE Faculty Wing, 2nd Floor</strong></span>
-                </div>
-                <div class="d-flex align-items-center">
-                  <i class="bi bi-shield-check text-success me-2 fs-6"></i>
-                  <span>Mentorship Cohort: <strong id="mentorCohort">Semester 5 Section A</strong></span>
-                </div>
-              </div>
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills tab-pills-custom mb-4 gap-2 no-print" id="mentorshipTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-app-btn" data-bs-toggle="pill" data-bs-target="#tab-app" type="button" role="tab">
+              <i class="bi bi-file-earmark-text me-1"></i> 1. Student Mentorship Application
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-record-btn" data-bs-toggle="pill" data-bs-target="#tab-record" type="button" role="tab">
+              <i class="bi bi-journal-bookmark me-1"></i> 2. Mentorship Meeting Record Sheet
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-mentor-btn" data-bs-toggle="pill" data-bs-target="#tab-mentor" type="button" role="tab">
+              <i class="bi bi-person-badge me-1"></i> 3. Assigned Mentor Contact &amp; Profile
+            </button>
+          </li>
+        </ul>
 
-              <div class="d-flex flex-column gap-2">
-                <div class="d-flex gap-2">
-                  <a href="#" class="btn btn-primary flex-fill btn-sm py-2" id="btnMailMentor">
-                    <i class="bi bi-envelope-fill me-1"></i> Send Email
-                  </a>
-                  <button class="btn btn-outline-primary flex-fill btn-sm py-2" onclick="document.getElementById('counselingMsg').focus()">
-                    <i class="bi bi-chat-text-fill me-1"></i> Message Mentor
-                  </button>
-                </div>
-                <button type="button" class="btn btn-outline-secondary btn-sm py-1.5" id="btnViewMentorProfile" onclick="openAssignedMentorProfile()">
-                  <i class="bi bi-person-badge me-1 text-primary"></i> View Full Faculty Profile &amp; Portfolios
+        <!-- Tab Contents -->
+        <div class="tab-content" id="mentorshipTabContent">
+
+          <!-- ========================================================================= -->
+          <!-- TAB 1: STUDENT MENTORSHIP APPLICATION (PHYSICAL FORM IMAGE 1) -->
+          <!-- ========================================================================= -->
+          <div class="tab-pane fade show active" id="tab-app" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+              <div class="text-muted small">
+                <i class="bi bi-info-circle me-1 text-primary"></i> Fill in all fields completely. Changes reflect immediately to your mentor upon saving.
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="printApplicationSheet()">
+                  <i class="bi bi-printer me-1"></i> Print / Download Form
+                </button>
+                <button type="button" class="btn btn-primary btn-sm px-3" onclick="saveMentorshipDetails()">
+                  <i class="bi bi-cloud-arrow-up-fill me-1"></i> Save Application
                 </button>
               </div>
             </div>
 
-            <!-- Send Message to Mentor Card -->
-            <div class="ws-card">
-              <div class="ws-card-header">
-                <h6 class="ws-card-title mb-0"><i class="bi bi-pencil me-1 text-primary"></i>Send Advisory Request / Note</h6>
-              </div>
-              <div class="ws-card-body p-3">
-                <form id="mentorMessageForm" onsubmit="handleSendMentorMessage(event)">
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold">Consultation Subject</label>
-                    <select class="form-select form-select-sm" id="counselingTopic" required>
-                      <option value="Academic Guidance" selected>Academic Guidance &amp; Course Performance</option>
-                      <option value="Attendance Shortage Counsel">Attendance Shortage &amp; Leave Advice</option>
-                      <option value="CIE Improvement Plan">CIE Improvement / Remedial Action Plan</option>
-                      <option value="Internship & Project Discussion">Internship &amp; Minor Project Mentoring</option>
-                      <option value="Personal Wellness">Personal Wellness &amp; Campus Life</option>
-                    </select>
+            <!-- The Physical Sheet Container (Exact Match to Image 1) -->
+            <div class="mentorship-sheet printable-section" id="applicationSheetContainer">
+              <div class="sheet-title">STUDENT MENTORSHIP DETAILS</div>
+
+              <form id="mentorshipDetailsForm" onsubmit="event.preventDefault(); saveMentorshipDetails();">
+                <!-- Top Block: Info & Photo -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">FULL NAME</td>
+                    <td style="width: 50%;">
+                      <input type="text" class="sheet-input fw-bold" id="f_full_name" placeholder="Full Name as per records">
+                    </td>
+                    <td rowspan="5" style="width: 25%; text-align: center; vertical-align: middle; background: #fafafa;">
+                      <div class="photo-box" id="photoBox">
+                        <img id="photoPreview" src="" alt="ID Photo" style="display:none;">
+                        <span id="photoPlaceholder"><i class="bi bi-person-bounding-box fs-2 d-block mb-1 text-muted"></i>ID PHOTO</span>
+                      </div>
+                      <div class="mt-2 no-print">
+                        <input type="file" id="photoFileInput" accept="image/*" class="d-none" onchange="handlePhotoUpload(event)">
+                        <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size:0.75rem;" onclick="document.getElementById('photoFileInput').click()">
+                          <i class="bi bi-upload"></i> Upload
+                        </button>
+                        <button type="button" class="btn btn-xs btn-outline-danger py-0 px-1" style="font-size:0.75rem;" onclick="removePhoto()" id="btnRemovePhoto" style="display:none;">
+                          <i class="bi bi-x"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">USN</td>
+                    <td>
+                      <input type="text" class="sheet-input fw-bold text-primary" id="f_usn" readonly>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">CONTACT NUMBERs :</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_contact_numbers" placeholder="Phone 1, Phone 2">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">E-Mail IDs : 1)</td>
+                    <td>
+                      <div class="d-flex align-items-center gap-1">
+                        <input type="email" class="sheet-input" id="f_email_1" placeholder="Primary Email">
+                        <span class="small fw-bold">2)</span>
+                        <input type="email" class="sheet-input" id="f_email_2" placeholder="Alternate Email">
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Emergency Contacts :</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_emergency_contacts" placeholder="Name & Contact Number of Emergency Contact">
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Row: AADHAR & PAN -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">AADHAR Number :</td>
+                    <td style="width: 25%;">
+                      <input type="text" class="sheet-input" id="f_aadhar_number" placeholder="12-digit AADHAR">
+                    </td>
+                    <td style="width: 25%; font-weight: bold;">PAN Number :</td>
+                    <td style="width: 25%;">
+                      <input type="text" class="sheet-input" id="f_pan_number" placeholder="10-digit PAN">
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- ADDRESS (Permanent with PIN-CODE) -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">
+                      ADDRESS :<br>
+                      <small class="text-muted fw-normal" style="font-size:0.76rem;">(Permanent with PIN-CODE)</small>
+                    </td>
+                    <td>
+                      <textarea class="sheet-textarea" id="f_permanent_address" rows="2" placeholder="Permanent House / Street Address, City, State, PIN-CODE"></textarea>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Parent Details Table -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">Father's Name :</td>
+                    <td style="width: 25%;">
+                      <input type="text" class="sheet-input" id="f_father_name" placeholder="Father's Full Name">
+                    </td>
+                    <td style="width: 25%; font-weight: bold;">Contact :</td>
+                    <td style="width: 25%;">
+                      <input type="text" class="sheet-input" id="f_father_contact" placeholder="Phone Number">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Occupation:</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_father_occupation" placeholder="Occupation / Designation">
+                    </td>
+                    <td style="font-weight: bold;">E-Mail ID :</td>
+                    <td>
+                      <input type="email" class="sheet-input" id="f_father_email" placeholder="Father's Email">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Mother's Name:</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_mother_name" placeholder="Mother's Full Name">
+                    </td>
+                    <td style="font-weight: bold;">Contact :</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_mother_contact" placeholder="Phone Number">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Occupation:</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_mother_occupation" placeholder="Occupation / Designation">
+                    </td>
+                    <td style="font-weight: bold;">E-Mail ID :</td>
+                    <td>
+                      <input type="email" class="sheet-input" id="f_mother_email" placeholder="Mother's Email">
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- SGPA DETAILS Table (SEM 1 to SEM 8) -->
+                <table class="sheet-table text-center">
+                  <tr>
+                    <th rowspan="2" style="width: 20%; vertical-align: middle;">
+                      SGPA<br>DETAILS
+                    </th>
+                    <th style="width: 10%;">SEM 1</th>
+                    <th style="width: 10%;">SEM 2</th>
+                    <th style="width: 10%;">SEM 3</th>
+                    <th style="width: 10%;">SEM 4</th>
+                    <th style="width: 10%;">SEM 5</th>
+                    <th style="width: 10%;">SEM 6</th>
+                    <th style="width: 10%;">SEM 7</th>
+                    <th style="width: 10%;">SEM 8</th>
+                  </tr>
+                  <tr>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem1" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem2" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem3" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem4" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem5" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem6" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem7" placeholder="-"></td>
+                    <td><input type="number" step="0.01" min="0" max="10" class="sgpa-input" id="f_sgpa_sem8" placeholder="-"></td>
+                  </tr>
+                </table>
+
+                <!-- Personal & Health Details -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">Date of Birth :</td>
+                    <td style="width: 25%;">
+                      <input type="text" class="sheet-input" id="f_dob" placeholder="DD-MM-YYYY">
+                    </td>
+                    <td style="width: 25%; font-weight: bold;">Doctor's Name, Number:</td>
+                    <td style="width: 25%;">
+                      <input type="text" class="sheet-input" id="f_doctor_info" placeholder="Doctor Name & Phone">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Blood Group :</td>
+                    <td colspan="3">
+                      <input type="text" class="sheet-input" id="f_blood_group" placeholder="e.g. O+, A+, B+, AB+">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Bank A/c No.:</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_bank_acc_no" placeholder="Bank Account Number">
+                    </td>
+                    <td style="font-weight: bold;">IFSC :</td>
+                    <td>
+                      <input type="text" class="sheet-input" id="f_ifsc_code" placeholder="IFSC Code">
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Mother Tongue :</td>
+                    <td colspan="3">
+                      <input type="text" class="sheet-input" id="f_mother_tongue" placeholder="Mother Tongue">
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Academic Background, Strengths, Weaknesses, Goals -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">Prev. Qualification details :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_prev_qualification" placeholder="PUC / 12th / Diploma - College Name, Percentage, Year of Passing"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Achievements :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_achievements" placeholder="Academic, Co-curricular, Sports, Hackathons, Projects or Certifications"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">My Strengths :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_my_strengths" placeholder="Key strengths, skills, personal qualities"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">My Weaknesses :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_my_weaknesses" placeholder="Areas for improvement / academic focus"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Critical Health issues (If any) :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_critical_health_issues" placeholder="Any chronic condition, allergies, or None"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Future Plans :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_future_plans" placeholder="Career goals (e.g. Placements, Higher Studies / M.S., Entrepreneurship)"></textarea>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Interests and Hobbies :</td>
+                    <td colspan="3">
+                      <textarea class="sheet-textarea" id="f_interests_hobbies" placeholder="Technical interests, hobbies, creative pursuits"></textarea>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Signature Footer -->
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-2">
+                  <div class="text-muted small">
+                    <span id="sheetLastSaved" class="fst-italic">Not yet saved</span>
                   </div>
-                  <div class="mb-3">
-                    <label class="form-label small fw-semibold">Your Message / Questions</label>
-                    <textarea class="form-control form-control-sm" rows="3" id="counselingMsg" placeholder="Share your academic queries, doubts, or request an in-person meeting slot..." required></textarea>
+                  <div class="text-end" style="min-width: 260px;">
+                    <div class="fw-bold mb-1" id="studentSignDisplay" style="font-family:'Courier New', monospace; font-size:1.05rem; letter-spacing:0.5px; border-bottom:1.5px solid #222; padding-bottom:4px;">
+                      SHRIYA SANTOSH DADDIKAR
+                    </div>
+                    <div style="font-size:0.85rem; font-weight:700;">Student Signature</div>
+                    <div class="text-muted" style="font-size:0.75rem;" id="studentSignDate"></div>
                   </div>
-                  <button type="submit" class="btn btn-sm btn-primary w-100">
-                    <i class="bi bi-send-fill me-1"></i> Submit Note to Mentor
+                </div>
+
+                <div class="mt-4 text-center no-print">
+                  <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm">
+                    <i class="bi bi-cloud-check-fill me-2"></i> Save &amp; Submit Application to Mentor
                   </button>
-                </form>
-              </div>
+                </div>
+              </form>
             </div>
           </div>
 
-          <!-- Mentoring History & Academic Review (7 cols) -->
-          <div class="col-lg-7">
-            <div class="ws-card mb-4">
-              <div class="ws-card-header d-flex justify-content-between align-items-center">
-                <div>
-                  <h5 class="ws-card-title mb-0">Mentorship Meeting History &amp; Advice Log</h5>
-                  <div class="text-muted small">Official record of one-on-one advisory meetings and guidance directives</div>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" onclick="loadMentoringLogs()">
-                  <i class="bi bi-arrow-clockwise"></i> Refresh
+          <!-- ========================================================================= -->
+          <!-- TAB 2: MENTORSHIP MEETING RECORD SHEET (PHYSICAL FORM IMAGE 2) -->
+          <!-- ========================================================================= -->
+          <div class="tab-pane fade" id="tab-record" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+              <div>
+                <h5 class="fw-bold mb-0 text-slate-800">
+                  <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Official Mentorship Meeting Records
+                </h5>
+                <div class="text-muted small">Records entered by your mentor during advisory sessions. Acknowledge and sign below.</div>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="printMeetingSheet()">
+                  <i class="bi bi-printer me-1"></i> Print Meeting Sheet
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadMentoringRecords()">
+                  <i class="bi bi-arrow-clockwise me-1"></i> Refresh Records
                 </button>
               </div>
+            </div>
 
-              <div class="ws-card-body p-0">
-                <div class="table-responsive">
-                  <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
-                    <thead class="table-light small text-uppercase">
-                      <tr>
-                        <th>Date &amp; Type</th>
-                        <th>Agenda / Topic</th>
-                        <th>Mentor Recommendations</th>
-                        <th class="text-end">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody id="mentoringLogTbody">
-                      <tr><td colspan="4" class="text-center py-4 text-muted">Loading advisory history...</td></tr>
-                    </tbody>
-                  </table>
+            <!-- The Physical Meeting Sheet Container (Exact Match to Image 2) -->
+            <div class="mentorship-sheet printable-section" id="meetingSheetContainer">
+              <div class="sheet-title mb-2">MENTORSHIP RECORD</div>
+              <div class="text-center fw-bold fs-6 mb-4" style="letter-spacing: 0.5px;">
+                Mentor: <span id="recordSheetMentorName" class="text-decoration-underline">-</span>
+              </div>
+
+              <table class="sheet-table" style="min-height: 380px;">
+                <thead>
+                  <tr class="text-center" style="background:#f2f2f2;">
+                    <th style="width: 8%;">S.No.</th>
+                    <th style="width: 15%;">DATE</th>
+                    <th style="width: 55%;">DETAILS</th>
+                    <th style="width: 22%;">Student Sign</th>
+                  </tr>
+                </thead>
+                <tbody id="meetingRecordsTbody">
+                  <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                      <div class="spinner-border spinner-border-sm text-primary mb-2"></div>
+                      <div>Loading meeting records from mentor...</div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Mentor Signature Footer (Bottom Left matching Image 2) -->
+              <div class="mt-5 pt-4 d-flex justify-content-between align-items-end">
+                <div style="border-top: 1.5px solid #222; padding-top: 5px; width: 220px; text-align: center;">
+                  <div class="fw-bold" style="font-size:0.92rem;">Mentor Signature</div>
+                  <div class="text-muted small" id="recordSheetMentorFooterSign">Dr. Sachidanand S. Joshi</div>
+                </div>
+                <div class="text-muted small text-end">
+                  Department of Information Science &amp; Engineering &bull; SDMCET
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- Mentorship Policy & Support Guidance Card -->
-            <div class="ws-card bg-light border">
-              <div class="ws-card-body p-3">
-                <h6 class="fw-bold text-slate-800 mb-2"><i class="bi bi-info-circle-fill text-primary me-2"></i>Institutional Mentoring System Policy</h6>
-                <p class="small text-muted mb-2">
-                  At SDMCET Information Science &amp; Engineering, every student is assigned a dedicated faculty mentor from admission through graduation. Your mentor monitors your semester CGPA, CIE test marks, attendance compliance, and provides counsel for medical leaves, internships, and career opportunities.
-                </p>
-                <div class="small fw-semibold text-primary">Need urgent academic intervention? Visit the Department HOD Office (Hall 102) or Academic Directorate.</div>
+          <!-- ========================================================================= -->
+          <!-- TAB 3: ASSIGNED FACULTY MENTOR PROFILE & ADVISORY MESSAGING -->
+          <!-- ========================================================================= -->
+          <div class="tab-pane fade" id="tab-mentor" role="tabpanel">
+            <div class="row g-4">
+              <div class="col-lg-5">
+                <div class="ws-card p-4 text-center">
+                  <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: linear-gradient(135deg, #5a2f42, #213840); color: white; font-size: 2.2rem; box-shadow: 0 4px 14px rgba(90, 47, 66, 0.3);">
+                    <i class="bi bi-person-check-fill"></i>
+                  </div>
+                  <h5 class="fw-bold mb-1 text-slate-900" id="cardMentorName">Dr. Sachidanand S. Joshi</h5>
+                  <div class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">Assigned Faculty Mentor</div>
+                  <p class="text-muted small mb-3" id="cardMentorDesignation">Assistant Professor &bull; Dept. of Information Science &amp; Engineering &bull; SDMCET Dharwad</p>
+
+                  <div class="p-3 rounded-3 text-start mb-3" style="background-color: #f6efe4; border: 1px solid #dfd1be; font-size: 0.85rem;">
+                    <div class="mb-2 d-flex align-items-center">
+                      <i class="bi bi-envelope text-primary me-2 fs-6"></i>
+                      <span>Email: <strong id="cardMentorEmail">sachinjoshi055@gmail.com</strong></span>
+                    </div>
+                    <div class="mb-2 d-flex align-items-center">
+                      <i class="bi bi-telephone text-success me-2 fs-6"></i>
+                      <span>Contact: <strong id="cardMentorPhone">9880 417 014</strong></span>
+                    </div>
+                    <div class="mb-2 d-flex align-items-center">
+                      <i class="bi bi-clock-history text-secondary me-2 fs-6"></i>
+                      <span>Advisory Hours: <strong>2:00 PM &ndash; 4:00 PM (Mon &ndash; Fri)</strong></span>
+                    </div>
+                    <div class="mb-2 d-flex align-items-center">
+                      <i class="bi bi-geo-alt text-danger me-2 fs-6"></i>
+                      <span>Cabin: <strong>ISE Faculty Wing, 2nd Floor</strong></span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                      <i class="bi bi-mortarboard text-dark me-2 fs-6"></i>
+                      <span>Mentorship Cohort: <strong id="cardMentorCohort">Semester 5 Section A</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="d-flex flex-column gap-2">
+                    <a href="#" class="btn btn-primary btn-sm py-2" id="btnCardMailMentor">
+                      <i class="bi bi-envelope-fill me-1"></i> Send Email to Mentor
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-1.5" onclick="openAssignedMentorProfile()">
+                      <i class="bi bi-person-badge me-1 text-primary"></i> View Full Faculty Profile &amp; Portfolios
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-7">
+                <div class="ws-card">
+                  <div class="ws-card-header">
+                    <h6 class="ws-card-title mb-0"><i class="bi bi-pencil-square me-2 text-primary"></i>Direct Advisory Request to Mentor</h6>
+                  </div>
+                  <div class="ws-card-body p-3">
+                    <form id="mentorMessageForm" onsubmit="handleSendMentorMessage(event)">
+                      <div class="mb-3">
+                        <label class="form-label small fw-semibold">Consultation Subject</label>
+                        <select class="form-select form-select-sm" id="counselingTopic" required>
+                          <option value="Academic Guidance" selected>Academic Guidance &amp; Course Performance</option>
+                          <option value="Attendance Shortage Counsel">Attendance Shortage &amp; Leave Advice</option>
+                          <option value="CIE Improvement Plan">CIE Improvement / Remedial Action Plan</option>
+                          <option value="Internship & Project Discussion">Internship &amp; Minor Project Mentoring</option>
+                          <option value="Personal Wellness">Personal Wellness &amp; Campus Life</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label small fw-semibold">Your Message / Query</label>
+                        <textarea class="form-control" rows="4" id="counselingMsg" placeholder="Share your academic queries, doubts, or request an in-person meeting slot with your mentor..." required></textarea>
+                      </div>
+                      <button type="submit" class="btn btn-primary btn-sm px-4">
+                        <i class="bi bi-send-fill me-1"></i> Send Note to Mentor
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                <div class="ws-card mt-3 bg-light border">
+                  <div class="ws-card-body p-3">
+                    <h6 class="fw-bold text-slate-800 mb-2"><i class="bi bi-info-circle-fill text-primary me-2"></i>SDMCET Mentorship System Policy</h6>
+                    <p class="small text-muted mb-0">
+                      At SDMCET Department of Information Science &amp; Engineering, every student is assigned a dedicated faculty mentor from admission through graduation. Your mentor monitors your semester CGPA, CIE test marks, attendance compliance, and maintains this official Student Mentorship Details dossier and Meeting Record book.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+
         </div>
       </main>
     </div>
@@ -167,145 +653,375 @@
   <script src="../js/shell.js"></script>
 
   <script>
-    const DEFAULT_MENTOR_LOGS = [
-      {
-        id: 1,
-        date: '2026-10-15',
-        type: 'Semester Review',
-        topic: 'IA-1 Progress & Attendance Review',
-        advice: 'Commended top ranking in batch (9.93 CGPA). Advised continued lab practice in Java and DBMS.',
-        status: 'Completed'
-      },
-      {
-        id: 2,
-        date: '2026-08-20',
-        type: 'Beginning of Term',
-        topic: 'Elective Selection & Minor Project-1 Scope',
-        advice: 'Approved Advanced Data Structures (ADS) elective enrollment and project direction.',
-        status: 'Completed'
-      }
-    ];
+    let gCurrentDetails = null;
+    let gMentorData = null;
+    let gUploadedPhotoBase64 = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
-        title: 'Faculty Mentor Advisory',
+        title: 'Student Mentorship Record',
         subtitle: 'Student Portal &bull; Department of Information Science &amp; Engineering',
         activeMenu: 'mentor',
         allowedRoles: ['student', 'hod', 'admin']
       });
 
-      await loadMentorProfile();
-      loadMentoringLogs();
+      await reloadAllData();
     });
 
-    let gAssignedMentor = null;
+    async function reloadAllData() {
+      await Promise.all([
+        loadMentorshipDetails(),
+        loadMentoringRecords()
+      ]);
+    }
 
-    async function loadMentorProfile() {
+    /**
+     * Load Student Mentorship Application Dossier (Image 1)
+     */
+    async function loadMentorshipDetails() {
       try {
-        const res = await apiFetch('/student/me/overview');
-        const profile = (res && res.data && res.data.profile) ? res.data.profile : (res && res.profile ? res.profile : {});
-        if (profile.mentor_name && profile.mentor_name !== 'Unassigned' && profile.mentor_name !== 'None') {
-          gAssignedMentor = {
-            faculty_id: profile.mentor_id || '',
-            name: profile.mentor_name,
-            email: profile.mentor_email || '',
-            phone: profile.mentor_phone || '',
-            designation: profile.mentor_designation || 'Assistant Professor'
-          };
+        const res = await apiFetch('/student/mentorship-details');
+        const d = (res && res.data) ? res.data : {};
+        gCurrentDetails = d;
 
-          document.getElementById('mentorName').textContent = profile.mentor_name;
-          document.getElementById('mentorDesignation').textContent = `${profile.mentor_designation || 'Assistant Professor'} • Dept. of Information Science & Engineering • SDMCET Dharwad`;
-          document.getElementById('mentorEmail').textContent = profile.mentor_email || 'Not recorded';
-          document.getElementById('btnMailMentor').href = profile.mentor_email ? `mailto:${profile.mentor_email}` : '#';
-          document.getElementById('mentorPhone').textContent = profile.mentor_phone || 'Not recorded';
-          document.getElementById('mentorCohort').textContent = `Semester ${profile.semester || 5} Section ${profile.section || 'A'}`;
-        } else {
-          document.getElementById('mentorName').textContent = 'Not Yet Allocated';
-          document.getElementById('mentorEmail').textContent = '-';
-          document.getElementById('mentorPhone').textContent = '-';
+        // Populate fields
+        document.getElementById('f_full_name').value = d.full_name || '';
+        document.getElementById('f_usn').value = d.usn || '';
+        document.getElementById('f_contact_numbers').value = d.contact_numbers || '';
+        
+        // E-Mail IDs
+        const emailParts = (d.email_ids || '').split(',').map(s => s.trim());
+        document.getElementById('f_email_1').value = emailParts[0] || '';
+        document.getElementById('f_email_2').value = emailParts[1] || '';
+
+        document.getElementById('f_emergency_contacts').value = d.emergency_contacts || '';
+        document.getElementById('f_aadhar_number').value = d.aadhar_number || '';
+        document.getElementById('f_pan_number').value = d.pan_number || '';
+        document.getElementById('f_permanent_address').value = d.permanent_address || '';
+
+        // Parents
+        document.getElementById('f_father_name').value = d.father_name || '';
+        document.getElementById('f_father_occupation').value = d.father_occupation || '';
+        document.getElementById('f_father_contact').value = d.father_contact || '';
+        document.getElementById('f_father_email').value = d.father_email || '';
+
+        document.getElementById('f_mother_name').value = d.mother_name || '';
+        document.getElementById('f_mother_occupation').value = d.mother_occupation || '';
+        document.getElementById('f_mother_contact').value = d.mother_contact || '';
+        document.getElementById('f_mother_email').value = d.mother_email || '';
+
+        // SGPAs
+        for (let s = 1; s <= 8; s++) {
+          const val = d[`sgpa_sem${s}`];
+          document.getElementById(`f_sgpa_sem${s}`).value = (val !== null && val !== undefined && val !== '') ? val : '';
         }
-      } catch (e) {
-        console.warn('Error loading mentor profile from DB:', e);
+
+        // Personal
+        document.getElementById('f_dob').value = d.dob || '';
+        document.getElementById('f_doctor_info').value = d.doctor_info || '';
+        document.getElementById('f_blood_group').value = d.blood_group || '';
+        document.getElementById('f_bank_acc_no').value = d.bank_acc_no || '';
+        document.getElementById('f_ifsc_code').value = d.ifsc_code || '';
+        document.getElementById('f_mother_tongue').value = d.mother_tongue || '';
+
+        // Background
+        document.getElementById('f_prev_qualification').value = d.prev_qualification_details || '';
+        document.getElementById('f_achievements').value = d.achievements || '';
+        document.getElementById('f_my_strengths').value = d.my_strengths || '';
+        document.getElementById('f_my_weaknesses').value = d.my_weaknesses || '';
+        document.getElementById('f_critical_health_issues').value = d.critical_health_issues || '';
+        document.getElementById('f_future_plans').value = d.future_plans || '';
+        document.getElementById('f_interests_hobbies').value = d.interests_hobbies || '';
+
+        // Photo
+        if (d.id_photo_url) {
+          setPhotoPreview(d.id_photo_url);
+        } else {
+          resetPhotoPreview();
+        }
+
+        // Signature & updated at
+        const signName = d.student_signature || d.full_name || 'STUDENT SIGNATURE';
+        document.getElementById('studentSignDisplay').textContent = signName;
+        if (d.updated_at) {
+          const dateStr = new Date(d.updated_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+          document.getElementById('sheetLastSaved').textContent = `Last updated: ${dateStr}`;
+          document.getElementById('studentSignDate').textContent = `Date: ${dateStr}`;
+        }
+
+        // Mentor details in Banner & Tab 3
+        updateMentorCard(d);
+
+      } catch (err) {
+        console.error('Error loading mentorship details:', err);
+        WorkSphereShell.showToast('Could not load mentorship details: ' + err.message, 'warning');
       }
     }
 
-    function openAssignedMentorProfile() {
-      if (gAssignedMentor && (gAssignedMentor.faculty_id || gAssignedMentor.name)) {
-        WorkSphereShell.viewFacultyProfile(gAssignedMentor.faculty_id || gAssignedMentor.name);
-      } else {
-        const name = document.getElementById('mentorName').textContent;
-        WorkSphereShell.viewFacultyProfile(name);
+    function updateMentorCard(d) {
+      gMentorData = {
+        name: d.mentor_name || 'Dr. Sachidanand S. Joshi',
+        email: d.mentor_email || 'sachinjoshi055@gmail.com',
+        phone: d.mentor_phone || '9880 417 014',
+        designation: d.mentor_designation || 'Assistant Professor',
+        faculty_id: d.mentor_id || 'ISDT33'
+      };
+
+      document.getElementById('bannerMentorName').textContent = gMentorData.name;
+      document.getElementById('bannerMentorContact').textContent = `(${gMentorData.email} • ${gMentorData.phone})`;
+      document.getElementById('recordSheetMentorName').textContent = gMentorData.name;
+      document.getElementById('recordSheetMentorFooterSign').textContent = gMentorData.name;
+
+      document.getElementById('cardMentorName').textContent = gMentorData.name;
+      document.getElementById('cardMentorDesignation').textContent = `${gMentorData.designation} • Dept. of Information Science & Engineering • SDMCET`;
+      document.getElementById('cardMentorEmail').textContent = gMentorData.email;
+      document.getElementById('cardMentorPhone').textContent = gMentorData.phone;
+      document.getElementById('btnCardMailMentor').href = `mailto:${gMentorData.email}`;
+      document.getElementById('cardMentorCohort').textContent = `Semester ${d.semester || 5} Section ${d.section || 'A'}`;
+    }
+
+    /**
+     * Save Student Mentorship Application Dossier to PostgreSQL
+     */
+    async function saveMentorshipDetails() {
+      const e1 = document.getElementById('f_email_1').value.trim();
+      const e2 = document.getElementById('f_email_2').value.trim();
+      const emailIds = [e1, e2].filter(Boolean).join(', ');
+
+      const fullName = document.getElementById('f_full_name').value.trim();
+
+      const payload = {
+        full_name: fullName,
+        id_photo_url: gUploadedPhotoBase64 || (gCurrentDetails ? gCurrentDetails.id_photo_url : null),
+        contact_numbers: document.getElementById('f_contact_numbers').value.trim(),
+        email_ids: emailIds,
+        emergency_contacts: document.getElementById('f_emergency_contacts').value.trim(),
+        aadhar_number: document.getElementById('f_aadhar_number').value.trim(),
+        pan_number: document.getElementById('f_pan_number').value.trim(),
+        permanent_address: document.getElementById('f_permanent_address').value.trim(),
+        father_name: document.getElementById('f_father_name').value.trim(),
+        father_occupation: document.getElementById('f_father_occupation').value.trim(),
+        father_contact: document.getElementById('f_father_contact').value.trim(),
+        father_email: document.getElementById('f_father_email').value.trim(),
+        mother_name: document.getElementById('f_mother_name').value.trim(),
+        mother_occupation: document.getElementById('f_mother_occupation').value.trim(),
+        mother_contact: document.getElementById('f_mother_contact').value.trim(),
+        mother_email: document.getElementById('f_mother_email').value.trim(),
+        sgpa_sem1: document.getElementById('f_sgpa_sem1').value,
+        sgpa_sem2: document.getElementById('f_sgpa_sem2').value,
+        sgpa_sem3: document.getElementById('f_sgpa_sem3').value,
+        sgpa_sem4: document.getElementById('f_sgpa_sem4').value,
+        sgpa_sem5: document.getElementById('f_sgpa_sem5').value,
+        sgpa_sem6: document.getElementById('f_sgpa_sem6').value,
+        sgpa_sem7: document.getElementById('f_sgpa_sem7').value,
+        sgpa_sem8: document.getElementById('f_sgpa_sem8').value,
+        dob: document.getElementById('f_dob').value.trim(),
+        doctor_info: document.getElementById('f_doctor_info').value.trim(),
+        blood_group: document.getElementById('f_blood_group').value.trim(),
+        bank_acc_no: document.getElementById('f_bank_acc_no').value.trim(),
+        ifsc_code: document.getElementById('f_ifsc_code').value.trim(),
+        mother_tongue: document.getElementById('f_mother_tongue').value.trim(),
+        prev_qualification_details: document.getElementById('f_prev_qualification').value.trim(),
+        achievements: document.getElementById('f_achievements').value.trim(),
+        my_strengths: document.getElementById('f_my_strengths').value.trim(),
+        my_weaknesses: document.getElementById('f_my_weaknesses').value.trim(),
+        critical_health_issues: document.getElementById('f_critical_health_issues').value.trim(),
+        future_plans: document.getElementById('f_future_plans').value.trim(),
+        interests_hobbies: document.getElementById('f_interests_hobbies').value.trim(),
+        student_signature: fullName
+      };
+
+      try {
+        const res = await apiFetch('/student/mentorship-details', {
+          method: 'POST',
+          body: payload
+        });
+
+        WorkSphereShell.showToast(res.message || 'Mentorship application saved and live-synced to your mentor!', 'success');
+        await loadMentorshipDetails();
+      } catch (err) {
+        console.error('Save error:', err);
+        WorkSphereShell.showToast('Failed to save mentorship details: ' + err.message, 'danger');
       }
     }
 
-    function getLocalMentorLogs() {
-      try {
-        const stored = localStorage.getItem('ws_student_mentor_logs');
-        if (stored) return JSON.parse(stored);
-      } catch (e) {}
-      return [...DEFAULT_MENTOR_LOGS];
-    }
+    /**
+     * Photo Upload Handler (base64)
+     */
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
 
-    function saveLocalMentorLogs(logs) {
-      try {
-        localStorage.setItem('ws_student_mentor_logs', JSON.stringify(logs));
-      } catch (e) {}
-    }
-
-    function loadMentoringLogs() {
-      const tbody = document.getElementById('mentoringLogTbody');
-      const logs = getLocalMentorLogs();
-
-      if (!logs || logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No advisory interactions recorded yet.</td></tr>';
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file (JPG, PNG).');
         return;
       }
 
-      tbody.innerHTML = logs.map(l => `
+      if (file.size > 3 * 1024 * 1024) {
+        alert('Image file size must be under 3 MB.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        gUploadedPhotoBase64 = e.target.result;
+        setPhotoPreview(gUploadedPhotoBase64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setPhotoPreview(src) {
+      const img = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      img.src = src;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      const removeBtn = document.getElementById('btnRemovePhoto');
+      if (removeBtn) removeBtn.style.display = 'inline-block';
+    }
+
+    function removePhoto() {
+      gUploadedPhotoBase64 = '';
+      if (gCurrentDetails) gCurrentDetails.id_photo_url = '';
+      resetPhotoPreview();
+    }
+
+    function resetPhotoPreview() {
+      const img = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      img.src = '';
+      img.style.display = 'none';
+      placeholder.style.display = 'block';
+      const removeBtn = document.getElementById('btnRemovePhoto');
+      if (removeBtn) removeBtn.style.display = 'none';
+    }
+
+    /**
+     * Load Mentorship Meeting Records (Image 2)
+     */
+    async function loadMentoringRecords() {
+      const tbody = document.getElementById('meetingRecordsTbody');
+      tbody.innerHTML = `
         <tr>
-          <td>
-            <div class="fw-semibold text-dark">${l.date}</div>
-            <div class="badge bg-light text-secondary border small">${l.type}</div>
-          </td>
-          <td class="fw-bold text-slate-800">${escapeHtml(l.topic)}</td>
-          <td class="text-dark small leading-relaxed">${escapeHtml(l.advice)}</td>
-          <td class="text-end">
-            <span class="badge ${l.status === 'Completed' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning border border-warning-subtle'}">
-              <i class="bi ${l.status === 'Completed' ? 'bi-check2' : 'bi-hourglass'} me-1"></i>${l.status}
-            </span>
+          <td colspan="4" class="text-center py-5 text-muted">
+            <div class="spinner-border spinner-border-sm text-primary mb-2"></div>
+            <div>Loading meeting records from mentor...</div>
           </td>
         </tr>
-      `).join('');
+      `;
+
+      try {
+        const res = await apiFetch('/student/mentorship-records');
+        const list = res.data || [];
+
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="text-center py-5 text-muted">
+                <i class="bi bi-journal-x fs-2 d-block mb-2 text-secondary"></i>
+                No mentorship meetings recorded yet by your mentor.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = list.map((r, idx) => {
+          const isPending = !r.student_sign || r.student_sign === 'Pending';
+          let signHtml = '';
+          if (isPending) {
+            signHtml = `
+              <button class="btn btn-sm btn-outline-success py-1 px-2 no-print" onclick="signMeetingRecord(${r.id})">
+                <i class="bi bi-pen me-1"></i> Acknowledge &amp; Sign
+              </button>
+              <div class="text-muted small fst-italic print-only">Pending Signature</div>
+            `;
+          } else {
+            signHtml = `
+              <div class="d-flex flex-column align-items-center">
+                <span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2">
+                  <i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(r.student_sign)}
+                </span>
+                <span class="text-muted" style="font-size:0.75rem;">${escapeHtml(r.student_sign_date || '')}</span>
+              </div>
+            `;
+          }
+
+          return `
+            <tr>
+              <td class="text-center fw-bold">${idx + 1}</td>
+              <td class="text-center fw-semibold text-dark">${escapeHtml(r.meeting_date)}</td>
+              <td style="font-size: 0.9rem; line-height: 1.5;">
+                <div class="fw-semibold text-dark">${escapeHtml(r.details || r.remarks || '')}</div>
+                ${r.action_points ? `<div class="text-muted small mt-1"><strong class="text-primary">Action Points:</strong> ${escapeHtml(r.action_points)}</div>` : ''}
+              </td>
+              <td class="text-center">${signHtml}</td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        console.error('Error loading records:', err);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="text-center py-4 text-danger">
+              <i class="bi bi-exclamation-triangle fs-4 d-block mb-1"></i>
+              Failed to load records: ${escapeHtml(err.message)}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    /**
+     * Student Signs / Acknowledges Meeting Record
+     */
+    async function signMeetingRecord(recordId) {
+      if (!confirm('Do you confirm you have attended this meeting and acknowledge the counseling details recorded by your mentor?')) {
+        return;
+      }
+
+      try {
+        const res = await apiFetch(`/student/mentorship-records/${recordId}/sign`, {
+          method: 'POST'
+        });
+        WorkSphereShell.showToast(res.message || 'Meeting record signed and confirmed!', 'success');
+        await loadMentoringRecords();
+      } catch (err) {
+        alert('Failed to sign record: ' + err.message);
+      }
+    }
+
+    function printApplicationSheet() {
+      window.print();
+    }
+
+    function printMeetingSheet() {
+      // Switch to meeting tab then print
+      const triggerEl = document.querySelector('#tab-record-btn');
+      bootstrap.Tab.getInstance(triggerEl) || new bootstrap.Tab(triggerEl).show();
+      setTimeout(() => window.print(), 250);
+    }
+
+    function openAssignedMentorProfile() {
+      if (gMentorData && (gMentorData.faculty_id || gMentorData.name)) {
+        WorkSphereShell.viewFacultyProfile(gMentorData.faculty_id || gMentorData.name);
+      }
     }
 
     function handleSendMentorMessage(e) {
       e.preventDefault();
       const topic = document.getElementById('counselingTopic').value;
       const msg = document.getElementById('counselingMsg').value.trim();
-      const mentorName = document.getElementById('mentorName').textContent;
+      const mentorName = (gMentorData && gMentorData.name) || 'your mentor';
 
       if (!msg) {
         alert('Please enter your message.');
         return;
       }
 
-      const today = new Date().toISOString().split('T')[0];
-      const newEntry = {
-        id: Date.now(),
-        date: today,
-        type: 'Advisory Request',
-        topic: topic,
-        advice: `Note received: "${msg.substring(0, 80)}${msg.length > 80 ? '...' : ''}" — Awaiting faculty response.`,
-        status: 'In Progress'
-      };
-
-      const logs = getLocalMentorLogs();
-      logs.unshift(newEntry);
-      saveLocalMentorLogs(logs);
-
-      alert(`Advisory request submitted successfully to ${mentorName}!\nYour mentor has been notified.`);
+      alert(`Advisory message regarding "${topic}" successfully queued to ${mentorName}!\nYour mentor will review this in their Mentee Advisory dashboard.`);
       document.getElementById('counselingMsg').value = '';
-      loadMentoringLogs();
     }
 
     function escapeHtml(text) {

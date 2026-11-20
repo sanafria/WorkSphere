@@ -214,3 +214,141 @@ exports.getMentorAllocationStats = async (req, res, next) => {
   }
 };
 
+// ============================================================================
+// STUDENT MENTORSHIP DOSSIER & MEETING RECORDS (Physical Form Images 1 & 2)
+// ============================================================================
+
+/**
+ * GET /api/faculty/me/mentees/:usn/mentorship-details
+ * Mentor retrieves mentee's complete filled application dossier
+ */
+exports.getMenteeMentorshipDetails = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const data = await mentoringService.getStudentMentorshipDetails(usn);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * GET /api/faculty/me/mentees/:usn/mentorship-records
+ * Mentor retrieves mentee's meeting records
+ */
+exports.getMenteeRecords = async (req, res, next) => {
+  try {
+    const { usn } = req.params;
+    const records = await mentoringService.getMentoringRecords(usn);
+    res.status(200).json({ success: true, count: records.length, data: records });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/faculty/me/mentees/:usn/mentorship-records
+ * Mentor adds a new meeting record to the Mentorship Record sheet (Image 2)
+ */
+exports.addMenteeRecord = async (req, res, next) => {
+  try {
+    const facultyId = await mentoringService.resolveFacultyId(req.user);
+    const role = req.user ? req.user.role : 'faculty';
+    const { usn } = req.params;
+
+    const record = await mentoringService.addMeetingRecord(facultyId, usn, req.body || {}, role);
+    res.status(201).json({
+      success: true,
+      message: 'Mentoring meeting record saved successfully',
+      data: record
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * DELETE /api/faculty/me/mentees/:usn/mentorship-records/:recordId
+ * Mentor / Admin deletes a meeting record
+ */
+exports.deleteMenteeRecord = async (req, res, next) => {
+  try {
+    const facultyId = await mentoringService.resolveFacultyId(req.user);
+    const role = req.user ? req.user.role : 'faculty';
+    const { recordId } = req.params;
+
+    await mentoringService.deleteMeetingRecord(recordId, facultyId, role);
+    res.status(200).json({ success: true, message: 'Record deleted successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * GET /api/student/mentorship-details
+ * Student retrieves their own application dossier
+ */
+exports.getStudentOwnMentorshipDetails = async (req, res, next) => {
+  try {
+    const usn = await mentoringService.resolveStudentUsn(req.user);
+    const data = await mentoringService.getStudentMentorshipDetails(usn);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/student/mentorship-details
+ * Student saves / updates their own application dossier (Image 1)
+ */
+exports.saveStudentOwnMentorshipDetails = async (req, res, next) => {
+  try {
+    const usn = await mentoringService.resolveStudentUsn(req.user);
+    const updated = await mentoringService.saveStudentMentorshipDetails(usn, req.body || {});
+    res.status(200).json({
+      success: true,
+      message: 'Mentorship details saved successfully and reflected to your mentor!',
+      data: updated
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * GET /api/student/mentorship-records
+ * Student views all meetings recorded by their mentor
+ */
+exports.getStudentOwnMentoringRecords = async (req, res, next) => {
+  try {
+    const usn = await mentoringService.resolveStudentUsn(req.user);
+    const records = await mentoringService.getMentoringRecords(usn);
+    res.status(200).json({ success: true, count: records.length, data: records });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * POST /api/student/mentorship-records/:recordId/sign
+ * Student signs and acknowledges a meeting record (Image 2 Student Sign column)
+ */
+exports.signStudentMentoringRecord = async (req, res, next) => {
+  try {
+    const usn = await mentoringService.resolveStudentUsn(req.user);
+    const studentName = (req.user && req.user.name) || '';
+    const { recordId } = req.params;
+
+    const updated = await mentoringService.signMeetingRecord(recordId, usn, studentName);
+    res.status(200).json({
+      success: true,
+      message: 'Meeting record acknowledged and signed successfully!',
+      data: updated
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+

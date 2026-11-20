@@ -19,6 +19,12 @@ router.get('/me/mentees/:usn', mentoringController.getMenteeProfile);
 router.post('/me/mentees/:usn/remarks', mentoringController.addMentoringRemark);
 router.get('/me/mentees/:usn/history', mentoringController.getMenteeHistory);
 
+// Student Mentorship Details & Meeting Records (Images 1 & 2)
+router.get('/me/mentees/:usn/mentorship-details', mentoringController.getMenteeMentorshipDetails);
+router.get('/me/mentees/:usn/mentorship-records', mentoringController.getMenteeRecords);
+router.post('/me/mentees/:usn/mentorship-records', mentoringController.addMenteeRecord);
+router.delete('/me/mentees/:usn/mentorship-records/:recordId', mentoringController.deleteMenteeRecord);
+
 // Timetable endpoint (Read-only weekly schedule)
 router.get('/me/timetable', mentoringController.getFacultyTimetable);
 

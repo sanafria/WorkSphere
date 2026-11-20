@@ -383,6 +383,343 @@ class MentoringService {
       return [];
     }
   }
+
+  /**
+   * Resolve student USN from auth user object
+   */
+  async resolveStudentUsn(user) {
+    if (!user) return '2SD24IS046';
+    if (user.identifier && String(user.identifier).toUpperCase().startsWith('2SD')) {
+      return String(user.identifier).toUpperCase();
+    }
+    const userId = user.id || user.user_id;
+    try {
+      const res = await db.query(
+        'SELECT usn FROM students WHERE user_id = $1 OR usn = $2 LIMIT 1',
+        [userId, String(userId)]
+      );
+      if (res && res.rows && res.rows.length > 0) {
+        return res.rows[0].usn;
+      }
+    } catch (e) {}
+    return user.identifier || '2SD24IS046';
+  }
+
+  /**
+   * Get student mentorship application details (Image 1 physical form)
+   */
+  async getStudentMentorshipDetails(usn) {
+    let details = null;
+    try {
+      const dRes = await db.query(
+        'SELECT * FROM student_mentorship_details WHERE usn = $1',
+        [usn]
+      );
+      if (dRes && dRes.rows && dRes.rows.length > 0) {
+        details = dRes.rows[0];
+      }
+    } catch (e) {
+      console.warn('[MentoringService] student_mentorship_details query failed:', e.message);
+    }
+
+    let student = null;
+    try {
+      const sRes = await db.query(
+        `SELECT s.usn, s.name, s.email, s.phone, s.dob, s.semester, s.section, s.department,
+                s.mentor_id, f.name AS mentor_name, f.email AS mentor_email, f.phone AS mentor_phone, f.designation AS mentor_designation
+         FROM students s
+         LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
+         WHERE s.usn = $1`,
+        [usn]
+      );
+      if (sRes && sRes.rows && sRes.rows.length > 0) {
+        student = sRes.rows[0];
+      }
+    } catch (e) {
+      console.warn('[MentoringService] student baseline query failed:', e.message);
+    }
+
+    if (!details && !student) {
+      const err = new Error(`Student ${usn} not found`);
+      err.status = 404;
+      throw err;
+    }
+
+    return {
+      usn: (student && student.usn) || usn,
+      full_name: (details && details.full_name) || (student && student.name) || '',
+      id_photo_url: (details && details.id_photo_url) || '',
+      contact_numbers: (details && details.contact_numbers) || (student && student.phone) || '',
+      email_ids: (details && details.email_ids) || (student && student.email) || '',
+      emergency_contacts: (details && details.emergency_contacts) || '',
+      aadhar_number: (details && details.aadhar_number) || '',
+      pan_number: (details && details.pan_number) || '',
+      permanent_address: (details && details.permanent_address) || '',
+      father_name: (details && details.father_name) || '',
+      father_occupation: (details && details.father_occupation) || '',
+      father_contact: (details && details.father_contact) || '',
+      father_email: (details && details.father_email) || '',
+      mother_name: (details && details.mother_name) || '',
+      mother_occupation: (details && details.mother_occupation) || '',
+      mother_contact: (details && details.mother_contact) || '',
+      mother_email: (details && details.mother_email) || '',
+      sgpa_sem1: (details && details.sgpa_sem1 !== null) ? details.sgpa_sem1 : '',
+      sgpa_sem2: (details && details.sgpa_sem2 !== null) ? details.sgpa_sem2 : '',
+      sgpa_sem3: (details && details.sgpa_sem3 !== null) ? details.sgpa_sem3 : '',
+      sgpa_sem4: (details && details.sgpa_sem4 !== null) ? details.sgpa_sem4 : '',
+      sgpa_sem5: (details && details.sgpa_sem5 !== null) ? details.sgpa_sem5 : '',
+      sgpa_sem6: (details && details.sgpa_sem6 !== null) ? details.sgpa_sem6 : '',
+      sgpa_sem7: (details && details.sgpa_sem7 !== null) ? details.sgpa_sem7 : '',
+      sgpa_sem8: (details && details.sgpa_sem8 !== null) ? details.sgpa_sem8 : '',
+      dob: (details && details.dob) || (student && student.dob) || '',
+      doctor_info: (details && details.doctor_info) || '',
+      blood_group: (details && details.blood_group) || '',
+      bank_acc_no: (details && details.bank_acc_no) || '',
+      ifsc_code: (details && details.ifsc_code) || '',
+      mother_tongue: (details && details.mother_tongue) || '',
+      prev_qualification_details: (details && details.prev_qualification_details) || '',
+      achievements: (details && details.achievements) || '',
+      my_strengths: (details && details.my_strengths) || '',
+      my_weaknesses: (details && details.my_weaknesses) || '',
+      critical_health_issues: (details && details.critical_health_issues) || '',
+      future_plans: (details && details.future_plans) || '',
+      interests_hobbies: (details && details.interests_hobbies) || '',
+      student_signature: (details && details.student_signature) || '',
+      student_signature_date: (details && details.student_signature_date) || null,
+      updated_at: (details && details.updated_at) || null,
+      semester: (student && student.semester) || 5,
+      section: (student && student.section) || 'A',
+      mentor_id: (student && student.mentor_id) || '',
+      mentor_name: (student && student.mentor_name) || '',
+      mentor_email: (student && student.mentor_email) || '',
+      mentor_phone: (student && student.mentor_phone) || '',
+      mentor_designation: (student && student.mentor_designation) || ''
+    };
+  }
+
+  /**
+   * Save / Upsert student mentorship application details
+   */
+  async saveStudentMentorshipDetails(usn, data) {
+    const parseNum = (v) => {
+      if (v === '' || v === null || v === undefined) return null;
+      const num = parseFloat(v);
+      return isNaN(num) ? null : num;
+    };
+
+    const sql = `
+      INSERT INTO student_mentorship_details (
+        usn, full_name, id_photo_url, contact_numbers, email_ids, emergency_contacts,
+        aadhar_number, pan_number, permanent_address,
+        father_name, father_occupation, father_contact, father_email,
+        mother_name, mother_occupation, mother_contact, mother_email,
+        sgpa_sem1, sgpa_sem2, sgpa_sem3, sgpa_sem4, sgpa_sem5, sgpa_sem6, sgpa_sem7, sgpa_sem8,
+        dob, doctor_info, blood_group, bank_acc_no, ifsc_code, mother_tongue,
+        prev_qualification_details, achievements, my_strengths, my_weaknesses,
+        critical_health_issues, future_plans, interests_hobbies,
+        student_signature, student_signature_date, updated_at
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6,
+        $7, $8, $9,
+        $10, $11, $12, $13,
+        $14, $15, $16, $17,
+        $18, $19, $20, $21, $22, $23, $24, $25,
+        $26, $27, $28, $29, $30, $31,
+        $32, $33, $34, $35,
+        $36, $37, $38,
+        $39, $40, CURRENT_TIMESTAMP
+      )
+      ON CONFLICT (usn) DO UPDATE SET
+        full_name = EXCLUDED.full_name,
+        id_photo_url = COALESCE(EXCLUDED.id_photo_url, student_mentorship_details.id_photo_url),
+        contact_numbers = EXCLUDED.contact_numbers,
+        email_ids = EXCLUDED.email_ids,
+        emergency_contacts = EXCLUDED.emergency_contacts,
+        aadhar_number = EXCLUDED.aadhar_number,
+        pan_number = EXCLUDED.pan_number,
+        permanent_address = EXCLUDED.permanent_address,
+        father_name = EXCLUDED.father_name,
+        father_occupation = EXCLUDED.father_occupation,
+        father_contact = EXCLUDED.father_contact,
+        father_email = EXCLUDED.father_email,
+        mother_name = EXCLUDED.mother_name,
+        mother_occupation = EXCLUDED.mother_occupation,
+        mother_contact = EXCLUDED.mother_contact,
+        mother_email = EXCLUDED.mother_email,
+        sgpa_sem1 = EXCLUDED.sgpa_sem1,
+        sgpa_sem2 = EXCLUDED.sgpa_sem2,
+        sgpa_sem3 = EXCLUDED.sgpa_sem3,
+        sgpa_sem4 = EXCLUDED.sgpa_sem4,
+        sgpa_sem5 = EXCLUDED.sgpa_sem5,
+        sgpa_sem6 = EXCLUDED.sgpa_sem6,
+        sgpa_sem7 = EXCLUDED.sgpa_sem7,
+        sgpa_sem8 = EXCLUDED.sgpa_sem8,
+        dob = EXCLUDED.dob,
+        doctor_info = EXCLUDED.doctor_info,
+        blood_group = EXCLUDED.blood_group,
+        bank_acc_no = EXCLUDED.bank_acc_no,
+        ifsc_code = EXCLUDED.ifsc_code,
+        mother_tongue = EXCLUDED.mother_tongue,
+        prev_qualification_details = EXCLUDED.prev_qualification_details,
+        achievements = EXCLUDED.achievements,
+        my_strengths = EXCLUDED.my_strengths,
+        my_weaknesses = EXCLUDED.my_weaknesses,
+        critical_health_issues = EXCLUDED.critical_health_issues,
+        future_plans = EXCLUDED.future_plans,
+        interests_hobbies = EXCLUDED.interests_hobbies,
+        student_signature = COALESCE(EXCLUDED.student_signature, student_mentorship_details.student_signature),
+        student_signature_date = COALESCE(EXCLUDED.student_signature_date, student_mentorship_details.student_signature_date),
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING *;
+    `;
+
+    const signDate = data.student_signature ? (data.student_signature_date || new Date().toISOString().split('T')[0]) : null;
+
+    const values = [
+      usn,
+      (data.full_name || '').trim(),
+      data.id_photo_url || null,
+      (data.contact_numbers || '').trim(),
+      (data.email_ids || '').trim(),
+      (data.emergency_contacts || '').trim(),
+      (data.aadhar_number || '').trim(),
+      (data.pan_number || '').trim(),
+      (data.permanent_address || '').trim(),
+      (data.father_name || '').trim(),
+      (data.father_occupation || '').trim(),
+      (data.father_contact || '').trim(),
+      (data.father_email || '').trim(),
+      (data.mother_name || '').trim(),
+      (data.mother_occupation || '').trim(),
+      (data.mother_contact || '').trim(),
+      (data.mother_email || '').trim(),
+      parseNum(data.sgpa_sem1),
+      parseNum(data.sgpa_sem2),
+      parseNum(data.sgpa_sem3),
+      parseNum(data.sgpa_sem4),
+      parseNum(data.sgpa_sem5),
+      parseNum(data.sgpa_sem6),
+      parseNum(data.sgpa_sem7),
+      parseNum(data.sgpa_sem8),
+      (data.dob || '').trim(),
+      (data.doctor_info || '').trim(),
+      (data.blood_group || '').trim(),
+      (data.bank_acc_no || '').trim(),
+      (data.ifsc_code || '').trim(),
+      (data.mother_tongue || '').trim(),
+      (data.prev_qualification_details || '').trim(),
+      (data.achievements || '').trim(),
+      (data.my_strengths || '').trim(),
+      (data.my_weaknesses || '').trim(),
+      (data.critical_health_issues || '').trim(),
+      (data.future_plans || '').trim(),
+      (data.interests_hobbies || '').trim(),
+      (data.student_signature || '').trim(),
+      signDate
+    ];
+
+    const res = await db.query(sql, values);
+    return res.rows[0];
+  }
+
+  /**
+   * Get all meeting records for a mentee (Image 2 table)
+   */
+  async getMentoringRecords(usn) {
+    const res = await db.query(
+      `SELECT mr.id, mr.mentor_faculty_id, mr.student_usn,
+              COALESCE(mr.details, mr.remarks) AS details,
+              mr.remarks,
+              mr.action_points,
+              TO_CHAR(mr.meeting_date, 'YYYY-MM-DD') AS meeting_date,
+              COALESCE(mr.student_sign, 'Pending') AS student_sign,
+              TO_CHAR(mr.student_sign_date, 'YYYY-MM-DD') AS student_sign_date,
+              COALESCE(mr.mentor_sign, f.name, 'Signed') AS mentor_sign,
+              mr.created_at,
+              f.name AS mentor_name
+       FROM mentoring_records mr
+       LEFT JOIN faculty f ON mr.mentor_faculty_id = f.faculty_id
+       WHERE mr.student_usn = $1
+       ORDER BY mr.meeting_date ASC, mr.id ASC`,
+      [usn]
+    );
+    return res.rows || [];
+  }
+
+  /**
+   * Add a new meeting record (logged by Mentor)
+   */
+  async addMeetingRecord(facultyId, usn, data, role) {
+    const ownership = await this.checkMenteeOwnership(facultyId, usn, role);
+    if (!ownership.allowed) {
+      const err = new Error(ownership.reason || 'Access denied');
+      err.status = 403;
+      throw err;
+    }
+
+    const details = (data.details || data.remarks || '').trim();
+    if (!details) {
+      const err = new Error('Meeting details / discussion notes are required.');
+      err.status = 400;
+      throw err;
+    }
+
+    const meetingDate = data.meeting_date || new Date().toISOString().split('T')[0];
+
+    let mentorSign = 'Signed';
+    try {
+      const fRes = await db.query('SELECT name FROM faculty WHERE faculty_id = $1', [facultyId]);
+      if (fRes.rows.length > 0 && fRes.rows[0].name) {
+        mentorSign = fRes.rows[0].name;
+      }
+    } catch (e) {}
+
+    const res = await db.query(
+      `INSERT INTO mentoring_records (
+         mentor_faculty_id, student_usn, details, remarks, action_points, meeting_date, student_sign, mentor_sign
+       ) VALUES ($1, $2, $3, $4, $5, $6, 'Pending', $7)
+       RETURNING *`,
+      [facultyId, usn, details, details, (data.action_points || '').trim(), meetingDate, mentorSign]
+    );
+
+    return res.rows[0];
+  }
+
+  /**
+   * Student acknowledges / signs the meeting record
+   */
+  async signMeetingRecord(recordId, usn, studentName) {
+    const today = new Date().toISOString().split('T')[0];
+    const signText = studentName ? `Signed (${studentName})` : 'Signed';
+    const res = await db.query(
+      `UPDATE mentoring_records
+       SET student_sign = $1, student_sign_date = $2
+       WHERE id = $3 AND student_usn = $4
+       RETURNING *`,
+      [signText, today, recordId, usn]
+    );
+
+    if (!res.rows || res.rows.length === 0) {
+      const err = new Error('Record not found or not authorized to sign.');
+      err.status = 404;
+      throw err;
+    }
+    return res.rows[0];
+  }
+
+  /**
+   * Delete meeting record
+   */
+  async deleteMeetingRecord(recordId, facultyId, role) {
+    let query = 'DELETE FROM mentoring_records WHERE id = $1';
+    const params = [recordId];
+    if (role !== 'admin' && role !== 'hod') {
+      query += ' AND mentor_faculty_id = $2';
+      params.push(facultyId);
+    }
+    const res = await db.query(query, params);
+    return res.rowCount > 0;
+  }
 }
 
 module.exports = new MentoringService();

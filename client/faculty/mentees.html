@@ -56,6 +56,75 @@
     .hover-shadow:hover {
       box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
+    .mentorship-sheet {
+      background: #ffffff;
+      border: 2px solid #222;
+      padding: 1.8rem;
+      color: #111;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .sheet-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-decoration: underline;
+      text-align: center;
+      margin-bottom: 1.2rem;
+      text-transform: uppercase;
+    }
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.75rem;
+      font-size: 0.86rem;
+    }
+    .sheet-table td, .sheet-table th {
+      border: 1.5px solid #222;
+      padding: 6px 9px;
+      vertical-align: middle;
+    }
+    .sheet-table th {
+      background-color: #f7f7f7;
+      font-weight: 700;
+    }
+    .photo-box {
+      width: 110px;
+      height: 135px;
+      border: 1.5px solid #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #555;
+      background: #fafafa;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .printable-section, .printable-section * {
+        visibility: visible;
+      }
+      .printable-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -221,7 +290,7 @@
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
           <h5 class="modal-title fw-bold">
-            <i class="bi bi-person-badge-fill me-2"></i> Mentee Academic Standing &amp; Profile
+            <i class="bi bi-file-earmark-person-fill me-2"></i> Mentee Mentorship Dossier &amp; Record Book
           </h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
@@ -229,9 +298,9 @@
           <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
         </div>
         <div class="modal-footer bg-light">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close Profile</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
           <button type="button" class="btn btn-primary btn-sm" id="btnOpenRemarkFromProfile">
-            <i class="bi bi-pencil-square me-1"></i> Log Counseling Session
+            <i class="bi bi-pencil-square me-1"></i> Record Counseling Session
           </button>
         </div>
       </div>
@@ -503,10 +572,10 @@
             </td>
             <td class="text-end">
               <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-primary" onclick="openProfileModal('${escapeHtml(st.usn)}')" title="View Full Academic Profile">
-                  <i class="bi bi-person-lines-fill"></i>
+                <button class="btn btn-outline-primary" onclick="openProfileModal('${escapeHtml(st.usn)}')" title="View Mentorship Dossier &amp; Record Book">
+                  <i class="bi bi-file-earmark-person me-1"></i> Dossier
                 </button>
-                <button class="btn btn-outline-success" onclick="openRemarkModal('${escapeHtml(st.usn)}')" title="Log Counseling Remark">
+                <button class="btn btn-outline-success" onclick="openRemarkModal('${escapeHtml(st.usn)}')" title="Record Meeting / Counseling Session">
                   <i class="bi bi-journal-plus"></i>
                 </button>
                 <button class="btn btn-outline-secondary" onclick="openHistoryModal('${escapeHtml(st.usn)}')" title="Mentoring History Timeline">
@@ -520,27 +589,34 @@
     }
 
     /**
-     * Open Mentee Profile Modal with full enrolled course performance
+     * Open Mentee Profile Modal with Mentorship Dossier, Meeting Records, and Course Performance
      */
     async function openProfileModal(usn) {
       activeUsn = usn;
       const content = document.getElementById('profileModalContent');
-      content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary mb-2"></div><div>Loading academic records...</div></div>';
+      content.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary mb-2"></div><div>Loading student records and mentorship dossier...</div></div>';
       profileModalInstance.show();
 
       try {
-        const res = await apiFetch(`/faculty/me/mentees/${usn}`);
-        const data = res.data;
-        activeStudent = data.student;
+        const [profileRes, detailsRes, recordsRes] = await Promise.all([
+          apiFetch(`/faculty/me/mentees/${usn}`),
+          apiFetch(`/faculty/me/mentees/${usn}/mentorship-details`),
+          apiFetch(`/faculty/me/mentees/${usn}/mentorship-records`)
+        ]);
 
-        const st = data.student;
+        const data = profileRes.data || {};
+        activeStudent = data.student || {};
+        const st = activeStudent;
         const subjects = data.academic_breakdown || [];
+        const d = (detailsRes && detailsRes.data) ? detailsRes.data : {};
+        const records = (recordsRes && recordsRes.data) ? recordsRes.data : [];
 
-        let rowsHtml = '';
+        // Build Subjects Rows
+        let subjectRowsHtml = '';
         if (subjects.length === 0) {
-          rowsHtml = '<tr><td colspan="7" class="text-center py-3 text-muted">No course enrollments found.</td></tr>';
+          subjectRowsHtml = '<tr><td colspan="7" class="text-center py-3 text-muted">No course enrollments found.</td></tr>';
         } else {
-          rowsHtml = subjects.map(s => {
+          subjectRowsHtml = subjects.map(s => {
             const attPct = parseFloat(s.attendance_percentage) || 0;
             const cieVal = parseFloat(s.calculated_cie) || 0;
 
@@ -571,59 +647,445 @@
                 <td class="text-center fw-bold ${cieVal >= 20 ? 'text-primary' : 'text-danger'}">
                   ${cieVal.toFixed(1)} / 50
                 </td>
-                <td class="text-center">
-                  ${badge}
+                <td class="text-center">${badge}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Build Meeting Records Rows
+        let recordRowsHtml = '';
+        if (records.length === 0) {
+          recordRowsHtml = `
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">
+                <i class="bi bi-journal-x fs-3 d-block mb-1 text-secondary"></i>
+                No meetings recorded yet for this mentee. Log your first meeting above!
+              </td>
+            </tr>
+          `;
+        } else {
+          recordRowsHtml = records.map((r, idx) => {
+            const isPending = !r.student_sign || r.student_sign === 'Pending';
+            const signHtml = isPending ?
+              '<span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-hourglass me-1"></i>Pending Student Sign</span>' :
+              `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(r.student_sign)}</span><div class="text-muted" style="font-size:0.75rem;">${escapeHtml(r.student_sign_date || '')}</div>`;
+
+            return `
+              <tr>
+                <td class="text-center fw-bold">${idx + 1}</td>
+                <td class="text-center fw-semibold">${escapeHtml(r.meeting_date)}</td>
+                <td>
+                  <div class="fw-semibold text-dark">${escapeHtml(r.details || r.remarks || '')}</div>
+                  ${r.action_points ? `<div class="text-muted small mt-1"><strong>Action:</strong> ${escapeHtml(r.action_points)}</div>` : ''}
+                </td>
+                <td class="text-center">${signHtml}</td>
+                <td class="text-center no-print">
+                  <button class="btn btn-sm btn-outline-danger py-0 px-2" title="Delete record" onclick="deleteMenteeMeetingRecord(${r.id}, '${escapeHtml(usn)}')">
+                    <i class="bi bi-trash"></i>
+                  </button>
                 </td>
               </tr>
             `;
           }).join('');
         }
 
+        // Split emails
+        const emailParts = (d.email_ids || st.email || '').split(',').map(s => s.trim());
+
+        // Construct Modal Body with 3 Tabs
         content.innerHTML = `
-          <!-- Student Bio Card -->
-          <div class="card border-0 bg-light p-3 mb-4">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <h5 class="fw-bold text-dark mb-1">${escapeHtml(st.name)}</h5>
-                <div class="text-muted mb-2">USN: <code class="fw-bold text-primary">${escapeHtml(st.usn)}</code> &bull; Semester ${st.semester} (${st.section})</div>
-                <div class="small text-muted"><i class="bi bi-envelope me-1"></i>${escapeHtml(st.email)}</div>
-                <div class="small text-muted"><i class="bi bi-telephone me-1"></i>${escapeHtml(st.phone || '-')}</div>
+          <!-- Student Quick Banner -->
+          <div class="p-3 bg-light rounded-3 mb-3 border d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="fw-bold mb-0 text-dark">${escapeHtml(d.full_name || st.name)}</h5>
+              <div class="text-muted small">
+                USN: <code class="fw-bold text-primary">${escapeHtml(usn)}</code> &bull;
+                Semester ${st.semester || d.semester || 5} Section ${st.section || d.section || 'A'} &bull;
+                Mentor: <strong class="text-slate-800">${escapeHtml(d.mentor_name || 'Dr. Sachidanand S. Joshi')}</strong>
               </div>
-              <div class="col-md-6 border-start-md">
-                <div class="small fw-bold text-uppercase text-muted mb-1">Guardian &amp; Advisory Details</div>
-                <div class="small mb-1"><strong>Guardian:</strong> ${escapeHtml(st.guardian_name || 'Not on file')}</div>
-                <div class="small mb-1"><strong>Guardian Phone:</strong> ${escapeHtml(st.guardian_phone || 'Not on file')}</div>
-                <div class="small mb-1"><strong>Designated Mentor:</strong> ${escapeHtml(st.mentor_name || 'Dr. Varsha S. Jadhav')}</div>
-                <div class="small"><strong>Department:</strong> ${escapeHtml(st.department || 'Information Science and Engineering')}</div>
-              </div>
+            </div>
+            <div class="d-flex gap-2 no-print">
+              <button class="btn btn-sm btn-outline-dark" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Current Tab
+              </button>
             </div>
           </div>
 
-          <!-- Academic Performance Summary -->
-          <h6 class="fw-bold text-slate-800 mb-2">
-            <i class="bi bi-journal-check me-2 text-primary"></i>Enrolled Subject Performance (Attendance &amp; CIE)
-          </h6>
-          <div class="table-responsive border rounded-3 mb-4">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light small">
-                <tr>
-                  <th>Code</th>
-                  <th>Subject</th>
-                  <th class="text-center">Classes (Att / Held)</th>
-                  <th class="text-center">Attendance %</th>
-                  <th class="text-center">IA &amp; CTA Breakdown</th>
-                  <th class="text-center">Final CIE</th>
-                  <th class="text-center">Eligibility</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-            </table>
+          <!-- Modal Tabs -->
+          <ul class="nav nav-pills mb-3 gap-2 no-print" id="modalMentorshipTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active fw-semibold" id="m-tab-app-btn" data-bs-toggle="pill" data-bs-target="#m-tab-app" type="button">
+                <i class="bi bi-file-earmark-person-fill me-1"></i> 1. Student Mentorship Application (Dossier)
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-semibold" id="m-tab-records-btn" data-bs-toggle="pill" data-bs-target="#m-tab-records" type="button">
+                <i class="bi bi-journal-bookmark-fill me-1"></i> 2. Mentorship Meeting Records (${records.length})
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-semibold" id="m-tab-acad-btn" data-bs-toggle="pill" data-bs-target="#m-tab-acad" type="button">
+                <i class="bi bi-graph-up me-1"></i> 3. Academic CIE &amp; Attendance
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="modalMentorshipTabContent">
+
+            <!-- TAB 1: STUDENT MENTORSHIP APPLICATION (EXACT IMAGE 1) -->
+            <div class="tab-pane fade show active" id="m-tab-app" role="tabpanel">
+              <div class="mentorship-sheet printable-section">
+                <div class="sheet-title">STUDENT MENTORSHIP DETAILS</div>
+
+                <!-- Identity & Contact Table -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">FULL NAME</td>
+                    <td style="width: 50%; font-weight: bold; color: #111;">
+                      ${escapeHtml(d.full_name || st.name)}
+                    </td>
+                    <td rowspan="5" style="width: 25%; text-align: center; vertical-align: middle; background: #fafafa;">
+                      <div class="photo-box">
+                        ${d.id_photo_url ? `<img src="${d.id_photo_url}" alt="Photo">` : '<i class="bi bi-person-bounding-box fs-2 d-block mb-1 text-muted"></i>ID PHOTO'}
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">USN</td>
+                    <td style="font-weight: bold; color: #0d6efd;">${escapeHtml(usn)}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">CONTACT NUMBERs :</td>
+                    <td>${escapeHtml(d.contact_numbers || st.phone || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">E-Mail IDs : 1)</td>
+                    <td>
+                      1) ${escapeHtml(emailParts[0] || st.email || '-')}
+                      ${emailParts[1] ? `&nbsp;&nbsp; 2) ${escapeHtml(emailParts[1])}` : ''}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Emergency Contacts :</td>
+                    <td>${escapeHtml(d.emergency_contacts || '-')}</td>
+                  </tr>
+                </table>
+
+                <!-- Aadhar & PAN -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">AADHAR Number :</td>
+                    <td style="width: 25%;">${escapeHtml(d.aadhar_number || '-')}</td>
+                    <td style="width: 25%; font-weight: bold;">PAN Number :</td>
+                    <td style="width: 25%;">${escapeHtml(d.pan_number || '-')}</td>
+                  </tr>
+                </table>
+
+                <!-- Permanent Address -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">
+                      ADDRESS :<br>
+                      <small class="text-muted fw-normal" style="font-size:0.75rem;">(Permanent with PIN-CODE)</small>
+                    </td>
+                    <td>${escapeHtml(d.permanent_address || '-')}</td>
+                  </tr>
+                </table>
+
+                <!-- Parents Details -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">Father's Name :</td>
+                    <td style="width: 25%;">${escapeHtml(d.father_name || '-')}</td>
+                    <td style="width: 25%; font-weight: bold;">Contact :</td>
+                    <td style="width: 25%;">${escapeHtml(d.father_contact || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Occupation:</td>
+                    <td>${escapeHtml(d.father_occupation || '-')}</td>
+                    <td style="font-weight: bold;">E-Mail ID :</td>
+                    <td>${escapeHtml(d.father_email || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Mother's Name:</td>
+                    <td>${escapeHtml(d.mother_name || '-')}</td>
+                    <td style="font-weight: bold;">Contact :</td>
+                    <td>${escapeHtml(d.mother_contact || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Occupation:</td>
+                    <td>${escapeHtml(d.mother_occupation || '-')}</td>
+                    <td style="font-weight: bold;">E-Mail ID :</td>
+                    <td>${escapeHtml(d.mother_email || '-')}</td>
+                  </tr>
+                </table>
+
+                <!-- SGPA Table -->
+                <table class="sheet-table text-center">
+                  <tr>
+                    <th rowspan="2" style="width: 20%; vertical-align: middle;">
+                      SGPA<br>DETAILS
+                    </th>
+                    <th style="width: 10%;">SEM 1</th>
+                    <th style="width: 10%;">SEM 2</th>
+                    <th style="width: 10%;">SEM 3</th>
+                    <th style="width: 10%;">SEM 4</th>
+                    <th style="width: 10%;">SEM 5</th>
+                    <th style="width: 10%;">SEM 6</th>
+                    <th style="width: 10%;">SEM 7</th>
+                    <th style="width: 10%;">SEM 8</th>
+                  </tr>
+                  <tr style="font-weight: bold; background: #fff;">
+                    <td>${d.sgpa_sem1 ?? '-'}</td>
+                    <td>${d.sgpa_sem2 ?? '-'}</td>
+                    <td>${d.sgpa_sem3 ?? '-'}</td>
+                    <td>${d.sgpa_sem4 ?? '-'}</td>
+                    <td>${d.sgpa_sem5 ?? '-'}</td>
+                    <td>${d.sgpa_sem6 ?? '-'}</td>
+                    <td>${d.sgpa_sem7 ?? '-'}</td>
+                    <td>${d.sgpa_sem8 ?? '-'}</td>
+                  </tr>
+                </table>
+
+                <!-- Personal & Health -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">Date of Birth :</td>
+                    <td style="width: 25%;">${escapeHtml(d.dob || st.dob || '-')}</td>
+                    <td style="width: 25%; font-weight: bold;">Doctor's Name, Number:</td>
+                    <td style="width: 25%;">${escapeHtml(d.doctor_info || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Blood Group :</td>
+                    <td colspan="3">${escapeHtml(d.blood_group || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Bank A/c No.:</td>
+                    <td>${escapeHtml(d.bank_acc_no || '-')}</td>
+                    <td style="font-weight: bold;">IFSC :</td>
+                    <td>${escapeHtml(d.ifsc_code || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Mother Tongue :</td>
+                    <td colspan="3">${escapeHtml(d.mother_tongue || '-')}</td>
+                  </tr>
+                </table>
+
+                <!-- Holistic Profile Details -->
+                <table class="sheet-table">
+                  <tr>
+                    <td style="width: 25%; font-weight: bold;">Prev. Qualification details :</td>
+                    <td colspan="3">${escapeHtml(d.prev_qualification_details || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Achievements :</td>
+                    <td colspan="3">${escapeHtml(d.achievements || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">My Strengths :</td>
+                    <td colspan="3">${escapeHtml(d.my_strengths || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">My Weaknesses :</td>
+                    <td colspan="3">${escapeHtml(d.my_weaknesses || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Critical Health issues (If any) :</td>
+                    <td colspan="3">${escapeHtml(d.critical_health_issues || 'None')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Future Plans :</td>
+                    <td colspan="3">${escapeHtml(d.future_plans || '-')}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-weight: bold;">Interests and Hobbies :</td>
+                    <td colspan="3">${escapeHtml(d.interests_hobbies || '-')}</td>
+                  </tr>
+                </table>
+
+                <!-- Footer Student Signature -->
+                <div class="d-flex justify-content-between align-items-end mt-4 pt-2">
+                  <div class="text-muted small">
+                    ${d.updated_at ? `Last Updated: ${new Date(d.updated_at).toLocaleDateString('en-IN')}` : 'Dossier active'}
+                  </div>
+                  <div class="text-end" style="min-width: 240px;">
+                    <div class="fw-bold mb-1" style="font-family:'Courier New', monospace; font-size:1.05rem; border-bottom:1.5px solid #222; padding-bottom:3px;">
+                      ${escapeHtml(d.student_signature || d.full_name || st.name || 'STUDENT SIGNATURE')}
+                    </div>
+                    <div style="font-size:0.85rem; font-weight:700;">Student Signature</div>
+                    <div class="text-muted" style="font-size:0.75rem;">
+                      ${d.student_signature_date ? `Date: ${d.student_signature_date}` : ''}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: MENTORSHIP MEETING RECORDS (EXACT IMAGE 2) -->
+            <div class="tab-pane fade" id="m-tab-records" role="tabpanel">
+              <!-- Inline Quick Meeting Entry Form for Mentor -->
+              <div class="card p-3 mb-4 border shadow-sm no-print" style="background-color: #fbf9f6;">
+                <h6 class="fw-bold text-dark mb-2">
+                  <i class="bi bi-journal-plus text-primary me-2"></i>Record New Mentoring Session
+                </h6>
+                <form onsubmit="handleInlineRecordSubmit(event, '${escapeHtml(usn)}')">
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Meeting Date *</label>
+                      <input type="date" class="form-control form-control-sm" id="inlineMeetingDate" value="${new Date().toISOString().split('T')[0]}" required>
+                    </div>
+                    <div class="col-md-9">
+                      <label class="form-label small fw-semibold">Discussion Details &amp; Counseling Notes *</label>
+                      <input type="text" class="form-control form-control-sm" id="inlineMeetingDetails" placeholder="Discussion points, academic review, advice given, action targets..." required>
+                    </div>
+                  </div>
+                  <div class="row g-2 align-items-end">
+                    <div class="col-md-9">
+                      <label class="form-label small fw-semibold">Action Points (Optional)</label>
+                      <input type="text" class="form-control form-control-sm" id="inlineActionPoints" placeholder="Specific action items agreed for student...">
+                    </div>
+                    <div class="col-md-3">
+                      <button type="submit" class="btn btn-sm btn-primary w-100" id="btnSaveInlineRecord">
+                        <i class="bi bi-check2-circle me-1"></i> Add Meeting Record
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Official Meeting Record Sheet -->
+              <div class="mentorship-sheet printable-section">
+                <div class="sheet-title mb-2">MENTORSHIP RECORD</div>
+                <div class="text-center fw-bold fs-6 mb-4" style="letter-spacing: 0.5px;">
+                  Mentor: <span class="text-decoration-underline">${escapeHtml(d.mentor_name || 'Dr. Sachidanand S. Joshi')}</span>
+                </div>
+
+                <table class="sheet-table" style="min-height: 250px;">
+                  <thead>
+                    <tr class="text-center" style="background:#f2f2f2;">
+                      <th style="width: 8%;">S.No.</th>
+                      <th style="width: 15%;">DATE</th>
+                      <th style="width: 52%;">DETAILS</th>
+                      <th style="width: 18%;">Student Sign</th>
+                      <th style="width: 7%;" class="no-print">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="modalMeetingRecordsTbody">
+                    ${recordRowsHtml}
+                  </tbody>
+                </table>
+
+                <!-- Bottom Signature matching Image 2 -->
+                <div class="mt-5 pt-3 d-flex justify-content-between align-items-end">
+                  <div style="border-top: 1.5px solid #222; padding-top: 5px; width: 220px; text-align: center;">
+                    <div class="fw-bold" style="font-size:0.92rem;">Mentor Signature</div>
+                    <div class="text-muted small">${escapeHtml(d.mentor_name || 'Dr. Sachidanand S. Joshi')}</div>
+                  </div>
+                  <div class="text-muted small text-end">
+                    SDMCET Department of Information Science &amp; Engineering
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: ACADEMIC PERFORMANCE (ATTENDANCE & CIE) -->
+            <div class="tab-pane fade" id="m-tab-acad" role="tabpanel">
+              <h6 class="fw-bold text-slate-800 mb-2">
+                <i class="bi bi-journal-check me-2 text-primary"></i>Enrolled Subject Performance (Attendance &amp; CIE)
+              </h6>
+              <div class="table-responsive border rounded-3 mb-4">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light small">
+                    <tr>
+                      <th>Code</th>
+                      <th>Subject</th>
+                      <th class="text-center">Classes (Att / Held)</th>
+                      <th class="text-center">Attendance %</th>
+                      <th class="text-center">IA &amp; CTA Breakdown</th>
+                      <th class="text-center">Final CIE</th>
+                      <th class="text-center">Eligibility</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${subjectRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
           </div>
         `;
+
       } catch (err) {
-        content.innerHTML = `<div class="alert alert-danger">Error loading profile: ${escapeHtml(err.message)}</div>`;
+        console.error('Error loading mentee profile & dossier:', err);
+        content.innerHTML = `<div class="alert alert-danger">Error loading profile &amp; mentorship records: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    /**
+     * Mentor logs meeting record inline from modal
+     */
+    async function handleInlineRecordSubmit(e, usn) {
+      e.preventDefault();
+      const date = document.getElementById('inlineMeetingDate').value;
+      const details = document.getElementById('inlineMeetingDetails').value.trim();
+      const actionPoints = document.getElementById('inlineActionPoints').value.trim();
+      const btn = document.getElementById('btnSaveInlineRecord');
+
+      if (!details) {
+        alert('Please enter meeting details.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Adding...';
+
+      try {
+        await apiFetch(`/faculty/me/mentees/${usn}/mentorship-records`, {
+          method: 'POST',
+          body: {
+            meeting_date: date,
+            details: details,
+            action_points: actionPoints
+          }
+        });
+
+        WorkSphereShell.showToast('Meeting record saved successfully and reflected to student!', 'success');
+        // Refresh modal content immediately
+        await openProfileModal(usn);
+        // Switch to records tab
+        const recTabBtn = document.getElementById('m-tab-records-btn');
+        if (recTabBtn) recTabBtn.click();
+        // Also refresh background mentees list
+        loadMentees();
+      } catch (err) {
+        alert('Failed to save meeting record: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Add Meeting Record';
+      }
+    }
+
+    /**
+     * Delete meeting record
+     */
+    async function deleteMenteeMeetingRecord(recordId, usn) {
+      if (!confirm('Are you sure you want to delete this meeting record?')) {
+        return;
+      }
+
+      try {
+        await apiFetch(`/faculty/me/mentees/${usn}/mentorship-records/${recordId}`, {
+          method: 'DELETE'
+        });
+        WorkSphereShell.showToast('Meeting record deleted successfully.', 'info');
+        await openProfileModal(usn);
+        const recTabBtn = document.getElementById('m-tab-records-btn');
+        if (recTabBtn) recTabBtn.click();
+        loadMentees();
+      } catch (err) {
+        alert('Failed to delete record: ' + err.message);
       }
     }
 
@@ -655,7 +1117,7 @@
     }
 
     /**
-     * Submit Mentoring Remark
+     * Submit Mentoring Remark from Modal
      */
     async function submitMentoringRemark(e) {
       e.preventDefault();
@@ -675,12 +1137,17 @@
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
 
       try {
-        await apiFetch(`/faculty/me/mentees/${activeUsn}/remarks`, {
+        await apiFetch(`/faculty/me/mentees/${activeUsn}/mentorship-records`, {
           method: 'POST',
-          body: JSON.stringify({ remarks, action_points, meeting_date })
+          body: {
+            details: remarks,
+            remarks: remarks,
+            action_points: action_points,
+            meeting_date: meeting_date
+          }
         });
 
-        WorkSphereShell.showToast('Mentoring record saved successfully.', 'success');
+        WorkSphereShell.showToast('Mentoring record saved and reflected to student!', 'success');
         remarkModalInstance.hide();
         loadMentees();
       } catch (err) {
