@@ -20,9 +20,9 @@
     /* Windows Explorer / Drive Style Compact File Icon Grid */
     .file-icon-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 16px;
-      padding: 10px 0;
+      padding: 12px 0;
     }
     .file-icon-card {
       display: flex;
@@ -31,34 +31,34 @@
       text-align: center;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
-      border-radius: 10px;
-      padding: 14px 10px 10px;
+      border-radius: 12px;
+      padding: 16px 12px 12px;
       cursor: pointer;
-      transition: all 0.15s ease-in-out;
+      transition: all 0.2s ease-in-out;
       text-decoration: none !important;
       color: inherit !important;
       position: relative;
-      min-height: 165px;
+      min-height: 180px;
     }
     .file-icon-card:hover {
       background: #F8FAFC;
       border-color: #0D9488;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 14px rgba(13, 148, 136, 0.12);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(13, 148, 136, 0.12);
     }
     .pdf-preview-box {
-      width: 58px;
-      height: 68px;
+      width: 62px;
+      height: 72px;
       background: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       transition: transform 0.15s ease;
     }
     .file-icon-card:hover .pdf-preview-box {
@@ -77,12 +77,12 @@
       letter-spacing: 0.5px;
     }
     .file-card-title {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      line-height: 1.25;
+      line-height: 1.3;
       color: #1E293B;
       margin-bottom: 4px;
-      max-height: 2.5em;
+      max-height: 2.6em;
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
@@ -91,186 +91,187 @@
       word-break: break-word;
     }
     .file-card-meta {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: #64748B;
     }
     .scope-pill {
-      font-size: 0.7rem;
-      padding: 2px 8px;
+      font-size: 0.72rem;
+      padding: 3px 10px;
       border-radius: 12px;
       background: #F1F5F9;
       color: #334155;
       display: inline-block;
-      margin: 2px;
+      margin: 3px;
+      border: 1px solid #E2E8F0;
+    }
+    @media print {
+      .no-print, #sidebarSlot, #headerSlot { display: none !important; }
+      .ws-main-wrapper { margin-left: 0 !important; width: 100% !important; }
     }
   </style>
 </head>
 
 <body>
-  <div class="ws-layout">
-    <!-- Sidebar inserted dynamically by WorkSphereShell -->
+  <!-- Shell Slots for dynamic sidebar and header injection -->
+  <div id="sidebarSlot"></div>
 
-    <!-- Main Content Area -->
-    <div class="ws-main">
-      <!-- Header inserted dynamically by WorkSphereShell -->
+  <div class="ws-main-wrapper">
+    <div id="headerSlot"></div>
 
-      <main class="ws-content">
-        <div class="container-fluid px-3 px-md-4 py-3">
+    <main class="ws-page-content p-4">
+      <!-- Page Header & Action Bar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 no-print">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge" style="background:#E0F2FE; color:#0369A1; font-weight:600;">ACADEMIC GOVERNANCE</span>
+            <span class="badge" style="background:#ECFDF5; color:#047857; font-weight:600;">INDUSTRY COLLABORATIONS</span>
+          </div>
+          <h2 class="h4 mb-1 fw-bold text-dark d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-text text-teal"></i>
+            Department MoUs &amp; Industry Linkages
+          </h2>
+          <p class="text-muted small mb-0">Official institutional agreements, industry internships, student capstone projects, and faculty development initiatives.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf" target="_blank" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1 shadow-xs">
+            <i class="bi bi-file-earmark-pdf"></i> View Signed MoU (PDF)
+          </a>
+          <button type="button" class="btn btn-teal btn-sm d-flex align-items-center gap-1 shadow-xs text-white" onclick="openAddMouModal()">
+            <i class="bi bi-plus-circle"></i> Record New MoU
+          </button>
+        </div>
+      </div>
 
-          <!-- Page Header Banner -->
-          <div class="p-4 rounded-3 mb-4 text-white shadow-sm" style="background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <!-- Quick Metrics Strip -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-success">
+            <div class="d-flex align-items-center justify-content-between">
               <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                  <span class="badge" style="background: rgba(255,255,255,0.2); font-size: 0.75rem;">DEPARTMENT GOVERNANCE</span>
-                  <span class="badge" style="background: #14B8A6; color: #FFFFFF; font-size: 0.75rem;">INDUSTRY COLLABORATIONS</span>
-                </div>
-                <h2 class="h3 fw-bold mb-1">Department MoUs &amp; Industry Linkages</h2>
-                <p class="mb-0 text-white-50 small">
-                  Official Memorandums of Understanding, Industry Training &amp; Project Collaborations &bull; Dept. of Information Science &amp; Engineering
-                </p>
+                <span class="text-muted small fw-semibold text-uppercase">Active MoUs</span>
+                <div class="h3 fw-bold mb-0 text-dark">1</div>
               </div>
-              <div class="d-flex gap-2">
-                <button type="button" class="btn btn-light btn-sm fw-semibold shadow-xs" onclick="openAddMouModal()">
-                  <i class="bi bi-plus-circle me-1 text-teal"></i> Record New MoU
+              <div class="bg-success-subtle p-3 rounded-circle text-success fs-4">
+                <i class="bi bi-patch-check-fill"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">100% Legally Active</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-primary">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold text-uppercase">Industry Partner</span>
+                <div class="h6 fw-bold mb-0 text-dark text-truncate" style="max-width: 170px;" title="Advanced Electronic Systems and Solutions (ALS)">ALS Bengaluru</div>
+              </div>
+              <div class="bg-primary-subtle p-3 rounded-circle text-primary fs-4">
+                <i class="bi bi-buildings-fill"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">Web, AI, Embedded &amp; Projects</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-warning">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold text-uppercase">MoU Incharge</span>
+                <div class="h6 fw-bold mb-0 text-dark">Dr. Rajashekarappa</div>
+              </div>
+              <div class="bg-warning-subtle p-3 rounded-circle text-warning fs-4">
+                <i class="bi bi-person-badge"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">Mob: 9008291634 &bull; ISE Dept</div>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm p-3 bg-white border-start border-4 border-info">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold text-uppercase">Validity Period</span>
+                <div class="h6 fw-bold mb-0 text-dark">2024 &ndash; 2026</div>
+              </div>
+              <div class="bg-info-subtle p-3 rounded-circle text-info fs-4">
+                <i class="bi bi-calendar-check"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">2 Years (Effective 26-11-2024)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Documents Explorer Card -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 border-bottom">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-folder-fill text-warning fs-4"></i>
+              <div>
+                <h5 class="fw-bold mb-0 text-dark">Official Department MoU Documents</h5>
+                <div class="text-muted small">Ratified Industry Agreements &bull; Department of Information Science &amp; Engineering</div>
+              </div>
+            </div>
+
+            <!-- Search Bar & View Toggle -->
+            <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="max-width: 480px;">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="mouSearchInput" class="form-control border-start-0 bg-light" placeholder="Search by partner, file name, scope..." oninput="onSearchMoUs(this.value)">
+              </div>
+
+              <div class="btn-group btn-group-sm flex-shrink-0" role="group">
+                <button type="button" class="btn btn-teal active text-white" id="btnViewGrid" onclick="setMouView('grid')" title="Explorer Icons">
+                  <i class="bi bi-grid-fill"></i>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="btnViewTable" onclick="setMouView('table')" title="List Table">
+                  <i class="bi bi-list-ul"></i>
                 </button>
               </div>
             </div>
           </div>
-
-          <!-- Top Metric Cards -->
-          <div class="row g-3 mb-4">
-            <div class="col-12 col-sm-6 col-lg-3">
-              <div class="card border-0 shadow-xs h-100 p-3 bg-white border-start border-4 border-success">
-                <div class="d-flex align-items-center justify-content-between">
-                  <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Active MoUs</div>
-                    <div class="h3 fw-bold mb-0 text-dark" id="statActiveMous">1</div>
-                  </div>
-                  <div class="bg-success-subtle p-3 rounded-circle text-success fs-4">
-                    <i class="bi bi-patch-check-fill"></i>
-                  </div>
-                </div>
-                <div class="small text-muted mt-2">100% Legally Active</div>
-              </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-3">
-              <div class="card border-0 shadow-xs h-100 p-3 bg-white border-start border-4 border-primary">
-                <div class="d-flex align-items-center justify-content-between">
-                  <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Active Industry Partner</div>
-                    <div class="h5 fw-bold mb-0 text-dark text-truncate" style="max-width: 170px;" title="Advanced Electronic Systems and Solutions (ALS)">ALS Bengaluru</div>
-                  </div>
-                  <div class="bg-primary-subtle p-3 rounded-circle text-primary fs-4">
-                    <i class="bi bi-buildings-fill"></i>
-                  </div>
-                </div>
-                <div class="small text-muted mt-2">Web, AI, Full Stack &amp; Projects</div>
-              </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-3">
-              <div class="card border-0 shadow-xs h-100 p-3 bg-white border-start border-4 border-warning">
-                <div class="d-flex align-items-center justify-content-between">
-                  <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Department MoU Incharge</div>
-                    <div class="h6 fw-bold mb-0 text-dark">Dr. Rajashekarappa</div>
-                  </div>
-                  <div class="bg-warning-subtle p-3 rounded-circle text-warning fs-4">
-                    <i class="bi bi-person-badge"></i>
-                  </div>
-                </div>
-                <div class="small text-muted mt-2">Mob: 9008291634 &bull; ISE Faculty</div>
-              </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-3">
-              <div class="card border-0 shadow-xs h-100 p-3 bg-white border-start border-4 border-info">
-                <div class="d-flex align-items-center justify-content-between">
-                  <div>
-                    <div class="text-muted small text-uppercase fw-semibold">Validity Period</div>
-                    <div class="h5 fw-bold mb-0 text-dark">2024 &ndash; 2026</div>
-                  </div>
-                  <div class="bg-info-subtle p-3 rounded-circle text-info fs-4">
-                    <i class="bi bi-calendar-check"></i>
-                  </div>
-                </div>
-                <div class="small text-muted mt-2">2 Years (Effective 26-11-2024)</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Main Content Card with Search & Explorer View -->
-          <div class="card border-0 shadow-xs">
-            <div class="card-header bg-white py-3 border-bottom">
-              <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-folder-fill text-warning fs-4"></i>
-                  <div>
-                    <h5 class="fw-bold mb-0 text-dark">Official Department MoU Documents</h5>
-                    <div class="text-muted small">Ratified Industry Agreements &bull; Department of Information Science &amp; Engineering</div>
-                  </div>
-                </div>
-
-                <!-- Search Bar & View Toggle -->
-                <div class="d-flex align-items-center gap-2 flex-grow-1 flex-md-grow-0" style="max-width: 480px;">
-                  <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                    <input type="text" id="mouSearchInput" class="form-control border-start-0 bg-light" placeholder="Search by partner, file name, scope..." oninput="onSearchMoUs(this.value)">
-                  </div>
-
-                  <div class="btn-group btn-group-sm flex-shrink-0" role="group">
-                    <button type="button" class="btn btn-teal active" id="btnViewGrid" onclick="setMouView('grid')" title="Explorer Icons">
-                      <i class="bi bi-grid-fill"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary" id="btnViewTable" onclick="setMouView('table')" title="List Table">
-                      <i class="bi bi-list-ul"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-body p-3 p-md-4">
-              <!-- Explorer Icon Grid (Default) -->
-              <div id="mousGridContainer" class="file-icon-grid">
-                <div class="text-center py-5 text-muted w-100" style="grid-column: 1 / -1;">
-                  <div class="spinner-border spinner-border-sm text-teal me-2"></div>
-                  Loading department MoUs...
-                </div>
-              </div>
-
-              <!-- List Table View (Hidden by default) -->
-              <div id="mousTableContainer" class="table-responsive d-none">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="table-light small text-uppercase">
-                    <tr>
-                      <th style="width: 140px;">MoU Number</th>
-                      <th>Partner Organization &amp; Title</th>
-                      <th style="width: 180px;">Coordinator</th>
-                      <th style="width: 130px;">Effective Date</th>
-                      <th style="width: 130px;">Valid Till</th>
-                      <th style="width: 100px;">Status</th>
-                      <th style="width: 140px;" class="text-end">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mousTableBody">
-                    <tr>
-                      <td colspan="7" class="text-center py-5 text-muted">
-                        <div class="spinner-border spinner-border-sm text-teal me-2"></div>
-                        Loading...
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
         </div>
-      </main>
-    </div>
+
+        <div class="card-body p-3 p-md-4">
+          <!-- Explorer Icon Grid (Default) -->
+          <div id="mousGridContainer" class="file-icon-grid">
+            <div class="text-center py-5 text-muted w-100" style="grid-column: 1 / -1;">
+              <div class="spinner-border spinner-border-sm text-teal me-2"></div>
+              Loading department MoUs...
+            </div>
+          </div>
+
+          <!-- List Table View (Hidden by default) -->
+          <div id="mousTableContainer" class="table-responsive d-none">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small text-uppercase">
+                <tr>
+                  <th style="width: 140px;">MoU Number</th>
+                  <th>Partner Organization &amp; Title</th>
+                  <th style="width: 180px;">Coordinator</th>
+                  <th style="width: 130px;">Effective Date</th>
+                  <th style="width: 130px;">Valid Till</th>
+                  <th style="width: 100px;">Status</th>
+                  <th style="width: 140px;" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="mousTableBody">
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">
+                    <div class="spinner-border spinner-border-sm text-teal me-2"></div>
+                    Loading...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
 
   <!-- Detailed MoU Modal -->
@@ -353,7 +354,7 @@
           </div>
           <div class="modal-footer bg-light py-2">
             <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-sm btn-teal" id="btnSaveMou">Save MoU Record</button>
+            <button type="submit" class="btn btn-sm btn-teal text-white" id="btnSaveMou">Save MoU Record</button>
           </div>
         </form>
       </div>
@@ -366,7 +367,51 @@
   <script src="../js/shell.js"></script>
 
   <script>
-    let gMous = [];
+    const DEFAULT_ALS_MOU = {
+      mou_id: 1,
+      mou_number: 'MOU-SDMCET-ISE-2024-01',
+      title: 'Memorandum of Understanding with Advanced Electronic Systems & Solutions (ALS)',
+      partner_organization: 'Advanced Electronic Systems and Solutions (ALS)',
+      partner_contact_person: 'Sunil T Shambhatnavar',
+      partner_position: 'CEO',
+      partner_email: 'sunil@aesindia.net',
+      partner_phone: '+91-9019062761 / 9886059662',
+      partner_address: '# 22, 4th Floor, 4th Main, 5th Cross, Rajajinagar Industrial Town, Bengaluru - 560044',
+      gstin: '29AELPS7644K1ZL',
+      department: 'Information Science & Engineering',
+      college: 'SDM College of Engineering and Technology, Dharwad',
+      hod_name: 'Dr. J. D. Pujari',
+      coordinator_id: 'ISDT34',
+      coordinator_name: 'Dr. Rajashekarappa',
+      coordinator_phone: '9008291634',
+      coordinator_email: 'rajashekarmb@gmail.com',
+      signatory_college: 'Dr. Ramesh L. Chakrasali',
+      signatory_college_role: 'Principal',
+      signatory_partner: 'Sunil T Shambhatnavar',
+      signatory_partner_role: 'CEO',
+      witness_college: 'Prof. V. K. Parvati',
+      witness_partner: 'Srinath D.S.',
+      effective_date: '2024-11-26',
+      validity_years: 2,
+      expiry_date: '2026-11-25',
+      status: 'Active',
+      financial_terms: 'Non-commercial academic collaboration (No financial offerings)',
+      scope_of_work: [
+        'Internships for Students',
+        'Technical Workshops & Bootcamps',
+        'Faculty Development Programs (FDP)',
+        'Short Term Training Programs (STTP)',
+        'Full Stack Development Trainings',
+        'Consultancy Projects & Product Solutions',
+        'Mini and Major Capstone Projects',
+        'Talent Acquisition & Placement Opportunities'
+      ],
+      document_file_name: 'SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
+      document_url: '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
+      notes: 'Official MoU file maintained by Dr. Rajashekarappa (Assistant Professor, ISE Dept). Focuses on Web solutions, software development, workshops, internships, and talent acquisition.'
+    };
+
+    let gMous = [DEFAULT_ALS_MOU];
     let gCurrentView = 'grid';
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -377,16 +422,22 @@
         allowedRoles: ['hod', 'admin', 'faculty']
       });
 
+      renderMous();
       await loadMous();
     });
 
     async function loadMous() {
       try {
         const res = await apiFetch('/mous');
-        gMous = (res && res.data) ? res.data : [];
+        if (res && res.data && res.data.length > 0) {
+          gMous = res.data;
+        } else {
+          gMous = [DEFAULT_ALS_MOU];
+        }
         renderMous();
       } catch (err) {
-        console.warn('Could not load MoUs from API, showing default:', err);
+        console.warn('Could not load MoUs from API, showing authentic ALS record:', err);
+        gMous = [DEFAULT_ALS_MOU];
         renderMous();
       }
     }
@@ -410,9 +461,9 @@
       // Render Windows Explorer Icon Grid
       gridContainer.innerHTML = list.map((m, idx) => {
         const pdfUrl = m.document_url || '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf';
-        const partner = escapeHtml(m.partner_organization || 'Industry Partner');
-        const filename = escapeHtml(m.document_file_name || 'MoU_Agreement.pdf');
-        const validity = `${m.effective_date ? m.effective_date.slice(0, 4) : '2024'}–${m.expiry_date ? m.expiry_date.slice(0, 4) : '2026'}`;
+        const partner = (typeof escapeHtml === 'function') ? escapeHtml(m.partner_organization || 'Industry Partner') : (m.partner_organization || 'Industry Partner');
+        const filename = (typeof escapeHtml === 'function') ? escapeHtml(m.document_file_name || 'MoU_Agreement.pdf') : (m.document_file_name || 'MoU_Agreement.pdf');
+        const validity = `${m.effective_date ? String(m.effective_date).slice(0, 4) : '2024'}–${m.expiry_date ? String(m.expiry_date).slice(0, 4) : '2026'}`;
         return `
           <div class="file-icon-card shadow-xs" onclick="viewMouDetail(${idx})" title="Click to view details of ${partner}">
             <div class="pdf-preview-box">
@@ -424,7 +475,7 @@
             <div class="file-card-meta mb-2"><i class="bi bi-calendar-event me-1"></i>${validity}</div>
             <div class="mt-auto d-flex gap-1 w-100 justify-content-center">
               <span class="badge badge-mou-active" style="font-size:0.65rem;">Active</span>
-              <a href="${pdfUrl}" target="_blank" onclick="event.stopPropagation();" class="badge bg-danger text-white text-decoration-none" title="Open PDF">
+              <a href="${pdfUrl}" target="_blank" onclick="event.stopPropagation();" class="badge bg-danger text-white text-decoration-none" title="Open Signed PDF">
                 <i class="bi bi-file-pdf"></i> PDF
               </a>
             </div>
@@ -435,19 +486,24 @@
       // Render Table View
       tableBody.innerHTML = list.map((m, idx) => {
         const pdfUrl = m.document_url || '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf';
+        const mouNo = (typeof escapeHtml === 'function') ? escapeHtml(m.mou_number || '-') : (m.mou_number || '-');
+        const title = (typeof escapeHtml === 'function') ? escapeHtml(m.title || m.partner_organization) : (m.title || m.partner_organization);
+        const partner = (typeof escapeHtml === 'function') ? escapeHtml(m.partner_organization) : m.partner_organization;
+        const coordName = (typeof escapeHtml === 'function') ? escapeHtml(m.coordinator_name || 'Dr. Rajashekarappa') : (m.coordinator_name || 'Dr. Rajashekarappa');
+        const coordPhone = (typeof escapeHtml === 'function') ? escapeHtml(m.coordinator_phone || '9008291634') : (m.coordinator_phone || '9008291634');
         return `
           <tr>
-            <td class="font-monospace fw-bold small text-dark">${escapeHtml(m.mou_number || '-')}</td>
+            <td class="font-monospace fw-bold small text-dark">${mouNo}</td>
             <td>
-              <div class="fw-bold text-dark">${escapeHtml(m.title || m.partner_organization)}</div>
-              <div class="small text-muted">${escapeHtml(m.partner_organization)} &bull; ${escapeHtml(m.partner_address ? m.partner_address.slice(0, 40) + '...' : '')}</div>
+              <div class="fw-bold text-dark">${title}</div>
+              <div class="small text-muted">${partner} &bull; ${m.partner_address ? m.partner_address.slice(0, 40) + '...' : ''}</div>
             </td>
             <td>
-              <div class="fw-semibold text-dark">${escapeHtml(m.coordinator_name || 'Dr. Rajashekarappa')}</div>
-              <div class="small text-muted font-monospace">${escapeHtml(m.coordinator_phone || '9008291634')}</div>
+              <div class="fw-semibold text-dark">${coordName}</div>
+              <div class="small text-muted font-monospace">${coordPhone}</div>
             </td>
-            <td class="small font-monospace">${escapeHtml(m.effective_date || '-')}</td>
-            <td class="small font-monospace">${escapeHtml(m.expiry_date || '-')}</td>
+            <td class="small font-monospace">${m.effective_date || '-'}</td>
+            <td class="small font-monospace">${m.expiry_date || '-'}</td>
             <td><span class="badge badge-mou-active">Active</span></td>
             <td class="text-end">
               <div class="d-inline-flex gap-1">
@@ -474,16 +530,16 @@
       if (view === 'grid') {
         grid.classList.remove('d-none');
         table.classList.add('d-none');
-        btnGrid.classList.add('btn-teal', 'active');
+        btnGrid.classList.add('btn-teal', 'active', 'text-white');
         btnGrid.classList.remove('btn-outline-secondary');
-        btnTable.classList.remove('btn-teal', 'active');
+        btnTable.classList.remove('btn-teal', 'active', 'text-white');
         btnTable.classList.add('btn-outline-secondary');
       } else {
         grid.classList.add('d-none');
         table.classList.remove('d-none');
-        btnTable.classList.add('btn-teal', 'active');
+        btnTable.classList.add('btn-teal', 'active', 'text-white');
         btnTable.classList.remove('btn-outline-secondary');
-        btnGrid.classList.remove('btn-teal', 'active');
+        btnGrid.classList.remove('btn-teal', 'active', 'text-white');
         btnGrid.classList.add('btn-outline-secondary');
       }
     }
@@ -508,7 +564,7 @@
     }
 
     function viewMouDetail(idx) {
-      const m = gMous[idx];
+      const m = gMous[idx] || DEFAULT_ALS_MOU;
       if (!m) return;
 
       document.getElementById('modalMouTitle').textContent = m.partner_organization || m.title;
@@ -518,7 +574,7 @@
       document.getElementById('modalMouPdfLink').href = pdfUrl;
 
       const scopes = m.scope_of_work || [];
-      const scopesHtml = scopes.map(s => `<span class="scope-pill"><i class="bi bi-check2-circle text-teal me-1"></i>${escapeHtml(s)}</span>`).join('');
+      const scopesHtml = scopes.map(s => `<span class="scope-pill"><i class="bi bi-check2-circle text-teal me-1"></i>${s}</span>`).join('');
 
       document.getElementById('modalMouBody').innerHTML = `
         <div class="row g-3">
@@ -526,10 +582,10 @@
             <div class="p-3 rounded-3 border bg-light">
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <span class="badge badge-mou-active fs-6 px-2.5 py-1">Active Institutional MoU</span>
-                <span class="small font-monospace text-muted">GSTIN: ${escapeHtml(m.gstin || '29AELPS7644K1ZL')}</span>
+                <span class="small font-monospace text-muted">GSTIN: ${m.gstin || '29AELPS7644K1ZL'}</span>
               </div>
-              <h5 class="fw-bold text-dark mb-1">${escapeHtml(m.title)}</h5>
-              <p class="text-muted small mb-0">${escapeHtml(m.notes || '')}</p>
+              <h5 class="fw-bold text-dark mb-1">${m.title}</h5>
+              <p class="text-muted small mb-0">${m.notes || ''}</p>
             </div>
           </div>
 
@@ -537,28 +593,28 @@
           <div class="col-md-6">
             <div class="card h-100 border p-3">
               <div class="text-uppercase small fw-bold text-teal mb-2"><i class="bi bi-building me-1"></i>Party A: Industry Partner</div>
-              <div class="fw-bold text-dark fs-6">${escapeHtml(m.partner_organization)}</div>
-              <div class="small text-muted mb-2">${escapeHtml(m.partner_address || '')}</div>
-              <div class="small"><strong>CEO / Contact:</strong> ${escapeHtml(m.partner_contact_person || 'Sunil T Shambhatnavar')} (${escapeHtml(m.partner_position || 'CEO')})</div>
-              <div class="small"><strong>Email:</strong> <a href="mailto:${m.partner_email}">${escapeHtml(m.partner_email || '-')}</a></div>
-              <div class="small"><strong>Phone:</strong> ${escapeHtml(m.partner_phone || '-')}</div>
-              <div class="small mt-1 text-muted"><strong>Signatory:</strong> ${escapeHtml(m.signatory_partner || 'Sunil T Shambhatnavar')} | <strong>Witness:</strong> ${escapeHtml(m.witness_partner || 'Srinath D.S.')}</div>
+              <div class="fw-bold text-dark fs-6">${m.partner_organization}</div>
+              <div class="small text-muted mb-2">${m.partner_address || ''}</div>
+              <div class="small"><strong>CEO / Contact:</strong> ${m.partner_contact_person || 'Sunil T Shambhatnavar'} (${m.partner_position || 'CEO'})</div>
+              <div class="small"><strong>Email:</strong> <a href="mailto:${m.partner_email}">${m.partner_email || '-'}</a></div>
+              <div class="small"><strong>Phone:</strong> ${m.partner_phone || '-'}</div>
+              <div class="small mt-1 text-muted"><strong>Signatory:</strong> ${m.signatory_partner || 'Sunil T Shambhatnavar'} | <strong>Witness:</strong> ${m.witness_partner || 'Srinath D.S.'}</div>
             </div>
           </div>
 
           <div class="col-md-6">
             <div class="card h-100 border p-3">
               <div class="text-uppercase small fw-bold text-primary mb-2"><i class="bi bi-mortarboard me-1"></i>Party B: Institutional Department</div>
-              <div class="fw-bold text-dark fs-6">${escapeHtml(m.college || 'SDM College of Engineering & Technology')}</div>
+              <div class="fw-bold text-dark fs-6">${m.college || 'SDM College of Engineering & Technology'}</div>
               <div class="small text-muted mb-2">Department of Information Science &amp; Engineering &bull; Kalaghatagi Road, Dharwad 580002</div>
-              <div class="small"><strong>HOD:</strong> ${escapeHtml(m.hod_name || 'Dr. J. D. Pujari')}</div>
-              <div class="small"><strong>Signatory:</strong> ${escapeHtml(m.signatory_college || 'Dr. Ramesh L. Chakrasali (Principal)')}</div>
-              <div class="small"><strong>Witness:</strong> ${escapeHtml(m.witness_college || 'Prof. V. K. Parvati')}</div>
+              <div class="small"><strong>HOD:</strong> ${m.hod_name || 'Dr. J. D. Pujari'}</div>
+              <div class="small"><strong>Signatory:</strong> ${m.signatory_college || 'Dr. Ramesh L. Chakrasali (Principal)'}</div>
+              <div class="small"><strong>Witness:</strong> ${m.witness_college || 'Prof. V. K. Parvati'}</div>
               <div class="p-2 mt-2 rounded bg-warning-subtle border border-warning-subtle small">
                 <strong class="text-dark"><i class="bi bi-shield-check text-warning me-1"></i>MoU File Maintained By:</strong><br>
-                <strong>${escapeHtml(m.coordinator_name || 'Dr. Rajashekarappa')}</strong> (Assistant Professor, ISE)<br>
-                <span>Phone: ${escapeHtml(m.coordinator_phone || '9008291634')}</span> &bull; 
-                <span>Email: ${escapeHtml(m.coordinator_email || 'rajashekarmb@gmail.com')}</span>
+                <strong>${m.coordinator_name || 'Dr. Rajashekarappa'}</strong> (Assistant Professor, ISE)<br>
+                <span>Phone: ${m.coordinator_phone || '9008291634'}</span> &bull; 
+                <span>Email: ${m.coordinator_email || 'rajashekarmb@gmail.com'}</span>
               </div>
             </div>
           </div>
@@ -569,19 +625,19 @@
               <div class="col-md-4">
                 <div class="p-2 border rounded text-center bg-white">
                   <div class="text-muted small">Effective Execution Date</div>
-                  <div class="fw-bold text-dark font-monospace">${escapeHtml(m.effective_date || '2024-11-26')}</div>
+                  <div class="fw-bold text-dark font-monospace">${m.effective_date || '2024-11-26'}</div>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="p-2 border rounded text-center bg-white">
                   <div class="text-muted small">Agreement Validity</div>
-                  <div class="fw-bold text-dark">${m.validity_years || 2} Years (Till ${escapeHtml(m.expiry_date || '2026-11-25')})</div>
+                  <div class="fw-bold text-dark">${m.validity_years || 2} Years (Till ${m.expiry_date || '2026-11-25'})</div>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="p-2 border rounded text-center bg-white">
                   <div class="text-muted small">Commercial Terms</div>
-                  <div class="fw-bold text-success small">${escapeHtml(m.financial_terms || 'Non-commercial collaboration')}</div>
+                  <div class="fw-bold text-success small">${m.financial_terms || 'Non-commercial collaboration'}</div>
                 </div>
               </div>
             </div>
