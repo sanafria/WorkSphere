@@ -14,6 +14,20 @@ try {
 let fallbackMeetings = [];
 let fallbackActionItems = [];
 
+const DEFAULT_DEPARTMENT_MEMBERS = [
+  { sl_no: 1, faculty_id: 'ISDT15', name: 'Dr. J.D.Pujari', designation: 'Head of Department', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 2, faculty_id: 'ISDT37', name: 'Dr. S.R.Biradar', designation: 'Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 3, faculty_id: 'ISDT09', name: 'Dr. Pushpalatha S. Nikkam', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 4, faculty_id: 'ISDT24', name: 'Dr. Varsha S. Jadhav', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 5, faculty_id: 'ISDT28', name: 'Dr. Deepa Kalasad', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 6, faculty_id: 'ISDT31', name: 'Dr. Anita Dixit', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 7, faculty_id: 'ISDT32', name: 'Ms. Arati S. Nayak', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 8, faculty_id: 'ISDT33', name: 'Dr. S.S.Joshi', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 9, faculty_id: 'ISDT34', name: 'Dr. Rajashekarappa', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 10, faculty_id: 'ISDT42', name: 'Ms. Pratibha A. Nadiger', designation: 'Assistant Professor', status: 'Present', signed: true, sign_date: '2026-11-20' },
+  { sl_no: 11, faculty_id: 'ISDT16', name: 'Mr. Tanweer Ahmed', designation: 'Visiting Faculty', status: 'Present', signed: true, sign_date: '2026-11-20' }
+];
+
 async function getAllMeetings() {
   try {
     const query = `
@@ -29,6 +43,10 @@ async function getAllMeetings() {
         m.agenda,
         m.attendees,
         m.decisions,
+        COALESCE(m.meeting_called_by, 'Dr. J.D. Pujari, HOD-ISE') AS meeting_called_by,
+        COALESCE(m.invitees, 'All Teaching Faculty Members, Dept. of Information Science & Engineering') AS invitees,
+        COALESCE(m.deliberations, '[]'::jsonb) AS deliberations,
+        COALESCE(m.members_present, '[]'::jsonb) AS members_present,
         u.email AS creator_email,
         COALESCE(COUNT(a.action_item_id), 0)::int AS action_items_count,
         COALESCE(COUNT(a.action_item_id), 0)::int AS total_action_items,
@@ -36,7 +54,7 @@ async function getAllMeetings() {
       FROM meetings m
       LEFT JOIN users u ON m.created_by = u.user_id
       LEFT JOIN action_items a ON m.meeting_id = a.meeting_id
-      GROUP BY m.meeting_id, m.title, m.meeting_date, m.start_time, m.end_time, m.venue, m.status, m.minutes, m.agenda, m.attendees, m.decisions, u.email
+      GROUP BY m.meeting_id, m.title, m.meeting_date, m.start_time, m.end_time, m.venue, m.status, m.minutes, m.agenda, m.attendees, m.decisions, m.meeting_called_by, m.invitees, m.deliberations, m.members_present, u.email
       ORDER BY m.meeting_date DESC
     `;
     const res = await db.query(query);
@@ -94,11 +112,15 @@ async function createMeeting(data, creatorUserId = null, userIdentifier = 'HOD')
   const {
     title,
     meeting_date,
-    start_time = '10:00:00',
-    end_time = '11:00:00',
-    venue,
+    start_time = '15:00:00',
+    end_time = '16:30:00',
+    venue = 'HOD-ISE OFFICE',
+    meeting_called_by = 'Dr. J.D. Pujari, HOD-ISE',
+    invitees = 'All Teaching Faculty Members, Dept. of Information Science & Engineering',
     attendees = '',
     agenda = '',
+    deliberations = [],
+    members_present = null,
     minutes = '',
     decisions = '',
     action_items = []
@@ -116,10 +138,20 @@ async function createMeeting(data, creatorUserId = null, userIdentifier = 'HOD')
     } catch (_) {}
   }
 
+  const finalMembers = (Array.isArray(members_present) && members_present.length > 0)
+    ? members_present
+    : DEFAULT_DEPARTMENT_MEMBERS;
+
+  const finalDeliberations = Array.isArray(deliberations) ? deliberations : [];
+
   try {
     const query = `
-      INSERT INTO meetings (title, meeting_date, start_time, end_time, venue, status, attendees, agenda, minutes, decisions, created_by)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      INSERT INTO meetings (
+        title, meeting_date, start_time, end_time, venue, status,
+        meeting_called_by, invitees, attendees, agenda, deliberations, members_present,
+        minutes, decisions, created_by
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, $15)
       RETURNING *
     `;
     const res = await db.query(query, [
@@ -129,8 +161,12 @@ async function createMeeting(data, creatorUserId = null, userIdentifier = 'HOD')
       end_time,
       venue.trim(),
       minutes ? 'Completed' : 'Scheduled',
+      meeting_called_by.trim(),
+      invitees.trim(),
       attendees ? attendees.trim() : null,
       agenda ? agenda.trim() : null,
+      JSON.stringify(finalDeliberations),
+      JSON.stringify(finalMembers),
       minutes ? minutes.trim() : null,
       decisions ? decisions.trim() : null,
       userId
@@ -167,9 +203,13 @@ async function createMeeting(data, creatorUserId = null, userIdentifier = 'HOD')
       start_time,
       end_time,
       venue: venue.trim(),
+      meeting_called_by,
+      invitees,
       status: minutes ? 'Completed' : 'Scheduled',
       attendees,
       agenda,
+      deliberations: finalDeliberations,
+      members_present: finalMembers,
       minutes: minutes || null,
       decisions: decisions || null,
       action_items_count: action_items.length
@@ -177,6 +217,120 @@ async function createMeeting(data, creatorUserId = null, userIdentifier = 'HOD')
     fallbackMeetings.unshift(newMeeting);
     return newMeeting;
   }
+}
+
+async function updateMeetingExcerpts(meetingId, data) {
+  const {
+    title,
+    meeting_date,
+    start_time,
+    end_time,
+    venue,
+    meeting_called_by,
+    invitees,
+    agenda,
+    deliberations,
+    members_present,
+    minutes,
+    decisions
+  } = data;
+
+  const res = await db.query(
+    `UPDATE meetings SET
+       title = COALESCE($1, title),
+       meeting_date = COALESCE($2, meeting_date),
+       start_time = COALESCE($3, start_time),
+       end_time = COALESCE($4, end_time),
+       venue = COALESCE($5, venue),
+       meeting_called_by = COALESCE($6, meeting_called_by),
+       invitees = COALESCE($7, invitees),
+       agenda = COALESCE($8, agenda),
+       deliberations = COALESCE($9::jsonb, deliberations),
+       members_present = COALESCE($10::jsonb, members_present),
+       minutes = COALESCE($11, minutes),
+       decisions = COALESCE($12, decisions),
+       status = 'Completed'
+     WHERE meeting_id = $13
+     RETURNING *`,
+    [
+      title || null,
+      meeting_date || null,
+      start_time || null,
+      end_time || null,
+      venue || null,
+      meeting_called_by || null,
+      invitees || null,
+      agenda || null,
+      deliberations ? JSON.stringify(deliberations) : null,
+      members_present ? JSON.stringify(members_present) : null,
+      minutes || null,
+      decisions || null,
+      meetingId
+    ]
+  );
+  return res.rows[0];
+}
+
+async function signMeetingAttendance(meetingId, user) {
+  const meeting = await getMeetingById(meetingId);
+  if (!meeting) throw new Error('Meeting not found');
+
+  let members = meeting.members_present;
+  if (!Array.isArray(members) || members.length === 0) {
+    members = JSON.parse(JSON.stringify(DEFAULT_DEPARTMENT_MEMBERS));
+  }
+
+  const userId = user ? (user.user_id || user.id) : null;
+  const userIdent = user ? (user.identifier || user.email || '') : '';
+  const userName = user ? (user.name || '') : '';
+
+  let userFacultyId = '';
+  try {
+    const fRes = await db.query(
+      `SELECT faculty_id, name FROM faculty WHERE user_id = $1 OR faculty_id = $2 OR email = $3 LIMIT 1`,
+      [userId, userIdent, user ? user.email : '']
+    );
+    if (fRes.rows.length > 0) {
+      userFacultyId = fRes.rows[0].faculty_id;
+    }
+  } catch (e) {}
+
+  const today = new Date().toISOString().split('T')[0];
+  let matched = false;
+
+  members = members.map(m => {
+    const isMatch = (userFacultyId && m.faculty_id === userFacultyId) ||
+                    (userIdent && m.faculty_id === userIdent) ||
+                    (userName && m.name && m.name.toLowerCase().includes(userName.toLowerCase()));
+    if (isMatch) {
+      matched = true;
+      return {
+        ...m,
+        status: 'Present',
+        signed: true,
+        sign_date: today
+      };
+    }
+    return m;
+  });
+
+  if (!matched && userFacultyId) {
+    members.push({
+      sl_no: members.length + 1,
+      faculty_id: userFacultyId,
+      name: userName || userIdent,
+      status: 'Present',
+      signed: true,
+      sign_date: today
+    });
+  }
+
+  const res = await db.query(
+    `UPDATE meetings SET members_present = $1::jsonb WHERE meeting_id = $2 RETURNING *`,
+    [JSON.stringify(members), meetingId]
+  );
+
+  return res.rows[0];
 }
 
 async function recordMinutes(meetingId, minutes) {
@@ -392,12 +546,15 @@ const service = {
   getMeetings,
   getMeetingById,
   createMeeting,
+  updateMeetingExcerpts,
+  signMeetingAttendance,
   deleteMeeting,
   recordMinutes,
   getActionItems,
   addActionItem,
   updateActionItemStatus,
-  convertActionItemToTask
+  convertActionItemToTask,
+  DEFAULT_DEPARTMENT_MEMBERS
 };
 
 module.exports = service;

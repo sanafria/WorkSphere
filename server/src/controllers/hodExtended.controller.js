@@ -524,6 +524,26 @@ const updateActionItemStatus = async (req, res, next) => {
   }
 };
 
+const updateMeetingExcerpts = async (req, res, next) => {
+  try {
+    const { meetingId } = req.params;
+    const data = await meetingService.updateMeetingExcerpts(meetingId, req.body || {});
+    return res.status(200).json({ success: true, message: 'Meeting excerpts updated successfully', data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const signMeetingAttendance = async (req, res, next) => {
+  try {
+    const { meetingId } = req.params;
+    const data = await meetingService.signMeetingAttendance(meetingId, req.user);
+    return res.status(200).json({ success: true, message: 'Meeting attendance signed', data });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // ==================== Announcements ====================
 const getAnnouncements = async (req, res, next) => {
   try {
@@ -689,6 +709,8 @@ module.exports = {
   getTaskSubmissions,
   getMeetings,
   createMeeting,
+  updateMeetingExcerpts,
+  signMeetingAttendance,
   deleteMeeting,
   recordMinutes,
   getActionItems,

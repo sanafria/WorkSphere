@@ -44,3 +44,22 @@ exports.convertActionItemToTask = async (req, res, next) => {
   }
 };
 
+exports.updateMeetingExcerpts = async (req, res, next) => {
+  try {
+    const updated = await meetingService.updateMeetingExcerpts(req.params.id, req.body || {});
+    res.status(200).json({ success: true, message: 'Meeting excerpts saved successfully', data: updated });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.signMeetingAttendance = async (req, res, next) => {
+  try {
+    const updated = await meetingService.signMeetingAttendance(req.params.id, req.user);
+    res.status(200).json({ success: true, message: 'MoM Attendance signed successfully', data: updated });
+  } catch (err) {
+    next(err);
+  }
+};
+
+

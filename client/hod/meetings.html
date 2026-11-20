@@ -3,12 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WorkSphere - Meetings & MoM</title>
+  <title>WorkSphere - Meetings & MoM Excerpts</title>
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- Universal Layout & Shell Stylesheet -->
   <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .mom-sheet {
+      background: #ffffff;
+      border: 2px solid #222;
+      padding: 2.2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      color: #111;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    }
+    .mom-header-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .mom-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.85rem;
+      font-size: 0.88rem;
+    }
+    .mom-table td, .mom-table th {
+      border: 1.5px solid #222;
+      padding: 6px 10px;
+      vertical-align: middle;
+    }
+    .mom-table th {
+      background-color: #f7f7f7;
+      font-weight: 700;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .printable-mom, .printable-mom * {
+        visibility: visible;
+      }
+      .printable-mom {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -21,8 +76,10 @@
         <!-- Top Title Bar -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
           <div>
-            <h4 class="fw-bold mb-1 text-slate-800">Department Meetings & Minutes (MoM)</h4>
-            <div class="text-muted small">Schedule departmental council meetings, archive MoM decisions, and assign action items.</div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-journal-richtext text-primary me-2"></i>Department Meetings &amp; Meeting Excerpts (MoM)
+            </h4>
+            <div class="text-muted small">Official Department of Information Science &amp; Engineering Council Meetings, Deliberations &amp; Action Points.</div>
           </div>
           <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#scheduleMeetingModal">
             <i class="bi bi-calendar-plus me-1"></i> Schedule Meeting
@@ -32,7 +89,7 @@
         <!-- Meetings Table Card -->
         <div class="ws-card">
           <div class="ws-card-header d-flex justify-content-between align-items-center">
-            <h6 class="ws-card-title mb-0"><i class="bi bi-journal-text me-2 text-primary"></i>Department Meetings & Council Records</h6>
+            <h6 class="ws-card-title mb-0"><i class="bi bi-journal-text me-2 text-primary"></i>Department Meetings &amp; Council Records</h6>
             <button class="btn btn-outline-secondary btn-sm" onclick="loadMeetings()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
           </div>
           <div class="ws-card-body p-0">
@@ -41,7 +98,7 @@
                 <thead class="table-light small">
                   <tr>
                     <th>Meeting Title</th>
-                    <th>Date & Time</th>
+                    <th>Date &amp; Time</th>
                     <th>Venue</th>
                     <th class="text-center">Action Items</th>
                     <th class="text-center">Status</th>
@@ -61,7 +118,7 @@
 
   <!-- Schedule Meeting Modal -->
   <div class="modal fade" id="scheduleMeetingModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <form id="scheduleMeetingForm">
           <div class="modal-header">
@@ -70,33 +127,44 @@
           </div>
           <div class="modal-body">
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Meeting Agenda / Title *</label>
-              <input type="text" name="title" class="form-control" placeholder="e.g. Monthly Academic & NBA Compliance Review" required>
+              <label class="form-label small fw-semibold">Meeting Title / Subject *</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Monthly Academic, CIE Review &amp; NBA Compliance" required>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-6">
+                <label class="form-label small fw-semibold">Meeting Called By *</label>
+                <input type="text" name="meeting_called_by" class="form-control" value="Dr. J.D. Pujari, HOD-ISE" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Invitees of Meeting *</label>
+                <input type="text" name="invitees" class="form-control" value="All Teaching Faculty Members, Dept. of Information Science &amp; Engineering" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
                 <label class="form-label small fw-semibold">Date *</label>
                 <input type="date" name="meeting_date" class="form-control" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-md-4">
                 <label class="form-label small fw-semibold">Start Time</label>
                 <input type="time" name="start_time" class="form-control" value="15:00">
               </div>
-              <div class="col-md-3">
+              <div class="col-md-4">
                 <label class="form-label small fw-semibold">End Time</label>
                 <input type="time" name="end_time" class="form-control" value="16:30">
               </div>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Venue *</label>
-              <input type="text" name="venue" class="form-control" placeholder="e.g. Department Seminar Hall" required>
+              <input type="text" name="venue" class="form-control" value="HOD-ISE OFFICE" required>
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-journal-text text-primary me-1"></i> Minutes of Meeting (MoM) &amp; Decisions</span>
-                <span class="badge bg-light text-muted border">Optional if meeting already held</span>
-              </label>
-              <textarea name="minutes" class="form-control" rows="3" placeholder="Enter meeting proceedings, resolutions, or council decisions (or leave blank to record later)..."></textarea>
+              <label class="form-label small fw-semibold">AGENDA : *</label>
+              <textarea name="agenda" class="form-control" rows="2" placeholder="e.g. CIE Marks Review, Student Attendance Reconciliation, Minor Project Progress &amp; Lab Exam Schedule" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Initial Deliberations / Discussion Points (One per line)</label>
+              <textarea name="deliberations_text" class="form-control" rows="3" placeholder="1. Reviewed syllabus coverage of 5th &amp; 7th semester subjects.&#10;2. Discussed student attendance shortages below 85% and advised parent intimation.&#10;3. Approved minor project phase 1 evaluation schedule."></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -113,7 +181,7 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="bi bi-journal-richtext me-2 text-primary"></i>Minutes of Meeting (MoM) & Action Items</h5>
+          <h5 class="modal-title fw-bold"><i class="bi bi-journal-richtext me-2 text-primary"></i>Minutes of Meeting &amp; Action Items</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
@@ -123,10 +191,10 @@
 
           <!-- MoM Record Section -->
           <div class="mb-4">
-            <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-text me-1"></i>Recorded Minutes & Council Decisions</label>
+            <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-text me-1"></i>Recorded Minutes &amp; Council Decisions</label>
             <textarea id="momTextInput" class="form-control" rows="4" placeholder="Record key deliberation points, resolutions, and council decisions..."></textarea>
             <button class="btn btn-primary btn-sm mt-2" id="btnSaveMinutes">
-              <i class="bi bi-check-lg me-1"></i> Save Minutes & Finalize
+              <i class="bi bi-check-lg me-1"></i> Save Minutes &amp; Finalize
             </button>
           </div>
 
@@ -175,6 +243,29 @@
     </div>
   </div>
 
+  <!-- Modal: Official Meeting Excerpts (Images 1 & 2) -->
+  <div class="modal fade" id="officialExcerptsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold">
+            <i class="bi bi-file-earmark-text-fill text-warning me-2"></i>Department Meeting Excerpts (Official MoM)
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="officialExcerptsModalBody">
+          <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+        </div>
+        <div class="modal-footer bg-light no-print">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Print / Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
@@ -184,40 +275,47 @@
 
   <script>
     let allMeetings = [];
+    let currentMeetingData = null;
     const momModal = new bootstrap.Modal(document.getElementById('momModal'));
+    const officialExcerptsModal = new bootstrap.Modal(document.getElementById('officialExcerptsModal'));
 
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         activeMenuId: 'meetings',
-        allowedRoles: ['hod'],
+        allowedRoles: ['hod', 'admin'],
         pageTitle: 'WorkSphere Meetings & MoM'
       });
+
+      // Set default meeting date to today
+      const dateInput = document.querySelector('input[name="meeting_date"]');
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
 
       loadMeetings();
       loadFacultyOptions();
 
-      // Schedule form
+      // Schedule form submit
       document.getElementById('scheduleMeetingForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const data = Object.fromEntries(new FormData(e.target).entries());
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        // Parse deliberations from text lines
+        if (data.deliberations_text) {
+          const lines = data.deliberations_text.split('\n').map(s => s.trim()).filter(Boolean);
+          data.deliberations = lines.map((line, idx) => ({
+            sl_no: idx + 1,
+            matter: line.replace(/^\d+[\.\-\)]\s*/, '')
+          }));
+        }
 
         try {
           const res = await apiRequest('/hod/meetings', 'POST', data);
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('scheduleMeetingModal')).hide();
             e.target.reset();
-            const newMeeting = res.data;
             await loadMeetings();
-
-            if (!data.minutes || !data.minutes.trim()) {
-              if (confirm('Meeting scheduled successfully!\n\nWould you like to record Minutes of Meeting (MoM) and assign Action Items now?')) {
-                openMomModal(newMeeting.meeting_id || newMeeting.id);
-              } else {
-                showToast('success', 'Meeting scheduled successfully! Click "+ Record MoM" in the list whenever you are ready.', 'Meeting Scheduled');
-              }
-            } else {
-              showToast('success', 'Meeting and Minutes of Meeting (MoM) recorded successfully!', 'Meeting & MoM Saved');
-            }
+            showToast('success', 'Meeting scheduled and official excerpts initialized!', 'Meeting Scheduled');
+            openOfficialExcerptsModal(res.data.meeting_id || res.data.id);
           } else {
             showToast('error', res?.message || 'Failed to schedule', 'Scheduling Error');
           }
@@ -252,8 +350,6 @@
               btn.disabled = false;
             }, 2500);
             await loadMeetings();
-            const m = allMeetings.find(item => String(item.meeting_id) === String(meetingId));
-            if (m) m.minutes = minutes;
             showToast('success', 'Minutes of meeting recorded and finalized successfully!', 'MoM Finalized');
           }
         } catch (err) {
@@ -324,33 +420,377 @@
         }
 
         tbody.innerHTML = allMeetings.map(m => {
-          const hasMom = m.minutes && String(m.minutes).trim().length > 0;
+          const hasMom = (m.deliberations && m.deliberations.length > 0) || (m.minutes && String(m.minutes).trim().length > 0);
           return `
-          <tr>
-            <td>
-              <div class="fw-bold text-dark">${m.title}</div>
-              ${hasMom 
-                ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 small"><i class="bi bi-check2-circle me-1"></i>MoM Finalized</span>' 
-                : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle mt-1 small"><i class="bi bi-clock-history me-1"></i>MoM Pending</span>'}
-            </td>
-            <td><span class="small font-monospace">${m.meeting_date} (${m.start_time || '15:00'})</span></td>
-            <td><span class="badge bg-light text-secondary border">${m.venue}</span></td>
-            <td class="text-center"><span class="badge bg-primary-subtle text-primary">${m.action_items_count || 0} items</span></td>
-            <td class="text-center">
-              <span class="badge ${hasMom || m.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-info-subtle text-info'}">
-                ${hasMom ? 'Completed' : (m.status || 'Scheduled')}
-              </span>
-            </td>
-            <td class="text-end">
-              <button class="btn ${hasMom ? 'btn-outline-secondary' : 'btn-primary fw-semibold shadow-xs'} btn-sm" onclick="openMomModal('${m.meeting_id}')">
-                <i class="bi ${hasMom ? 'bi-journal-check' : 'bi-plus-circle'} me-1"></i> ${hasMom ? 'View / Edit MoM' : '+ Record MoM'}
-              </button>
-            </td>
-          </tr>
-        `;
+            <tr>
+              <td>
+                <div class="fw-bold text-dark">${escapeHtml(m.title)}</div>
+                ${hasMom 
+                  ? '<span class="badge bg-success-subtle text-success border border-success-subtle mt-1 small"><i class="bi bi-check2-circle me-1"></i>MoM Excerpts Recorded</span>' 
+                  : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle mt-1 small"><i class="bi bi-clock-history me-1"></i>MoM Pending</span>'}
+              </td>
+              <td><span class="small font-monospace">${m.meeting_date} (${m.start_time || '15:00'})</span></td>
+              <td><span class="badge bg-light text-secondary border">${escapeHtml(m.venue || 'HOD-ISE OFFICE')}</span></td>
+              <td class="text-center"><span class="badge bg-primary-subtle text-primary">${m.action_items_count || 0} items</span></td>
+              <td class="text-center">
+                <span class="badge ${hasMom || m.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-info-subtle text-info'}">
+                  ${hasMom ? 'Completed' : (m.status || 'Scheduled')}
+                </span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-primary btn-sm me-1 shadow-xs" onclick="openOfficialExcerptsModal('${m.meeting_id}')" title="View &amp; Print Official Meeting Excerpts">
+                  <i class="bi bi-file-earmark-text me-1"></i> Official Excerpts
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="openMomModal('${m.meeting_id}')" title="Action Items">
+                  <i class="bi bi-list-check me-1"></i> Actions (${m.action_items_count || 0})
+                </button>
+              </td>
+            </tr>
+          `;
         }).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    /**
+     * Open Official Meeting Excerpts Modal (Matching Images 1 & 2)
+     */
+    async function openOfficialExcerptsModal(meetingId) {
+      const body = document.getElementById('officialExcerptsModalBody');
+      body.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary mb-2"></div><div>Loading official meeting excerpts...</div></div>';
+      officialExcerptsModal.show();
+
+      let meeting = allMeetings.find(item => String(item.meeting_id) === String(meetingId));
+      if (!meeting) {
+        try {
+          const res = await apiRequest(`/meetings/${meetingId}`);
+          meeting = res.data;
+        } catch (e) {}
+      }
+
+      if (!meeting) {
+        body.innerHTML = '<div class="alert alert-danger">Meeting not found</div>';
+        return;
+      }
+
+      currentMeetingData = meeting;
+      renderExcerptsModalContent(meeting);
+    }
+
+    function renderExcerptsModalContent(m) {
+      const body = document.getElementById('officialExcerptsModalBody');
+
+      const delibs = Array.isArray(m.deliberations) ? m.deliberations : [];
+      let members = Array.isArray(m.members_present) ? m.members_present : [];
+      if (members.length === 0) {
+        members = [
+          { sl_no: 1, faculty_id: 'ISDT15', name: 'Dr. J.D.Pujari', status: 'Present', signed: true },
+          { sl_no: 2, faculty_id: 'ISDT37', name: 'Dr. S.R.Biradar', status: 'Present', signed: true },
+          { sl_no: 3, faculty_id: 'ISDT09', name: 'Dr. Pushpalatha S. Nikkam', status: 'Present', signed: true },
+          { sl_no: 4, faculty_id: 'ISDT24', name: 'Dr. Varsha S. Jadhav', status: 'Present', signed: true },
+          { sl_no: 5, faculty_id: 'ISDT28', name: 'Dr. Deepa Kalasad', status: 'Present', signed: true },
+          { sl_no: 6, faculty_id: 'ISDT31', name: 'Dr. Anita Dixit', status: 'Present', signed: true },
+          { sl_no: 7, faculty_id: 'ISDT32', name: 'Ms. Arati S. Nayak', status: 'Present', signed: true },
+          { sl_no: 8, faculty_id: 'ISDT33', name: 'Dr. S.S.Joshi', status: 'Present', signed: true },
+          { sl_no: 9, faculty_id: 'ISDT34', name: 'Dr. Rajashekarappa', status: 'Present', signed: true },
+          { sl_no: 10, faculty_id: 'ISDT42', name: 'Ms. Pratibha A. Nadiger', status: 'Present', signed: true },
+          { sl_no: 11, faculty_id: 'ISDT16', name: 'Mr. Tanweer Ahmed', status: 'Present', signed: true }
+        ];
+      }
+
+      // Build deliberations table rows
+      let delibRows = '';
+      if (delibs.length === 0) {
+        delibRows = '<tr><td colspan="2" class="text-center py-4 text-muted fst-italic">No deliberation items recorded yet. Click "Edit Excerpts" to add discussion matters.</td></tr>';
+      } else {
+        delibRows = delibs.map((d, i) => `
+          <tr>
+            <td class="text-center fw-bold" style="width: 10%; vertical-align: top;">${d.sl_no || (i + 1)}.</td>
+            <td style="line-height: 1.6; text-align: justify;">${escapeHtml(d.matter)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Build Members Present paired 2-column layout (matching Image 2)
+      // Left: 1 to 7 | Right: 8 to 11
+      const leftCol = members.slice(0, 7);
+      const rightCol = members.slice(7);
+
+      let memberRows = '';
+      for (let i = 0; i < 7; i++) {
+        const left = leftCol[i] || null;
+        const right = rightCol[i] || null;
+
+        const leftSign = left ? (left.signed ? `<span class="badge bg-success-subtle text-success border border-success-subtle py-0.5 px-2"><i class="bi bi-check2"></i> Signed</span>` : '<span class="text-muted small">Pending</span>') : '';
+        const rightSign = right ? (right.signed ? `<span class="badge bg-success-subtle text-success border border-success-subtle py-0.5 px-2"><i class="bi bi-check2"></i> Signed</span>` : '<span class="text-muted small">Pending</span>') : '';
+
+        memberRows += `
+          <tr>
+            <td class="text-center fw-bold" style="width: 7%;">${left ? left.sl_no + '.' : ''}</td>
+            <td style="width: 33%; text-align: left; font-weight: 600;">${left ? escapeHtml(left.name) : ''}</td>
+            <td class="text-center" style="width: 10%;">${leftSign}</td>
+            <td class="text-center fw-bold" style="width: 7%;">${right ? right.sl_no + '.' : ''}</td>
+            <td style="width: 33%; text-align: left; font-weight: 600;">${right ? escapeHtml(right.name) : ''}</td>
+            <td class="text-center" style="width: 10%;">${rightSign}</td>
+          </tr>
+        `;
+      }
+
+      body.innerHTML = `
+        <!-- Nav Tabs for Modal -->
+        <ul class="nav nav-pills mb-3 gap-2 no-print" id="excerptsModalTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold" id="tab-doc-btn" data-bs-toggle="pill" data-bs-target="#tab-doc" type="button">
+              <i class="bi bi-file-earmark-text me-1"></i> 1. Official Meeting Excerpts Sheet
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" id="tab-edit-btn" data-bs-toggle="pill" data-bs-target="#tab-edit" type="button">
+              <i class="bi bi-pencil-square me-1"></i> 2. Edit Deliberations &amp; Attendance
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="excerptsModalTabContent">
+          <!-- TAB 1: OFFICIAL PRINTED DOCUMENT (IMAGES 1 & 2) -->
+          <div class="tab-pane fade show active" id="tab-doc" role="tabpanel">
+            <div class="mom-sheet printable-mom">
+              <!-- Header matching Image 1 -->
+              <div class="mom-header-title mb-3">
+                <div>SDM COLLEGE OF ENGINEERING &amp; TECHNOLOGY, DHARWAD</div>
+                <div style="font-size: 0.96rem; font-weight: 700; margin-top: 2px;">DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING</div>
+                <div style="font-size: 1.08rem; font-weight: 800; margin-top: 4px; text-decoration: underline;">MEETING EXCERPTS</div>
+              </div>
+
+              <!-- Top Metadata Box matching Image 1 -->
+              <table class="mom-table mb-2">
+                <tr>
+                  <td style="width: 30%;"><strong>Date :</strong> ${escapeHtml(m.meeting_date || '')}</td>
+                  <td style="width: 25%;"><strong>Time :</strong> ${escapeHtml(m.start_time || '15:00')}</td>
+                  <td style="width: 45%;"><strong>Venue:</strong> ${escapeHtml(m.venue || 'HOD-ISE OFFICE')}</td>
+                </tr>
+                <tr>
+                  <td colspan="3"><strong>Meeting called by :</strong> ${escapeHtml(m.meeting_called_by || 'Dr. J.D. Pujari, HOD-ISE')}</td>
+                </tr>
+                <tr>
+                  <td colspan="3"><strong>Invitees of Meeting :</strong> ${escapeHtml(m.invitees || 'All Teaching Faculty Members, Dept. of Information Science & Engineering')}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold; vertical-align: top; width: 18%;">AGENDA :</td>
+                  <td colspan="2" style="vertical-align: top; line-height: 1.5;">
+                    ${escapeHtml(m.agenda || m.title || '')}
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Deliberations Section matching Image 1 & 2 -->
+              <div class="fw-bold mb-1" style="font-size: 0.95rem;">Deliberations:</div>
+              <table class="mom-table mb-3">
+                <thead>
+                  <tr style="background:#f5f5f5;">
+                    <th style="width: 10%; text-align: center;">Sl.No.</th>
+                    <th style="width: 90%;">Matter</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${delibRows}
+                </tbody>
+              </table>
+
+              <!-- Members Present Section matching Image 2 -->
+              <div class="fw-bold mb-1" style="font-size: 0.95rem;">Members Present :</div>
+              <table class="mom-table">
+                <thead>
+                  <tr style="background:#f5f5f5; text-align: center;">
+                    <th style="width: 7%;">S.No.</th>
+                    <th style="width: 33%;">NAME</th>
+                    <th style="width: 10%;">SIGN</th>
+                    <th style="width: 7%;">S.No.</th>
+                    <th style="width: 33%;">NAME</th>
+                    <th style="width: 10%;">SIGN</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${memberRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB 2: EDIT DELIBERATIONS & ATTENDANCE -->
+          <div class="tab-pane fade" id="tab-edit" role="tabpanel">
+            <form onsubmit="handleSaveExcerpts(event, ${m.meeting_id})">
+              <div class="card p-3 mb-3 border bg-light">
+                <h6 class="fw-bold text-primary mb-2">Meeting Header Details</h6>
+                <div class="row g-2 mb-2">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Meeting Called By</label>
+                    <input type="text" id="edit_called_by" class="form-control form-control-sm" value="${escapeHtml(m.meeting_called_by || 'Dr. J.D. Pujari, HOD-ISE')}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Venue</label>
+                    <input type="text" id="edit_venue" class="form-control form-control-sm" value="${escapeHtml(m.venue || 'HOD-ISE OFFICE')}">
+                  </div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Invitees</label>
+                  <input type="text" id="edit_invitees" class="form-control form-control-sm" value="${escapeHtml(m.invitees || 'All Teaching Faculty Members, Dept. of Information Science & Engineering')}">
+                </div>
+                <div>
+                  <label class="form-label small fw-semibold">AGENDA</label>
+                  <textarea id="edit_agenda" class="form-control form-control-sm" rows="2">${escapeHtml(m.agenda || m.title || '')}</textarea>
+                </div>
+              </div>
+
+              <!-- Deliberations Editor -->
+              <div class="card p-3 mb-3 border">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Deliberations Matter List</h6>
+                  <button type="button" class="btn btn-xs btn-outline-primary" onclick="addDeliberationItem()">
+                    <i class="bi bi-plus-circle me-1"></i> Add Deliberation Point
+                  </button>
+                </div>
+                <div id="deliberationsListContainer">
+                  ${delibs.map((d, idx) => `
+                    <div class="d-flex align-items-start gap-2 mb-2 deliberation-item-row">
+                      <span class="fw-bold text-muted pt-1">${idx + 1}.</span>
+                      <textarea class="form-control form-control-sm delib-matter-input" rows="2">${escapeHtml(d.matter)}</textarea>
+                      <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.deliberation-item-row').remove()">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Attendance Editor -->
+              <div class="card p-3 mb-3 border">
+                <h6 class="fw-bold text-dark mb-2">Faculty Attendance &amp; Signatures (11 Department Members)</h6>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered align-middle mb-0" style="font-size:0.85rem;">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width: 8%;">S.No.</th>
+                        <th>Faculty Name</th>
+                        <th style="width: 25%;">Attendance Status</th>
+                        <th style="width: 20%;" class="text-center">Signature Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="editMembersTbody">
+                      ${members.map((mem, idx) => `
+                        <tr>
+                          <td class="text-center fw-bold">${mem.sl_no}</td>
+                          <td class="fw-semibold">${escapeHtml(mem.name)}</td>
+                          <td>
+                            <select class="form-select form-select-sm member-status-select" data-faculty-id="${mem.faculty_id}">
+                              <option value="Present" ${mem.status === 'Present' ? 'selected' : ''}>Present</option>
+                              <option value="Absent" ${mem.status === 'Absent' ? 'selected' : ''}>Absent</option>
+                              <option value="On Leave" ${mem.status === 'On Leave' ? 'selected' : ''}>On Leave</option>
+                            </select>
+                          </td>
+                          <td class="text-center">
+                            <div class="form-check form-switch d-inline-block">
+                              <input class="form-check-input member-signed-checkbox" type="checkbox" ${mem.signed ? 'checked' : ''} data-faculty-id="${mem.faculty_id}">
+                              <label class="form-check-label small">${mem.signed ? 'Signed' : 'Unsigned'}</label>
+                            </div>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="text-end">
+                <button type="submit" class="btn btn-primary px-4 shadow-sm" id="btnSaveExcerpts">
+                  <i class="bi bi-check2-circle me-1"></i> Save Meeting Excerpts &amp; Attendance
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function addDeliberationItem() {
+      const container = document.getElementById('deliberationsListContainer');
+      const count = container.querySelectorAll('.deliberation-item-row').length + 1;
+      const div = document.createElement('div');
+      div.className = 'd-flex align-items-start gap-2 mb-2 deliberation-item-row';
+      div.innerHTML = `
+        <span class="fw-bold text-muted pt-1">${count}.</span>
+        <textarea class="form-control form-control-sm delib-matter-input" rows="2" placeholder="Enter deliberation matter discussed..."></textarea>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.deliberation-item-row').remove()">
+          <i class="bi bi-trash"></i>
+        </button>
+      `;
+      container.appendChild(div);
+    }
+
+    async function handleSaveExcerpts(e, meetingId) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveExcerpts');
+
+      const calledBy = document.getElementById('edit_called_by').value.trim();
+      const venue = document.getElementById('edit_venue').value.trim();
+      const invitees = document.getElementById('edit_invitees').value.trim();
+      const agenda = document.getElementById('edit_agenda').value.trim();
+
+      // Gather deliberations
+      const rows = document.querySelectorAll('.deliberation-item-row');
+      const deliberations = [];
+      rows.forEach((r, idx) => {
+        const text = r.querySelector('.delib-matter-input').value.trim();
+        if (text) {
+          deliberations.push({ sl_no: idx + 1, matter: text });
+        }
+      });
+
+      // Gather members
+      const memberRows = document.querySelectorAll('#editMembersTbody tr');
+      const members_present = [];
+      const baseMembers = currentMeetingData.members_present || [];
+      memberRows.forEach((r, idx) => {
+        const select = r.querySelector('.member-status-select');
+        const chk = r.querySelector('.member-signed-checkbox');
+        const facId = select.getAttribute('data-faculty-id');
+        const base = baseMembers.find(b => b.faculty_id === facId) || {};
+        members_present.push({
+          sl_no: idx + 1,
+          faculty_id: facId,
+          name: r.children[1].textContent.trim(),
+          status: select.value,
+          signed: chk.checked,
+          sign_date: chk.checked ? (base.sign_date || new Date().toISOString().split('T')[0]) : null
+        });
+      });
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
+      try {
+        const res = await apiRequest(`/hod/meetings/${meetingId}/excerpts`, 'PUT', {
+          meeting_called_by: calledBy,
+          venue: venue,
+          invitees: invitees,
+          agenda: agenda,
+          deliberations: deliberations,
+          members_present: members_present
+        });
+
+        showToast('success', 'Official meeting excerpts and attendance saved successfully!', 'Saved');
+        await loadMeetings();
+        const updated = allMeetings.find(m => String(m.meeting_id) === String(meetingId));
+        if (updated) {
+          currentMeetingData = updated;
+          renderExcerptsModalContent(updated);
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Failed to save excerpts');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Save Meeting Excerpts &amp; Attendance';
       }
     }
 
@@ -379,8 +819,8 @@
 
         tbody.innerHTML = list.map(ai => `
           <tr>
-            <td>${ai.description}</td>
-            <td><strong>${ai.assigned_to}</strong></td>
+            <td>${escapeHtml(ai.description)}</td>
+            <td><strong>${escapeHtml(ai.assigned_to)}</strong></td>
             <td class="small text-muted">${ai.due_date || '-'}</td>
             <td class="text-center">
               <span class="badge ${ai.status === 'Completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
@@ -395,7 +835,7 @@
           </tr>
         `).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-2 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-2 text-danger">${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
@@ -409,7 +849,16 @@
         showToast('error', err.message || 'Status update failed');
       }
     }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
   </script>
 </body>
 </html>
-

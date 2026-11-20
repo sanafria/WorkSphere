@@ -106,7 +106,13 @@ class FacultyMeetingService {
           m.meeting_id,
           m.title,
           m.meeting_date,
+          m.start_time,
+          m.end_time,
           m.venue,
+          COALESCE(m.meeting_called_by, 'Dr. J.D. Pujari, HOD-ISE') AS meeting_called_by,
+          COALESCE(m.invitees, 'All Teaching Faculty Members, Dept. of Information Science & Engineering') AS invitees,
+          COALESCE(m.deliberations, '[]'::jsonb) AS deliberations,
+          COALESCE(m.members_present, '[]'::jsonb) AS members_present,
           m.agenda,
           m.minutes,
           m.decisions,
@@ -117,7 +123,7 @@ class FacultyMeetingService {
           COUNT(CASE WHEN ai.responsible_faculty_id = $1 THEN 1 END)::int AS my_action_items_count
         FROM meetings m
         LEFT JOIN action_items ai ON m.meeting_id = ai.meeting_id
-        GROUP BY m.meeting_id, m.title, m.meeting_date, m.venue, m.agenda, m.minutes, m.decisions, m.attendees, m.created_at
+        GROUP BY m.meeting_id, m.title, m.meeting_date, m.start_time, m.end_time, m.venue, m.meeting_called_by, m.invitees, m.deliberations, m.members_present, m.agenda, m.minutes, m.decisions, m.attendees, m.created_at
         ORDER BY m.meeting_date DESC
       `;
       const res = await db.query(query, [facultyId]);
