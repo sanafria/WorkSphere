@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Faculty Annual Staff Appraisal (PBSA)</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css?v=ws-palette-final">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
+  <style>
+    .score-chip {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    /* Windows Explorer / Cloud Drive Style File Icon Tiles */
+    .file-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .file-icon-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 12px 8px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      text-decoration: none !important;
+      color: inherit !important;
+      position: relative;
+      min-height: 145px;
+    }
+    .file-icon-card:hover {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+    .pdf-preview-box {
+      width: 54px;
+      height: 64px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 6px;
+      transition: transform 0.15s ease;
+    }
+    .file-icon-card:hover .pdf-preview-box {
+      transform: scale(1.05);
+    }
+    .pdf-tag {
+      position: absolute;
+      top: 3px;
+      right: -3px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+    .doc-tag {
+      position: absolute;
+      top: 3px;
+      right: -3px;
+      background: #3B82F6;
+      color: #FFFFFF;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+    .file-name-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #1E293B;
+      line-height: 1.25;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .file-meta-label {
+      font-size: 0.65rem;
+      color: #64748B;
+      margin-top: 3px;
+    }
+    @media print {
+      body, html { background: #FFF !important; }
+      .no-print, .btn, #sidebarSlot, #headerSlot { display: none !important; }
+      .ws-main-wrapper { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+      .print-only { display: block !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+
+<body>
+  <!-- Shell Slots -->
+  <div id="sidebarSlot"></div>
+
+  <div class="ws-main-wrapper">
+    <div id="headerSlot"></div>
+
+    <main class="ws-page-content p-4">
+      <!-- Institutional Print Letterhead -->
+      <div class="print-only mb-4 pb-3 border-bottom text-center">
+        <h4 class="mb-0 fw-bold">SDM COLLEGE OF ENGINEERING AND TECHNOLOGY, DHARWAD</h4>
+        <div class="text-muted small">Department of Information Science & Engineering | Autonomous Institution Affiliated to VTU</div>
+        <div class="fw-bold mt-1">FACULTY PERFORMANCE BASED STAFF APPRAISAL (PBSA) - AICTE/PBAS FORM</div>
+      </div>
+
+      <!-- Header -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 no-print">
+        <div>
+          <h2 class="h4 mb-1 fw-bold text-dark d-flex align-items-center gap-2">
+            <i class="bi bi-award text-primary"></i>
+            Annual Performance Based Staff Appraisal (PBSA)
+          </h2>
+          <p class="text-muted small mb-0">AICTE & UGC PBAS Self-Appraisal System for Academic Year 2025-26.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print My Appraisal
+          </button>
+        </div>
+      </div>
+
+      <!-- Appraisal Status & Score Summary Card -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-8">
+          <div class="card border-0 shadow-sm p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <span class="badge bg-primary-subtle text-primary fw-semibold mb-1">Academic Year 2025-26</span>
+                <h4 class="fw-bold text-dark mb-0" id="facultyNameDisplay">Loading Profile...</h4>
+                <div class="text-muted small" id="facultyMetaDisplay">Information Science &amp; Engineering</div>
+              </div>
+              <div class="text-end">
+                <span class="badge bg-secondary fs-6" id="appraisalStatusBadge">Checking Status...</span>
+                <div class="text-muted small mt-1" id="reviewDateDisplay">--</div>
+              </div>
+            </div>
+
+            <!-- Score Visualizer -->
+            <div class="row g-2 pt-2 border-top">
+              <div class="col-md-3">
+                <div class="score-chip text-center">
+                  <div class="text-muted small">Cat I: Teaching</div>
+                  <div class="fw-bold text-primary fs-5" id="cat1ScoreDisplay">0.0 <span class="fs-6 text-muted">/100</span></div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="score-chip text-center">
+                  <div class="text-muted small">Cat II: Research</div>
+                  <div class="fw-bold text-success fs-5" id="cat2ScoreDisplay">0.0 <span class="fs-6 text-muted">/100</span></div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="score-chip text-center">
+                  <div class="text-muted small">Cat III: Institutional</div>
+                  <div class="fw-bold text-warning fs-5" id="cat3ScoreDisplay">0.0 <span class="fs-6 text-muted">/50</span></div>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="score-chip text-center bg-primary text-white">
+                  <div class="small opacity-75">Total PBAS Score</div>
+                  <div class="fw-bold fs-5" id="totalScoreDisplay">0.0 <span class="fs-6 opacity-75">/250</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-4 h-100 bg-light">
+            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-star-fill text-warning me-1"></i> HOD Recommendations</h6>
+            <div class="mb-2">
+              <span class="badge bg-secondary fs-6" id="gradeBadge">Not Evaluated</span>
+            </div>
+            <p class="small text-muted mb-3" id="hodRemarksText">
+              "Loading appraisal status..."
+            </p>
+            <div class="small fw-semibold text-dark mb-1">Approved Endorsements:</div>
+            <ul class="list-unstyled small text-muted mb-0" id="recommendationsList">
+              <li><i class="bi bi-hourglass me-1"></i> Pending submission</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Research Papers & Supporting Documents Sub-Feature -->
+      <div class="card border-0 shadow-sm p-4 mb-4" id="researchSection">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
+              <i class="bi bi-journal-richtext text-primary"></i>
+              Research Papers &amp; Documentary Evidence Sub-Feature
+            </h5>
+            <p class="text-muted small mb-0">Attach publications, journal articles, patents, FDP certificates, and appointment orders to support your Category II &amp; III claims.</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addPaperModal">
+              <i class="bi bi-plus-circle"></i> Add Research Paper
+            </button>
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#uploadDocModal">
+              <i class="bi bi-cloud-arrow-up"></i> Upload Document Proof
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-feature Tabs -->
+        <ul class="nav nav-tabs mb-3" id="evidenceTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-semibold" id="papers-tab" data-bs-toggle="tab" data-bs-target="#papers-panel" type="button">
+              <i class="bi bi-book me-1"></i> Research Papers (<span id="papersCount">0</span>)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-semibold" id="docs-tab" data-bs-toggle="tab" data-bs-target="#docs-panel" type="button">
+              <i class="bi bi-folder2-open me-1"></i> Supporting Documents &amp; Proofs (<span id="docsCount">0</span>)
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="evidenceTabContent">
+          <!-- Panel 1: Research Papers -->
+          <div class="tab-pane fade show active" id="papers-panel" role="tabpanel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-2 bg-light rounded border">
+              <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 420px;">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" id="paperSearchInput" class="form-control border-start-0" placeholder="Search papers by title, author, or file name..." oninput="filterPapers()">
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted" id="papersFilterCount"></span>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-sm btn-outline-secondary active" id="btnPaperIconView" onclick="setPaperView('icons')" title="Icon Grid View">
+                    <i class="bi bi-grid-fill"></i> Icons
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="btnPaperTableView" onclick="setPaperView('table')" title="Table List View">
+                    <i class="bi bi-list-ul"></i> Table
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact File Icon Grid (Default Windows File Explorer View) -->
+            <div id="papersIconGrid" class="file-icon-grid mb-2">
+              <div class="text-center py-4 text-muted w-100">No research papers attached. Click "+ Add Research Paper" above.</div>
+            </div>
+
+            <!-- Table View (Collapsible) -->
+            <div id="papersTableWrap" class="table-responsive d-none">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Paper Title &amp; Authors</th>
+                    <th>Journal / Conference</th>
+                    <th>Indexing</th>
+                    <th>Year</th>
+                    <th>DOI / Link</th>
+                    <th>Claimed Points</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="researchPapersTableBody">
+                  <tr>
+                    <td colspan="8" class="text-center py-3 text-muted">No research papers attached yet. Click "Add Research Paper" above.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel 2: Supporting Documents -->
+          <div class="tab-pane fade" id="docs-panel" role="tabpanel">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-2 bg-light rounded border">
+              <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 420px;">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" id="docSearchInput" class="form-control border-start-0" placeholder="Search proofs by document title or file name..." oninput="filterDocs()">
+                </div>
+              </div>
+              <span class="small text-muted" id="docsFilterCount"></span>
+            </div>
+
+            <!-- Compact File Icon Grid -->
+            <div id="supportingDocsIconGrid" class="file-icon-grid mb-2">
+              <div class="text-center py-4 text-muted w-100">No documentary proofs attached. Click "+ Upload Document Proof" above.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PBSA Self-Appraisal Submission Form -->
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+          <i class="bi bi-pencil-square text-primary"></i>
+          Submit / Update Annual Self-Appraisal Data
+        </h5>
+
+        <form id="pbsaForm">
+          <!-- Category 1 -->
+          <div class="p-3 bg-light rounded-3 mb-4">
+            <h6 class="fw-bold text-primary mb-3">Category I: Teaching, Learning & Evaluation Activities (Max 100 Points)</h6>
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Lectures & Practical Hours (Max 50)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_lectures" value="48" max="50" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Innovative ICT / Pedagogy (Max 20)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_ict" value="19" max="20" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Exam & CIE Duties (Max 20)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_exam" value="19" max="20" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Student Feedback (Max 10)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_feedback" value="9.6" max="10" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 2 -->
+          <div class="p-3 bg-light rounded-3 mb-4">
+            <h6 class="fw-bold text-success mb-3">Category II: Research, Publications & Intellectual Output (Max 100 Points)</h6>
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Journal Publications (Max 40)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_journals" value="32" max="40" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Conferences & Patents (Max 25)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_conferences" value="20" max="25" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">R&D Projects / Grants (Max 20)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_grants" value="15" max="20" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold">Guidance & FDPs (Max 15)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_guidance" value="14" max="15" required>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 3 -->
+          <div class="p-3 bg-light rounded-3 mb-4">
+            <h6 class="fw-bold text-warning-emphasis mb-3">Category III: Departmental & Institutional Responsibilities (Max 50 Points)</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">Department Roles (Placement, Mentoring, Timetable, Labs - Max 30)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c3_dept" value="30" max="30" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-bold">College-Level Committees (NAAC, NIRF, Admissions - Max 20)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c3_college" value="18" max="20" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="fw-bold fs-6 text-dark">
+              Calculated Self-Appraisal Score: <span id="calculatedLiveScore" class="text-primary">224.6 / 250</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm px-4">
+              <i class="bi bi-send-check me-1"></i> Submit Appraisal to HOD
+            </button>
+          </div>
+        </form>
+      </div>
+      <!-- Add Research Paper Modal -->
+      <div class="modal fade" id="addPaperModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold"><i class="bi bi-book-half text-primary me-2"></i>Add Research Paper / Publication</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addPaperForm">
+              <div class="modal-body">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Paper Title</label>
+                    <input type="text" class="form-control form-control-sm" name="title" placeholder="e.g. Deep Convolutional Neural Networks for Automated Segmentation..." required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">Authors</label>
+                    <input type="text" class="form-control form-control-sm" name="authors" placeholder="e.g. Dr. Varsha Jadhav, et al." required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">Journal / Conference Name</label>
+                    <input type="text" class="form-control form-control-sm" name="journal_conference_name" placeholder="e.g. IEEE Transactions on Medical Imaging" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">Indexing Authority</label>
+                    <select class="form-select form-select-sm" name="indexing">
+                      <option value="SCI & Scopus Q1/Q2" selected>SCI &amp; Scopus (Q1/Q2)</option>
+                      <option value="Scopus Indexed">Scopus Indexed</option>
+                      <option value="IEEE Xplore / Conference">IEEE Xplore / Conference</option>
+                      <option value="UGC-CARE Listed">UGC-CARE Listed</option>
+                      <option value="Peer-Reviewed International">Peer-Reviewed International</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">Year of Publication</label>
+                    <input type="number" class="form-control form-control-sm" name="year" value="2025" min="2000" max="2030" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold">Points Claimed (Category II)</label>
+                    <input type="number" step="0.5" class="form-control form-control-sm" name="points_claimed" value="16.0" min="1" max="40" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">ISSN / ISBN (Optional)</label>
+                    <input type="text" class="form-control form-control-sm" name="issn_isbn" placeholder="e.g. 0278-0062">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold">DOI / Article Link</label>
+                    <input type="url" class="form-control form-control-sm" name="doi_url" placeholder="https://doi.org/10.1109/...">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>Upload Research Paper Manuscript / PDF</label>
+                    <input type="file" class="form-control form-control-sm" name="paper_pdf" accept=".pdf">
+                    <div class="form-text text-xs">Attach the published manuscript PDF for HOD verification and archive.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-cloud-arrow-up me-1"></i> Add Paper &amp; Upload PDF</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Supporting Document Modal -->
+      <div class="modal fade" id="uploadDocModal" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-arrow-up text-success me-2"></i>Upload Supporting Document Proof</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="uploadDocForm">
+              <div class="modal-body">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Document Title</label>
+                    <input type="text" class="form-control form-control-sm" name="title" placeholder="e.g. NBA Criteria 2 Coordinator Appointment Order" required>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Document Category</label>
+                    <select class="form-select form-select-sm" name="category">
+                      <option value="Faculty Development Program (FDP)">Faculty Development Program (FDP) Certificate</option>
+                      <option value="Department / Institutional Appointment Order" selected>Department / Institutional Appointment Order</option>
+                      <option value="Accreditation Portfolio (NBA / NAAC)">Accreditation Portfolio (NBA / NAAC Proof)</option>
+                      <option value="Research Grant / Sponsored Project">Research Grant / Sponsored Project Sanction Letter</option>
+                      <option value="Patent Filing / Grant Certificate">Patent Filing / Grant Certificate</option>
+                      <option value="Student Feedback & Appraisal Certificate">Student Feedback &amp; Appraisal Certificate</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Description / Remarks</label>
+                    <textarea class="form-control form-control-sm" name="description" rows="2" placeholder="Brief note on this evidentiary document..."></textarea>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small fw-bold">Select File (PDF, DOCX, PNG, JPG)</label>
+                    <input type="file" class="form-control form-control-sm" name="document" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-cloud-arrow-up me-1"></i> Upload Document Proof</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let activeAppraisal = null;
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      currentUser = await WorkSphereShell.init('faculty', {
+        title: 'Staff Appraisals (PBSA)',
+        activeMenuItem: 'pbsa-faculty'
+      });
+
+      if (!currentUser) return;
+      loadFacultyAppraisal(currentUser);
+
+      // Recalculate on input
+      const inputs = ['c1_lectures', 'c1_ict', 'c1_exam', 'c1_feedback', 'c2_journals', 'c2_conferences', 'c2_grants', 'c2_guidance', 'c3_dept', 'c3_college'];
+      inputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateLiveScore);
+      });
+
+      // Submit Appraisal Form
+      document.getElementById('pbsaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          faculty_id: currentUser.identifier || currentUser.faculty_id || 'ISDT24',
+          faculty_name: currentUser.name || 'Faculty Member',
+          designation: currentUser.designation || 'Associate Professor',
+          academic_year: '2025-26',
+          category_1: {
+            lectures_contact_hours: parseFloat(document.getElementById('c1_lectures').value),
+            innovative_teaching_methods: parseFloat(document.getElementById('c1_ict').value),
+            exam_duties: parseFloat(document.getElementById('c1_exam').value),
+            student_feedback_index: parseFloat(document.getElementById('c1_feedback').value)
+          },
+          category_2: {
+            journal_publications: parseFloat(document.getElementById('c2_journals').value),
+            conferences_patents: parseFloat(document.getElementById('c2_conferences').value),
+            sponsored_projects_consultancy: parseFloat(document.getElementById('c2_grants').value),
+            guidance_and_fdp: parseFloat(document.getElementById('c2_guidance').value)
+          },
+          category_3: {
+            dept_responsibilities: parseFloat(document.getElementById('c3_dept').value),
+            college_committees: parseFloat(document.getElementById('c3_college').value)
+          }
+        };
+
+        try {
+          const res = await fetch('/api/governance/pbsa/appraisals', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}`
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.success) {
+            alert('Self-Appraisal submitted successfully to HOD!');
+            loadFacultyAppraisal(currentUser);
+          }
+        } catch (err) {
+          alert('Submission error: ' + err.message);
+        }
+      });
+
+      // Add Research Paper Form (with PDF upload support)
+      document.getElementById('addPaperForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeAppraisal) {
+          alert('Please wait for your appraisal profile to load.');
+          return;
+        }
+
+        const form = e.target;
+        const formData = new FormData(form);
+
+        try {
+          const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
+          const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/research-papers`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}`
+            },
+            body: formData
+          });
+          const data = await res.json();
+          if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('addPaperModal')).hide();
+            form.reset();
+            alert('Research paper & PDF uploaded to your PBSA profile!');
+            loadFacultyAppraisal(currentUser);
+          } else {
+            alert('Error: ' + (data.message || 'Failed to add paper'));
+          }
+        } catch (err) {
+          alert('Network error: ' + err.message);
+        }
+      });
+
+      // Upload Supporting Document Form
+      document.getElementById('uploadDocForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeAppraisal) {
+          alert('Please wait for your appraisal profile to load.');
+          return;
+        }
+
+        const form = e.target;
+        const formData = new FormData(form);
+
+        try {
+          const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
+          const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/documents`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}`
+            },
+            body: formData
+          });
+          const data = await res.json();
+          if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('uploadDocModal')).hide();
+            form.reset();
+            alert('Supporting document proof uploaded to your PBSA profile!');
+            loadFacultyAppraisal(currentUser);
+          } else {
+            alert('Error: ' + (data.message || 'Failed to upload document'));
+          }
+        } catch (err) {
+          alert('Network error: ' + err.message);
+        }
+      });
+    });
+
+    function updateLiveScore() {
+      const c1 = (parseFloat(document.getElementById('c1_lectures').value) || 0) +
+                 (parseFloat(document.getElementById('c1_ict').value) || 0) +
+                 (parseFloat(document.getElementById('c1_exam').value) || 0) +
+                 (parseFloat(document.getElementById('c1_feedback').value) || 0);
+
+      const c2 = (parseFloat(document.getElementById('c2_journals').value) || 0) +
+                 (parseFloat(document.getElementById('c2_conferences').value) || 0) +
+                 (parseFloat(document.getElementById('c2_grants').value) || 0) +
+                 (parseFloat(document.getElementById('c2_guidance').value) || 0);
+
+      const c3 = (parseFloat(document.getElementById('c3_dept').value) || 0) +
+                 (parseFloat(document.getElementById('c3_college').value) || 0);
+
+      const total = (c1 + c2 + c3).toFixed(1);
+      document.getElementById('calculatedLiveScore').textContent = `${total} / 250`;
+    }
+
+    async function loadFacultyAppraisal(user) {
+      try {
+        // Immediately set the current faculty member's profile
+        const facName = user.name || 'Faculty Member';
+        const facId = user.identifier || user.faculty_id || '';
+        const facDesig = user.designation || 'Associate Professor';
+
+        document.getElementById('facultyNameDisplay').textContent = facName;
+        document.getElementById('facultyMetaDisplay').textContent = `${facId ? facId + ' • ' : ''}${facDesig} • Information Science & Engineering`;
+
+        const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+        const res = await fetch(`/api/governance/pbsa/appraisals?faculty_id=${encodeURIComponent(facId || facName)}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const json = await res.json();
+        const list = json.data || [];
+
+        if (list.length === 0) {
+          // Faculty member has no appraisal on record yet - show fresh draft state
+          activeAppraisal = {
+            id: 'temp-' + facId,
+            faculty_id: facId,
+            faculty_name: facName,
+            designation: facDesig,
+            research_papers: [],
+            supporting_documents: []
+          };
+          document.getElementById('appraisalStatusBadge').textContent = 'Draft / Not Yet Submitted';
+          document.getElementById('appraisalStatusBadge').className = 'badge bg-secondary fs-6';
+          document.getElementById('reviewDateDisplay').textContent = 'Pending Submission';
+
+          document.getElementById('cat1ScoreDisplay').innerHTML = `0.0 <span class="fs-6 text-muted">/100</span>`;
+          document.getElementById('cat2ScoreDisplay').innerHTML = `0.0 <span class="fs-6 text-muted">/100</span>`;
+          document.getElementById('cat3ScoreDisplay').innerHTML = `0.0 <span class="fs-6 text-muted">/50</span>`;
+          document.getElementById('totalScoreDisplay').innerHTML = `0.0 <span class="fs-6 opacity-75">/250</span>`;
+
+          document.getElementById('gradeBadge').textContent = 'Pending Submission';
+          document.getElementById('gradeBadge').className = 'badge bg-secondary fs-6';
+          document.getElementById('hodRemarksText').textContent = 'No self-appraisal submitted for AY 2025-26 yet. Please attach your research papers, upload supporting documents, and submit to HOD.';
+          document.getElementById('recommendationsList').innerHTML = '<li class="text-muted"><i class="bi bi-clock me-1"></i> Awaiting self-appraisal submission</li>';
+          
+          renderResearchPapers([]);
+          renderSupportingDocs([]);
+          return;
+        }
+
+        activeAppraisal = list[0];
+        document.getElementById('facultyNameDisplay').textContent = activeAppraisal.faculty_name;
+        document.getElementById('facultyMetaDisplay').textContent = `${activeAppraisal.faculty_id} • ${activeAppraisal.designation}`;
+        document.getElementById('appraisalStatusBadge').textContent = activeAppraisal.status;
+        document.getElementById('appraisalStatusBadge').className = activeAppraisal.status === 'Reviewed & Scored' ? 'badge bg-success fs-6' : 'badge bg-warning text-dark fs-6';
+        if (activeAppraisal.review_date) {
+          document.getElementById('reviewDateDisplay').textContent = `Reviewed: ${activeAppraisal.review_date}`;
+        } else {
+          document.getElementById('reviewDateDisplay').textContent = 'Awaiting HOD Review';
+        }
+
+        const c1 = activeAppraisal.category_1 || {};
+        const c2 = activeAppraisal.category_2 || {};
+        const c3 = activeAppraisal.category_3 || {};
+
+        document.getElementById('cat1ScoreDisplay').innerHTML = `${c1.hod_score !== null && c1.hod_score !== undefined ? c1.hod_score : c1.self_score || 0} <span class="fs-6 text-muted">/100</span>`;
+        document.getElementById('cat2ScoreDisplay').innerHTML = `${c2.hod_score !== null && c2.hod_score !== undefined ? c2.hod_score : c2.self_score || 0} <span class="fs-6 text-muted">/100</span>`;
+        document.getElementById('cat3ScoreDisplay').innerHTML = `${c3.hod_score !== null && c3.hod_score !== undefined ? c3.hod_score : c3.self_score || 0} <span class="fs-6 text-muted">/50</span>`;
+        document.getElementById('totalScoreDisplay').innerHTML = `${activeAppraisal.total_hod_score || activeAppraisal.total_self_score || 0} <span class="fs-6 opacity-75">/250</span>`;
+
+        if (activeAppraisal.performance_grade) {
+          document.getElementById('gradeBadge').textContent = activeAppraisal.performance_grade;
+          document.getElementById('gradeBadge').className = activeAppraisal.performance_grade === 'Outstanding' ? 'badge bg-success fs-6' : 'badge bg-primary fs-6';
+        }
+        if (activeAppraisal.hod_evaluation) {
+          document.getElementById('hodRemarksText').textContent = `"${activeAppraisal.hod_evaluation}"`;
+        }
+        if (activeAppraisal.hod_recommendations && activeAppraisal.hod_recommendations.length > 0) {
+          document.getElementById('recommendationsList').innerHTML = activeAppraisal.hod_recommendations.map(r => `
+            <li><i class="bi bi-check2 text-success me-1"></i> ${r}</li>
+          `).join('');
+        }
+
+        // Fill form with this faculty's specific scores
+        if (c1.lectures_contact_hours !== undefined) document.getElementById('c1_lectures').value = c1.lectures_contact_hours;
+        if (c1.innovative_teaching_methods !== undefined) document.getElementById('c1_ict').value = c1.innovative_teaching_methods;
+        if (c1.exam_duties !== undefined) document.getElementById('c1_exam').value = c1.exam_duties;
+        if (c1.student_feedback_index !== undefined) document.getElementById('c1_feedback').value = c1.student_feedback_index;
+
+        if (c2.journal_publications !== undefined) document.getElementById('c2_journals').value = c2.journal_publications;
+        if (c2.conferences_patents !== undefined) document.getElementById('c2_conferences').value = c2.conferences_patents;
+        if (c2.sponsored_projects_consultancy !== undefined) document.getElementById('c2_grants').value = c2.sponsored_projects_consultancy;
+        if (c2.guidance_and_fdp !== undefined) document.getElementById('c2_guidance').value = c2.guidance_and_fdp;
+
+        if (c3.dept_responsibilities !== undefined) document.getElementById('c3_dept').value = c3.dept_responsibilities;
+        if (c3.college_committees !== undefined) document.getElementById('c3_college').value = c3.college_committees;
+
+        renderResearchPapers(activeAppraisal.research_papers || []);
+        renderSupportingDocs(activeAppraisal.supporting_documents || []);
+
+        updateLiveScore();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    let currentPapers = [];
+    let currentDocs = [];
+    let paperViewMode = 'icons';
+
+    function setPaperView(mode) {
+      paperViewMode = mode;
+      const iconBtn = document.getElementById('btnPaperIconView');
+      const tableBtn = document.getElementById('btnPaperTableView');
+      const iconGrid = document.getElementById('papersIconGrid');
+      const tableWrap = document.getElementById('papersTableWrap');
+
+      if (mode === 'icons') {
+        iconBtn.classList.add('active');
+        tableBtn.classList.remove('active');
+        iconGrid.classList.remove('d-none');
+        tableWrap.classList.add('d-none');
+      } else {
+        tableBtn.classList.add('active');
+        iconBtn.classList.remove('active');
+        tableWrap.classList.remove('d-none');
+        iconGrid.classList.add('d-none');
+      }
+    }
+
+    function filterPapers() {
+      const q = (document.getElementById('paperSearchInput').value || '').toLowerCase().trim();
+      const filtered = currentPapers.filter(p => {
+        if (!q) return true;
+        const hay = `${p.title || ''} ${p.authors || ''} ${p.journal_conference_name || ''} ${p.document_url || ''} ${p.indexing || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      renderResearchPapers(filtered, true);
+    }
+
+    function filterDocs() {
+      const q = (document.getElementById('docSearchInput').value || '').toLowerCase().trim();
+      const filtered = currentDocs.filter(d => {
+        if (!q) return true;
+        const hay = `${d.title || ''} ${d.category || ''} ${d.file_url || ''} ${d.description || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      renderSupportingDocs(filtered, true);
+    }
+
+    function renderResearchPapers(papers, isFiltered = false) {
+      if (!isFiltered) currentPapers = papers || [];
+      document.getElementById('papersCount').textContent = currentPapers.length;
+      const countLabel = document.getElementById('papersFilterCount');
+      if (countLabel) countLabel.textContent = `Showing ${papers.length} of ${currentPapers.length}`;
+
+      const iconGrid = document.getElementById('papersIconGrid');
+      const tbody = document.getElementById('researchPapersTableBody');
+
+      if (!papers || papers.length === 0) {
+        if (iconGrid) iconGrid.innerHTML = `<div class="text-center py-4 text-muted w-100" style="grid-column: 1 / -1;">No research papers found. ${isFiltered ? 'Try another search keyword.' : 'Click "+ Add Research Paper" above.'}</div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="text-center py-3 text-muted">No research papers found.</td></tr>`;
+        return;
+      }
+
+      // 1. Render Compact Windows File Explorer Icon Grid
+      if (iconGrid) {
+        iconGrid.innerHTML = papers.map(p => {
+          const fileTarget = p.document_url || p.doi_url || '#';
+          const isPdf = !!p.document_url;
+          return `
+            <div class="file-icon-card shadow-sm" style="position: relative;">
+              <a href="${fileTarget}" target="_blank" class="text-decoration-none text-dark w-100 d-flex flex-column align-items-center">
+                <div class="pdf-preview-box">
+                  <i class="bi ${isPdf ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-journal-code text-primary'}" style="font-size: 26px;"></i>
+                  <span class="pdf-tag" style="background: ${isPdf ? '#EF4444' : '#2563EB'};">${isPdf ? 'PDF' : 'DOI'}</span>
+                </div>
+                <div class="file-card-title text-truncate-2" title="${p.title}" style="font-weight: 600; font-size: 0.8rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                  ${p.title}
+                </div>
+                <div class="file-card-meta mb-1 text-muted" style="font-size: 0.72rem;">
+                  ${p.indexing} • ${p.year}
+                </div>
+                <div class="d-flex align-items-center gap-1 justify-content-center">
+                  <span class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">+${p.points_claimed || 15} pts</span>
+                  <span class="badge ${p.status === 'Verified by HOD' ? 'bg-success' : 'bg-warning text-dark'}" style="font-size: 0.65rem;">${p.status === 'Verified by HOD' ? 'Verified' : 'Pending'}</span>
+                </div>
+              </a>
+              <button class="btn btn-sm btn-link text-danger p-0 position-absolute" style="top: 4px; right: 6px;" onclick="deletePaper(${p.id})" title="Delete Paper">
+                <i class="bi bi-x-circle-fill"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Table View
+      if (tbody) {
+        tbody.innerHTML = papers.map(p => `
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">${p.title}</div>
+              <div class="small text-muted">${p.authors}</div>
+            </td>
+            <td><div class="small">${p.journal_conference_name}</div></td>
+            <td><span class="badge bg-primary-subtle text-primary">${p.indexing}</span></td>
+            <td><span class="badge bg-light text-dark border">${p.year}</span></td>
+            <td>
+              <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                ${p.document_url ? `
+                  <a href="${p.document_url}" target="_blank" class="btn btn-sm btn-outline-danger py-0.5 px-2 text-xs d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-file-earmark-pdf"></i> View PDF
+                  </a>
+                ` : ''}
+                ${p.doi_url ? `
+                  <a href="${p.doi_url}" target="_blank" class="text-decoration-none text-xs text-primary d-inline-flex align-items-center gap-0.5">
+                    <i class="bi bi-box-arrow-up-right"></i> DOI
+                  </a>
+                ` : (!p.document_url ? '<span class="text-muted small">--</span>' : '')}
+              </div>
+            </td>
+            <td><span class="badge bg-success-subtle text-success fw-bold">+${p.points_claimed || 15} pts</span></td>
+            <td><span class="badge ${p.status === 'Verified by HOD' ? 'bg-success' : 'bg-warning text-dark'}">${p.status}</span></td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-danger py-0 px-1.5" onclick="deletePaper(${p.id})" title="Delete Paper">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderSupportingDocs(docs, isFiltered = false) {
+      if (!isFiltered) currentDocs = docs || [];
+      document.getElementById('docsCount').textContent = currentDocs.length;
+      const countLabel = document.getElementById('docsFilterCount');
+      if (countLabel) countLabel.textContent = `Showing ${docs.length} of ${currentDocs.length}`;
+
+      const iconGrid = document.getElementById('supportingDocsIconGrid');
+
+      if (!docs || docs.length === 0) {
+        if (iconGrid) iconGrid.innerHTML = `<div class="text-center py-4 text-muted w-100" style="grid-column: 1 / -1;">No documentary proofs found. ${isFiltered ? 'Try another search keyword.' : 'Click "+ Upload Document Proof" above.'}</div>`;
+        return;
+      }
+
+      if (iconGrid) {
+        iconGrid.innerHTML = docs.map(d => {
+          const fileTarget = d.file_url || '#';
+          const ext = (d.file_url || '').split('.').pop().toLowerCase();
+          let iconClass = 'bi-file-earmark-check-fill text-success';
+          let badgeTag = 'PROOF';
+          if (ext === 'pdf') {
+            iconClass = 'bi-file-earmark-pdf-fill text-danger';
+            badgeTag = 'PDF';
+          } else if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+            iconClass = 'bi-file-earmark-image-fill text-primary';
+            badgeTag = 'IMG';
+          } else if (['doc', 'docx'].includes(ext)) {
+            iconClass = 'bi-file-earmark-word-fill text-primary';
+            badgeTag = 'DOC';
+          }
+
+          return `
+            <div class="file-icon-card shadow-sm" style="position: relative;">
+              <a href="${fileTarget}" target="_blank" class="text-decoration-none text-dark w-100 d-flex flex-column align-items-center">
+                <div class="pdf-preview-box">
+                  <i class="bi ${iconClass}" style="font-size: 26px;"></i>
+                  <span class="pdf-tag" style="background: #059669;">${badgeTag}</span>
+                </div>
+                <div class="file-card-title text-truncate-2" title="${d.title}" style="font-weight: 600; font-size: 0.8rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                  ${d.title}
+                </div>
+                <div class="file-card-meta mb-1 text-muted" style="font-size: 0.72rem;">
+                  ${d.category}
+                </div>
+                <div class="text-muted" style="font-size: 0.68rem;">
+                  ${d.uploaded_at || '2026-05-15'}
+                </div>
+              </a>
+              <button class="btn btn-sm btn-link text-danger p-0 position-absolute" style="top: 4px; right: 6px;" onclick="deleteDoc(${d.id})" title="Delete Proof">
+                <i class="bi bi-x-circle-fill"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function deletePaper(paperId) {
+      if (!confirm('Remove this research paper from your PBSA profile?')) return;
+      try {
+        const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
+        const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/research-papers/${paperId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadFacultyAppraisal(currentUser);
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function deleteDoc(docId) {
+      if (!confirm('Remove this supporting document proof?')) return;
+      try {
+        const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
+        const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/documents/${docId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadFacultyAppraisal(currentUser);
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+  </script>
+</body>
+
+</html>

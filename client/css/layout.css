@@ -2619,3 +2619,219 @@ textarea,
   box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08);
   border-color: var(--ws-border-neutral) !important;
 }
+
+/* ==============================================================================
+   UNIVERSAL PRINT STYLESHEET (SDMCET WORKSPHERE DOCUMENT ARCHITECTURE)
+   Applied automatically across HOD, Faculty, Student, and Admin Portals
+   ============================================================================== */
+@media print {
+  /* 1. Page Margin & Paper Geometry */
+  @page {
+    size: A4 portrait;
+    margin: 10mm 10mm 12mm 10mm;
+  }
+
+  /* 2. Global Document Reset */
+  *, *::before, *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    color: #1C1917 !important;
+    font-size: 10pt !important;
+    line-height: 1.35 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 3. Strip Screen Chrome, Sidebars, Top Headers, Interactive Buttons & Modals */
+  #sidebarSlot,
+  .ws-sidebar,
+  .ws-sidebar-backdrop,
+  #headerSlot,
+  .ws-header,
+  header,
+  .ws-sidebar-toggle,
+  .ws-sidebar-footer,
+  .btn,
+  button,
+  .no-print,
+  .modal,
+  .modal-backdrop,
+  .toast,
+  .dropdown,
+  .dropdown-menu,
+  .ws-action-grid,
+  .ws-action-tile,
+  [data-purpose="quick-links-ribbon"],
+  .nav-pills,
+  .nav-tabs,
+  input,
+  select,
+  textarea,
+  .badge-coming-soon,
+  .ws-logout-btn,
+  .ws-profile-header-btn {
+    display: none !important;
+  }
+
+  /* 4. Main Wrapper Expansion to 100% Width */
+  .app-shell {
+    display: block !important;
+    width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  .ws-main-wrapper {
+    margin-left: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 100% !important;
+    background: transparent !important;
+  }
+
+  .ws-content,
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: transparent !important;
+  }
+
+  /* 5. Institutional Watermark Print Header */
+  .ws-print-header {
+    display: block !important;
+    border-bottom: 2px solid #1C1917 !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 14px !important;
+  }
+
+  /* 6. Card & Container Formatting */
+  .ws-modern-card,
+  .ws-card,
+  section {
+    box-shadow: none !important;
+    border: 1px solid #D1D5DB !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin-bottom: 14px !important;
+    padding: 12px 14px !important;
+    background-color: #FFFFFF !important;
+    border-radius: 8px !important;
+  }
+
+  /* 7. Grid & Flex Unfolding */
+  .row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    margin-right: -4px !important;
+    margin-left: -4px !important;
+  }
+
+  .row > * {
+    padding-right: 4px !important;
+    padding-left: 4px !important;
+  }
+
+  /* 8. Table Formatting & Repeating Header */
+  .table-responsive {
+    overflow: visible !important;
+    display: block !important;
+    width: 100% !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 8.5pt !important;
+    page-break-inside: auto !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  th, td {
+    padding: 4px 6px !important;
+    border: 1px solid #D1D5DB !important;
+  }
+
+  th {
+    background-color: #F3F4F6 !important;
+    color: #111827 !important;
+    font-weight: 700 !important;
+  }
+
+  /* 9. Badges & Stat Pills */
+  .badge {
+    border: 1px solid #9CA3AF !important;
+    color: #111827 !important;
+    padding: 2px 6px !important;
+    font-size: 7.5pt !important;
+    background-color: #F3F4F6 !important;
+    display: inline-block !important;
+  }
+
+  .ws-stat-pill {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    padding: 8px 10px !important;
+    border: 1px solid #D1D5DB !important;
+    background-color: #FAF8F5 !important;
+    border-radius: 6px !important;
+  }
+
+  .ws-stat-val {
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+  }
+
+  .highlight-ise {
+    background-color: #FEF3C7 !important;
+    font-weight: bold !important;
+    color: #92400E !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* 10. Unroll Tab Panes inside HOD Placement Card so All 3 Tables Print */
+  #hodPlacementCard .tab-content > .tab-pane {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    margin-bottom: 14px !important;
+  }
+
+  #hodPlacementCard .tab-content > .tab-pane:not(:first-child) {
+    margin-top: 14px !important;
+    border-top: 1px dashed #D1D5DB !important;
+    padding-top: 10px !important;
+  }
+
+  .print-tab-title {
+    display: block !important;
+    font-weight: 700 !important;
+    font-size: 9.5pt !important;
+    margin-bottom: 6px !important;
+    color: #1C1917 !important;
+  }
+}
+

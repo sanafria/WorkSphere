@@ -62,6 +62,18 @@ const fallbackUsers = [
     last_activity: new Date()
   },
   {
+    user_id: 448,
+    identifier: 'ISDT16',
+    name: 'Prof. Tanweer Ahmed',
+    email: 'tanweer_ahmed@sdmcet.ac.in',
+    password_hash: DEV123_HASH,
+    role: 'faculty',
+    is_active: true,
+    failed_attempts: 0,
+    locked_until: null,
+    last_activity: new Date()
+  },
+  {
     user_id: 4,
     identifier: '2SD24IS046',
     name: 'Shriya Daddikar',
@@ -110,6 +122,7 @@ const findUserByIdentifier = async (loginIdentifier) => {
       WHERE LOWER(identifier) = LOWER($1) 
          OR LOWER(email) = LOWER($1)
          OR (LOWER($1) IN ('fac-01', 'faculty@sdmcet.ac.in', 'varsha') AND LOWER(identifier) = 'isdt24')
+         OR (LOWER($1) IN ('tanweer', 'tanveer', 'isdt16', 'fac-ise-003', 'tanweer_ahmed@sdmcet.ac.in') AND (LOWER(identifier) = 'isdt16' OR LOWER(name) LIKE '%tanweer%'))
          OR (LOWER($1) IN ('student', 'stud') AND LOWER(role) = 'student')
          OR (LOWER($1) IN ('faculty', 'fac') AND LOWER(identifier) = 'isdt24')
          OR (LOWER($1) IN ('hod', 'hod-ise') AND LOWER(role) = 'hod')
@@ -138,6 +151,8 @@ const findUserByIdentifier = async (loginIdentifier) => {
       found = fallbackUsers.find(u => u.role === 'hod');
     } else if (t === 'faculty' || t === 'fac' || t === 'fac-01' || t === 'faculty@sdmcet.ac.in') {
       found = fallbackUsers.find(u => u.role === 'faculty');
+    } else if (t === 'tanweer' || t === 'tanveer' || t === 'isdt16' || t === 'tanweer_ahmed@sdmcet.ac.in') {
+      found = fallbackUsers.find(u => u.identifier === 'ISDT16' || u.name.toLowerCase().includes('tanweer'));
     } else if (t === 'student' || t === 'stud' || t === '2sd24is046' || t === '2sd24is001' || t === 'student@sdmcet.ac.in') {
       found = fallbackUsers.find(u => u.role === 'student');
     }

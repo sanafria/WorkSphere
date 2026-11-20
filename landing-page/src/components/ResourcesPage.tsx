@@ -63,6 +63,7 @@ const CATEGORY_FILTERS: { key: ResourceCategoryFilter; label: string; icon: Reac
 
 export const ResourcesPage: React.FC<ResourcesPageProps> = ({
   onBackToHome,
+  onNavigateSection,
   initialYear = 3,
   initialCategory = 'all',
 }) => {

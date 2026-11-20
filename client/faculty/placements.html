@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Training &amp; Placements Management</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css?v=ws-palette-final">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
+  <style>
+    .highlight-ise {
+      background-color: #FEF3C7 !important;
+      font-weight: 700;
+      color: #92400E;
+    }
+    .badge-incharge {
+      background-color: #4338CA;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    @media print {
+      body, html {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .ws-main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 0 !important;
+      }
+      #sidebarSlot, #headerSlot, .ws-sidebar, .ws-header {
+        display: none !important;
+      }
+      .no-print, .btn, button, .modal, .modal-backdrop {
+        display: none !important;
+      }
+      .tab-content > .tab-pane {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      .tab-content > .tab-pane:not(:first-child) {
+        margin-top: 20px !important;
+        border-top: 1px dashed #D1D5DB !important;
+        padding-top: 14px !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="portal-faculty" data-portal-role="faculty" style="background-color: #FAF8F5 !important;">
+  <div class="app-shell" style="background-color: #FAF8F5 !important;">
+    <!-- Slot for Dynamic Sidebar injected by shell.js -->
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper" style="background-color: #FAF8F5 !important;">
+      <!-- Slot for Dynamic Header Bar injected by shell.js -->
+      <div id="headerSlot"></div>
+
+      <main class="ws-content" style="background-color: #FAF8F5 !important;">
+        <!-- Top Institutional Banner -->
+        <div class="ws-modern-card p-4 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                <span class="badge" style="background-color: #1B4332; color: #FFFFFF; font-weight: 700;">Department Portal</span>
+                <span class="badge badge-incharge"><i class="bi bi-briefcase me-1"></i>Placement Incharge: Prof. Tanweer Ahmed</span>
+                <span class="badge text-dark border" style="background-color: #F7F5F0;">SDMCET Dharwad</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-broadcast me-1"></i>Instant HOD Sync Active</span>
+              </div>
+              <h3 class="fw-bold mb-0" style="color: #1C1917;">
+                Training &amp; Placements Management Portal
+              </h3>
+              <p class="mb-0 text-muted small">Department of Information Science &amp; Engineering • Manage Campus Recruitment Statistics &amp; Sync to HOD Dashboard</p>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+              <button class="btn btn-sm btn-outline-danger" onclick="resetToOfficialReport()">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Restore SDMCET Doc
+              </button>
+              <button class="btn btn-sm text-white fw-bold shadow-sm" style="background-color: #4338CA;" onclick="openEditModal()">
+                <i class="bi bi-pencil-square me-1"></i> Upload / Edit Statistics
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Report
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Executive Highlights Strip -->
+          <div class="row g-3">
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #FAF8F5; border: 1px solid #E7E2DA;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem;">Active AY (2025-26*)</div>
+                <div class="fw-extrabold fs-4 mt-1 text-dark" id="heroActiveOffers">532</div>
+                <div class="text-muted small">Offers (<span id="heroActiveIseOffers" class="text-primary fw-bold">49</span> in ISE)</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #ECFDF5; border: 1px solid #A7F3D0;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; color: #065F46 !important;">Students Placed</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #065F46;" id="heroActivePlaced">413</div>
+                <div class="small fw-semibold text-success"><span id="heroActiveIsePlaced" class="fw-bold">43</span> ISE Students Placed</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #FEF3C7; border: 1px solid #FDE68A;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; color: #92400E !important;">Package Matrix</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #92400E;">₹<span id="heroActiveHighest">32.02</span> <span class="fs-6 text-muted font-normal">LPA</span></div>
+                <div class="small fw-semibold text-amber-800">Avg: ₹<span id="heroActiveAvg">4.37</span> LPA</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #EEF2FF; border: 1px solid #C7D2FE;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; color: #3730A3 !important;">Companies Visited</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #4338CA;" id="heroActiveCompanies">76</div>
+                <div class="small text-muted">Historical Record: 131 Companies</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Notification Box -->
+        <div id="placementAlertPlaceholder"></div>
+
+        <!-- Tabbed Tables Card -->
+        <div class="ws-modern-card p-4 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
+          <ul class="nav nav-tabs mb-3" id="placementTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active fw-bold text-dark" id="tab-overview" data-bs-toggle="tab" data-bs-target="#pane-overview">
+                <i class="bi bi-table me-2 text-primary"></i>1. Placement Statistics (Institutional &amp; Summary)
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-bold text-dark" id="tab-offers" data-bs-toggle="tab" data-bs-target="#pane-offers">
+                <i class="bi bi-briefcase me-2 text-warning"></i>2. Department-Wise Offers
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-bold text-dark" id="tab-placed" data-bs-toggle="tab" data-bs-target="#pane-placed">
+                <i class="bi bi-person-check me-2 text-success"></i>3. Department-Wise Placed
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="placementTabContent">
+            <!-- Pane 1: Overview Table -->
+            <div class="tab-pane fade show active" id="pane-overview">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-slate-800 mb-0">SDMCET Placement Performance by Academic Year</h6>
+                <span class="text-muted text-xs">Values in Lakhs per Annum (LPA)</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center mb-0">
+                  <thead class="table-light small">
+                    <tr>
+                      <th class="text-start">Placement Year</th>
+                      <th>Number of Companies Visited</th>
+                      <th>Number of Offers</th>
+                      <th>Avg. Package (Rs. in lakhs)</th>
+                      <th>Highest Package (Rs. in lakhs)</th>
+                      <th>Number of Students Placed</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewTableBody">
+                    <tr><td colspan="7" class="text-center py-4 text-muted">Loading placement records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pane 2: Department-Wise Offers -->
+            <div class="tab-pane fade" id="pane-offers">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-slate-800 mb-0">Department-Wise Offer Distribution</h6>
+                <span class="badge bg-warning-subtle text-warning-emphasis border">ISE Highlighted</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center mb-0">
+                  <thead class="table-light small">
+                    <tr>
+                      <th class="text-start">Placement Year</th>
+                      <th>CHEMICAL</th>
+                      <th>CIVIL</th>
+                      <th>ME</th>
+                      <th>EEE</th>
+                      <th class="highlight-ise">ISE</th>
+                      <th>CSE</th>
+                      <th>ECE</th>
+                      <th>AIML</th>
+                      <th>M.Tech.</th>
+                      <th>MBA</th>
+                      <th class="table-dark">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="offersTableBody">
+                    <tr><td colspan="12" class="text-center py-4 text-muted">Loading offer records...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pane 3: Department-Wise Placed -->
+            <div class="tab-pane fade" id="pane-placed">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold text-slate-800 mb-0">Department-Wise Placed Students Count</h6>
+                <span class="badge bg-warning-subtle text-warning-emphasis border">ISE Highlighted</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center mb-0">
+                  <thead class="table-light small">
+                    <tr>
+                      <th class="text-start">Placement Year</th>
+                      <th>CHEM</th>
+                      <th>CIVIL</th>
+                      <th>ME</th>
+                      <th>EEE</th>
+                      <th class="highlight-ise">ISE</th>
+                      <th>CSE</th>
+                      <th>ECE</th>
+                      <th>AIML</th>
+                      <th>M.Tech.</th>
+                      <th>MBA</th>
+                      <th class="table-dark">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="placedTableBody">
+                    <tr><td colspan="12" class="text-center py-4 text-muted">Loading placement counts...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync Notice Banner -->
+        <div class="p-3 rounded-3 bg-white border d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <div>
+              <span class="fw-bold text-dark">Real-Time HOD Executive Mirroring Active</span>
+              <p class="text-muted small mb-0">Any additions, edits, or file uploads performed by Prof. Tanweer Ahmed immediately reflect on Dr. Jagadeesh D. Pujari's HOD Dashboard.</p>
+            </div>
+          </div>
+          <span class="badge bg-light text-dark border p-2" id="syncStatusBadge">Connected &bull; Ready</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit / Upload Statistics Modal -->
+  <div class="modal fade" id="placementEditModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-light border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge badge-incharge p-2"><i class="bi bi-briefcase-fill"></i></span>
+            <h5 class="modal-title fw-bold">Upload / Update Placement Statistics</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="alert alert-info py-2 px-3 small mb-3">
+            <i class="bi bi-info-circle-fill me-1"></i> As the Placement Incharge, adjust any row below or add a new academic year. Clicking <strong>"Save &amp; Sync to HOD Dashboard"</strong> updates the live system immediately.
+          </div>
+
+          <!-- Section 1: Overview Edit Table -->
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-2">1. Overall Placement Statistics</h6>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm table-bordered align-middle text-center" id="modalOverviewTable">
+              <thead class="table-light small">
+                <tr>
+                  <th>Year</th>
+                  <th>Companies Visited</th>
+                  <th>Total Offers</th>
+                  <th>Avg Package (LPA)</th>
+                  <th>Highest Package (LPA)</th>
+                  <th>Students Placed</th>
+                </tr>
+              </thead>
+              <tbody id="modalOverviewBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Section 2: Department Offers Edit Table -->
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-2">2. Department-Wise Offers</h6>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm table-bordered align-middle text-center" id="modalOffersTable">
+              <thead class="table-light small">
+                <tr>
+                  <th>Year</th>
+                  <th>CHEM</th>
+                  <th>CIVIL</th>
+                  <th>ME</th>
+                  <th>EEE</th>
+                  <th class="table-warning">ISE</th>
+                  <th>CSE</th>
+                  <th>ECE</th>
+                  <th>AIML</th>
+                  <th>M.Tech</th>
+                  <th>MBA</th>
+                </tr>
+              </thead>
+              <tbody id="modalOffersBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Section 3: Department Placed Edit Table -->
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-2">3. Department-Wise Students Placed</h6>
+          <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered align-middle text-center" id="modalPlacedTable">
+              <thead class="table-light small">
+                <tr>
+                  <th>Year</th>
+                  <th>CHEM</th>
+                  <th>CIVIL</th>
+                  <th>ME</th>
+                  <th>EEE</th>
+                  <th class="table-warning">ISE</th>
+                  <th>CSE</th>
+                  <th>ECE</th>
+                  <th>AIML</th>
+                  <th>M.Tech</th>
+                  <th>MBA</th>
+                </tr>
+              </thead>
+              <tbody id="modalPlacedBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Optional Incharge Notes -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Placement Incharge Note / Announcement to HOD</label>
+            <input type="text" class="form-control form-control-sm" id="modalInchargeNote" placeholder="e.g. 2025-26* drives currently in progress with 413 students confirmed placed.">
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-success fw-bold px-3" onclick="savePlacementDataFromModal()">
+            <i class="bi bi-cloud-check-fill me-1"></i> Save &amp; Sync to HOD Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- API Helper -->
+  <script src="../js/api.js"></script>
+  <!-- Shell JS -->
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let currentPlacementData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await WorkSphereShell.init({
+        activeMenuId: 'placements',
+        allowedRoles: ['faculty', 'hod', 'admin'],
+        pageTitle: 'Training & Placements Management'
+      });
+      if (!user) return;
+
+      loadPlacementsData();
+    });
+
+    async function loadPlacementsData() {
+      try {
+        const res = await apiRequest('/placements');
+        if (res && res.data) {
+          currentPlacementData = res.data;
+          renderPlacementsUI(res.data);
+          document.getElementById('syncStatusBadge').textContent = 'Live Synced • ' + new Date().toLocaleTimeString();
+        }
+      } catch (err) {
+        console.error('[loadPlacementsData]', err);
+        showPlacementAlert('Could not load placement statistics from server.', 'danger');
+      }
+    }
+
+    function renderPlacementsUI(data) {
+      const { overview, deptOffers, deptPlaced, highlights } = data;
+
+      // Hero Metrics
+      if (highlights) {
+        document.getElementById('heroActiveOffers').textContent = highlights.totalOffers || 0;
+        document.getElementById('heroActiveIseOffers').textContent = highlights.iseOffers || 0;
+        document.getElementById('heroActivePlaced').textContent = highlights.studentsPlaced || 0;
+        document.getElementById('heroActiveIsePlaced').textContent = highlights.isePlaced || 0;
+        document.getElementById('heroActiveHighest').textContent = highlights.highestPackageLpa || 0;
+        document.getElementById('heroActiveAvg').textContent = highlights.avgPackageLpa || 0;
+        document.getElementById('heroActiveCompanies').textContent = highlights.totalCompanies || 0;
+      }
+
+      // 1. Overview Table
+      const ovBody = document.getElementById('overviewTableBody');
+      if (ovBody && Array.isArray(overview)) {
+        ovBody.innerHTML = overview.map(row => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${row.year}</td>
+            <td class="fw-semibold">${row.companies_visited}</td>
+            <td class="fw-semibold text-primary">${row.offers_count}</td>
+            <td>₹${Number(row.avg_package).toFixed(2)}</td>
+            <td class="fw-bold text-danger">₹${Number(row.highest_package).toFixed(2)}</td>
+            <td class="fw-bold text-success">${row.students_placed}</td>
+            <td class="text-end">
+              <button class="btn btn-xs btn-outline-primary py-0 px-2" onclick="openEditModal('${row.year}')">
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // 2. Department Offers Table
+      const offBody = document.getElementById('offersTableBody');
+      if (offBody && Array.isArray(deptOffers)) {
+        offBody.innerHTML = deptOffers.map(row => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${row.year}</td>
+            <td>${row.chemical || 0}</td>
+            <td>${row.civil || 0}</td>
+            <td>${row.me || 0}</td>
+            <td>${row.eee || 0}</td>
+            <td class="highlight-ise">${row.ise || 0}</td>
+            <td>${row.cse || 0}</td>
+            <td>${row.ece || 0}</td>
+            <td>${row.aiml || 0}</td>
+            <td>${row.mtech || 0}</td>
+            <td>${row.mba || 0}</td>
+            <td class="fw-bold table-light">${row.total}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 3. Department Placed Table
+      const plcBody = document.getElementById('placedTableBody');
+      if (plcBody && Array.isArray(deptPlaced)) {
+        plcBody.innerHTML = deptPlaced.map(row => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${row.year}</td>
+            <td>${row.chem || 0}</td>
+            <td>${row.civil || 0}</td>
+            <td>${row.me || 0}</td>
+            <td>${row.eee || 0}</td>
+            <td class="highlight-ise">${row.ise || 0}</td>
+            <td>${row.cse || 0}</td>
+            <td>${row.ece || 0}</td>
+            <td>${row.aiml || 0}</td>
+            <td>${row.mtech || 0}</td>
+            <td>${row.mba || 0}</td>
+            <td class="fw-bold table-light">${row.total}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function openEditModal() {
+      if (!currentPlacementData) return;
+      const { overview, deptOffers, deptPlaced } = currentPlacementData;
+
+      // Populate Modal Overview Body
+      const ovBody = document.getElementById('modalOverviewBody');
+      ovBody.innerHTML = overview.map((row, idx) => `
+        <tr data-year="${row.year}">
+          <td><input type="text" class="form-control form-control-sm text-center fw-bold" value="${row.year}" data-field="year"></td>
+          <td><input type="number" class="form-control form-control-sm text-center" value="${row.companies_visited}" data-field="companies_visited"></td>
+          <td><input type="number" class="form-control form-control-sm text-center" value="${row.offers_count}" data-field="offers_count"></td>
+          <td><input type="number" step="0.01" class="form-control form-control-sm text-center" value="${row.avg_package}" data-field="avg_package"></td>
+          <td><input type="number" step="0.01" class="form-control form-control-sm text-center" value="${row.highest_package}" data-field="highest_package"></td>
+          <td><input type="number" class="form-control form-control-sm text-center" value="${row.students_placed}" data-field="students_placed"></td>
+        </tr>
+      `).join('');
+
+      // Populate Modal Offers Body
+      const offBody = document.getElementById('modalOffersBody');
+      offBody.innerHTML = deptOffers.map((row, idx) => `
+        <tr data-year="${row.year}">
+          <td class="fw-bold">${row.year}</td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.chemical || 0}" data-field="chemical"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.civil || 0}" data-field="civil"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.me || 0}" data-field="me"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.eee || 0}" data-field="eee"></td>
+          <td class="table-warning"><input type="number" class="form-control form-control-sm text-center p-1 fw-bold" value="${row.ise || 0}" data-field="ise"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.cse || 0}" data-field="cse"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.ece || 0}" data-field="ece"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.aiml || 0}" data-field="aiml"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.mtech || 0}" data-field="mtech"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.mba || 0}" data-field="mba"></td>
+        </tr>
+      `).join('');
+
+      // Populate Modal Placed Body
+      const plcBody = document.getElementById('modalPlacedBody');
+      plcBody.innerHTML = deptPlaced.map((row, idx) => `
+        <tr data-year="${row.year}">
+          <td class="fw-bold">${row.year}</td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.chem || 0}" data-field="chem"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.civil || 0}" data-field="civil"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.me || 0}" data-field="me"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.eee || 0}" data-field="eee"></td>
+          <td class="table-warning"><input type="number" class="form-control form-control-sm text-center p-1 fw-bold" value="${row.ise || 0}" data-field="ise"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.cse || 0}" data-field="cse"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.ece || 0}" data-field="ece"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.aiml || 0}" data-field="aiml"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.mtech || 0}" data-field="mtech"></td>
+          <td><input type="number" class="form-control form-control-sm text-center p-1" value="${row.mba || 0}" data-field="mba"></td>
+        </tr>
+      `).join('');
+
+      const modal = new bootstrap.Modal(document.getElementById('placementEditModal'));
+      modal.show();
+    }
+
+    async function savePlacementDataFromModal() {
+      try {
+        const overview = [];
+        document.querySelectorAll('#modalOverviewBody tr').forEach(tr => {
+          const row = {};
+          tr.querySelectorAll('input').forEach(inp => {
+            row[inp.dataset.field] = inp.value;
+          });
+          if (row.year) overview.push(row);
+        });
+
+        const deptOffers = [];
+        document.querySelectorAll('#modalOffersBody tr').forEach(tr => {
+          const row = { year: tr.dataset.year };
+          tr.querySelectorAll('input').forEach(inp => {
+            row[inp.dataset.field] = inp.value;
+          });
+          deptOffers.push(row);
+        });
+
+        const deptPlaced = [];
+        document.querySelectorAll('#modalPlacedBody tr').forEach(tr => {
+          const row = { year: tr.dataset.year };
+          tr.querySelectorAll('input').forEach(inp => {
+            row[inp.dataset.field] = inp.value;
+          });
+          deptPlaced.push(row);
+        });
+
+        const inchargeNote = document.getElementById('modalInchargeNote').value;
+
+        const res = await apiRequest('/placements', 'POST', {
+          overview,
+          deptOffers,
+          deptPlaced,
+          inchargeNote
+        });
+
+        if (res && res.success) {
+          bootstrap.Modal.getInstance(document.getElementById('placementEditModal')).hide();
+          showPlacementAlert('Placement statistics successfully updated and published! Changes are immediately reflected in HOD Dashboard.', 'success');
+          loadPlacementsData();
+        } else {
+          showPlacementAlert(res.message || 'Failed to update statistics', 'danger');
+        }
+      } catch (err) {
+        console.error('[savePlacementDataFromModal]', err);
+        showPlacementAlert('Error saving placement statistics: ' + err.message, 'danger');
+      }
+    }
+
+    async function resetToOfficialReport() {
+      if (!confirm('Reset placement statistics back to the official SDMCET Training and Placement Report document?')) return;
+      try {
+        const res = await apiRequest('/placements/reset', 'POST');
+        if (res && res.success) {
+          showPlacementAlert('Placement statistics reset to official SDMCET institutional document.', 'success');
+          loadPlacementsData();
+        }
+      } catch (err) {
+        showPlacementAlert('Failed to reset: ' + err.message, 'danger');
+      }
+    }
+
+    function showPlacementAlert(message, type = 'success') {
+      const ph = document.getElementById('placementAlertPlaceholder');
+      if (!ph) return;
+      ph.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show py-2 px-3 small d-flex align-items-center mb-3">
+          <i class="bi bi-info-circle-fill me-2 fs-6"></i>
+          <div>${message}</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

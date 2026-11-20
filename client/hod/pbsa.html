@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Performance Based Staff Appraisals (PBSA)</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Universal Layout & Shell Stylesheet -->
+  <link rel="stylesheet" href="../css/layout.css?v=ws-palette-final">
+  <!-- WorkSphere Modern Design System -->
+  <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
+  <style>
+    .score-badge { font-weight: 700; font-size: 0.95rem; }
+    .cat-pill { font-size: 0.8rem; padding: 2px 8px; border-radius: 4px; }
+    @media print {
+      body, html { background: #FFF !important; }
+      .no-print, .btn, #sidebarSlot, #headerSlot { display: none !important; }
+      .ws-main-wrapper { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+      .print-only { display: block !important; }
+    }
+    .print-only { display: none; }
+
+    /* Windows Explorer / Drive Style Compact File Icon Grid */
+    .file-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .file-icon-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 6px 6px;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      text-decoration: none !important;
+      color: inherit !important;
+      position: relative;
+      min-height: 140px;
+    }
+    .file-icon-card:hover {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+    .pdf-preview-box {
+      width: 50px;
+      height: 60px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 6px;
+      transition: transform 0.15s ease;
+    }
+    .file-icon-card:hover .pdf-preview-box {
+      transform: scale(1.05);
+    }
+    .pdf-tag {
+      position: absolute;
+      top: 3px;
+      right: -3px;
+      color: #FFFFFF;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+    }
+    .file-card-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1E293B;
+      margin-bottom: 2px;
+      max-height: 2.5em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .file-card-meta {
+      font-size: 0.7rem;
+      color: #64748B;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Shell Slots -->
+  <div id="sidebarSlot"></div>
+
+  <div class="ws-main-wrapper">
+    <div id="headerSlot"></div>
+
+    <main class="ws-page-content p-4">
+      <!-- Institutional Print Letterhead -->
+      <div class="print-only mb-4 pb-3 border-bottom text-center">
+        <h4 class="mb-0 fw-bold">SDM COLLEGE OF ENGINEERING AND TECHNOLOGY, DHARWAD</h4>
+        <div class="text-muted small">Department of Information Science & Engineering | Autonomous Institution Affiliated to VTU</div>
+        <div class="fw-bold mt-1">ANNUAL PERFORMANCE BASED STAFF APPRAISAL (PBSA / AICTE-PBAS) CONSOLIDATED REPORT</div>
+      </div>
+
+      <!-- Page Header & Action Bar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 no-print">
+        <div>
+          <h2 class="h4 mb-1 fw-bold text-dark d-flex align-items-center gap-2">
+            <i class="bi bi-award text-primary"></i>
+            Staff Appraisals (PBSA) Governance
+          </h2>
+          <p class="text-muted small mb-0">AICTE & UGC PBAS performance assessment framework: Teaching, Research, Institutional contributions, and Career Advancement recommendations.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print Appraisal Summary
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Metrics Strip -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold">Appraisals Received</span>
+                <h3 class="fw-bold mb-0 text-dark" id="totalAppraisalsCount">4</h3>
+              </div>
+              <div class="rounded-circle bg-primary-subtle p-3 text-primary">
+                <i class="bi bi-person-lines-fill fs-4"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">Cycle: Academic Year 2025-26</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold">Scored & Reviewed</span>
+                <h3 class="fw-bold mb-0 text-success" id="reviewedCount">3</h3>
+              </div>
+              <div class="rounded-circle bg-success-subtle p-3 text-success">
+                <i class="bi bi-patch-check-fill fs-4"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">1 Pending HOD moderation</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold">Average Dept Score</span>
+                <h3 class="fw-bold mb-0 text-dark">223.0 <span class="fs-6 text-muted">/ 250</span></h3>
+              </div>
+              <div class="rounded-circle bg-info-subtle p-3 text-info">
+                <i class="bi bi-trophy fs-4"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">89.2% Department Index</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card border-0 shadow-sm p-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <span class="text-muted small fw-semibold">Outstanding Ratings</span>
+                <h3 class="fw-bold mb-0 text-warning">2 Faculty</h3>
+              </div>
+              <div class="rounded-circle bg-warning-subtle p-3 text-warning">
+                <i class="bi bi-star-fill fs-4"></i>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">Score &ge; 90% Benchmark</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appraisals Register Card -->
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <h5 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+            <i class="bi bi-clipboard2-data text-primary"></i> Faculty Annual Appraisal Scorecards (2025-26)
+          </h5>
+          <div class="d-flex align-items-center gap-2">
+            <div class="input-group input-group-sm" style="width: 260px;">
+              <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+              <input type="text" id="pbsaSearchInput" class="form-control border-start-0" placeholder="Search faculty name or ID..." oninput="filterHodAppraisals()">
+            </div>
+            <span class="badge bg-light text-dark border">PBAS Index (Max 250)</span>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Faculty Profile</th>
+                <th>Cat I: Teaching (100)</th>
+                <th>Cat II: Research (100)</th>
+                <th>Cat III: Institutional (50)</th>
+                <th>Total Score (250)</th>
+                <th>Grade</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appraisalsTableBody">
+              <tr>
+                <td colspan="8" class="text-center py-4 text-muted">
+                  <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                  Loading faculty PBSA scorecards...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Institutional Guidelines Banner -->
+      <div class="card border-0 shadow-sm p-4 bg-light">
+        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle-fill text-primary me-1"></i> AICTE PBAS Scoring Breakdown Norms</h6>
+        <div class="row g-3 small text-muted">
+          <div class="col-md-4">
+            <strong>Category I (Teaching & Learning - Max 100):</strong> Classroom teaching contact hours (50), ICT & modern pedagogy (20), Examination & CIE duties (20), Student pass percentage & feedback (10).
+          </div>
+          <div class="col-md-4">
+            <strong>Category II (Research & Publications - Max 100):</strong> SCI/Scopus journal papers (40), Conference proceedings & patents (25), Sponsored R&D projects & consultancy (20), Ph.D./M.Tech guidance & FDPs (15).
+          </div>
+          <div class="col-md-4">
+            <strong>Category III (Institutional Responsibilities - Max 50):</strong> Department governance, Placement leadership, Mentorship coordinator, BoS/BoE member (30), College-level committees, NBA/NAAC criteria (20).
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- HOD Review Modal -->
+  <div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">HOD Verification & Moderation Console</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="reviewForm">
+          <input type="hidden" id="reviewAppraisalId" name="appraisal_id">
+          <div class="modal-body">
+            <div class="p-3 bg-light rounded-3 mb-3">
+              <div class="fw-bold text-dark fs-5" id="modalFacultyName">Prof. Tanweer Ahmed</div>
+              <div class="text-muted small" id="modalFacultyMeta">ISDT16 &bull; Assistant Professor & Placement Incharge</div>
+            </div>
+
+            <div class="row g-3">
+              <!-- Attached Research Papers & Documents Preview -->
+              <div class="col-12">
+                <div class="border rounded-3 p-3 bg-light">
+                  <h6 class="fw-bold text-dark mb-2 d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-paperclip text-primary me-1"></i> Attached Publications &amp; Verification Proofs</span>
+                    <span class="badge bg-primary-subtle text-primary" id="modalEvidenceBadge">Evidence attached</span>
+                  </h6>
+                  <div id="modalEvidenceContent" class="small text-muted">
+                    Loading submitted proofs...
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Cat I Moderated Score (Max 100)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="modalCat1" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Cat II Moderated Score (Max 100)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="modalCat2" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Cat III Moderated Score (Max 50)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="modalCat3" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">HOD Evaluative Remarks & Qualitative Assessment</label>
+                <textarea class="form-control form-control-sm" id="modalEvaluation" rows="3" required></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-bold">Official Recommendations</label>
+                <div class="d-flex flex-column gap-2 small">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="recIncrement" value="Recommended for Annual Performance Increment" checked>
+                    <label class="form-check-label" for="recIncrement">Recommended for Annual Performance Increment</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="recCas" value="Recommended for Career Advancement Scheme (CAS) Promotion">
+                    <label class="form-check-label" for="recCas">Recommended for Career Advancement Scheme (CAS) Promotion</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="recCommendation" value="Confer Departmental Commendation for Administrative/Placement Excellence">
+                    <label class="form-check-label" for="recCommendation">Confer Departmental Commendation for Administrative/Placement Excellence</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Finalize & Submit Scorecard</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let currentAppraisals = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await WorkSphereShell.init('hod', {
+        title: 'Staff Appraisals (PBSA)',
+        activeMenuItem: 'pbsa'
+      });
+
+      if (!user) return;
+      loadAppraisals();
+
+      // Form review submission
+      document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('reviewAppraisalId').value;
+        const recs = [];
+        if (document.getElementById('recIncrement').checked) recs.push(document.getElementById('recIncrement').value);
+        if (document.getElementById('recCas').checked) recs.push(document.getElementById('recCas').value);
+        if (document.getElementById('recCommendation').checked) recs.push(document.getElementById('recCommendation').value);
+
+        const payload = {
+          cat1_hod_score: parseFloat(document.getElementById('modalCat1').value),
+          cat2_hod_score: parseFloat(document.getElementById('modalCat2').value),
+          cat3_hod_score: parseFloat(document.getElementById('modalCat3').value),
+          hod_evaluation: document.getElementById('modalEvaluation').value,
+          hod_recommendations: recs
+        };
+
+        try {
+          const res = await fetch(`/api/governance/pbsa/appraisals/${id}/review`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}`
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('reviewModal')).hide();
+            loadAppraisals();
+            alert('Appraisal scored and finalized successfully!');
+          }
+        } catch (err) {
+          alert('Error: ' + err.message);
+        }
+      });
+    });
+
+    async function loadAppraisals() {
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+        const res = await fetch('/api/governance/pbsa/appraisals', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        currentAppraisals = data.data || [];
+
+        document.getElementById('totalAppraisalsCount').textContent = currentAppraisals.length;
+        const reviewed = currentAppraisals.filter(a => a.status === 'Reviewed & Scored').length;
+        document.getElementById('reviewedCount').textContent = reviewed;
+
+        renderAppraisalsTable(currentAppraisals);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function filterHodAppraisals() {
+      const q = (document.getElementById('pbsaSearchInput').value || '').toLowerCase().trim();
+      const filtered = currentAppraisals.filter(a => {
+        if (!q) return true;
+        const hay = `${a.faculty_name || ''} ${a.faculty_id || ''} ${a.designation || ''} ${a.status || ''} ${a.performance_grade || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      renderAppraisalsTable(filtered);
+    }
+
+    function renderAppraisalsTable(appraisals) {
+      const tbody = document.getElementById('appraisalsTableBody');
+      if (!appraisals || appraisals.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No faculty appraisal scorecards found matching your search.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = appraisals.map((a) => {
+        const c1 = a.category_1 || {};
+        const c2 = a.category_2 || {};
+        const c3 = a.category_3 || {};
+
+        const selfTotal = a.total_self_score || 0;
+        const hodTotal = a.total_hod_score !== null ? a.total_hod_score : '-';
+        const gradeClass = a.performance_grade === 'Outstanding' ? 'bg-success text-white' : (a.performance_grade === 'Very Good' ? 'bg-primary text-white' : 'bg-secondary text-white');
+
+        return `
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">${a.faculty_name}</div>
+              <div class="small text-muted">${a.designation} &bull; <span class="font-monospace">${a.faculty_id}</span></div>
+            </td>
+            <td>
+              <div>Self: <strong>${c1.self_score || 0}</strong></div>
+              <div class="small text-muted">HOD: ${c1.hod_score !== null && c1.hod_score !== undefined ? c1.hod_score : '<span class="text-warning">Pending</span>'}</div>
+            </td>
+            <td>
+              <div>Self: <strong>${c2.self_score || 0}</strong></div>
+              <div class="small text-muted">HOD: ${c2.hod_score !== null && c2.hod_score !== undefined ? c2.hod_score : '<span class="text-warning">Pending</span>'}</div>
+            </td>
+            <td>
+              <div>Self: <strong>${c3.self_score || 0}</strong></div>
+              <div class="small text-muted">HOD: ${c3.hod_score !== null && c3.hod_score !== undefined ? c3.hod_score : '<span class="text-warning">Pending</span>'}</div>
+            </td>
+            <td>
+              <div class="fw-bold text-dark fs-6">${hodTotal !== '-' ? hodTotal : selfTotal} <span class="small text-muted">/ 250</span></div>
+              <div class="small text-muted">${hodTotal !== '-' ? '(HOD Verified)' : '(Self Tally)'}</div>
+            </td>
+            <td><span class="badge ${gradeClass}">${a.performance_grade || 'Pending'}</span></td>
+            <td>
+              <span class="badge ${a.status === 'Reviewed & Scored' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'}">
+                ${a.status}
+              </span>
+            </td>
+            <td class="text-end no-print">
+              <button class="btn btn-sm btn-outline-primary" onclick="openReviewModal(${a.id})">
+                <i class="bi bi-pencil-square"></i> ${a.status === 'Reviewed & Scored' ? 'Re-Score' : 'Score'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openReviewModal(id) {
+      const a = currentAppraisals.find(x => x.id === id);
+      if (!a) return;
+
+      document.getElementById('reviewAppraisalId').value = a.id;
+      document.getElementById('modalFacultyName').textContent = a.faculty_name;
+      document.getElementById('modalFacultyMeta').textContent = `${a.faculty_id} • ${a.designation}`;
+
+      const c1 = a.category_1 || {};
+      const c2 = a.category_2 || {};
+      const c3 = a.category_3 || {};
+
+      document.getElementById('modalCat1').value = c1.hod_score !== null && c1.hod_score !== undefined ? c1.hod_score : c1.self_score;
+      document.getElementById('modalCat2').value = c2.hod_score !== null && c2.hod_score !== undefined ? c2.hod_score : c2.self_score;
+      document.getElementById('modalCat3').value = c3.hod_score !== null && c3.hod_score !== undefined ? c3.hod_score : c3.self_score;
+
+      document.getElementById('modalEvaluation').value = a.hod_evaluation || `Evaluated per AICTE PBAS criteria. Strong departmental and classroom contribution for AY ${a.academic_year}.`;
+
+      // Populate evidence (research papers & documents) in compact icon form
+      const papers = a.research_papers || [];
+      const docs = a.supporting_documents || [];
+      document.getElementById('modalEvidenceBadge').textContent = `${papers.length} Papers • ${docs.length} Documents`;
+
+      let evidenceHtml = '';
+      if (papers.length > 0) {
+        evidenceHtml += '<div class="fw-bold text-dark mb-2"><i class="bi bi-book me-1 text-primary"></i>Publications & Manuscripts:</div>';
+        evidenceHtml += '<div class="file-icon-grid mb-3">';
+        evidenceHtml += papers.map(p => {
+          const fileTarget = p.document_url || p.doi_url || '#';
+          const isPdf = !!p.document_url;
+          return `
+            <a href="${fileTarget}" target="_blank" class="file-icon-card shadow-sm" title="${p.title}\n${p.authors} (${p.year})\nClaimed: +${p.points_claimed || 15} pts">
+              <div class="pdf-preview-box">
+                <i class="bi ${isPdf ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-journal-code text-primary'}" style="font-size: 24px;"></i>
+                <span class="pdf-tag" style="background: ${isPdf ? '#EF4444' : '#2563EB'};">${isPdf ? 'PDF' : 'DOI'}</span>
+              </div>
+              <div class="file-card-title text-truncate-2">
+                ${p.title}
+              </div>
+              <div class="file-card-meta mb-1 text-muted">
+                ${p.indexing} • ${p.year}
+              </div>
+              <div class="mt-auto">
+                <span class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">+${p.points_claimed || 15} pts</span>
+              </div>
+            </a>
+          `;
+        }).join('');
+        evidenceHtml += '</div>';
+      }
+
+      if (docs.length > 0) {
+        evidenceHtml += '<div class="fw-bold text-dark mb-2"><i class="bi bi-file-earmark-check me-1 text-success"></i>Documentary Evidence Proofs:</div>';
+        evidenceHtml += '<div class="file-icon-grid mb-2">';
+        evidenceHtml += docs.map(d => {
+          const fileTarget = d.file_url || '#';
+          return `
+            <a href="${fileTarget}" target="_blank" class="file-icon-card shadow-sm" title="${d.title}\nCategory: ${d.category}">
+              <div class="pdf-preview-box">
+                <i class="bi bi-file-earmark-check-fill text-success" style="font-size: 24px;"></i>
+                <span class="pdf-tag" style="background: #059669;">PROOF</span>
+              </div>
+              <div class="file-card-title text-truncate-2">
+                ${d.title}
+              </div>
+              <div class="file-card-meta mb-1 text-muted">
+                ${d.category}
+              </div>
+              <div class="text-muted" style="font-size: 0.65rem;">
+                ${d.uploaded_at || '2026-05-15'}
+              </div>
+            </a>
+          `;
+        }).join('');
+        evidenceHtml += '</div>';
+      }
+
+      if (papers.length === 0 && docs.length === 0) {
+        evidenceHtml = '<div class="text-muted py-2">No supplementary research papers or documentary proofs submitted.</div>';
+      }
+
+      document.getElementById('modalEvidenceContent').innerHTML = evidenceHtml;
+
+      new bootstrap.Modal(document.getElementById('reviewModal')).show();
+    }
+  </script>
+</body>
+
+</html>

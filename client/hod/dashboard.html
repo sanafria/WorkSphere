@@ -12,6 +12,50 @@
   <link rel="stylesheet" href="../css/layout.css?v=ws-palette-final">
   <!-- WorkSphere Modern Design System -->
   <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
+  <style>
+    @media print {
+      body, html {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .ws-main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        padding: 0 !important;
+      }
+      #headerSlot, #sidebarSlot, .ws-sidebar, .ws-header {
+        display: none !important;
+      }
+      .no-print, .btn, button, select, .alert {
+        display: none !important;
+      }
+      .ws-print-header {
+        display: block !important;
+      }
+      .ws-modern-card, .ws-card {
+        border: 1px solid #D1D5DB !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        margin-bottom: 14px !important;
+        padding: 12px 14px !important;
+      }
+      #hodPlacementCard .tab-content > .tab-pane {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      #hodPlacementCard .tab-content > .tab-pane:not(:first-child) {
+        margin-top: 14px !important;
+        border-top: 1px dashed #D1D5DB !important;
+        padding-top: 10px !important;
+      }
+    }
+  </style>
 </head>
 
 <body class="portal-hod" data-portal-role="hod" style="background-color: #FAF8F5 !important;">
@@ -26,6 +70,22 @@
 
       <!-- Dashboard Content Body (Figure 8.2 compliant) -->
       <main class="ws-content" style="background-color: #FAF8F5 !important;">
+        <!-- Institutional Print Header (Visible ONLY when printing) -->
+        <div class="ws-print-header" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1C1917; padding-bottom: 8px; margin-bottom: 14px;">
+            <div>
+              <h2 style="font-size: 15pt; font-weight: 800; margin: 0; color: #1C1917;">SDM College of Engineering &amp; Technology, Dharwad</h2>
+              <h3 style="font-size: 11pt; font-weight: 700; margin: 3px 0 0; color: #4A1525;">Department of Information Science &amp; Engineering</h3>
+              <p style="font-size: 9pt; margin: 2px 0 0; color: #78716C;">HOD Executive Academic Dashboard &bull; WorkSphere Departmental Portal</p>
+            </div>
+            <div style="text-align: right; font-size: 8.5pt; color: #57534E;">
+              <div><strong>HOD:</strong> Dr. Jagadeesh D. Pujari</div>
+              <div><strong>Academic Year:</strong> 2026–2027 (Odd Term)</div>
+              <div><strong>Printed:</strong> <span class="printTimestampNow"></span></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Modern HOD Dashboard Header (Imperial Bordeaux & Burnished Gold) -->
         <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
@@ -57,6 +117,9 @@
               <a href="concessions.html" class="btn btn-sm btn-warning text-dark fw-bold">
                 <i class="bi bi-heart-pulse me-1"></i> Concessions
               </a>
+              <button class="btn btn-sm btn-outline-dark fw-semibold no-print" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print Dashboard
+              </button>
             </div>
           </div>
 
@@ -359,6 +422,217 @@
 
           <div class="row g-2 pt-2 text-xs" id="dashBudgetCategoryStrip">
             <div class="col-12 text-muted">No budget allocated yet. Click <strong>"Add / Update Sanction"</strong> to set the sanctioned amount.</div>
+          </div>
+        </div>
+
+        <!-- Training & Placement Executive Intelligence Matrix (SDMCET ISE Placements Oversight) -->
+        <div class="ws-modern-card p-4 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;" id="hodPlacementCard">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div class="d-flex align-items-center gap-2.5">
+              <div class="rounded-3 d-flex align-items-center justify-content-center"
+                style="width: 42px; height: 42px; background-color: #EEF2FF; color: #4338CA; font-size: 1.25rem;">
+                <i class="bi bi-briefcase-fill"></i>
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h6 class="fw-bold mb-0 text-slate-900">Training &amp; Placements Executive Intelligence</h6>
+                  <span class="badge" style="background-color: #4338CA; color: #FFFFFF;" id="hodPlacementYearBadge">AY 2025-26*</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-broadcast me-1"></i>Live Synced</span>
+                </div>
+                <p class="text-muted small mb-0">Department of Information Science &amp; Engineering &bull; Incharge: <strong>Prof. Tanweer Ahmed</strong></p>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted text-xs d-none d-md-inline" id="hodPlacementLastUpdatedText">Live Sync Active</span>
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadHodPlacementStats()" title="Refresh Placement Data">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+              <a href="placements.html" class="btn btn-sm btn-outline-primary fw-semibold">
+                <i class="bi bi-arrow-up-right-square me-1"></i> Full Placements Register &rarr;
+              </a>
+            </div>
+          </div>
+
+          <!-- 4 Placement Topline Metric Pills -->
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #FAF8F5; border: 1px solid #E7E2DA;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em;">Companies Visited</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #1C1917;" id="dashPlcCompanies">76</div>
+                <div class="text-muted small">Campus Recruitment Drives</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #EEF2FF; border: 1px solid #C7D2FE;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #3730A3 !important;">Total Offers (All Depts)</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #4338CA;" id="dashPlcOffers">532</div>
+                <div class="small fw-semibold" style="color: #4F46E5;"><span id="dashPlcIseOffersBadge" class="fw-bold">49</span> ISE Offers</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #ECFDF5; border: 1px solid #A7F3D0;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #065F46 !important;">Total Placed Students</div>
+                <div class="fw-extrabold fs-4 mt-1" style="color: #065F46;" id="dashPlcPlaced">413</div>
+                <div class="small fw-semibold text-success"><span id="dashPlcIsePlacedBadge" class="fw-bold">43</span> ISE Students Placed</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded-3" style="background-color: #FEF3C7; border: 1px solid #FDE68A;">
+                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #92400E !important;">Package Matrix</div>
+                <div class="fw-extrabold fs-5 mt-1" style="color: #92400E;">
+                  <span id="dashPlcHighest">₹32.02</span> <span class="text-xs fw-normal text-muted">Max</span> | <span id="dashPlcAvg">₹4.37</span> <span class="text-xs fw-normal text-muted">Avg LPA</span>
+                </div>
+                <div class="small fw-semibold" style="color: #B45309;">All-Time Peak: ₹43.94 LPA</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Placement Interactive Tabs inside HOD Dashboard -->
+          <div class="border rounded-3 p-3 bg-light">
+            <ul class="nav nav-pills nav-fill mb-3" id="dashPlcTabList" role="tablist">
+              <li class="nav-item">
+                <button class="nav-link active py-1.5 text-xs fw-bold" id="dash-plc-overview-tab" data-bs-toggle="pill" data-bs-target="#dash-plc-overview">
+                  <i class="bi bi-graph-up-arrow me-1"></i> Year-wise Placement Statistics
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link py-1.5 text-xs fw-bold" id="dash-plc-offers-tab" data-bs-toggle="pill" data-bs-target="#dash-plc-offers">
+                  <i class="bi bi-building me-1"></i> Department-wise Offers
+                </button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link py-1.5 text-xs fw-bold" id="dash-plc-placed-tab" data-bs-toggle="pill" data-bs-target="#dash-plc-placed">
+                  <i class="bi bi-people-fill me-1"></i> Department-wise Placed
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content bg-white rounded-3 border p-0 overflow-hidden">
+              <div class="tab-pane fade show active" id="dash-plc-overview">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light small">
+                      <tr>
+                        <th class="text-start">Placement Year</th>
+                        <th>Companies Visited</th>
+                        <th>Number of Offers</th>
+                        <th>Avg. Package (LPA)</th>
+                        <th>Highest Package (LPA)</th>
+                        <th>Students Placed</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashPlcOverviewTbody">
+                      <tr><td colspan="6" class="text-center py-3 text-muted">Loading placement statistics...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="dash-plc-offers">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0" style="font-size: 0.82rem;">
+                    <thead class="table-light small">
+                      <tr>
+                        <th class="text-start">Placement Year</th>
+                        <th>CHEM</th>
+                        <th>CIVIL</th>
+                        <th>ME</th>
+                        <th>EEE</th>
+                        <th class="table-warning fw-bold text-dark">ISE</th>
+                        <th>CSE</th>
+                        <th>ECE</th>
+                        <th>AIML</th>
+                        <th>M.Tech</th>
+                        <th>MBA</th>
+                        <th class="table-dark">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashPlcOffersTbody">
+                      <tr><td colspan="12" class="text-center py-3 text-muted">Loading offer statistics...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="tab-pane fade" id="dash-plc-placed">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0" style="font-size: 0.82rem;">
+                    <thead class="table-light small">
+                      <tr>
+                        <th class="text-start">Placement Year</th>
+                        <th>CHEM</th>
+                        <th>CIVIL</th>
+                        <th>ME</th>
+                        <th>EEE</th>
+                        <th class="table-warning fw-bold text-dark">ISE</th>
+                        <th>CSE</th>
+                        <th>ECE</th>
+                        <th>AIML</th>
+                        <th>M.Tech</th>
+                        <th>MBA</th>
+                        <th class="table-dark">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashPlcPlacedTbody">
+                      <tr><td colspan="12" class="text-center py-3 text-muted">Loading placement counts...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Academic Governance Hub (BoS, BoE, PBSA) -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 h-100 bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary-subtle text-primary fw-semibold">Academic Council</span>
+                <span class="badge bg-success text-white">Meeting 21 Ratified</span>
+              </div>
+              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
+                <i class="bi bi-journal-check text-primary"></i> Board of Studies (BoS)
+              </h6>
+              <p class="text-muted small mb-3">NEP-2026 1st-8th Sem Scheme &amp; NEP-2022 Syllabus approved with external experts from Google, Intel, IIIT.</p>
+              <div class="mt-auto d-flex gap-2">
+                <a href="bos.html" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
+                  Manage BoS Meetings &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 h-100 bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge fw-semibold" style="background-color: #EDE9FE; color: #6D28D9;">Autonomous Exam Body</span>
+                <span class="badge bg-info-subtle text-info">SEE 2025-26</span>
+              </div>
+              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
+                <i class="bi bi-file-earmark-check text-info"></i> Board of Examiners (BoE)
+              </h6>
+              <p class="text-muted small mb-3">QP scrutiny matrix, Bloom's Taxonomy cognitive distribution audit, and scheme of valuation validation.</p>
+              <div class="mt-auto d-flex gap-2">
+                <a href="boe.html" class="btn btn-sm btn-outline-info w-100 fw-semibold text-dark">
+                  BoE Scrutiny Console &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 h-100 bg-white">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-warning-subtle text-warning fw-semibold">AICTE / UGC PBAS</span>
+                <span class="badge bg-warning text-dark">AY 2025-26</span>
+              </div>
+              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
+                <i class="bi bi-award text-warning"></i> Staff Appraisals (PBSA)
+              </h6>
+              <p class="text-muted small mb-3">Performance Based Staff Appraisals: Category I (Teaching), II (Research), III (Institutional) scoring &amp; CAS promotions.</p>
+              <div class="mt-auto d-flex gap-2">
+                <a href="pbsa.html" class="btn btn-sm btn-outline-warning w-100 fw-semibold text-dark">
+                  Evaluate Appraisals &rarr;
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -808,11 +1082,23 @@
       });
       if (!user) return;
 
+      // Setup live print timestamp
+      const updatePrintMeta = () => {
+        const now = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.querySelectorAll('.printTimestampNow').forEach(el => el.textContent = now);
+      };
+      updatePrintMeta();
+      window.addEventListener('beforeprint', updatePrintMeta);
+
       loadHodOverview();
       loadHodBudgetOverview();
       loadHodMeetings();
       loadDashFacultyOptions();
       loadHodMyMentees();
+      loadHodPlacementStats();
+
+      // Real-time polling so Tanweer sir's uploads reflect in HOD dashboard immediately
+      setInterval(loadHodPlacementStats, 8000);
     });
 
     async function loadHodMyMentees() {
@@ -1433,6 +1719,109 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Load & Render Training and Placement Statistics
+     * Incharge: Prof. Tanweer Ahmed
+     */
+    async function loadHodPlacementStats() {
+      try {
+        const res = await apiRequest('/placements');
+        if (res && res.data) {
+          renderHodPlacementsCard(res.data);
+        }
+      } catch (err) {
+        console.warn('[loadHodPlacementStats]', err.message);
+      }
+    }
+
+    function renderHodPlacementsCard(data) {
+      const { overview, deptOffers, deptPlaced, highlights, lastUpdated } = data;
+
+      // Badges & Metrics
+      if (highlights) {
+        const compEl = document.getElementById('dashPlcCompanies');
+        const offEl = document.getElementById('dashPlcOffers');
+        const iseOffEl = document.getElementById('dashPlcIseOffersBadge');
+        const plcEl = document.getElementById('dashPlcPlaced');
+        const isePlcEl = document.getElementById('dashPlcIsePlacedBadge');
+        const highEl = document.getElementById('dashPlcHighest');
+        const avgEl = document.getElementById('dashPlcAvg');
+        const yrBadge = document.getElementById('hodPlacementYearBadge');
+
+        if (compEl) compEl.textContent = highlights.totalCompanies || 0;
+        if (offEl) offEl.textContent = highlights.totalOffers || 0;
+        if (iseOffEl) iseOffEl.textContent = highlights.iseOffers || 0;
+        if (plcEl) plcEl.textContent = highlights.studentsPlaced || 0;
+        if (isePlcEl) isePlcEl.textContent = highlights.isePlaced || 0;
+        if (highEl) highEl.textContent = `₹${Number(highlights.highestPackageLpa || 0).toFixed(2)}`;
+        if (avgEl) avgEl.textContent = `₹${Number(highlights.avgPackageLpa || 0).toFixed(2)}`;
+        if (yrBadge && data.latestYear) yrBadge.textContent = `AY ${data.latestYear}`;
+      }
+
+      const updatedText = document.getElementById('hodPlacementLastUpdatedText');
+      if (updatedText && lastUpdated) {
+        const d = new Date(lastUpdated);
+        updatedText.textContent = `Live Synced (${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
+      }
+
+      // 1. Overview Table
+      const ovTbody = document.getElementById('dashPlcOverviewTbody');
+      if (ovTbody && Array.isArray(overview)) {
+        ovTbody.innerHTML = overview.map(row => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${escapeHtml(row.year)}</td>
+            <td class="fw-semibold">${row.companies_visited}</td>
+            <td class="fw-semibold text-primary">${row.offers_count}</td>
+            <td>₹${Number(row.avg_package).toFixed(2)}</td>
+            <td class="fw-bold text-danger">₹${Number(row.highest_package).toFixed(2)}</td>
+            <td class="fw-bold text-success">${row.students_placed}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 2. Department Offers Table
+      const offTbody = document.getElementById('dashPlcOffersTbody');
+      if (offTbody && Array.isArray(deptOffers)) {
+        offTbody.innerHTML = deptOffers.map(row => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${escapeHtml(row.year)}</td>
+            <td>${row.chemical || 0}</td>
+            <td>${row.civil || 0}</td>
+            <td>${row.me || 0}</td>
+            <td>${row.eee || 0}</td>
+            <td class="table-warning fw-bold text-dark" style="background-color: #FEF3C7 !important;">${row.ise || 0}</td>
+            <td>${row.cse || 0}</td>
+            <td>${row.ece || 0}</td>
+            <td>${row.aiml || 0}</td>
+            <td>${row.mtech || 0}</td>
+            <td>${row.mba || 0}</td>
+            <td class="fw-bold table-light">${row.total}</td>
+          </tr>
+        `).join('');
+      }
+
+      // 3. Department Placed Table
+      const plcTbody = document.getElementById('dashPlcPlacedTbody');
+      if (plcTbody && Array.isArray(deptPlaced)) {
+        plcTbody.innerHTML = deptPlaced.map(row => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${escapeHtml(row.year)}</td>
+            <td>${row.chem || 0}</td>
+            <td>${row.civil || 0}</td>
+            <td>${row.me || 0}</td>
+            <td>${row.eee || 0}</td>
+            <td class="table-warning fw-bold text-dark" style="background-color: #FEF3C7 !important;">${row.ise || 0}</td>
+            <td>${row.cse || 0}</td>
+            <td>${row.ece || 0}</td>
+            <td>${row.aiml || 0}</td>
+            <td>${row.mtech || 0}</td>
+            <td>${row.mba || 0}</td>
+            <td class="fw-bold table-light">${row.total}</td>
+          </tr>
+        `).join('');
+      }
     }
   </script>
 </body>

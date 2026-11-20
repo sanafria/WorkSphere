@@ -125,6 +125,53 @@
     .spline-hover-dot:hover {
       transform: scale(1.4);
     }
+
+    /* Print Overrides for Faculty Dashboard */
+    @media print {
+      body, html {
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .ws-main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        padding: 0 !important;
+      }
+      header, #sidebarSlot, .ws-sidebar {
+        display: none !important;
+      }
+      .no-print, [data-purpose="quick-links-ribbon"], .ws-action-grid, button, .modal, .modal-backdrop {
+        display: none !important;
+      }
+      .ws-print-header {
+        display: block !important;
+      }
+      .ws-modern-card, section {
+        border: 1px solid #D1D5DB !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        margin-bottom: 12px !important;
+        padding: 12px 14px !important;
+        background-color: #FFFFFF !important;
+      }
+      .grid {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+      }
+      .lg\:col-span-6, .lg\:col-span-8, .lg\:col-span-4, .col-span-12 {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+      }
+      .flex-col.lg\:flex-row {
+        flex-direction: row !important;
+      }
+    }
   </style>
 </head>
 
@@ -255,16 +302,38 @@
       <!-- BEGIN: DashboardBody (High-Density Compact Command Center) -->
       <main class="flex-1 p-3.5 sm:p-5 space-y-4 max-w-[1600px] w-full mx-auto" data-purpose="dashboard-main-content">
 
+        <!-- Institutional Print Header (Visible ONLY during print) -->
+        <div class="ws-print-header" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1C1917; padding-bottom: 8px; margin-bottom: 14px;">
+            <div>
+              <h2 style="font-size: 15pt; font-weight: 800; margin: 0; color: #1C1917;">SDM College of Engineering &amp; Technology, Dharwad</h2>
+              <h3 style="font-size: 11pt; font-weight: 700; margin: 3px 0 0; color: #3C4A32;">Department of Information Science &amp; Engineering</h3>
+              <p style="font-size: 9pt; margin: 2px 0 0; color: #78716C;">Faculty Academic Portfolio &bull; WorkSphere Academic Automation Portal</p>
+            </div>
+            <div style="text-align: right; font-size: 8.5pt; color: #57534E;">
+              <div><strong>Faculty:</strong> <span class="printFacultyName">Faculty Member</span></div>
+              <div><strong>Academic Year:</strong> 2026–2027 (Odd Term)</div>
+              <div><strong>Printed:</strong> <span class="printTimestampNow"></span></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Top Row: Modern Faculty Hero Card (Nordic Olive Sage & Travertine Stone) -->
         <section class="ws-modern-card p-4 sm:p-5 relative overflow-hidden bg-white"
           style="border: 1px solid #E7E2DA !important;" data-purpose="welcome-hero-banner">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <!-- Greeting & Description -->
             <div class="flex-1">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2 border"
-                style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">
-                <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: #3C4A32;"></span>
-                Academic Session 2026-27 Active • SDMCET ISE
+              <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"
+                  style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">
+                  <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: #3C4A32;"></span>
+                  Academic Session 2026-27 Active • SDMCET ISE
+                </div>
+                <button type="button" onclick="window.print()" class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-brand-sage/30 bg-white hover:bg-brand-bg text-brand-pine font-bold text-xs shadow-2xs cursor-pointer transition-colors" title="Print Faculty Portfolio & Dashboard">
+                  <i class="bi bi-printer text-brand-teal"></i>
+                  <span>Print Dashboard</span>
+                </button>
               </div>
               <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight" style="color: #1C1917;">
                 <span id="heroGreetingTime">Good Morning</span>, <span id="heroFacultyName">Dr. Varsha Jadhav</span> 👋
@@ -542,6 +611,57 @@
           </div>
         </section>
 
+        <!-- Training & Placements Special Hub (Exclusive to Prof. Tanweer Ahmed & Department Leadership) -->
+        <section id="placementInchargeHub" style="display: none;"
+          class="bg-gradient-to-r from-indigo-50/90 to-blue-50/80 border-2 border-indigo-300 rounded-2xl p-3.5 shadow-card-soft mt-3">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 flex items-center justify-center text-white text-lg shadow-sm">
+                <i class="bi bi-briefcase-fill"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-bold text-slate-900">Training &amp; Placements Executive Hub</h3>
+                  <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">Placement Incharge</span>
+                  <span class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Instant HOD Sync Active</span>
+                </div>
+                <p class="text-[10px] text-slate-600">Administered by <strong>Prof. Tanweer Ahmed</strong> &bull; Upload campus recruitment statistics to immediately reflect on the HOD Dashboard.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="placements.html"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors shadow-2xs">
+                <i class="bi bi-cloud-arrow-up-fill"></i>
+                <span>Manage &amp; Upload Placements</span>
+              </a>
+              <button type="button" onclick="quickRestorePlacementsFromDoc()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-900 font-bold text-xs transition-colors shadow-2xs">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Restore SDMCET Doc</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5 pt-2 border-t border-indigo-200/60">
+            <div class="bg-white/80 p-2 rounded-lg border border-indigo-200/70">
+              <span class="block text-[9px] font-semibold text-gray-500 uppercase">Total Offers (2025-26*)</span>
+              <span id="coordPlcOffers" class="text-sm font-extrabold text-indigo-700">532 Offers</span>
+            </div>
+            <div class="bg-white/80 p-2 rounded-lg border border-indigo-200/70">
+              <span class="block text-[9px] font-semibold text-gray-500 uppercase">Students Placed</span>
+              <span id="coordPlcPlaced" class="text-sm font-extrabold text-emerald-700">413 Placed</span>
+            </div>
+            <div class="bg-white/80 p-2 rounded-lg border border-indigo-200/70">
+              <span class="block text-[9px] font-semibold text-gray-500 uppercase">ISE Placement</span>
+              <span id="coordPlcIse" class="text-sm font-extrabold text-amber-700">43 Placed (49 Offers)</span>
+            </div>
+            <div class="bg-white/80 p-2 rounded-lg border border-indigo-200/70">
+              <span class="block text-[9px] font-semibold text-gray-500 uppercase">Avg / Highest CTC</span>
+              <span id="coordPlcCtc" class="text-sm font-extrabold text-slate-800">₹4.37 / ₹32.02 LPA</span>
+            </div>
+          </div>
+        </section>
+
         <!-- Compact Quick Actions Bar (Landing Page Palette) -->
         <section
           class="bg-white px-3.5 py-2 rounded-xl shadow-card-soft flex items-center justify-between gap-2 overflow-x-auto"
@@ -625,6 +745,58 @@
               </svg>
               <span>Secure Vault</span>
             </a>
+            <!-- BoS, BoE, PBSA Governance Shortcuts -->
+            <a href="bos.html"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-semibold transition-all">
+              <i class="bi bi-journal-check text-indigo-600"></i>
+              <span>BoS Curriculum</span>
+            </a>
+            <a href="boe.html"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-[11px] font-semibold transition-all">
+              <i class="bi bi-file-earmark-check text-purple-600"></i>
+              <span>BoE Scrutiny</span>
+            </a>
+            <a href="pbsa.html"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold transition-all">
+              <i class="bi bi-award text-amber-600"></i>
+              <span>My Appraisal (PBSA)</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Performance Based Staff Appraisal (PBSA) & Research Portfolio Sub-Feature -->
+        <section class="ws-modern-card p-3.5 mb-3 bg-white rounded-2xl border border-amber-200/80 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold bg-amber-500/10 text-amber-700">
+                <i class="bi bi-award fs-5"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">Annual Staff Appraisal (PBSA) &amp; Research Portfolio</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">AY 2025-26</span>
+                  <span id="dashPbsaGradeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Active Record</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5">Manage your research publications, conference papers, patents, and official documentary evidence for AICTE/PBAS appraisal.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <a href="pbsa.html#researchSection"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 font-bold text-xs transition-colors shadow-2xs">
+                <i class="bi bi-journal-plus text-indigo-600"></i>
+                <span>Add Research Paper</span>
+              </a>
+              <a href="pbsa.html#researchSection"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold text-xs transition-colors shadow-2xs">
+                <i class="bi bi-cloud-arrow-up text-emerald-600"></i>
+                <span>Upload Document Proof</span>
+              </a>
+              <a href="pbsa.html"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-pine hover:bg-brand-pine/90 text-white font-bold text-xs transition-colors shadow-2xs">
+                <i class="bi bi-arrow-up-right-square"></i>
+                <span>Open PBSA Console &rarr;</span>
+              </a>
+            </div>
           </div>
         </section>
 
@@ -1613,6 +1785,17 @@
 
       if (!user) return;
 
+      // Setup live print timestamp and faculty name
+      const updatePrintMeta = () => {
+        const now = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.querySelectorAll('.printTimestampNow').forEach(el => el.textContent = now);
+        if (user && user.name) {
+          document.querySelectorAll('.printFacultyName').forEach(el => el.textContent = user.name);
+        }
+      };
+      updatePrintMeta();
+      window.addEventListener('beforeprint', updatePrintMeta);
+
       if (user && user.name) {
         const heroNameEl = document.getElementById('heroFacultyName');
         if (heroNameEl) heroNameEl.textContent = user.name;
@@ -1629,6 +1812,9 @@
 
       // 5. Setup Mentorship Coordinator Hub (Tanweer Ahmed)
       await setupCoordinatorHubIfTanweer();
+
+      // 5b. Setup Training & Placements Incharge Hub (Prof. Tanweer Ahmed)
+      await setupPlacementInchargeHubIfTanweer();
 
       // 6. Fetch live overview, announcements and timetable
       await loadFacultyOverview();
@@ -1773,6 +1959,53 @@
         }
       } catch (e) {
         console.warn('[setupCoordinatorHubIfTanweer]', e);
+      }
+    }
+
+    /**
+     * Check if user is Placement Incharge (Prof. Tanweer Ahmed) and reveal Placement Hub
+     */
+    async function setupPlacementInchargeHubIfTanweer() {
+      try {
+        const user = getUser() || {};
+        const userName = (user.name || '').toLowerCase();
+        const userEmail = (user.email || '').toLowerCase();
+        const facId = (user.faculty_id || user.identifier || '').toUpperCase();
+
+        const isTanweer = userName.includes('tanweer') || userName.includes('tanveer') || userEmail.includes('tanweer') || userEmail.includes('tanveer') || facId === 'FAC-ISE-003' || facId === 'ISDT16' || user.role === 'hod' || user.role === 'admin';
+
+        if (isTanweer) {
+          const hub = document.getElementById('placementInchargeHub');
+          if (hub) hub.style.display = 'block';
+
+          try {
+            const res = await apiFetch('/placements').catch(() => null);
+            if (res && res.data) {
+              const h = res.data.highlights || {};
+              if (document.getElementById('coordPlcOffers')) document.getElementById('coordPlcOffers').textContent = `${h.totalOffers || 532} Offers`;
+              if (document.getElementById('coordPlcPlaced')) document.getElementById('coordPlcPlaced').textContent = `${h.studentsPlaced || 413} Placed`;
+              if (document.getElementById('coordPlcIse')) document.getElementById('coordPlcIse').textContent = `${h.isePlaced || 43} Placed (${h.iseOffers || 49} Offers)`;
+              if (document.getElementById('coordPlcCtc')) document.getElementById('coordPlcCtc').textContent = `₹${h.avgPackageLpa || 4.37} / ₹${h.highestPackageLpa || 32.02} LPA`;
+            }
+          } catch (err) {
+            console.warn('[Placement Hub] Unable to fetch live placement stats:', err.message);
+          }
+        }
+      } catch (e) {
+        console.warn('[setupPlacementInchargeHubIfTanweer]', e);
+      }
+    }
+
+    async function quickRestorePlacementsFromDoc() {
+      if (!confirm('Restore placement statistics from official SDMCET Training & Placement document?')) return;
+      try {
+        const res = await apiFetch('/placements/reset', { method: 'POST' });
+        if (res && res.success) {
+          alert('Placement statistics restored to official SDMCET document data! Synced to HOD dashboard.');
+          setupPlacementInchargeHubIfTanweer();
+        }
+      } catch (err) {
+        alert('Failed to reset: ' + err.message);
       }
     }
 

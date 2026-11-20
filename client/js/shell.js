@@ -314,10 +314,14 @@
           { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: this.resolvePath('hod', 'faculty-workload.html'), built: true },
           { section: 'Academics & Quality' },
           { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: this.resolvePath('hod', 'academic-monitoring.html'), built: true },
+          { id: 'bos', label: 'Board of Studies (BoS)', icon: 'bi-journal-check', href: this.resolvePath('hod', 'bos.html'), built: true },
+          { id: 'boe', label: 'Board of Examiners (BoE)', icon: 'bi-file-earmark-check', href: this.resolvePath('hod', 'boe.html'), built: true },
+          { id: 'pbsa', label: 'Staff Appraisals (PBSA)', icon: 'bi-award', href: this.resolvePath('hod', 'pbsa.html'), built: true },
           { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: this.resolvePath('hod', 'concessions.html'), built: true },
           { id: 'timetable', label: 'Department Timetable', icon: 'bi-calendar3', href: this.resolvePath('hod', 'timetable.html'), built: true },
           { section: 'Workflows & Operations' },
           { id: 'budget', label: 'Department Budget', icon: 'bi-wallet2', href: this.resolvePath('hod', 'budget.html'), built: true },
+          { id: 'placements', label: 'Placement Statistics', icon: 'bi-briefcase-fill', href: this.resolvePath('hod', 'placements.html'), built: true },
           { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: this.resolvePath('hod', 'meetings.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('hod', 'announcements.html'), built: true },
@@ -339,7 +343,7 @@
           { id: 'mentees', label: 'Mentor Mentees', icon: 'bi-person-lines-fill', href: this.resolvePath('faculty', 'mentees.html'), built: true }
         ];
 
-        // Transfer Mentor Allocation feature to Tanweer Ahmed
+        // Transfer Mentor Allocation & Placement Incharge features to Tanweer Ahmed
         if (isMentoringCoordinator) {
           facultyItems.push({
             id: 'mentor-allocation',
@@ -349,10 +353,22 @@
             built: true,
             badge: 'Coordinator'
           });
+          facultyItems.push({
+            id: 'placements',
+            label: 'Placement Statistics',
+            icon: 'bi-briefcase-fill',
+            href: this.resolvePath('faculty', 'placements.html'),
+            built: true,
+            badge: 'Incharge'
+          });
         }
 
         facultyItems.push(
           { id: 'timetable', label: 'Faculty Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html'), built: true },
+          { section: 'Academic Governance' },
+          { id: 'bos-faculty', label: 'BoS Curriculum & Schemes', icon: 'bi-journal-check', href: this.resolvePath('faculty', 'bos.html'), built: true },
+          { id: 'boe-faculty', label: 'BoE QP Scrutiny', icon: 'bi-file-earmark-check', href: this.resolvePath('faculty', 'boe.html'), built: true },
+          { id: 'pbsa-faculty', label: 'My Appraisal (PBSA)', icon: 'bi-award', href: this.resolvePath('faculty', 'pbsa.html'), built: true },
           { section: 'Workflows' },
           { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('faculty', 'meetings.html'), built: true },

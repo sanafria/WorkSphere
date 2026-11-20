@@ -66,6 +66,9 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../../client/index.html'));
 });
 
+// Favicon handler
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // ==========================================
 // Health Check Route
 // ==========================================
@@ -139,6 +142,12 @@ app.use('/api/reports', require('./routes/report.routes'));
 
 // 16. Immutable Audit Trail Routes (Person 3 - Phase 6)
 app.use('/api/audit', require('./routes/audit.routes'));
+
+// 17. Training and Placements Routes (Prof. Tanweer Ahmed & HOD Dashboard)
+app.use('/api/placements', require('./routes/placement.routes'));
+
+// 18. Academic Governance Routes (BoS, BoE, PBSA Appraisals)
+app.use('/api/governance', require('./routes/academicGovernance.routes'));
 
 // ==========================================
 // 404 Not Found Handler

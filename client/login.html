@@ -445,6 +445,13 @@
               <div class="text-muted" style="font-size: 0.65rem;">ISDT24</div>
             </div>
           </button>
+          <button type="button" class="demo-chip" id="fillTanweerBtn">
+            <span class="demo-dot" style="background-color: #D97706;"></span>
+            <div>
+              <div>Prof. Tanweer (Placements)</div>
+              <div class="text-muted" style="font-size: 0.65rem;">ISDT16</div>
+            </div>
+          </button>
           <button type="button" class="demo-chip" id="fillHodBtn">
             <span class="demo-dot bg-amber-500" style="background-color: #F59E0B;"></span>
             <div>
@@ -520,6 +527,7 @@
     const fillAdminBtn = document.getElementById('fillAdminBtn');
     const fillHodBtn = document.getElementById('fillHodBtn');
     const fillFacultyBtn = document.getElementById('fillFacultyBtn');
+    const fillTanweerBtn = document.getElementById('fillTanweerBtn');
     const fillStudentBtn = document.getElementById('fillStudentBtn');
 
     // Role Tab Switcher logic
@@ -579,6 +587,16 @@
       passwordInput.value = 'dev123';
       showAlert('Faculty credentials loaded (<code>ISDT24</code> - Dr. Varsha Jadhav). Click "Sign In".', 'info');
     });
+
+    if (fillTanweerBtn) {
+      fillTanweerBtn.addEventListener('click', () => {
+        selectRole('faculty');
+        identifierInput.value = 'ISDT16';
+        if (emailInput) emailInput.value = 'tanweer_ahmed@sdmcet.ac.in';
+        passwordInput.value = 'dev123';
+        showAlert('Placement Incharge credentials loaded (<code>ISDT16</code> - Prof. Tanweer Ahmed). Click "Sign In".', 'info');
+      });
+    }
 
     fillStudentBtn.addEventListener('click', () => {
       selectRole('student');

@@ -450,5 +450,51 @@ CREATE TABLE IF NOT EXISTS department_budget_expenses (
 CREATE INDEX IF NOT EXISTS idx_budget_heads_dept ON department_budget_heads(department, academic_year);
 CREATE INDEX IF NOT EXISTS idx_budget_exp_dept ON department_budget_expenses(department, academic_year);
 
+-- ============================================================================
+-- TRAINING AND PLACEMENT TABLES (INCHARGE: PROF. TANWEER AHMED & HOD MIRROR)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS placement_overview (
+    year VARCHAR(20) PRIMARY KEY,
+    companies_visited INT NOT NULL,
+    offers_count INT NOT NULL,
+    avg_package NUMERIC(6, 2) NOT NULL,
+    highest_package NUMERIC(6, 2) NOT NULL,
+    students_placed INT NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS placement_dept_offers (
+    year VARCHAR(20) PRIMARY KEY,
+    chemical INT DEFAULT 0,
+    civil INT DEFAULT 0,
+    me INT DEFAULT 0,
+    eee INT DEFAULT 0,
+    ise INT DEFAULT 0,
+    cse INT DEFAULT 0,
+    ece INT DEFAULT 0,
+    aiml INT DEFAULT 0,
+    mtech INT DEFAULT 0,
+    mba INT DEFAULT 0,
+    total INT DEFAULT 0,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS placement_dept_placed (
+    year VARCHAR(20) PRIMARY KEY,
+    chem INT DEFAULT 0,
+    civil INT DEFAULT 0,
+    me INT DEFAULT 0,
+    eee INT DEFAULT 0,
+    ise INT DEFAULT 0,
+    cse INT DEFAULT 0,
+    ece INT DEFAULT 0,
+    aiml INT DEFAULT 0,
+    mtech INT DEFAULT 0,
+    mba INT DEFAULT 0,
+    total INT DEFAULT 0,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+
 
 

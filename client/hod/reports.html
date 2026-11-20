@@ -56,6 +56,11 @@
               <i class="bi bi-heart-pulse me-2"></i>Concessions Granted
             </button>
           </li>
+          <li class="nav-item">
+            <button class="nav-link" id="rep-placements-tab" data-bs-toggle="pill" data-bs-target="#rep-placements" onclick="loadPlacementReport()">
+              <i class="bi bi-briefcase me-2"></i>Placements Report
+            </button>
+          </li>
         </ul>
 
         <!-- Report Panes -->
@@ -213,6 +218,41 @@
               </div>
             </div>
           </div>
+
+          <!-- Placements Report -->
+          <div class="tab-pane fade" id="rep-placements">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="ws-card-title mb-0">Training &amp; Placements Report (SDMCET ISE &amp; Institutional)</h6>
+                  <small class="text-muted">Incharge: Prof. Tanweer Ahmed &bull; Real-Time Data</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="placements.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-up-right-square me-1"></i> Full Placements Register</a>
+                  <button class="btn btn-outline-secondary btn-sm" onclick="loadPlacementReport()"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+              </div>
+              <div class="ws-card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-hover table-bordered align-middle text-center mb-0" id="placementsTable">
+                    <thead class="table-light small">
+                      <tr>
+                        <th class="text-start">Placement Year</th>
+                        <th>Companies Visited</th>
+                        <th>Total Offers</th>
+                        <th>Avg Package (LPA)</th>
+                        <th>Highest Package (LPA)</th>
+                        <th>Students Placed</th>
+                      </tr>
+                    </thead>
+                    <tbody id="placementsReportTbody">
+                      <tr><td colspan="6" class="text-center py-4 text-muted">Loading placement report...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </main>
     </div>
@@ -331,6 +371,32 @@
       }
     }
 
+    async function loadPlacementReport() {
+      const tbody = document.getElementById('placementsReportTbody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading official SDMCET placement report...</td></tr>';
+      try {
+        const res = await apiRequest('/placements');
+        const list = (res && res.data && Array.isArray(res.data.overview)) ? res.data.overview : [];
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No placement records found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(r => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${r.year}</td>
+            <td class="fw-semibold">${r.companies_visited}</td>
+            <td class="fw-semibold text-primary">${r.offers_count}</td>
+            <td>₹${Number(r.avg_package).toFixed(2)}</td>
+            <td class="fw-bold text-danger">₹${Number(r.highest_package).toFixed(2)}</td>
+            <td class="fw-bold text-success">${r.students_placed}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
     async function loadConcessionReport() {
       const tbody = document.getElementById('concessionReportTbody');
       try {
@@ -350,6 +416,32 @@
         `).join('');
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadPlacementReport() {
+      const tbody = document.getElementById('placementsReportTbody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading official SDMCET placement report...</td></tr>';
+      try {
+        const res = await apiRequest('/placements');
+        const list = (res && res.data && Array.isArray(res.data.overview)) ? res.data.overview : [];
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No placement records found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(r => `
+          <tr>
+            <td class="text-start fw-bold text-dark">${r.year}</td>
+            <td class="fw-semibold">${r.companies_visited}</td>
+            <td class="fw-semibold text-primary">${r.offers_count}</td>
+            <td>₹${Number(r.avg_package).toFixed(2)}</td>
+            <td class="fw-bold text-danger">₹${Number(r.highest_package).toFixed(2)}</td>
+            <td class="fw-bold text-success">${r.students_placed}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
       }
     }
 
