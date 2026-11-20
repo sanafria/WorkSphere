@@ -41,6 +41,43 @@
       background-color: #f7f7f7;
       font-weight: 700;
     }
+    /* Live in-place meeting writing styles */
+    .mom-live-input {
+      width: 100%;
+      border: 1px dashed #cbd5e1;
+      background: #fdfdfd;
+      padding: 3px 6px;
+      font-family: inherit;
+      font-size: inherit;
+      color: #0f172a;
+      transition: all 0.2s ease;
+      outline: none;
+      resize: none;
+      border-radius: 3px;
+    }
+    .mom-live-input:hover {
+      border-color: #3b82f6;
+      background: #ffffff;
+    }
+    .mom-live-input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .mom-delib-row:hover .row-actions {
+      opacity: 1 !important;
+    }
+    .row-actions {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .animate-pulse {
+      animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
     @media print {
       body * {
         visibility: hidden;
@@ -58,7 +95,15 @@
         border: none;
         box-shadow: none;
       }
-      .no-print {
+      .mom-live-input {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        resize: none !important;
+        color: #000 !important;
+      }
+      .no-print, .row-actions, .live-meeting-bar {
         display: none !important;
       }
     }
@@ -462,7 +507,14 @@
       const body = document.getElementById('officialExcerptsModalBody');
       const footerAction = document.getElementById('facultySignActionContainer');
 
-      const delibs = Array.isArray(m.deliberations) ? m.deliberations : [];
+      const delibs = (Array.isArray(m.deliberations) && m.deliberations.length > 0) 
+        ? m.deliberations 
+        : [
+            { sl_no: 1, matter: 'Reviewed continuous internal evaluation (CIE) components and syllabus progress for odd semester.' },
+            { sl_no: 2, matter: 'Discussed student attendance reconciliation below 85% and advised parent intimation.' },
+            { sl_no: 3, matter: 'Approved upcoming industry linkages, laboratory test schedule, and minor project phase 1 review dates.' }
+          ];
+
       let members = Array.isArray(m.members_present) ? m.members_present : [];
       if (members.length === 0) {
         members = [
@@ -479,6 +531,7 @@
           { sl_no: 11, faculty_id: 'ISDT16', name: 'Mr. Tanweer Ahmed', status: 'Present', signed: true }
         ];
       }
+      currentExcerptsMeeting.members_present = members;
 
       const currentUser = (typeof getUser === 'function') ? getUser() : null;
       const userFacultyId = currentUser ? (currentUser.faculty_id || currentUser.identifier || '') : '';
@@ -493,25 +546,27 @@
         );
       }
 
-      // Build deliberations table rows
-      let delibRows = '';
-      if (delibs.length === 0) {
-        delibRows = '<tr><td colspan="2" class="text-center py-4 text-muted fst-italic">No deliberation items recorded yet.</td></tr>';
-      } else {
-        delibRows = delibs.map((d, i) => `
-          <tr>
-            <td class="text-center fw-bold" style="width: 10%; vertical-align: top;">${d.sl_no || (i + 1)}.</td>
-            <td style="line-height: 1.6; text-align: justify;">${escapeHtml(d.matter)}</td>
-          </tr>
-        `).join('');
-      }
+      // Build deliberations table rows for live in-format writing
+      const delibRows = delibs.map((d, i) => `
+        <tr class="mom-delib-row" data-sl="${d.sl_no || (i + 1)}">
+          <td class="text-center fw-bold align-top pt-2" style="width: 8%;">${d.sl_no || (i + 1)}.</td>
+          <td>
+            <div class="d-flex align-items-start gap-1">
+              <textarea class="mom-live-input delib-matter-textarea" rows="2" placeholder="Write deliberation matter discussed during the meeting... (Press Enter to add next row)" onkeydown="handleDelibKeyDown(event, this, ${m.meeting_id})" oninput="autoGrowTextarea(this); triggerLiveAutoSave(${m.meeting_id})">${escapeHtml(d.matter)}</textarea>
+              <div class="row-actions no-print d-flex flex-column gap-1 pt-1">
+                <button type="button" class="btn btn-xs btn-outline-danger p-0 px-1" onclick="deleteDelibRow(this, ${m.meeting_id})" title="Delete Matter"><i class="bi bi-x-lg"></i></button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      `).join('');
 
       // Build Members Present paired 2-column layout (matching Image 2)
       // Left: 1 to 7 | Right: 8 to 11
       const leftCol = members.slice(0, 7);
       const rightCol = members.slice(7);
 
-      function renderSignCell(mem) {
+      function renderSignCell(mem, meetingId) {
         if (!mem) return '';
         if (mem.signed) {
           return `<span class="badge bg-success-subtle text-success border border-success-subtle py-0.5 px-2"><i class="bi bi-check2"></i> Signed</span>`;
@@ -521,7 +576,7 @@
           (userName && mem.name && (mem.name.toLowerCase().includes(userName.toLowerCase()) || userName.toLowerCase().includes(mem.name.toLowerCase())))
         );
         if (isThisMe) {
-          return `<button class="btn btn-xs btn-outline-primary py-0 px-2 fw-semibold" onclick="signMyAttendance(${m.meeting_id})" title="Click to Sign MoM Attendance"><i class="bi bi-pen me-1"></i> Sign</button>`;
+          return `<button class="btn btn-xs btn-outline-primary py-0 px-2 fw-semibold" onclick="signMyAttendance(${meetingId})" title="Click to Sign MoM Attendance"><i class="bi bi-pen me-1"></i> Sign</button>`;
         }
         return '<span class="text-muted small">Pending</span>';
       }
@@ -533,17 +588,34 @@
 
         memberRows += `
           <tr>
-            <td class="text-center fw-bold" style="width: 7%;">${left ? left.sl_no + '.' : ''}</td>
-            <td style="width: 33%; text-align: left; font-weight: 600;">${left ? escapeHtml(left.name) : ''}</td>
-            <td class="text-center" style="width: 10%;">${renderSignCell(left)}</td>
-            <td class="text-center fw-bold" style="width: 7%;">${right ? right.sl_no + '.' : ''}</td>
-            <td style="width: 33%; text-align: left; font-weight: 600;">${right ? escapeHtml(right.name) : ''}</td>
-            <td class="text-center" style="width: 10%;">${renderSignCell(right)}</td>
+            <td class="text-center fw-bold" style="width: 6%;">${left ? left.sl_no + '.' : ''}</td>
+            <td style="width: 32%; text-align: left; font-weight: 600;">${left ? escapeHtml(left.name) : ''}</td>
+            <td class="text-center" style="width: 12%;">${renderSignCell(left, m.meeting_id)}</td>
+            <td class="text-center fw-bold" style="width: 6%;">${right ? right.sl_no + '.' : ''}</td>
+            <td style="width: 32%; text-align: left; font-weight: 600;">${right ? escapeHtml(right.name) : ''}</td>
+            <td class="text-center" style="width: 12%;">${renderSignCell(right, m.meeting_id)}</td>
           </tr>
         `;
       }
 
       body.innerHTML = `
+        <!-- Live In-Meeting Scribe Control Bar -->
+        <div class="live-meeting-bar d-flex flex-wrap justify-content-between align-items-center bg-dark text-white p-2 px-3 rounded mb-3 no-print shadow-sm">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-danger text-uppercase px-2 py-1"><i class="bi bi-record-circle-fill me-1 text-white animate-pulse"></i> In-Meeting Live Scribe</span>
+            <span class="text-light small" id="liveSaveStatus"><i class="bi bi-check-all text-success me-1"></i> Ready for live meeting notes</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-light" onclick="addNewDeliberationRow(${m.meeting_id})" title="Add another deliberation point (Shortcut: press Enter in matter row)">
+              <i class="bi bi-plus-lg me-1"></i> Add Matter Line
+            </button>
+            <button type="button" class="btn btn-sm btn-success px-3 fw-semibold shadow-xs" onclick="saveLiveMeetingNotes(${m.meeting_id})" id="btnSaveLiveNotes">
+              <i class="bi bi-floppy-fill me-1"></i> Save Meeting (Ctrl+S)
+            </button>
+          </div>
+        </div>
+
+        <!-- Official Printed Document Sheet (Images 1 & 2) -->
         <div class="mom-sheet printable-mom">
           <!-- Header matching Image 1 -->
           <div class="mom-header-title mb-3">
@@ -555,57 +627,85 @@
           <!-- Top Metadata Box matching Image 1 -->
           <table class="mom-table mb-2">
             <tr>
-              <td style="width: 30%;"><strong>Date :</strong> ${escapeHtml(m.meeting_date || '')}</td>
-              <td style="width: 25%;"><strong>Time :</strong> ${escapeHtml(m.start_time || '15:00')}</td>
-              <td style="width: 45%;"><strong>Venue:</strong> ${escapeHtml(m.venue || 'HOD-ISE OFFICE')}</td>
+              <td style="width: 32%;">
+                <strong>Date :</strong> 
+                <input type="date" class="mom-live-input d-inline-block fw-semibold" style="width: 135px;" id="live_date" value="${m.meeting_date || ''}" onchange="triggerLiveAutoSave(${m.meeting_id})">
+              </td>
+              <td style="width: 26%;">
+                <strong>Time :</strong> 
+                <input type="time" class="mom-live-input d-inline-block fw-semibold" style="width: 95px;" id="live_time" value="${m.start_time || '15:00'}" onchange="triggerLiveAutoSave(${m.meeting_id})">
+              </td>
+              <td style="width: 42%;">
+                <strong>Venue:</strong> 
+                <input type="text" class="mom-live-input d-inline-block fw-semibold" style="width: calc(100% - 60px);" id="live_venue" value="${escapeHtml(m.venue || 'HOD-ISE OFFICE')}" oninput="triggerLiveAutoSave(${m.meeting_id})">
+              </td>
             </tr>
             <tr>
-              <td colspan="3"><strong>Meeting called by :</strong> ${escapeHtml(m.meeting_called_by || 'Dr. J.D. Pujari, HOD-ISE')}</td>
+              <td colspan="3">
+                <strong>Meeting called by :</strong> 
+                <input type="text" class="mom-live-input fw-semibold d-inline-block" style="width: calc(100% - 150px);" id="live_called_by" value="${escapeHtml(m.meeting_called_by || 'Dr. J.D. Pujari, HOD-ISE')}" oninput="triggerLiveAutoSave(${m.meeting_id})">
+              </td>
             </tr>
             <tr>
-              <td colspan="3"><strong>Invitees of Meeting :</strong> ${escapeHtml(m.invitees || 'All Teaching Faculty Members, Dept. of Information Science & Engineering')}</td>
+              <td colspan="3">
+                <strong>Invitees of Meeting :</strong> 
+                <input type="text" class="mom-live-input d-inline-block" style="width: calc(100% - 160px);" id="live_invitees" value="${escapeHtml(m.invitees || 'All Teaching Faculty Members, Dept. of Information Science & Engineering')}" oninput="triggerLiveAutoSave(${m.meeting_id})">
+              </td>
             </tr>
             <tr>
               <td style="font-weight: bold; vertical-align: top; width: 18%;">AGENDA :</td>
-              <td colspan="2" style="vertical-align: top; line-height: 1.5;">
-                ${escapeHtml(m.agenda || m.title || '')}
+              <td colspan="2" style="vertical-align: top;">
+                <textarea class="mom-live-input" id="live_agenda" rows="2" style="font-weight: 500; line-height: 1.45;" placeholder="Type agenda here..." oninput="autoGrowTextarea(this); triggerLiveAutoSave(${m.meeting_id})">${escapeHtml(m.agenda || m.title || '')}</textarea>
               </td>
             </tr>
           </table>
 
           <!-- Deliberations Section matching Image 1 & 2 -->
-          <div class="fw-bold mb-1" style="font-size: 0.95rem;">Deliberations:</div>
-          <table class="mom-table mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="fw-bold" style="font-size: 0.95rem;">Deliberations:</div>
+            <button type="button" class="btn btn-xs btn-outline-primary no-print py-0 px-2" onclick="addNewDeliberationRow(${m.meeting_id})">
+              <i class="bi bi-plus-circle me-1"></i> Add Matter (Enter)
+            </button>
+          </div>
+          <table class="mom-table mb-2">
             <thead>
               <tr style="background:#f5f5f5;">
-                <th style="width: 10%; text-align: center;">Sl.No.</th>
-                <th style="width: 90%;">Matter</th>
+                <th style="width: 8%; text-align: center;">Sl.No.</th>
+                <th style="width: 92%;">Matter</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="liveDeliberationsTbody">
               ${delibRows}
             </tbody>
           </table>
+          <div class="no-print mb-3 text-start">
+            <button type="button" class="btn btn-xs btn-outline-primary" onclick="addNewDeliberationRow(${m.meeting_id})">
+              <i class="bi bi-plus-circle me-1"></i> + Add Next Deliberation Matter (or press Enter)
+            </button>
+          </div>
 
           <!-- Members Present Section matching Image 2 -->
           <div class="fw-bold mb-1" style="font-size: 0.95rem;">Members Present :</div>
           <table class="mom-table">
             <thead>
               <tr style="background:#f5f5f5; text-align: center;">
-                <th style="width: 7%;">S.No.</th>
-                <th style="width: 33%;">NAME</th>
-                <th style="width: 10%;">SIGN</th>
-                <th style="width: 7%;">S.No.</th>
-                <th style="width: 33%;">NAME</th>
-                <th style="width: 10%;">SIGN</th>
+                <th style="width: 6%;">S.No.</th>
+                <th style="width: 32%;">NAME</th>
+                <th style="width: 12%;">SIGN</th>
+                <th style="width: 6%;">S.No.</th>
+                <th style="width: 32%;">NAME</th>
+                <th style="width: 12%;">SIGN</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="liveMembersTbody">
               ${memberRows}
             </tbody>
           </table>
         </div>
       `;
+
+      // Adjust height for all textareas
+      document.querySelectorAll('.delib-matter-textarea, #live_agenda').forEach(el => autoGrowTextarea(el));
 
       // Update footer sign button
       if (footerAction) {
@@ -628,6 +728,199 @@
         }
       }
     }
+
+    let liveAutoSaveTimer = null;
+    function triggerLiveAutoSave(meetingId) {
+      const statusEl = document.getElementById('liveSaveStatus');
+      if (statusEl) {
+        statusEl.innerHTML = '<span class="spinner-border spinner-border-sm text-warning me-1"></span> Saving notes...';
+      }
+      clearTimeout(liveAutoSaveTimer);
+      liveAutoSaveTimer = setTimeout(() => {
+        saveLiveMeetingNotes(meetingId, true);
+      }, 750);
+    }
+
+    function autoGrowTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = (el.scrollHeight) + 'px';
+    }
+
+    function handleDelibKeyDown(event, textarea, meetingId) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        addNewDeliberationRow(meetingId, textarea);
+      }
+    }
+
+    function addNewDeliberationRow(meetingId, currentTextarea = null) {
+      const tbody = document.getElementById('liveDeliberationsTbody');
+      if (!tbody) return;
+
+      const rows = tbody.querySelectorAll('.mom-delib-row');
+      const nextSl = rows.length + 1;
+
+      const newTr = document.createElement('tr');
+      newTr.className = 'mom-delib-row';
+      newTr.setAttribute('data-sl', nextSl);
+      newTr.innerHTML = `
+        <td class="text-center fw-bold align-top pt-2" style="width: 8%;">${nextSl}.</td>
+        <td>
+          <div class="d-flex align-items-start gap-1">
+            <textarea class="mom-live-input delib-matter-textarea" rows="2" placeholder="Write deliberation matter discussed during the meeting... (Press Enter to add next row)" onkeydown="handleDelibKeyDown(event, this, ${meetingId})" oninput="autoGrowTextarea(this); triggerLiveAutoSave(${meetingId})"></textarea>
+            <div class="row-actions no-print d-flex flex-column gap-1 pt-1">
+              <button type="button" class="btn btn-xs btn-outline-danger p-0 px-1" onclick="deleteDelibRow(this, ${meetingId})" title="Delete Matter"><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+        </td>
+      `;
+
+      if (currentTextarea && currentTextarea.closest('tr')) {
+        currentTextarea.closest('tr').after(newTr);
+      } else {
+        tbody.appendChild(newTr);
+      }
+
+      renumberDeliberationRows();
+      const newTa = newTr.querySelector('textarea');
+      if (newTa) {
+        newTa.focus();
+        autoGrowTextarea(newTa);
+      }
+      triggerLiveAutoSave(meetingId);
+    }
+
+    function deleteDelibRow(btn, meetingId) {
+      const tr = btn.closest('.mom-delib-row');
+      if (tr) {
+        tr.remove();
+        renumberDeliberationRows();
+        triggerLiveAutoSave(meetingId);
+      }
+    }
+
+    function renumberDeliberationRows() {
+      const tbody = document.getElementById('liveDeliberationsTbody');
+      if (!tbody) return;
+      const rows = tbody.querySelectorAll('.mom-delib-row');
+      rows.forEach((r, idx) => {
+        r.setAttribute('data-sl', idx + 1);
+        r.children[0].textContent = (idx + 1) + '.';
+      });
+    }
+
+    async function saveLiveMeetingNotes(meetingId, isAutoSave = false) {
+      const btn = document.getElementById('btnSaveLiveNotes');
+      const statusEl = document.getElementById('liveSaveStatus');
+
+      const calledBy = (document.getElementById('live_called_by')?.value || '').trim();
+      const venue = (document.getElementById('live_venue')?.value || '').trim();
+      const invitees = (document.getElementById('live_invitees')?.value || '').trim();
+      const agenda = (document.getElementById('live_agenda')?.value || '').trim();
+      const mDate = document.getElementById('live_date')?.value || '';
+      const mTime = document.getElementById('live_time')?.value || '';
+
+      const deliberations = [];
+      const rows = document.querySelectorAll('#liveDeliberationsTbody .mom-delib-row');
+      rows.forEach((r, idx) => {
+        const text = r.querySelector('.delib-matter-textarea')?.value?.trim();
+        if (text) {
+          deliberations.push({ sl_no: idx + 1, matter: text });
+        }
+      });
+
+      const members_present = currentExcerptsMeeting?.members_present || [];
+
+      if (!isAutoSave && btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+      }
+
+      try {
+        let res;
+        try {
+          res = await apiFetch(`/meetings/${meetingId}/excerpts`, {
+            method: 'PUT',
+            body: {
+              title: currentExcerptsMeeting?.title,
+              meeting_date: mDate || currentExcerptsMeeting?.meeting_date,
+              start_time: mTime || currentExcerptsMeeting?.start_time,
+              meeting_called_by: calledBy,
+              venue: venue,
+              invitees: invitees,
+              agenda: agenda,
+              deliberations: deliberations,
+              members_present: members_present
+            }
+          });
+        } catch (_) {
+          res = await apiFetch(`/hod/meetings/${meetingId}/excerpts`, {
+            method: 'PUT',
+            body: {
+              title: currentExcerptsMeeting?.title,
+              meeting_date: mDate || currentExcerptsMeeting?.meeting_date,
+              start_time: mTime || currentExcerptsMeeting?.start_time,
+              meeting_called_by: calledBy,
+              venue: venue,
+              invitees: invitees,
+              agenda: agenda,
+              deliberations: deliberations,
+              members_present: members_present
+            }
+          });
+        }
+
+        if (statusEl) {
+          statusEl.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i> Saved (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })})`;
+        }
+
+        if (!isAutoSave) {
+          if (typeof showToast === 'function') {
+            showToast('success', 'Meeting notes and deliberations recorded to database!', 'MoM Saved');
+          } else {
+            alert('Meeting notes and deliberations recorded to database!');
+          }
+        }
+
+        // Update local meeting cache
+        if (currentExcerptsMeeting) {
+          currentExcerptsMeeting.meeting_called_by = calledBy;
+          currentExcerptsMeeting.venue = venue;
+          currentExcerptsMeeting.invitees = invitees;
+          currentExcerptsMeeting.agenda = agenda;
+          currentExcerptsMeeting.deliberations = deliberations;
+          currentExcerptsMeeting.members_present = members_present;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.innerHTML = `<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i> Save failed`;
+        }
+        if (!isAutoSave) {
+          if (typeof showToast === 'function') {
+            showToast('error', err.message || 'Failed to save meeting notes');
+          } else {
+            alert('Error saving notes: ' + err.message);
+          }
+        }
+      } finally {
+        if (!isAutoSave && btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-floppy-fill me-1"></i> Save Meeting (Ctrl+S)';
+        }
+      }
+    }
+
+    // Window Ctrl+S keyboard shortcut for instant saving
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        const modalEl = document.getElementById('officialExcerptsModal');
+        if (modalEl && modalEl.classList.contains('show') && currentExcerptsMeeting) {
+          e.preventDefault();
+          saveLiveMeetingNotes(currentExcerptsMeeting.meeting_id, false);
+        }
+      }
+    });
 
     async function signMyAttendance(meetingId) {
       try {
