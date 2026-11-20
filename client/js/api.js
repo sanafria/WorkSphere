@@ -4,7 +4,13 @@
  * API requests, and role-based redirect/guard helpers.
  */
 
-const API_BASE_URL = window.API_BASE_URL || 'http://localhost:5000/api';
+const API_BASE_URL = window.API_BASE_URL || (function () {
+  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+    if (window.location.port === '5000') return '/api';
+    return `${window.location.protocol}//${window.location.hostname}:5000/api`;
+  }
+  return 'http://localhost:5000/api';
+})();
 
 // Primary LocalStorage keys
 const TOKEN_KEY = 'token';

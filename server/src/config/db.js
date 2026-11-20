@@ -17,17 +17,27 @@ if (!dbPassword) {
   );
 }
 
-// Create a connection pool using environment variables
-const pool = new Pool({
-  user: process.env.DB_USER || 'postgres',
-  password: typeof dbPassword === 'string' ? dbPassword : String(dbPassword || 'postgres'),
-  host: process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.DB_PORT || '5432', 10),
-  database: process.env.DB_NAME || 'academic_automation_db',
-  max: 20, // Max concurrent connections in pool
-  idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
-  connectionTimeoutMillis: 5000 // Return an error if connection takes > 5 seconds
-});
+// Create a connection pool using environment variables or cloud DATABASE_URL
+const poolConfig = process.env.DATABASE_URL
+  ? {
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000
+    }
+  : {
+      user: process.env.DB_USER || 'postgres',
+      password: typeof dbPassword === 'string' ? dbPassword : String(dbPassword || 'postgres'),
+      host: process.env.DB_HOST || 'localhost',
+      port: parseInt(process.env.DB_PORT || '5432', 10),
+      database: process.env.DB_NAME || 'academic_automation_db',
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000
+    };
+
+const pool = new Pool(poolConfig);
 
 // Event listener for unexpected errors on idle clients
 pool.on('error', (err) => {

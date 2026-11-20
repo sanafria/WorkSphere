@@ -203,7 +203,11 @@
       }
 
       // Verify with backend /api/auth/me
-      const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+      const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
       try {
         const headers = { 'Content-Type': 'application/json' };
         headers['Authorization'] = `Bearer ${token}`;
@@ -553,9 +557,10 @@
             </div>
           </div>
           <div class="ws-header-right d-flex align-items-center gap-3">
-            <div class="ws-header-search position-relative d-none d-md-block">
+            <div class="ws-header-search position-relative d-none d-md-block" onclick="WorkSphereShell.openSpotlight()" style="cursor: pointer;" title="Quick Jump (Ctrl + K)">
               <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3" style="color: #78716C; font-size: 0.85rem;"></i>
-              <input type="text" class="form-control form-control-sm ps-5" placeholder="Search notices, schedule..." id="headerSearchInput" style="background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px; font-size: 0.85rem; width: 230px; padding: 0.45rem 0.85rem 0.45rem 2.4rem; color: #1C1917;" onkeyup="window.handleSearchFilter && window.handleSearchFilter(this.value)">
+              <input type="text" class="form-control form-control-sm ps-5 pe-5" placeholder="Quick Jump (Ctrl + K)..." readonly style="background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 9px; font-size: 0.82rem; width: 220px; padding: 0.45rem 2.8rem 0.45rem 2.4rem; color: #1C1917; cursor: pointer;">
+              <span class="position-absolute top-50 end-0 translate-middle-y me-2 badge bg-light text-muted border" style="font-size: 0.65rem; font-family: monospace;">Ctrl K</span>
             </div>
             <div class="dropdown">
               <button class="btn btn-sm btn-light position-relative d-flex align-items-center justify-content-center dropdown-toggle no-caret" type="button" id="wsHeaderBellBtnStudent" data-bs-toggle="dropdown" aria-expanded="false" style="width: 38px; height: 38px; background-color: #F7F5F0; border: 1px solid #E7E2DA; border-radius: 10px;" title="Notifications & Announcements">
@@ -626,6 +631,11 @@
             </div>
           </div>
           <div class="ws-header-right d-flex align-items-center gap-3">
+            <div class="ws-header-search position-relative d-none d-md-block" onclick="WorkSphereShell.openSpotlight()" style="cursor: pointer;" title="Quick Jump across WorkSphere (Ctrl + K)">
+              <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size: 0.85rem;"></i>
+              <input type="text" class="form-control form-control-sm ps-5 pe-5" placeholder="Quick Jump (Ctrl + K)..." readonly style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 0.82rem; width: 220px; cursor: pointer;">
+              <span class="position-absolute top-50 end-0 translate-middle-y me-2 badge bg-light text-muted border" style="font-size: 0.65rem; font-family: monospace;">Ctrl K</span>
+            </div>
             <div class="dropdown">
               <button class="btn btn-sm btn-outline-secondary position-relative p-2 dropdown-toggle no-caret" type="button" id="wsHeaderBellBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications & Announcements" style="width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px;">
                 <i class="bi bi-bell-fill fs-6"></i>
@@ -723,7 +733,11 @@
       try {
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (!token) return;
-        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+        const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
         const res = await fetch(`${apiBase}/notifications/my-notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -750,7 +764,11 @@
      * Handle user logout
      */
     handleLogout: async function () {
-      const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+      const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
 
       try {
@@ -994,7 +1012,11 @@
       if (backdrop) backdrop.classList.add('show');
 
       // Fetch freshest profile data from /api/auth/profile
-      const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+      const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
       if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
@@ -1216,7 +1238,11 @@
         cleanPhone = normalized;
       }
 
-      const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+      const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
       if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
@@ -1311,7 +1337,11 @@
 
       // Dynamic background sync of user profile from /api/auth/profile
       try {
-        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+        const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (token && token !== 'demo-token') {
           fetch(`${apiBase}/auth/profile`, {
@@ -1353,7 +1383,328 @@
 
       this.checkNotifications();
       this.injectProfileModal(user);
+      this.injectSpotlightPalette(user);
       return user;
+    },
+
+    // ==============================================================================
+    // SPOTLIGHT COMMAND PALETTE (Ctrl + K Quick-Jump Navigation System)
+    // ==============================================================================
+    spotlightSelectedIndex: 0,
+    filteredSpotlightItems: [],
+
+    getSpotlightItems: function(user) {
+      const role = (user && user.role) ? user.role.toLowerCase() : 'faculty';
+      return [
+        // Navigation Pages
+        { title: 'Overview Dashboard', category: 'Pages', icon: 'bi-speedometer2', url: this.getDashboardUrl(role), keywords: 'home dashboard main overview' },
+        { title: 'Attendance & CIE Performance', category: 'Pages', icon: 'bi-pencil-square', url: this.resolvePath(role === 'student' ? 'student' : 'faculty', role === 'student' ? 'attendance.html' : 'attendance-cie.html'), keywords: 'cie marks attendance test test1 test2 eligibility' },
+        { title: 'Board of Studies (BoS) Curriculum & Schemes', category: 'Academic Governance', icon: 'bi-journal-check', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'bos.html'), keywords: 'bos nep 2026 scheme syllabus curriculum meetings proceedings resolutions' },
+        { title: 'Board of Examiners (BoE) QP Scrutiny', category: 'Academic Governance', icon: 'bi-file-earmark-check', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'boe.html'), keywords: 'boe question paper scrutiny bloom levels l1 l2 l3 l4 l5 l6' },
+        { title: 'Staff Appraisals (PBSA / AICTE-PBAS)', category: 'Academic Governance', icon: 'bi-award', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'pbsa.html'), keywords: 'pbsa appraisal pbas research papers cas increment evaluation scores' },
+        { title: 'Training & Placements Portal (Tanweer Incharge)', category: 'Placements', icon: 'bi-briefcase-fill', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'placements.html'), keywords: 'placements statistics offers companies tanweer packages package highest average' },
+        { title: 'Faculty & Student Timetable', category: 'Academics', icon: 'bi-calendar3', url: this.resolvePath(role, 'timetable.html'), keywords: 'timetable schedule classes labs rooms periods' },
+        { title: 'Private Document Vault & Research Repository', category: 'Documents', icon: 'bi-folder2-open', url: this.resolvePath('faculty', 'documents.html'), keywords: 'documents files pdf docx upload vault proof' },
+        { title: 'Department Tasks & Kanban Workflow', category: 'Workflows', icon: 'bi-check2-square', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'tasks.html'), keywords: 'tasks kanban assignments todo deadlines' },
+        { title: 'Department Meetings & MoM Records', category: 'Workflows', icon: 'bi-journal-text', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'meetings.html'), keywords: 'meetings mom minutes resolutions agenda' },
+        { title: 'Department Announcements & Broadcasts', category: 'Updates', icon: 'bi-megaphone', url: this.resolvePath(role, 'announcements.html'), keywords: 'announcements notices alerts news broadcasts' },
+        { title: 'Attendance Concessions & Medical Approvals', category: 'Academics', icon: 'bi-heart-pulse', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', role === 'hod' ? 'concessions.html' : 'concession-update.html'), keywords: 'concession medical sports attendance leave' },
+        { title: 'Mentor Mentees Allocation', category: 'Academics', icon: 'bi-person-lines-fill', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', role === 'hod' ? 'mentor-allocation.html' : 'mentees.html'), keywords: 'mentor mentee counseling proctor student list' },
+        { title: 'Department Budget & Resource Allocation', category: 'Operations', icon: 'bi-wallet2', url: this.resolvePath('hod', 'budget.html'), keywords: 'budget finance expense funding equipment laboratory' },
+        { title: 'Student Management & Bulk Onboarding', category: 'Office / Admin', icon: 'bi-mortarboard', url: this.resolvePath('admin', 'students.html'), keywords: 'students list onboarding usn batch' },
+
+        // Quick Actions
+        { title: 'Upload Document to Vault', category: 'Quick Action', icon: 'bi-cloud-arrow-up', action: 'uploadDoc', keywords: 'upload add file store pdf doc' },
+        { title: 'Add Research Paper to PBSA', category: 'Quick Action', icon: 'bi-plus-circle-dotted', action: 'addPaper', keywords: 'paper publication journal conference pbsa research' },
+        { title: 'View Official NEP-2026 UG Scheme PDF', category: 'Quick Action', icon: 'bi-file-earmark-pdf', url: '/uploads/bos/BOS_Meeting_21_2026-27_Proceeding_Draft.pdf', external: true, keywords: 'nep 2026 pdf scheme download 160 credits autonomous' },
+        { title: 'Print Current Page Report', category: 'Quick Action', icon: 'bi-printer', action: 'printPage', keywords: 'print pdf download export report letterhead' },
+        { title: 'Edit My Profile & Photo', category: 'Quick Action', icon: 'bi-person-circle', action: 'openProfile', keywords: 'profile account settings password photo avatar' },
+        { title: 'Sign Out / End Session', category: 'Quick Action', icon: 'bi-box-arrow-right', action: 'logout', keywords: 'logout exit signout' },
+
+        // Department People
+        { title: 'Dr. Jagadeesh D. Pujari', category: 'People (HOD)', icon: 'bi-person-badge', subtitle: 'Professor & Head of Department · ISDT01', keywords: 'pujari hod professor head jagadeesh' },
+        { title: 'Prof. Tanweer Ahmed', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Assistant Professor & Placement Incharge · ISDT16', keywords: 'tanweer ahmed placement coordinator incharge mentor' },
+        { title: 'Dr. Varsha Jadhav', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Associate Professor · ISDT24', keywords: 'varsha jadhav associate professor pbsa' },
+        { title: 'Dr. Rajashekarappa', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Professor & BoS Convener · ISDT08', keywords: 'rajashekarappa convener professor bos' },
+        { title: 'Dr. H. S. Jayanna', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Senior Professor · Former HOD', keywords: 'jayanna professor senior former' },
+        { title: 'Shriya Santosh Daddikar', category: 'People (Student)', icon: 'bi-mortarboard', subtitle: 'USN: 2SD24IS046 · 5th Sem ISE (CGPA: 9.93)', keywords: 'shriya student 2sd24is046 daddikar' }
+      ];
+    },
+
+    injectSpotlightPalette: function(user) {
+      if (document.getElementById('wsSpotlightBackdrop')) return;
+
+      const styles = document.createElement('style');
+      styles.id = 'wsSpotlightStyles';
+      styles.textContent = `
+        .ws-spotlight-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 999999;
+          background: rgba(15, 23, 42, 0.6);
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          padding: 12vh 16px 20px;
+          animation: wsSpotlightFadeIn 0.15s ease-out;
+        }
+        @keyframes wsSpotlightFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        .ws-spotlight-modal {
+          width: 100%;
+          max-width: 620px;
+          background: #FFFFFF;
+          border: 1px solid #E2E8F0;
+          border-radius: 14px;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+          max-height: 68vh;
+          animation: wsSpotlightSlideIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes wsSpotlightSlideIn {
+          from { opacity: 0; transform: scale(0.96) translateY(-8px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .ws-spotlight-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 14px 18px;
+          border-bottom: 1px solid #E2E8F0;
+          background: #FAF8F5;
+        }
+        .ws-spotlight-input {
+          border: none;
+          outline: none;
+          background: transparent;
+          width: 100%;
+          font-size: 1.02rem;
+          font-weight: 500;
+          color: #1E293B;
+        }
+        .ws-spotlight-body {
+          overflow-y: auto;
+          padding: 10px 8px;
+          flex: 1;
+        }
+        .ws-spotlight-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 9px 12px;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: all 0.12s ease;
+          text-decoration: none !important;
+          color: #1E293B !important;
+          margin-bottom: 2px;
+        }
+        .ws-spotlight-item:hover, .ws-spotlight-item.active {
+          background-color: #EEF2FF;
+          color: #3730A3 !important;
+        }
+        .ws-spotlight-item:hover .ws-spotlight-icon, .ws-spotlight-item.active .ws-spotlight-icon {
+          color: #4F46E5 !important;
+        }
+        .ws-spotlight-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 9px 16px;
+          background: #F8FAFC;
+          border-top: 1px solid #E2E8F0;
+          font-size: 0.75rem;
+          color: #64748B;
+        }
+        .ws-spotlight-footer kbd {
+          background: #FFFFFF;
+          border: 1px solid #CBD5E1;
+          border-radius: 4px;
+          padding: 1px 5px;
+          font-size: 0.68rem;
+          font-family: monospace;
+          color: #475569;
+          box-shadow: 0 1px 1px rgba(0,0,0,0.06);
+        }
+      `;
+      document.head.appendChild(styles);
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'wsSpotlightBackdrop';
+      backdrop.className = 'ws-spotlight-backdrop';
+      backdrop.style.display = 'none';
+      backdrop.innerHTML = `
+        <div class="ws-spotlight-modal" onclick="event.stopPropagation()">
+          <div class="ws-spotlight-header">
+            <i class="bi bi-search text-muted fs-5"></i>
+            <input type="text" id="wsSpotlightInput" class="ws-spotlight-input" placeholder="Quick Jump: Type a page, BoS, Placements, CIE, or Teacher..." autocomplete="off">
+            <span class="badge bg-light text-muted border px-2 py-1" style="font-family: monospace; font-size: 0.68rem; cursor: pointer;" onclick="WorkSphereShell.closeSpotlight()">ESC</span>
+          </div>
+          <div class="ws-spotlight-body" id="wsSpotlightResults"></div>
+          <div class="ws-spotlight-footer">
+            <div class="d-flex align-items-center gap-2.5">
+              <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+              <span><kbd>↵</kbd> select</span>
+              <span><kbd>esc</kbd> close</span>
+            </div>
+            <div>WorkSphere Spotlight · SDMCET ISE</div>
+          </div>
+        </div>
+      `;
+      backdrop.addEventListener('click', () => WorkSphereShell.closeSpotlight());
+      document.body.appendChild(backdrop);
+
+      const input = document.getElementById('wsSpotlightInput');
+      input.addEventListener('input', () => WorkSphereShell.filterSpotlight(input.value));
+      input.addEventListener('keydown', (e) => WorkSphereShell.handleSpotlightKeydown(e));
+
+      // Global hotkey Ctrl+K / Cmd+K
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+          e.preventDefault();
+          WorkSphereShell.toggleSpotlight();
+        } else if (e.key === 'Escape') {
+          WorkSphereShell.closeSpotlight();
+        }
+      });
+    },
+
+    openSpotlight: function() {
+      const backdrop = document.getElementById('wsSpotlightBackdrop');
+      if (!backdrop) return;
+      backdrop.style.display = 'flex';
+      const input = document.getElementById('wsSpotlightInput');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+      this.filterSpotlight('');
+    },
+
+    closeSpotlight: function() {
+      const backdrop = document.getElementById('wsSpotlightBackdrop');
+      if (backdrop) backdrop.style.display = 'none';
+    },
+
+    toggleSpotlight: function() {
+      const backdrop = document.getElementById('wsSpotlightBackdrop');
+      if (!backdrop) return;
+      if (backdrop.style.display === 'none' || !backdrop.style.display) {
+        this.openSpotlight();
+      } else {
+        this.closeSpotlight();
+      }
+    },
+
+    filterSpotlight: function(query = '') {
+      const q = (query || '').toLowerCase().trim();
+      const allItems = this.getSpotlightItems(this.currentUser);
+      
+      this.filteredSpotlightItems = allItems.filter(item => {
+        if (!q) return true;
+        const hay = `${item.title} ${item.category} ${item.keywords || ''} ${item.subtitle || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      this.spotlightSelectedIndex = 0;
+      this.renderSpotlightResults();
+    },
+
+    renderSpotlightResults: function() {
+      const container = document.getElementById('wsSpotlightResults');
+      if (!container) return;
+
+      if (this.filteredSpotlightItems.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-search d-block fs-3 mb-2 opacity-50"></i>
+            <div>No matching pages, documents, or people found.</div>
+            <div class="small opacity-75 mt-1">Try searching "BoS", "Placements", "CIE", or "PBSA"</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = this.filteredSpotlightItems.map((item, idx) => {
+        const isSelected = idx === this.spotlightSelectedIndex;
+        const catBadge = `<span class="badge ${item.category.includes('Quick') ? 'bg-success-subtle text-success' : 'bg-light text-secondary border'}" style="font-size: 0.68rem;">${item.category}</span>`;
+        return `
+          <div class="ws-spotlight-item ${isSelected ? 'active' : ''}" data-index="${idx}" onclick="WorkSphereShell.executeSpotlightItem(${idx})">
+            <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+              <i class="bi ${item.icon} ws-spotlight-icon fs-5 text-primary" style="flex-shrink: 0;"></i>
+              <div class="overflow-hidden">
+                <div class="fw-semibold text-truncate" style="font-size: 0.88rem;">${item.title}</div>
+                ${item.subtitle ? `<div class="text-muted text-truncate" style="font-size: 0.72rem;">${item.subtitle}</div>` : ''}
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 ms-2 flex-shrink-0">
+              ${catBadge}
+              <i class="bi bi-arrow-return-left text-muted opacity-50" style="font-size: 0.75rem;"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+    },
+
+    handleSpotlightKeydown: function(e) {
+      const total = this.filteredSpotlightItems.length;
+      if (total === 0) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.spotlightSelectedIndex = (this.spotlightSelectedIndex + 1) % total;
+        this.updateSpotlightActiveItem();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.spotlightSelectedIndex = (this.spotlightSelectedIndex - 1 + total) % total;
+        this.updateSpotlightActiveItem();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        this.executeSpotlightItem(this.spotlightSelectedIndex);
+      }
+    },
+
+    updateSpotlightActiveItem: function() {
+      const items = document.querySelectorAll('.ws-spotlight-item');
+      items.forEach((el, idx) => {
+        if (idx === this.spotlightSelectedIndex) {
+          el.classList.add('active');
+          el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    },
+
+    executeSpotlightItem: function(index) {
+      const item = this.filteredSpotlightItems[index];
+      if (!item) return;
+
+      this.closeSpotlight();
+
+      if (item.action === 'uploadDoc') {
+        window.location.href = WorkSphereShell.resolvePath('faculty', 'documents.html');
+      } else if (item.action === 'addPaper') {
+        window.location.href = WorkSphereShell.resolvePath('faculty', 'pbsa.html');
+      } else if (item.action === 'printPage') {
+        window.print();
+      } else if (item.action === 'openProfile') {
+        WorkSphereShell.openProfileModal();
+      } else if (item.action === 'logout') {
+        WorkSphereShell.handleLogout();
+      } else if (item.url) {
+        if (item.external) {
+          window.open(item.url, '_blank');
+        } else {
+          window.location.href = item.url;
+        }
+      }
     }
   };
 

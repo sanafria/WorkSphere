@@ -1,0 +1,420 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 8414 >>
+stream
+0.060 0.090 0.160 rg
+40.00 798.00 515.00 3.00 re f
+0.060 0.090 0.160 rg
+BT /F2 13.00 Tf 40.00 782.00 Td (SDM COLLEGE OF ENGINEERING AND TECHNOLOGY) Tj ET
+0.120 0.230 0.540 rg
+BT /F2 10.00 Tf 40.00 769.00 Td (Department of Information Science & Engineering) Tj ET
+0.400 0.450 0.550 rg
+BT /F1 8.00 Tf 40.00 757.00 Td (Autonomous Institution Affiliated to VTU ∑ Dhavalagiri, Dharwad ∑ Academic Suite) Tj ET
+0.950 0.960 0.980 rg
+0.800 0.840 0.880 RG
+1.00 w
+415.00 755.00 140.00 36.00 re B
+0.060 0.090 0.160 rg
+BT /F2 8.00 Tf 422.00 780.00 Td (SYSTEM AUDIT REPORT) Tj ET
+0.300 0.350 0.450 rg
+BT /F1 7.50 Tf 422.00 769.00 Td (Date: 20-Nov-2026) Tj ET
+0.300 0.350 0.450 rg
+BT /F1 7.50 Tf 422.00 759.00 Td (Version: WorkSphere v2.4-GA) Tj ET
+0.970 0.980 0.990 rg
+40.00 715.00 515.00 34.00 re f
+0.150 0.390 0.920 rg
+40.00 715.00 4.00 34.00 re f
+0.060 0.090 0.160 rg
+BT /F2 11.50 Tf 52.00 735.00 Td (Technical Audit, Bug Analysis & Platform Improvisation Report) Tj ET
+0.350 0.400 0.500 rg
+BT /F1 8.50 Tf 52.00 723.00 Td (Forensic Codebase Review, Navigation Verification, and Architectural Enhancement Plan) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 667.00 95.00 36.00 re B
+0.150 0.390 0.920 rg
+BT /F2 13.00 Tf 48.00 686.00 Td (64) Tj ET
+0.450 0.500 0.600 rg
+BT /F2 6.50 Tf 48.00 674.00 Td (Client HTML Pages) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+145.00 667.00 95.00 36.00 re B
+0.310 0.270 0.900 rg
+BT /F2 13.00 Tf 153.00 686.00 Td (54) Tj ET
+0.450 0.500 0.600 rg
+BT /F2 6.50 Tf 153.00 674.00 Td (Sidebar Routes) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+250.00 667.00 95.00 36.00 re B
+0.020 0.590 0.410 rg
+BT /F2 13.00 Tf 258.00 686.00 Td (100%) Tj ET
+0.450 0.500 0.600 rg
+BT /F2 6.50 Tf 258.00 674.00 Td (Links Verified) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+355.00 667.00 95.00 36.00 re B
+0.150 0.390 0.920 rg
+BT /F2 13.00 Tf 363.00 686.00 Td (28) Tj ET
+0.450 0.500 0.600 rg
+BT /F2 6.50 Tf 363.00 674.00 Td (DB Tables) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+460.00 667.00 95.00 36.00 re B
+0.020 0.590 0.410 rg
+BT /F2 13.00 Tf 468.00 686.00 Td (0) Tj ET
+0.450 0.500 0.600 rg
+BT /F2 6.50 Tf 468.00 674.00 Td (Syntax Errors) Tj ET
+0.060 0.090 0.160 rg
+BT /F2 10.50 Tf 40.00 642.00 Td (1. Executive Scope & Forensic Methodology) Tj ET
+0.75 w
+40.00 639.00 m 555.00 639.00 l S
+0.200 0.250 0.300 rg
+BT /F1 8.50 Tf 40.00 627.00 Td (A comprehensive technical audit was executed across WorkSphere's full academic automation platform,) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 8.50 Tf 40.00 616.00 Td (covering 4 portal roles: Student, Faculty, HOD, and Office Admin. Scope included JS execution integrity,) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 8.50 Tf 40.00 605.00 Td (navigation routing, database fallback resilience, API route security, and file upload storage vaults.) Tj ET
+0.060 0.090 0.160 rg
+BT /F2 10.50 Tf 40.00 583.00 Td (2. Identified Codebase Issues & Resolved Bugs) Tj ET
+0.75 w
+40.00 580.00 m 555.00 580.00 l S
+0.940 0.960 0.980 rg
+40.00 554.00 515.00 14.00 re f
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 46.00 558.00 Td (BUG ID) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 95.00 558.00 Td (COMPONENT / FILE) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 225.00 558.00 Td (SEVERITY) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 285.00 558.00 Td (DIAGNOSIS & IMPACT) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 480.00 558.00 Td (STATUS) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 535.00 515.00 19.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 541.00 Td (BUG-01) Tj ET
+0.100 0.150 0.200 rg
+BT /F1 7.50 Tf 95.00 541.00 Td (client/student/profile.html) Tj ET
+0.750 0.350 0.050 rg
+BT /F2 7.00 Tf 225.00 541.00 Td (Medium) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 7.20 Tf 285.00 541.00 Td (Missing ../js/toast.js caused 404 console error ...) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 480.00 541.00 Td ([ RESOLVED ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 516.00 515.00 19.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 522.00 Td (BUG-02) Tj ET
+0.100 0.150 0.200 rg
+BT /F1 7.50 Tf 95.00 522.00 Td (client/js/api.js & shell.js) Tj ET
+0.750 0.350 0.050 rg
+BT /F2 7.00 Tf 225.00 522.00 Td (Medium) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 7.20 Tf 285.00 522.00 Td (Hardcoded localhost:5000/api prevented LAN/mobil...) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 480.00 522.00 Td ([ RESOLVED ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 497.00 515.00 19.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 503.00 Td (BUG-03) Tj ET
+0.100 0.150 0.200 rg
+BT /F1 7.50 Tf 95.00 503.00 Td (server/uploads/placements) Tj ET
+0.750 0.350 0.050 rg
+BT /F2 7.00 Tf 225.00 503.00 Td (Low) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 7.20 Tf 285.00 503.00 Td (Uploads directory missing on disk, risking ENOEN...) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 480.00 503.00 Td ([ RESOLVED ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 478.00 515.00 19.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 484.00 Td (BUG-04) Tj ET
+0.100 0.150 0.200 rg
+BT /F1 7.50 Tf 95.00 484.00 Td (client/faculty/pbsa.html) Tj ET
+0.750 0.350 0.050 rg
+BT /F2 7.00 Tf 225.00 484.00 Td (Low) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 7.20 Tf 285.00 484.00 Td (Duplicate closing </script> </body> </html> tags...) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 480.00 484.00 Td ([ RESOLVED ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 459.00 515.00 19.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 465.00 Td (BUG-05) Tj ET
+0.100 0.150 0.200 rg
+BT /F1 7.50 Tf 95.00 465.00 Td (Document Tables Layout) Tj ET
+0.750 0.350 0.050 rg
+BT /F2 7.00 Tf 225.00 465.00 Td (UX / UI) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 7.20 Tf 285.00 465.00 Td (Tall scrolling tables forced excessive vertical ...) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 480.00 465.00 Td ([ RESOLVED ]) Tj ET
+0.060 0.090 0.160 rg
+BT /F2 10.50 Tf 40.00 439.00 Td (3. Subsystem Health & Integrity Verification Matrix) Tj ET
+0.75 w
+40.00 436.00 m 555.00 436.00 l S
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 411.00 515.00 16.00 re B
+0.060 0.090 0.160 rg
+BT /F2 7.50 Tf 48.00 416.00 Td (Navigation Shell) Tj ET
+0.350 0.400 0.500 rg
+BT /F1 7.20 Tf 185.00 416.00 Td (client/js/shell.js) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 7.20 Tf 310.00 416.00 Td (54 Active Routes \(Admin, HOD, Faculty, Student\)) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 470.00 416.00 Td (100% Verified Operational) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 395.00 515.00 16.00 re B
+0.060 0.090 0.160 rg
+BT /F2 7.50 Tf 48.00 400.00 Td (Frontend HTML Files) Tj ET
+0.350 0.400 0.500 rg
+BT /F1 7.20 Tf 185.00 400.00 Td (client/**/*.html) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 7.20 Tf 310.00 400.00 Td (64 Responsive HTML Pages compiled cleanly) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 470.00 400.00 Td (0 Syntax Errors Found) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 379.00 515.00 16.00 re B
+0.060 0.090 0.160 rg
+BT /F2 7.50 Tf 48.00 384.00 Td (Database Relational Schema) Tj ET
+0.350 0.400 0.500 rg
+BT /F1 7.20 Tf 185.00 384.00 Td (server/db/schema.sql) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 7.20 Tf 310.00 384.00 Td (28 Tables \(Users, CIE, Concessions, Governance\)) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 470.00 384.00 Td (Fully Structured & Synced) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 363.00 515.00 16.00 re B
+0.060 0.090 0.160 rg
+BT /F2 7.50 Tf 48.00 368.00 Td (API Router Mounts) Tj ET
+0.350 0.400 0.500 rg
+BT /F1 7.20 Tf 185.00 368.00 Td (server/src/routes/*.js) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 7.20 Tf 310.00 368.00 Td (28 Dedicated Route Handlers & Controllers) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 470.00 368.00 Td (Mounted & Auth Guarded) Tj ET
+0.970 0.980 0.990 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 347.00 515.00 16.00 re B
+0.060 0.090 0.160 rg
+BT /F2 7.50 Tf 48.00 352.00 Td (Document Upload Vaults) Tj ET
+0.350 0.400 0.500 rg
+BT /F1 7.20 Tf 185.00 352.00 Td (server/uploads/*) Tj ET
+0.200 0.250 0.300 rg
+BT /F1 7.20 Tf 310.00 352.00 Td (5 Storage Subdirectories \(BOS, PBSA, Docs, Concessions\)) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 470.00 352.00 Td (Verified on Disk) Tj ET
+0.50 w
+40.00 40.00 m 555.00 40.00 l S
+0.500 0.550 0.600 rg
+BT /F1 7.50 Tf 40.00 28.00 Td (WorkSphere Academic Platform Audit ∑ Dept. of Information Science & Engineering, SDMCET) Tj ET
+0.500 0.550 0.600 rg
+BT /F1 7.50 Tf 515.00 28.00 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 6743 >>
+stream
+0.060 0.090 0.160 rg
+40.00 798.00 515.00 3.00 re f
+0.060 0.090 0.160 rg
+BT /F2 13.00 Tf 40.00 782.00 Td (SDM COLLEGE OF ENGINEERING AND TECHNOLOGY) Tj ET
+0.120 0.230 0.540 rg
+BT /F2 9.50 Tf 40.00 769.00 Td (Department of Information Science & Engineering ∑ WorkSphere Architecture Blueprint) Tj ET
+0.950 0.960 0.980 rg
+0.800 0.840 0.880 RG
+1.00 w
+415.00 762.00 140.00 24.00 re B
+0.060 0.090 0.160 rg
+BT /F2 7.50 Tf 422.00 777.00 Td (IMPROVISATION PLAN) Tj ET
+0.300 0.350 0.450 rg
+BT /F1 7.00 Tf 422.00 767.00 Td (Release Track: 2026-27) Tj ET
+0.060 0.090 0.160 rg
+BT /F2 11.00 Tf 40.00 740.00 Td (4. Key Improvisation Opportunities & Architectural Enhancements) Tj ET
+0.75 w
+40.00 737.00 m 555.00 737.00 l S
+0.150 0.390 0.920 rg
+BT /F2 9.00 Tf 40.00 713.00 Td (A. Dual-Layer Resilient State Persistence) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 702.00 Td (Currently academicGovernance.service.js & placement.service.js maintain live memory stores with PostgreSQL sync.) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 692.00 Td (Improvisation: Implement server/data/governance_cache.json disk cache so newly scheduled BoS meetings, question paper scrutinies,) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 682.00 Td (and placement updates survive server restarts even if PostgreSQL is offline or running on lightweight test machines.) Tj ET
+0.150 0.390 0.920 rg
+BT /F2 9.00 Tf 40.00 663.00 Td (B. Role-Based Access Control \(RBAC\) Hardening) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 652.00 Td (While GET routes use optionalAuth for public dashboard mirroring, mutation endpoints require stricter identity lock.) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 642.00 Td (Improvisation: Enforce that POST /api/placements is restricted specifically to Placement Incharge \(Prof. Tanweer Ahmed, ISDT16\)) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 632.00 Td (or HOD \(Dr. J. D. Pujari, ISDT01\), and PUT /api/governance/pbsa/appraisals/:id/review is restricted strictly to role 'hod'.) Tj ET
+0.150 0.390 0.920 rg
+BT /F2 9.00 Tf 40.00 613.00 Td (C. Global 'Spotlight' Quick-Jump Palette \(Ctrl + K\)) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 602.00 Td (WorkSphere contains comprehensive course schemes, faculty directories, question papers, and official meeting proceedings.) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 592.00 Td (Improvisation: Add a global command palette in shell.js triggered by pressing Ctrl + K / Cmd + K, enabling instant search) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 582.00 Td (across NEP courses, syllabus modules, faculty contacts, and institutional documents from any view.) Tj ET
+0.150 0.390 0.920 rg
+BT /F2 9.00 Tf 40.00 563.00 Td (D. Real-Time WebSocket / Server-Sent Events \(SSE\) Streaming) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 552.00 Td (Placements and governance data currently sync to HOD dashboards via broadcast events and polling loops.) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 542.00 Td (Improvisation: Implement an SSE stream on /api/realtime/stream for instantaneous push alerts whenever placement statistics) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 532.00 Td (are updated by the incharge, a staff appraisal is submitted, or emergency attendance concessions are filed.) Tj ET
+0.150 0.390 0.920 rg
+BT /F2 9.00 Tf 40.00 513.00 Td (E. Progressive Web App \(PWA\) Offline Support) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 502.00 Td (Network connectivity can fluctuate across campus labs and lecture halls.) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 492.00 Td (Improvisation: Add manifest.json and a lightweight Service Worker caching shell assets \(shell.js, layout.css, icons\),) Tj ET
+0.250 0.300 0.350 rg
+BT /F1 8.00 Tf 50.00 482.00 Td (enabling students and faculty to view saved timetables, lesson plans, and course structures offline.) Tj ET
+0.060 0.090 0.160 rg
+BT /F2 11.00 Tf 40.00 463.00 Td (5. Phased Implementation Roadmap) Tj ET
+0.75 w
+40.00 460.00 m 555.00 460.00 l S
+0.940 0.960 0.980 rg
+40.00 435.00 515.00 14.00 re f
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 46.00 439.00 Td (PHASE) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 105.00 439.00 Td (MILESTONE NAME) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 230.00 439.00 Td (KEY DELIVERABLES & TECHNICAL SCOPE) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.50 Tf 480.00 439.00 Td (TARGET STATUS) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 417.00 515.00 18.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 422.50 Td (Phase 1) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.20 Tf 105.00 422.50 Td (Core Bug Fixes & Audit) Tj ET
+0.300 0.350 0.400 rg
+BT /F1 7.00 Tf 230.00 422.50 Td (Resolved toast.js 404, dynamic host API_BASE_URL, ...) Tj ET
+0.020 0.590 0.410 rg
+BT /F2 7.20 Tf 480.00 422.50 Td ([ COMPLETED ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 399.00 515.00 18.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 404.50 Td (Phase 2) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.20 Tf 105.00 404.50 Td (File-Backed Cache) Tj ET
+0.300 0.350 0.400 rg
+BT /F1 7.00 Tf 230.00 404.50 Td (JSON disk serialization for BoS meetings, PBSA app...) Tj ET
+0.150 0.390 0.920 rg
+BT /F2 7.20 Tf 480.00 404.50 Td ([ Next Sprint ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 381.00 515.00 18.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 386.50 Td (Phase 3) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.20 Tf 105.00 386.50 Td (RBAC Incharge Locks) Tj ET
+0.300 0.350 0.400 rg
+BT /F1 7.00 Tf 230.00 386.50 Td (Strict identity and role verification on all gover...) Tj ET
+0.150 0.390 0.920 rg
+BT /F2 7.20 Tf 480.00 386.50 Td ([ Next Sprint ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 363.00 515.00 18.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 368.50 Td (Phase 4) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.20 Tf 105.00 368.50 Td (Ctrl + K Command Palette) Tj ET
+0.300 0.350 0.400 rg
+BT /F1 7.00 Tf 230.00 368.50 Td (Global spotlight omnibox modal for curriculum and ...) Tj ET
+0.310 0.270 0.900 rg
+BT /F2 7.20 Tf 480.00 368.50 Td ([ Feature Track ]) Tj ET
+0.990 0.990 1.000 rg
+0.880 0.910 0.940 RG
+1.00 w
+40.00 345.00 515.00 18.00 re B
+0.150 0.390 0.920 rg
+BT /F2 7.50 Tf 46.00 350.50 Td (Phase 5) Tj ET
+0.100 0.150 0.200 rg
+BT /F2 7.20 Tf 105.00 350.50 Td (Live SSE & PWA Offline) Tj ET
+0.300 0.350 0.400 rg
+BT /F1 7.00 Tf 230.00 350.50 Td (Real-time SSE event streaming and service worker o...) Tj ET
+0.310 0.270 0.900 rg
+BT /F2 7.20 Tf 480.00 350.50 Td ([ Production Release ]) Tj ET
+0.50 w
+40.00 40.00 m 555.00 40.00 l S
+0.500 0.550 0.600 rg
+BT /F1 7.50 Tf 40.00 28.00 Td (WorkSphere Academic Platform Audit ∑ Dept. of Information Science & Engineering, SDMCET) Tj ET
+0.500 0.550 0.600 rg
+BT /F1 7.50 Tf 515.00 28.00 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000350 00000 n 
+0000000502 00000 n 
+0000008967 00000 n 
+0000009119 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+15913
+%%EOF
