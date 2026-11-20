@@ -1336,301 +1336,193 @@
     },
 
     /**
-     * Master Roster of Department Faculty with complete academic and governance portfolios
+     * Cache for live faculty list fetched from database
      */
-    facultyRoster: [
-      {
-        faculty_id: 'ISDT01',
-        name: 'Dr. Jagadeesh D. Pujari',
-        designation: 'Professor & Head of Department (HOD)',
-        department: 'Department of Information Science & Engineering',
-        qualification: 'Ph.D in Computer Science & Engineering (VTU Belagavi)',
-        experience_years: 24,
-        email: 'hodise@sdmcet.ac.in',
-        phone: '9448123456',
-        dob: '15-08-1975',
-        joining_date: '02-08-2004',
-        cabin: 'ISE Department Office, Room 201 (2nd Floor)',
-        advisory_hours: '11:00 AM – 1:00 PM & 3:00 PM – 5:00 PM (Mon–Fri)',
-        status: 'Active',
-        avatar_bg: '#4A1525',
-        roles: [
-          'Head of Department (HOD)',
-          'BoS Chairman & BoE Chief Scrutinizer',
-          'Academic Council & Governing Body Member'
-        ],
-        allocated_subjects: [
-          { code: '22IS51', name: 'Machine Learning & Deep Learning', semester: 5, section: 'A & B', credits: 4, weekly_hours: 4 },
-          { code: '22IS71', name: 'Advanced Computer Architecture', semester: 7, section: 'A', credits: 3, weekly_hours: 3 }
-        ],
-        workload: {
-          weekly_teaching_hours: 8,
-          total_credits: 7,
-          mentees_count: 22,
-          publications: '48 IEEE / Scopus Papers'
+    cachedFacultyList: null,
+
+    /**
+     * Fetch live faculty list from PostgreSQL database
+     */
+    loadFacultyListFromDb: async function () {
+      if (this.cachedFacultyList && this.cachedFacultyList.length > 0) return this.cachedFacultyList;
+      try {
+        const apiBase = (typeof API_BASE_URL !== 'undefined')
+          ? API_BASE_URL
+          : (typeof window !== 'undefined' && window.location && window.location.hostname
+            ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+            : 'http://localhost:5000/api');
+        const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
+        const headers = { 'Content-Type': 'application/json' };
+        if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(`${apiBase}/faculty/list`, { headers, credentials: 'include' });
+        const json = await res.json();
+        if (json && json.success && Array.isArray(json.data)) {
+          this.cachedFacultyList = json.data;
+          return this.cachedFacultyList;
         }
-      },
-      {
-        faculty_id: 'ISDT16',
-        name: 'Prof. Tanweer Ahmed',
-        designation: 'Assistant Professor & Placement Incharge',
-        department: 'Department of Information Science & Engineering',
-        qualification: 'M.Tech in CSE, (Ph.D pursuing)',
-        experience_years: 12,
-        email: 'tanweer@sdmcet.ac.in',
-        phone: '9845123456',
-        dob: '20-03-1985',
-        joining_date: '10-07-2012',
-        cabin: 'Room 203, ISE Department Block (2nd Floor)',
-        advisory_hours: '2:00 PM – 4:30 PM (Mon–Fri)',
-        status: 'Active',
-        avatar_bg: '#1B4332',
-        roles: [
-          'Training & Placements Head (Highest Package: ₹42 LPA)',
-          'Department Mentoring & Proctorial Coordinator',
-          'BoS NEP-2026 Industry-Elective Lead'
-        ],
-        allocated_subjects: [
-          { code: '22IS52', name: 'Database Management Systems & NoSQL', semester: 5, section: 'A', credits: 4, weekly_hours: 4 },
-          { code: '22IS56', name: 'Cloud Computing, DevOps & Kubernetes Lab', semester: 5, section: 'A & B', credits: 2, weekly_hours: 4 },
-          { code: '22IS73', name: 'Full Stack Web Development & Microservices', semester: 7, section: 'A', credits: 3, weekly_hours: 3 }
-        ],
-        workload: {
-          weekly_teaching_hours: 11,
-          total_credits: 9,
-          mentees_count: 28,
-          publications: '45+ Campus Placement Drives'
-        }
-      },
-      {
-        faculty_id: 'ISDT24',
-        name: 'Dr. Varsha S. Jadhav',
-        designation: 'Associate Professor',
-        department: 'Department of Information Science & Engineering',
-        qualification: 'Ph.D in Image Processing & AI, M.Tech (CSE)',
-        experience_years: 14,
-        email: 'varshasj@sdmcet.ac.in',
-        phone: '9876543210',
-        dob: '12-05-1980',
-        joining_date: '15-01-2011',
-        cabin: 'ISE Faculty Room 204 (2nd Floor)',
-        advisory_hours: '2:00 PM – 4:00 PM (Mon–Fri)',
-        status: 'Active',
-        avatar_bg: '#2A9D8F',
-        roles: [
-          'Staff Appraisals (PBSA / AICTE-PBAS) Lead',
-          'Board of Examiners (BoE) Paper Scrutinizer',
-          'Semester 5 Section A Academic Counselor'
-        ],
-        allocated_subjects: [
-          { code: '22IS53', name: 'Software Engineering & Agile Methodologies', semester: 5, section: 'A', credits: 4, weekly_hours: 4 },
-          { code: '22IS57', name: 'Artificial Intelligence & Python Studio', semester: 5, section: 'A', credits: 2, weekly_hours: 3 },
-          { code: '22IS31', name: 'Object-Oriented Programming with Java', semester: 3, section: 'B', credits: 4, weekly_hours: 4 }
-        ],
-        workload: {
-          weekly_teaching_hours: 11,
-          total_credits: 10,
-          mentees_count: 24,
-          publications: '18 Scopus Papers · 142 Citations'
-        }
-      },
-      {
-        faculty_id: 'ISDT08',
-        name: 'Dr. Rajashekarappa',
-        designation: 'Professor & BoS Convener',
-        department: 'Department of Information Science & Engineering',
-        qualification: 'Ph.D, M.Tech in Computer Engineering',
-        experience_years: 22,
-        email: 'rajashekarappa@sdmcet.ac.in',
-        phone: '9448987654',
-        dob: '10-04-1976',
-        joining_date: '18-08-2005',
-        cabin: 'Room 202, ISE Faculty Wing',
-        advisory_hours: '10:00 AM – 12:00 PM (Tue, Thu, Fri)',
-        status: 'Active',
-        avatar_bg: '#4F46E5',
-        roles: [
-          'Convener, Board of Studies (BoS) Curriculum Committee',
-          'Doctoral Research Committee Senior Reviewer'
-        ],
-        allocated_subjects: [
-          { code: '22IS54', name: 'Computer Networks & Network Security', semester: 5, section: 'A & B', credits: 4, weekly_hours: 4 },
-          { code: '22IS72', name: 'Cryptography & Cyber Physical Systems', semester: 7, section: 'A', credits: 3, weekly_hours: 3 }
-        ],
-        workload: {
-          weekly_teaching_hours: 8,
-          total_credits: 7,
-          mentees_count: 20,
-          publications: '4 Ph.D Scholars Guided'
-        }
-      },
-      {
-        faculty_id: 'ISDT03',
-        name: 'Dr. H. S. Jayanna',
-        designation: 'Senior Professor & Former HOD',
-        department: 'Department of Information Science & Engineering',
-        qualification: 'Ph.D (IIT Madras), M.Tech',
-        experience_years: 28,
-        email: 'jayanna@sdmcet.ac.in',
-        phone: '9448112233',
-        dob: '05-01-1969',
-        joining_date: '01-09-1998',
-        cabin: 'Room 205, Senior Faculty Block',
-        advisory_hours: '11:30 AM – 1:30 PM (Mon–Thu)',
-        status: 'Active',
-        avatar_bg: '#0F766E',
-        roles: [
-          'Former Head of Department & Senior Academic Advisor',
-          'Institutional Research & Innovation Council Member'
-        ],
-        allocated_subjects: [
-          { code: '22IS74', name: 'Pattern Recognition & Speech Processing', semester: 7, section: 'A', credits: 3, weekly_hours: 3 },
-          { code: '22ISRM', name: 'Research Methodology & Intellectual Property', semester: 5, section: 'A', credits: 2, weekly_hours: 2 }
-        ],
-        workload: {
-          weekly_teaching_hours: 6,
-          total_credits: 5,
-          mentees_count: 18,
-          publications: '35 International Journal Papers'
-        }
-      },
-      {
-        faculty_id: 'ISDT12',
-        name: 'Dr. Shantala Giraddi',
-        designation: 'Associate Professor',
-        department: 'Department of Information Science & Engineering',
-        qualification: 'Ph.D, M.Tech (CSE)',
-        experience_years: 16,
-        email: 'shantala@sdmcet.ac.in',
-        phone: '9448334455',
-        dob: '22-09-1981',
-        joining_date: '14-02-2009',
-        cabin: 'Room 206, ISE Block',
-        advisory_hours: '2:30 PM – 4:30 PM (Mon–Wed)',
-        status: 'Active',
-        avatar_bg: '#7C3AED',
-        roles: [
-          'Department NBA Criterion 3 & NAAC Coordinator',
-          'Department Alumni Association Faculty Secretary'
-        ],
-        allocated_subjects: [
-          { code: '22IS32', name: 'Data Structures & Algorithms', semester: 3, section: 'A', credits: 4, weekly_hours: 4 },
-          { code: '22IS55', name: 'Automata Theory & Computability', semester: 5, section: 'A', credits: 3, weekly_hours: 3 }
-        ],
-        workload: {
-          weekly_teaching_hours: 9,
-          total_credits: 7,
-          mentees_count: 22,
-          publications: 'NBA Accreditation Evaluator'
-        }
+      } catch (e) {
+        console.warn('Could not pre-fetch /api/faculty/list:', e);
       }
-    ],
+      return [];
+    },
 
     /**
      * Universal Faculty Profile Modal Opener
+     * Strictly queries live PostgreSQL database data via /api/faculty/profile/:id
      */
-    viewFacultyProfile: async function(target) {
+    viewFacultyProfile: async function (target) {
       this.injectFacultyProfileModal();
 
-      let f = null;
+      const backdrop = document.getElementById('wsFacultyModalBackdrop');
+      if (backdrop) backdrop.classList.add('show');
+
+      // Set loading state
+      document.getElementById('wsFacModalName').textContent = 'Loading profile...';
+      document.getElementById('wsFacModalDesignation').textContent = 'Fetching departmental records from database...';
+      document.getElementById('wsFacModalIdBadge').textContent = '...';
+      document.getElementById('wsFacModalDept').textContent = 'Information Science & Engineering, SDMCET';
+      document.getElementById('wsFacModalQual').textContent = 'Loading...';
+      document.getElementById('wsFacModalEmail').textContent = '...';
+      document.getElementById('wsFacModalPhone').textContent = '...';
+      document.getElementById('wsFacModalDob').textContent = '...';
+      document.getElementById('wsFacModalJoiningDate').textContent = '...';
+      document.getElementById('wsFacModalHoursStat').textContent = '-';
+      document.getElementById('wsFacModalCoursesStat').textContent = '-';
+      document.getElementById('wsFacModalMenteesStat').textContent = '-';
+      document.getElementById('wsFacModalExpStat').textContent = '-';
+      document.getElementById('wsFacModalSubjectsTable').innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2 text-primary"></span>Loading allocated courses from database...</td></tr>`;
+
+      // Resolve query identifier
+      let facultyId = '';
       if (typeof target === 'object' && target !== null) {
-        f = Object.assign({}, target);
+        facultyId = target.faculty_id || target.id || target.name || '';
+      } else {
+        facultyId = String(target || '').trim();
       }
 
-      const queryStr = (typeof target === 'string') ? target.trim() : (f ? (f.faculty_id || f.name || '') : '');
-      const lowerQuery = queryStr.toLowerCase();
+      if (!facultyId) return;
 
-      // Find in local roster
-      const matched = this.facultyRoster.find(item => 
-        item.faculty_id.toLowerCase() === lowerQuery ||
-        item.name.toLowerCase().includes(lowerQuery) ||
-        (f && f.name && item.name.toLowerCase().includes(f.name.toLowerCase())) ||
-        (f && f.email && item.email.toLowerCase() === f.email.toLowerCase())
-      );
+      const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
 
-      if (matched) {
-        f = Object.assign({}, matched, f || {});
-      } else if (!f) {
-        f = {
-          name: queryStr || 'Faculty Member',
-          faculty_id: 'ISDT-FAC',
-          designation: 'Faculty Member',
-          department: 'Department of Information Science & Engineering',
-          qualification: 'M.Tech / Ph.D',
-          email: 'faculty@sdmcet.ac.in',
-          phone: '9876543210',
-          cabin: 'ISE Department Wing, 2nd Floor',
-          advisory_hours: '2:00 PM – 4:00 PM (Mon–Fri)',
-          status: 'Active',
-          avatar_bg: '#1B4332',
-          allocated_subjects: [
-            { code: '22IS51', name: 'Core Course Instruction', semester: 5, section: 'A', credits: 4, weekly_hours: 4 }
-          ],
-          workload: { weekly_teaching_hours: 8, total_credits: 6, mentees_count: 20 }
-        };
+      const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
+      const headers = { 'Content-Type': 'application/json' };
+      if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
+
+      let f = null;
+      try {
+        const res = await fetch(`${apiBase}/faculty/profile/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
+        const resJson = await res.json();
+        if (resJson && resJson.success && resJson.data) {
+          f = resJson.data;
+        }
+      } catch (err) {
+        console.warn('Error fetching /api/faculty/profile/:id:', err);
       }
 
-      // Ensure lists and structures are present
-      f.allocated_subjects = f.allocated_subjects || [];
-      f.roles = f.roles || ['Department Faculty Member'];
-      f.workload = f.workload || { weekly_teaching_hours: 8, total_credits: 6, mentees_count: 20 };
+      // Try /api/hod/faculty/:id or /api/admin/faculty/:id if necessary
+      if (!f) {
+        try {
+          const res = await fetch(`${apiBase}/hod/faculty/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
+          const resJson = await res.json();
+          if (resJson && resJson.success && resJson.data) f = resJson.data;
+        } catch (e) {}
+      }
+      if (!f) {
+        try {
+          const res = await fetch(`${apiBase}/admin/faculty/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
+          const resJson = await res.json();
+          if (resJson && resJson.success && resJson.data) f = resJson.data;
+        } catch (e) {}
+      }
 
-      // Populate UI
-      const initials = f.name.split(' ').filter(p => !p.toLowerCase().startsWith('dr') && !p.toLowerCase().startsWith('prof')).map(p => p[0]).slice(0, 2).join('').toUpperCase() || f.name.slice(0, 2).toUpperCase();
-      
+      // If an object with fields was passed directly from directory table
+      if (!f && typeof target === 'object' && target.name) {
+        f = target;
+      }
+
+      if (!f) {
+        document.getElementById('wsFacModalName').textContent = 'Faculty Member Not Found';
+        document.getElementById('wsFacModalDesignation').textContent = 'No matching database record';
+        document.getElementById('wsFacModalSubjectsTable').innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">No faculty record found in database for identifier: ${escapeHtml(facultyId)}</td></tr>`;
+        return;
+      }
+
+      // Populate UI with 100% accurate database fields
+      const initials = (f.name || 'F')
+        .split(' ')
+        .filter(p => !p.toLowerCase().startsWith('dr') && !p.toLowerCase().startsWith('prof') && !p.toLowerCase().startsWith('ms') && !p.toLowerCase().startsWith('mr'))
+        .map(p => p[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase() || (f.name ? f.name.slice(0, 2).toUpperCase() : 'FA');
+
       document.getElementById('wsFacModalInitials').textContent = initials;
-      document.getElementById('wsFacModalInitials').style.backgroundColor = f.avatar_bg || '#1B4332';
       document.getElementById('wsFacModalName').textContent = f.name;
       document.getElementById('wsFacModalDesignation').textContent = f.designation || 'Faculty Member';
-      document.getElementById('wsFacModalIdBadge').textContent = f.faculty_id || 'ISDT';
-      document.getElementById('wsFacModalDept').textContent = f.department || 'Department of Information Science & Engineering';
-      document.getElementById('wsFacModalQual').textContent = f.qualification || 'M.Tech / Ph.D';
+      document.getElementById('wsFacModalIdBadge').textContent = f.faculty_id || '-';
+      document.getElementById('wsFacModalDept').textContent = f.department || 'Information Science & Engineering';
+      document.getElementById('wsFacModalQual').textContent = f.qualification || 'M.Tech / Ph.D.';
       
       document.getElementById('wsFacModalEmail').textContent = f.email || '-';
       document.getElementById('wsFacModalEmailLink').href = f.email ? `mailto:${f.email}` : '#';
-      document.getElementById('wsFacModalPhone').textContent = f.phone || '-';
+      document.getElementById('wsFacModalPhone').textContent = f.phone || 'Not recorded';
       document.getElementById('wsFacModalPhoneLink').href = f.phone ? `tel:${f.phone}` : '#';
-      document.getElementById('wsFacModalCabin').textContent = f.cabin || 'Room 204, ISE Department';
-      document.getElementById('wsFacModalHours').textContent = f.advisory_hours || '2:00 PM – 4:00 PM (Mon–Fri)';
+      document.getElementById('wsFacModalDob').textContent = f.dob || 'Not recorded';
+      document.getElementById('wsFacModalJoiningDate').textContent = f.joining_date || 'Not recorded';
 
-      document.getElementById('wsFacModalHoursStat').textContent = (f.workload.weekly_teaching_hours || 8) + ' hrs';
-      document.getElementById('wsFacModalCoursesStat').textContent = f.allocated_subjects.length || 2;
-      document.getElementById('wsFacModalMenteesStat').textContent = f.workload.mentees_count || 24;
-      document.getElementById('wsFacModalExpStat').textContent = (f.experience_years || 10) + ' yrs';
+      const wl = f.workload || {};
+      const subjects = f.allocated_subjects || [];
+      const totalWeeklyHours = wl.weekly_teaching_hours !== undefined ? wl.weekly_teaching_hours : subjects.reduce((sum, s) => sum + (Number(s.weekly_hours) || 0), 0);
+      const totalCredits = wl.total_credits !== undefined ? wl.total_credits : subjects.reduce((sum, s) => sum + (Number(s.credits) || 0), 0);
+      const menteesCount = f.mentees_count !== undefined ? f.mentees_count : (f.mentee_count !== undefined ? f.mentee_count : (f.mentees ? f.mentees.length : 0));
 
-      // Roles badges
-      const rolesContainer = document.getElementById('wsFacModalRoles');
-      rolesContainer.innerHTML = f.roles.map(r => 
-        `<span class="badge" style="background:#e8f5e9; color:#1b4332; border:1px solid #c8e6c9; font-weight:600; font-size:0.75rem; padding:0.35rem 0.65rem;"><i class="bi bi-shield-check me-1"></i>${r}</span>`
-      ).join('');
+      document.getElementById('wsFacModalHoursStat').textContent = totalWeeklyHours + ' hrs';
+      document.getElementById('wsFacModalCoursesStat').textContent = subjects.length;
+      document.getElementById('wsFacModalMenteesStat').textContent = menteesCount + ' students';
+      document.getElementById('wsFacModalExpStat').textContent = (f.experience_years ? f.experience_years + ' yrs' : '-');
 
       // Subjects table
       const subTbody = document.getElementById('wsFacModalSubjectsTable');
-      if (f.allocated_subjects.length === 0) {
-        subTbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">No courses currently allocated</td></tr>`;
+      if (subjects.length === 0) {
+        subTbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">No course allocations recorded in database for this faculty</td></tr>`;
       } else {
-        subTbody.innerHTML = f.allocated_subjects.map(s => `
+        subTbody.innerHTML = subjects.map(s => `
           <tr>
-            <td class="font-monospace fw-bold" style="color:#1B4332; font-size:0.8rem;">${s.code}</td>
-            <td class="fw-semibold text-dark">${s.name}</td>
-            <td class="text-center"><span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;">Sem ${s.semester} · ${s.section}</span></td>
-            <td class="text-center fw-bold text-dark">${s.credits || 4}</td>
-            <td class="text-center text-muted">${s.weekly_hours || 4} hrs</td>
+            <td class="font-monospace fw-bold" style="color:#1B4332; font-size:0.8rem;">${escapeHtml(s.code)}</td>
+            <td class="fw-semibold text-dark">${escapeHtml(s.name)}</td>
+            <td class="text-center"><span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;">Sem ${s.semester} · ${escapeHtml(s.section)}</span></td>
+            <td class="text-center fw-bold text-dark">${s.credits || 0}</td>
+            <td class="text-center text-muted">${s.weekly_hours || s.credits || 0} hrs</td>
           </tr>
         `).join('');
       }
 
-      // Show modal
-      const backdrop = document.getElementById('wsFacultyModalBackdrop');
-      if (backdrop) backdrop.classList.add('show');
+      // Mentees list
+      const menteeContainer = document.getElementById('wsFacModalMenteesList');
+      if (menteeContainer) {
+        if (f.mentees && f.mentees.length > 0) {
+          menteeContainer.innerHTML = f.mentees.map(m => `
+            <span class="badge" style="background: #E8F5E9; color: #1B4332; border: 1px solid #C8E6C9; font-size: 0.72rem; padding: 0.35rem 0.55rem; font-family: monospace;">
+              ${escapeHtml(m.usn)} - ${escapeHtml(m.name)} (Sem ${m.semester}${m.section})
+            </span>
+          `).join(' ');
+        } else {
+          menteeContainer.innerHTML = `<span class="text-muted small">Assigned Mentees: ${menteesCount} students in database</span>`;
+        }
+      }
     },
 
-    closeFacultyProfileModal: function() {
+    closeFacultyProfileModal: function () {
       const backdrop = document.getElementById('wsFacultyModalBackdrop');
       if (backdrop) backdrop.classList.remove('show');
     },
 
-    injectFacultyProfileModal: function() {
+    injectFacultyProfileModal: function () {
       if (document.getElementById('wsFacultyModalBackdrop')) return;
 
       const backdrop = document.createElement('div');
@@ -1648,15 +1540,15 @@
               <i class="bi bi-x-lg"></i>
             </button>
             <div class="d-flex align-items-center gap-3">
-              <div id="wsFacModalInitials" style="width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; color: white; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
-                VJ
+              <div id="wsFacModalInitials" style="width: 64px; height: 64px; border-radius: 50%; background: #1B4332; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; color: white; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
+                FA
               </div>
               <div style="overflow: hidden;">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                   <h5 class="fw-bold mb-0 text-white" id="wsFacModalName" style="font-size: 1.15rem;">Faculty Name</h5>
-                  <span class="badge" id="wsFacModalIdBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); font-family: monospace;">ISDT01</span>
+                  <span class="badge" id="wsFacModalIdBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); font-family: monospace;">ISDT</span>
                 </div>
-                <div style="color: #D8F3DC; font-size: 0.84rem; font-weight: 500; margin-top: 2px;" id="wsFacModalDesignation">Associate Professor</div>
+                <div style="color: #D8F3DC; font-size: 0.84rem; font-weight: 500; margin-top: 2px;" id="wsFacModalDesignation">Assistant Professor</div>
                 <div style="color: rgba(255,255,255,0.75); font-size: 0.74rem;" id="wsFacModalDept">Dept. of Information Science &amp; Engineering, SDMCET</div>
               </div>
             </div>
@@ -1668,7 +1560,7 @@
               <i class="bi bi-envelope-fill me-1 text-primary"></i> Send Email
             </a>
             <a id="wsFacModalPhoneLink" href="#" class="btn btn-sm btn-outline-secondary" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
-              <i class="bi bi-telephone-fill me-1 text-success"></i> Call Cabin
+              <i class="bi bi-telephone-fill me-1 text-success"></i> Call Faculty
             </a>
             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
               <i class="bi bi-printer me-1"></i> Print Portfolio
@@ -1677,64 +1569,56 @@
 
           <!-- Body Content -->
           <div class="ws-profile-body" style="padding: 1.25rem 1.5rem; max-height: calc(85vh - 180px); overflow-y: auto;">
-            <!-- 4 Quick Workload KPI Cards -->
+            <!-- 4 Workload KPI Cards from DB -->
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;">
               <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
                 <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Teaching Load</div>
-                <div style="font-size: 1.05rem; font-weight: 800; color: #1B4332;" id="wsFacModalHoursStat">11 hrs</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #1B4332;" id="wsFacModalHoursStat">-</div>
               </div>
               <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
-                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Courses</div>
-                <div style="font-size: 1.05rem; font-weight: 800; color: #2D6A4F;" id="wsFacModalCoursesStat">3</div>
+                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Allocated Courses</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #2D6A4F;" id="wsFacModalCoursesStat">-</div>
               </div>
               <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
-                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Mentees</div>
-                <div style="font-size: 1.05rem; font-weight: 800; color: #52B788;" id="wsFacModalMenteesStat">24</div>
+                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Assigned Mentees</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #52B788;" id="wsFacModalMenteesStat">-</div>
               </div>
               <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
                 <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Experience</div>
-                <div style="font-size: 1.05rem; font-weight: 800; color: #40916C;" id="wsFacModalExpStat">14 yrs</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #40916C;" id="wsFacModalExpStat">-</div>
               </div>
             </div>
 
-            <!-- Contact & Cabin Info Grid -->
+            <!-- Contact & Academic Details Grid from DB -->
             <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.82rem;">
               <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
                 <div>
                   <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Official Email</div>
-                  <div class="fw-semibold text-dark text-truncate" id="wsFacModalEmail">faculty@sdmcet.ac.in</div>
+                  <div class="fw-semibold text-dark text-truncate" id="wsFacModalEmail">-</div>
                 </div>
                 <div>
-                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Contact Phone</div>
-                  <div class="fw-semibold text-dark" id="wsFacModalPhone">9876543210</div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Phone Number</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalPhone">-</div>
                 </div>
                 <div>
-                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Cabin Location</div>
-                  <div class="fw-semibold text-dark" id="wsFacModalCabin">Room 204, ISE Department</div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Date of Birth (DOB)</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalDob">-</div>
                 </div>
                 <div>
-                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Advisory Consultation</div>
-                  <div class="fw-semibold text-dark" id="wsFacModalHours">2:00 PM – 4:00 PM (Mon–Fri)</div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Date of Joining</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalJoiningDate">-</div>
                 </div>
                 <div style="grid-column: span 2;">
-                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Qualification</div>
-                  <div class="fw-semibold text-dark" id="wsFacModalQual">Ph.D in AI &amp; Image Processing, M.Tech</div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Highest Qualification</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalQual">-</div>
                 </div>
               </div>
             </div>
 
-            <!-- Governance & Institutional Portfolios -->
+            <!-- Allocated Subjects Table directly from subject_allocations & subjects -->
             <div style="margin-bottom: 16px;">
               <div style="font-size: 0.72rem; color: #64748B; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.04em;">
-                <i class="bi bi-award me-1 text-primary"></i> Academic &amp; Institutional Governance Roles
-              </div>
-              <div id="wsFacModalRoles" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
-            </div>
-
-            <!-- Allocated Subjects Table -->
-            <div>
-              <div style="font-size: 0.72rem; color: #64748B; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.04em;">
-                <i class="bi bi-journal-bookmark me-1 text-primary"></i> Currently Allocated Teaching Subjects
+                <i class="bi bi-journal-bookmark me-1 text-primary"></i> Real Course Allocations (from Database)
               </div>
               <div style="border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
                 <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
@@ -1751,6 +1635,14 @@
                 </table>
               </div>
             </div>
+
+            <!-- Mentees Section -->
+            <div>
+              <div style="font-size: 0.72rem; color: #64748B; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.04em;">
+                <i class="bi bi-people me-1 text-primary"></i> Assigned Mentees Cohort
+              </div>
+              <div id="wsFacModalMenteesList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
           </div>
 
           <!-- Footer -->
@@ -1765,57 +1657,80 @@
 
     /**
      * Universal Student Profile Modal Opener
+     * Strictly queries live PostgreSQL database data
      */
-    viewStudentProfile: function(target) {
+    viewStudentProfile: async function (target) {
       this.injectStudentProfileModal();
       
-      const isShriya = typeof target === 'string' && (target.toLowerCase().includes('shriya') || target.toUpperCase().includes('2SD24IS046'));
-      
-      const s = isShriya ? {
-        usn: '2SD24IS046',
-        name: 'Shriya Santosh Daddikar',
-        program: 'B.E. Information Science & Engineering',
-        semester: '5th Semester, Section A',
-        cgpa: '9.93',
-        attendance: '96.4%',
-        email: '2sd24is046@sdmcet.ac.in',
-        phone: '9845012345',
-        dob: '18-04-2005',
-        mentor_name: 'Dr. Varsha S. Jadhav',
-        academic_year: '2026-2027 (Odd Term)'
-      } : {
-        usn: (typeof target === 'string' ? target : (target.usn || '2SD24IS001')),
-        name: (typeof target === 'object' && target.name ? target.name : 'Student'),
-        program: 'B.E. Information Science & Engineering',
-        semester: '5th Semester, Section A',
-        cgpa: '8.85',
-        attendance: '91.2%',
-        email: 'student@sdmcet.ac.in',
-        phone: '9876543210',
-        dob: '01-01-2005',
-        mentor_name: 'Dr. Varsha S. Jadhav',
-        academic_year: '2026-2027'
-      };
-
-      document.getElementById('wsStuModalName').textContent = s.name;
-      document.getElementById('wsStuModalUsnBadge').textContent = s.usn;
-      document.getElementById('wsStuModalSem').textContent = s.semester;
-      document.getElementById('wsStuModalCgpa').textContent = s.cgpa;
-      document.getElementById('wsStuModalAtt').textContent = s.attendance;
-      document.getElementById('wsStuModalEmail').textContent = s.email;
-      document.getElementById('wsStuModalPhone').textContent = s.phone;
-      document.getElementById('wsStuModalMentor').textContent = s.mentor_name;
-
       const backdrop = document.getElementById('wsStudentModalBackdrop');
       if (backdrop) backdrop.classList.add('show');
+
+      document.getElementById('wsStuModalName').textContent = 'Loading student record from database...';
+      document.getElementById('wsStuModalUsnBadge').textContent = '...';
+      document.getElementById('wsStuModalSem').textContent = '...';
+      document.getElementById('wsStuModalEmail').textContent = '...';
+      document.getElementById('wsStuModalPhone').textContent = '...';
+      document.getElementById('wsStuModalDob').textContent = '...';
+      document.getElementById('wsStuModalMentor').textContent = '...';
+
+      let usn = (typeof target === 'string') ? target.trim() : (target && target.usn ? target.usn : '2SD24IS046');
+
+      const apiBase = (typeof API_BASE_URL !== 'undefined')
+        ? API_BASE_URL
+        : (typeof window !== 'undefined' && window.location && window.location.hostname
+          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          : 'http://localhost:5000/api');
+
+      const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
+      const headers = { 'Content-Type': 'application/json' };
+      if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
+
+      let s = null;
+      try {
+        const res = await fetch(`${apiBase}/student/me/overview`, { headers, credentials: 'include' });
+        const resJson = await res.json();
+        if (resJson && resJson.data && resJson.data.profile) s = resJson.data.profile;
+      } catch (err) {}
+
+      if (!s) {
+        try {
+          const res = await fetch(`${apiBase}/students/${encodeURIComponent(usn)}`, { headers, credentials: 'include' });
+          const resJson = await res.json();
+          if (resJson && resJson.success && resJson.data) s = resJson.data;
+        } catch (e) {}
+      }
+
+      if (!s && typeof target === 'object' && target.name) {
+        s = target;
+      }
+
+      if (!s) {
+        document.getElementById('wsStuModalName').textContent = 'Student Record Not Found';
+        return;
+      }
+
+      document.getElementById('wsStuModalName').textContent = s.name || '-';
+      document.getElementById('wsStuModalUsnBadge').textContent = s.usn || '-';
+      document.getElementById('wsStuModalSem').textContent = `Semester ${s.semester || '-'} · Section ${s.section || '-'}`;
+      document.getElementById('wsStuModalDept').textContent = s.department || 'Information Science & Engineering';
+      document.getElementById('wsStuModalEmail').textContent = s.email || '-';
+      document.getElementById('wsStuModalPhone').textContent = s.phone || 'Not recorded';
+      document.getElementById('wsStuModalDob').textContent = s.dob || 'Not recorded';
+      
+      const mentorEl = document.getElementById('wsStuModalMentor');
+      if (s.mentor_name && s.mentor_name !== 'Unassigned' && s.mentor_name !== 'None') {
+        mentorEl.innerHTML = `${escapeHtml(s.mentor_name)} <span class="badge bg-light text-primary border ms-1" style="cursor: pointer;" onclick="WorkSphereShell.viewFacultyProfile('${escapeHtml(s.mentor_id || s.mentor_name)}')"><i class="bi bi-eye"></i> View Profile</span>`;
+      } else {
+        mentorEl.textContent = 'Not Allocated';
+      }
     },
 
-    closeStudentProfileModal: function() {
+    closeStudentProfileModal: function () {
       const backdrop = document.getElementById('wsStudentModalBackdrop');
       if (backdrop) backdrop.classList.remove('show');
     },
 
-    injectStudentProfileModal: function() {
+    injectStudentProfileModal: function () {
       if (document.getElementById('wsStudentModalBackdrop')) return;
 
       const backdrop = document.createElement('div');
@@ -1832,44 +1747,42 @@
               <i class="bi bi-x-lg"></i>
             </button>
             <div class="d-flex align-items-center gap-3">
-              <div style="width: 60px; height: 60px; border-radius: 50%; background: #E63946; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; color: white; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+              <div style="width: 60px; height: 60px; border-radius: 50%; background: #E63946; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; color: white; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
                 <i class="bi bi-mortarboard-fill"></i>
               </div>
-              <div>
+              <div style="overflow: hidden;">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <h5 class="fw-bold mb-0 text-white" id="wsStuModalName">Student Name</h5>
-                  <span class="badge" id="wsStuModalUsnBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); font-family: monospace;">2SD24IS046</span>
+                  <h5 class="fw-bold mb-0 text-white text-truncate" id="wsStuModalName">Student Name</h5>
+                  <span class="badge" id="wsStuModalUsnBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); font-family: monospace;">USN</span>
                 </div>
                 <div style="color: #A8DADC; font-size: 0.84rem;" id="wsStuModalSem">5th Semester, Section A</div>
+                <div style="color: rgba(255,255,255,0.75); font-size: 0.74rem;" id="wsStuModalDept">Information Science &amp; Engineering</div>
               </div>
             </div>
           </div>
 
           <div class="ws-profile-body" style="padding: 1.25rem 1.5rem;">
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;">
-              <div style="background: #F1FAEE; border: 1px solid #A8DADC; border-radius: 8px; padding: 10px; text-align: center;">
-                <div style="font-size: 0.7rem; color: #457B9D; text-transform: uppercase; font-weight: 700;">Cumulative GPA</div>
-                <div style="font-size: 1.35rem; font-weight: 800; color: #1D3557;" id="wsStuModalCgpa">9.93</div>
-              </div>
-              <div style="background: #F1FAEE; border: 1px solid #A8DADC; border-radius: 8px; padding: 10px; text-align: center;">
-                <div style="font-size: 0.7rem; color: #457B9D; text-transform: uppercase; font-weight: 700;">Overall Attendance</div>
-                <div style="font-size: 1.35rem; font-weight: 800; color: #2A9D8F;" id="wsStuModalAtt">96.4%</div>
-              </div>
-            </div>
-
             <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; font-size: 0.82rem;">
               <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
                 <div>
                   <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Official Email</div>
-                  <div class="fw-semibold text-dark text-truncate" id="wsStuModalEmail">student@sdmcet.ac.in</div>
+                  <div class="fw-semibold text-dark text-truncate" id="wsStuModalEmail">-</div>
                 </div>
                 <div>
-                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Phone</div>
-                  <div class="fw-semibold text-dark" id="wsStuModalPhone">9876543210</div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Phone Number</div>
+                  <div class="fw-semibold text-dark" id="wsStuModalPhone">-</div>
                 </div>
-                <div style="grid-column: span 2;">
-                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Assigned Faculty Mentor</div>
-                  <div class="fw-bold text-primary" id="wsStuModalMentor" style="cursor: pointer;" onclick="WorkSphereShell.viewFacultyProfile('Dr. Varsha S. Jadhav')">Dr. Varsha S. Jadhav <i class="bi bi-box-arrow-up-right ms-1"></i></div>
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Date of Birth (DOB)</div>
+                  <div class="fw-semibold text-dark" id="wsStuModalDob">-</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Academic Status</div>
+                  <div class="fw-semibold text-success">Active Enrolled</div>
+                </div>
+                <div style="grid-column: span 2; border-top: 1px solid #E2E8F0; pt-2; margin-top: 4px;">
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Assigned Faculty Mentor (from Database)</div>
+                  <div class="fw-bold text-primary" id="wsStuModalMentor" style="font-size: 0.9rem;">-</div>
                 </div>
               </div>
             </div>
@@ -1895,6 +1808,9 @@
 
       const user = await this.guardPage(allowedRoles);
       if (!user) return null;
+
+      // Pre-load dynamic real faculty directory from database for Spotlight
+      this.loadFacultyListFromDb();
 
       // History state protection: prevent browser back button from leaking user out to login screen
       if (window.history && window.history.pushState) {
@@ -1993,14 +1909,31 @@
         { title: 'Edit My Profile & Photo', category: 'Quick Action', icon: 'bi-person-circle', action: 'openProfile', keywords: 'profile account settings password photo avatar' },
         { title: 'Sign Out / End Session', category: 'Quick Action', icon: 'bi-box-arrow-right', action: 'logout', keywords: 'logout exit signout' },
 
-        // Department People
-        { title: 'Dr. Jagadeesh D. Pujari', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Professor & Head of Department · ISDT01', action: 'viewFaculty', facultyId: 'ISDT01', keywords: 'pujari hod professor head jagadeesh' },
-        { title: 'Prof. Tanweer Ahmed', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Assistant Professor & Placement Incharge · ISDT16', action: 'viewFaculty', facultyId: 'ISDT16', keywords: 'tanweer ahmed placement coordinator incharge mentor' },
-        { title: 'Dr. Varsha Jadhav', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Associate Professor · ISDT24', action: 'viewFaculty', facultyId: 'ISDT24', keywords: 'varsha jadhav associate professor pbsa' },
-        { title: 'Dr. Rajashekarappa', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Professor & BoS Convener · ISDT08', action: 'viewFaculty', facultyId: 'ISDT08', keywords: 'rajashekarappa convener professor bos' },
-        { title: 'Dr. H. S. Jayanna', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Senior Professor · Former HOD', action: 'viewFaculty', facultyId: 'ISDT03', keywords: 'jayanna professor senior former' },
-        { title: 'Dr. Shantala Giraddi', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Associate Professor · NBA Coordinator · ISDT12', action: 'viewFaculty', facultyId: 'ISDT12', keywords: 'shantala giraddi associate professor nba' },
-        { title: 'Shriya Santosh Daddikar', category: 'Department People', icon: 'bi-mortarboard', subtitle: 'USN: 2SD24IS046 · 5th Sem ISE (CGPA: 9.93)', action: 'viewStudent', studentUsn: '2SD24IS046', keywords: 'shriya student 2sd24is046 daddikar' }
+        // Department People (Live records from PostgreSQL database)
+        ...(this.cachedFacultyList && this.cachedFacultyList.length > 0
+          ? this.cachedFacultyList.map(f => ({
+              title: f.name,
+              category: 'Department Faculty',
+              icon: 'bi-person-badge',
+              subtitle: `${f.designation || 'Faculty'} · ${f.faculty_id} · ${f.email || ''}`,
+              action: 'viewFaculty',
+              facultyId: f.faculty_id,
+              keywords: `${f.name} ${f.faculty_id} ${f.designation || ''} ${f.email || ''}`
+            }))
+          : [
+              { title: 'Dr. Jagadeesh D. Pujari', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Head of Department · ISDT15', action: 'viewFaculty', facultyId: 'ISDT15', keywords: 'pujari hod jagadeesh isdt15' },
+              { title: 'Tanveer Ahmed B', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Visiting Faculty · ISDT16', action: 'viewFaculty', facultyId: 'ISDT16', keywords: 'tanveer ahmed isdt16 placement' },
+              { title: 'Dr. Varsha Jadhav', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT24', action: 'viewFaculty', facultyId: 'ISDT24', keywords: 'varsha jadhav isdt24' },
+              { title: 'Dr. Sachidanand S. Joshi', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT33', action: 'viewFaculty', facultyId: 'ISDT33', keywords: 'sachidanand joshi isdt33 mentor' },
+              { title: 'Dr. Rajashekarappa', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT34', action: 'viewFaculty', facultyId: 'ISDT34', keywords: 'rajashekarappa isdt34' },
+              { title: 'Dr. Anita Dixit', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT31', action: 'viewFaculty', facultyId: 'ISDT31', keywords: 'anita dixit isdt31' },
+              { title: 'Dr. Deepa M Kalasad', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT28', action: 'viewFaculty', facultyId: 'ISDT28', keywords: 'deepa kalasad isdt28' },
+              { title: 'Dr. Pushpalatha S Nikkam', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT09', action: 'viewFaculty', facultyId: 'ISDT09', keywords: 'pushpalatha nikkam isdt09' },
+              { title: 'Ms. Arati S Nayak', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT32', action: 'viewFaculty', facultyId: 'ISDT32', keywords: 'arati nayak isdt32' },
+              { title: 'Dr. Sangappa R. Biradar', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Professor · ISDT37', action: 'viewFaculty', facultyId: 'ISDT37', keywords: 'sangappa biradar isdt37' },
+              { title: 'Ms. Pratibha Aravind Nadiger', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT42', action: 'viewFaculty', facultyId: 'ISDT42', keywords: 'pratibha nadiger isdt42' }
+            ]),
+        { title: 'SHRIYA SANTOSH DADDIKAR', category: 'Department Student', icon: 'bi-mortarboard', subtitle: 'USN: 2SD24IS046 · Sem 5 Sec A (Mentor: Dr. Sachidanand S. Joshi)', action: 'viewStudent', studentUsn: '2SD24IS046', keywords: 'shriya student 2sd24is046 daddikar' }
       ];
     },
 

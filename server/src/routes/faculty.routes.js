@@ -40,4 +40,12 @@ router.get('/me/timetable', auth, roleCheck('faculty', 'hod', 'admin'), facultyC
  */
 router.get('/list', auth, facultyController.getFacultyList);
 
+/**
+ * @route   GET /api/faculty/profile/:facultyId or /api/faculty/:facultyId
+ * @desc    Get live, accurate academic profile, allocated subjects and mentees
+ * @access  Private (all authenticated users: students, faculty, hod, admin)
+ */
+router.get('/profile/:facultyId', auth, facultyController.getFacultyProfileById);
+router.get('/:facultyId', auth, facultyController.getFacultyProfileById);
+
 module.exports = router;

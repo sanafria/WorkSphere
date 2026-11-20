@@ -75,9 +75,14 @@ const getMyTimetable = async (req, res, next) => {
 const getFacultyList = async (req, res, next) => {
   try {
     const result = await db.query(
-      `SELECT faculty_id, name, email, department, designation, COALESCE(status, 'Active') AS status
-       FROM faculty
-       ORDER BY name ASC`
+      `SELECT f.faculty_id, f.name, f.email, f.department, f.designation, f.qualification, f.experience_years, f.phone, COALESCE(f.status, 'Active') AS status,
+              COALESCE(COUNT(DISTINCT sa.allocation_id), 0)::int AS allocated_subjects_count,
+              COALESCE(COUNT(DISTINCT s.usn), 0)::int AS mentees_count
+       FROM faculty f
+       LEFT JOIN subject_allocations sa ON f.faculty_id = sa.faculty_id
+       LEFT JOIN students s ON f.faculty_id = s.mentor_id
+       GROUP BY f.faculty_id, f.name, f.email, f.department, f.designation, f.qualification, f.experience_years, f.phone, f.status
+       ORDER BY f.name ASC`
     );
     return res.status(200).json({
       success: true,
@@ -89,4 +94,81 @@ const getFacultyList = async (req, res, next) => {
   }
 };
 
-module.exports = { getMyOverview, getMyAllocations, getFacultyList, getMyTimetable };
+/**
+ * GET /api/faculty/profile/:facultyId (or /api/faculty/:facultyId)
+ * Returns accurate real faculty profile, allocated subjects, and mentees directly from PostgreSQL.
+ */
+const getFacultyProfileById = async (req, res, next) => {
+  try {
+    let { facultyId } = req.params;
+    if (!facultyId || facultyId === 'undefined') {
+      return res.status(400).json({ success: false, message: 'Faculty ID is required' });
+    }
+
+    const trimmed = String(facultyId).trim();
+
+    // Query real faculty record from PostgreSQL by ID, or match by name / email
+    const facRes = await db.query(
+      `SELECT f.faculty_id, f.user_id, f.name, f.email, f.phone, f.dob, f.joining_date,
+              f.department, f.designation, f.qualification, f.experience_years, f.status, f.mentee_capacity
+       FROM faculty f
+       WHERE f.faculty_id ILIKE $1 OR f.name ILIKE $2 OR f.email ILIKE $1
+       LIMIT 1`,
+      [trimmed, `%${trimmed}%`]
+    );
+
+    if (facRes.rows.length === 0) {
+      return res.status(404).json({ success: false, message: `Faculty member '${facultyId}' not found in database.` });
+    }
+
+    const faculty = facRes.rows[0];
+
+    // Query real allocated subjects from PostgreSQL
+    const subRes = await db.query(
+      `SELECT sa.allocation_id, s.subject_id, s.code, s.name, sa.semester, sa.section,
+              COALESCE(s.credits, 4) AS credits,
+              COALESCE(s.hours_per_week, s.credits, 4) AS weekly_hours,
+              sa.role, sa.academic_year
+       FROM subject_allocations sa
+       JOIN subjects s ON sa.subject_id = s.subject_id
+       WHERE sa.faculty_id = $1
+       ORDER BY sa.semester ASC, sa.section ASC`,
+      [faculty.faculty_id]
+    );
+
+    // Query real mentees count and list from PostgreSQL
+    const menteeRes = await db.query(
+      `SELECT s.usn, s.name, s.semester, s.section, s.email, s.phone
+       FROM students s
+       WHERE s.mentor_id = $1
+       ORDER BY s.name ASC`,
+      [faculty.faculty_id]
+    );
+
+    const totalWeeklyHours = subRes.rows.reduce((sum, s) => sum + (Number(s.weekly_hours) || 0), 0);
+    const totalCredits = subRes.rows.reduce((sum, s) => sum + (Number(s.credits) || 0), 0);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        ...faculty,
+        allocated_subjects: subRes.rows,
+        mentees: menteeRes.rows,
+        mentees_count: menteeRes.rows.length,
+        workload: {
+          faculty_id: faculty.faculty_id,
+          name: faculty.name,
+          designation: faculty.designation,
+          total_subjects: subRes.rows.length,
+          weekly_teaching_hours: totalWeeklyHours,
+          total_credits: totalCredits,
+          mentees_count: menteeRes.rows.length
+        }
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getMyOverview, getMyAllocations, getFacultyList, getMyTimetable, getFacultyProfileById };

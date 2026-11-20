@@ -40,14 +40,18 @@
               <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle" style="width: 80px; height: 80px; background: linear-gradient(135deg, #5a2f42, #213840); color: white; font-size: 2.2rem; box-shadow: 0 4px 14px rgba(90, 47, 66, 0.3);">
                 <i class="bi bi-person-check-fill"></i>
               </div>
-              <h5 class="fw-bold mb-1 text-slate-900" id="mentorName">Dr. Varsha S. Jadhav</h5>
-              <div class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">Assigned Faculty Mentor</div>
-              <p class="text-muted small mb-3">Assistant Professor &bull; Dept. of Information Science &amp; Engineering &bull; SDMCET Dharwad</p>
+              <h5 class="fw-bold mb-1 text-slate-900" id="mentorName">Loading assigned mentor...</h5>
+              <div class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2" id="mentorBadge">Assigned Faculty Mentor</div>
+              <p class="text-muted small mb-3" id="mentorDesignation">Assistant Professor &bull; Dept. of Information Science &amp; Engineering &bull; SDMCET Dharwad</p>
 
               <div class="p-3 rounded-3 text-start mb-3" style="background-color: #f6efe4; border: 1px solid #dfd1be; font-size: 0.85rem;">
                 <div class="mb-2 d-flex align-items-center">
                   <i class="bi bi-envelope text-primary me-2 fs-6"></i>
-                  <span>Email: <strong id="mentorEmail">varshasj@sdmcet.ac.in</strong></span>
+                  <span>Email: <strong id="mentorEmail">...</strong></span>
+                </div>
+                <div class="mb-2 d-flex align-items-center">
+                  <i class="bi bi-telephone text-success me-2 fs-6"></i>
+                  <span>Contact: <strong id="mentorPhone">...</strong></span>
                 </div>
                 <div class="mb-2 d-flex align-items-center">
                   <i class="bi bi-clock-history text-secondary me-2 fs-6"></i>
@@ -55,24 +59,24 @@
                 </div>
                 <div class="mb-2 d-flex align-items-center">
                   <i class="bi bi-geo-alt text-danger me-2 fs-6"></i>
-                  <span>Cabin: <strong>ISE Faculty Room 204, 2nd Floor</strong></span>
+                  <span>Cabin: <strong>ISE Faculty Wing, 2nd Floor</strong></span>
                 </div>
                 <div class="d-flex align-items-center">
                   <i class="bi bi-shield-check text-success me-2 fs-6"></i>
-                  <span>Mentorship Cohort: <strong>Semester 5 Section A (Batch 2026-27)</strong></span>
+                  <span>Mentorship Cohort: <strong id="mentorCohort">Semester 5 Section A</strong></span>
                 </div>
               </div>
 
               <div class="d-flex flex-column gap-2">
                 <div class="d-flex gap-2">
-                  <a href="mailto:varshasj@sdmcet.ac.in" class="btn btn-primary flex-fill btn-sm py-2" id="btnMailMentor">
+                  <a href="#" class="btn btn-primary flex-fill btn-sm py-2" id="btnMailMentor">
                     <i class="bi bi-envelope-fill me-1"></i> Send Email
                   </a>
                   <button class="btn btn-outline-primary flex-fill btn-sm py-2" onclick="document.getElementById('counselingMsg').focus()">
                     <i class="bi bi-chat-text-fill me-1"></i> Message Mentor
                   </button>
                 </div>
-                <button type="button" class="btn btn-outline-secondary btn-sm py-1.5" onclick="WorkSphereShell.viewFacultyProfile(document.getElementById('mentorName').textContent || 'Dr. Varsha S. Jadhav')">
+                <button type="button" class="btn btn-outline-secondary btn-sm py-1.5" id="btnViewMentorProfile" onclick="openAssignedMentorProfile()">
                   <i class="bi bi-person-badge me-1 text-primary"></i> View Full Faculty Profile &amp; Portfolios
                 </button>
               </div>
@@ -194,19 +198,43 @@
       loadMentoringLogs();
     });
 
+    let gAssignedMentor = null;
+
     async function loadMentorProfile() {
       try {
         const res = await apiFetch('/student/me/overview');
         const profile = (res && res.data && res.data.profile) ? res.data.profile : (res && res.profile ? res.profile : {});
-        if (profile.mentor_name) {
+        if (profile.mentor_name && profile.mentor_name !== 'Unassigned' && profile.mentor_name !== 'None') {
+          gAssignedMentor = {
+            faculty_id: profile.mentor_id || '',
+            name: profile.mentor_name,
+            email: profile.mentor_email || '',
+            phone: profile.mentor_phone || '',
+            designation: profile.mentor_designation || 'Assistant Professor'
+          };
+
           document.getElementById('mentorName').textContent = profile.mentor_name;
-        }
-        if (profile.mentor_email) {
-          document.getElementById('mentorEmail').textContent = profile.mentor_email;
-          document.getElementById('btnMailMentor').href = `mailto:${profile.mentor_email}`;
+          document.getElementById('mentorDesignation').textContent = `${profile.mentor_designation || 'Assistant Professor'} • Dept. of Information Science & Engineering • SDMCET Dharwad`;
+          document.getElementById('mentorEmail').textContent = profile.mentor_email || 'Not recorded';
+          document.getElementById('btnMailMentor').href = profile.mentor_email ? `mailto:${profile.mentor_email}` : '#';
+          document.getElementById('mentorPhone').textContent = profile.mentor_phone || 'Not recorded';
+          document.getElementById('mentorCohort').textContent = `Semester ${profile.semester || 5} Section ${profile.section || 'A'}`;
+        } else {
+          document.getElementById('mentorName').textContent = 'Not Yet Allocated';
+          document.getElementById('mentorEmail').textContent = '-';
+          document.getElementById('mentorPhone').textContent = '-';
         }
       } catch (e) {
-        console.warn('Fallback to default mentor profile:', e);
+        console.warn('Error loading mentor profile from DB:', e);
+      }
+    }
+
+    function openAssignedMentorProfile() {
+      if (gAssignedMentor && (gAssignedMentor.faculty_id || gAssignedMentor.name)) {
+        WorkSphereShell.viewFacultyProfile(gAssignedMentor.faculty_id || gAssignedMentor.name);
+      } else {
+        const name = document.getElementById('mentorName').textContent;
+        WorkSphereShell.viewFacultyProfile(name);
       }
     }
 

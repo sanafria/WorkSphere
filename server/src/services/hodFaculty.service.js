@@ -64,12 +64,11 @@ async function getFacultyById(facultyId) {
     `;
     const res = await db.query(query, [facultyId]);
     if (res.rows.length > 0) return res.rows[0];
+    return null;
   } catch (err) {
-    console.warn('[HOD Faculty Service] getFacultyById failed, falling back:', err.message);
+    console.error('[HOD Faculty Service] getFacultyById error:', err.message);
+    return null;
   }
-
-  const found = FALLBACK_FACULTY.find(f => String(f.faculty_id) === String(facultyId));
-  return found || FALLBACK_FACULTY[0];
 }
 
 async function getFacultySubjects(facultyId) {
@@ -91,12 +90,11 @@ async function getFacultySubjects(facultyId) {
       ORDER BY sa.semester, sa.section
     `;
     const res = await db.query(query, [facultyId]);
-    if (res.rows.length > 0) return res.rows;
+    return res.rows || [];
   } catch (err) {
-    console.warn('[HOD Faculty Service] getFacultySubjects failed, falling back:', err.message);
+    console.error('[HOD Faculty Service] getFacultySubjects error:', err.message);
+    return [];
   }
-
-  return FALLBACK_SUBJECTS[facultyId] || FALLBACK_SUBJECTS[1] || [];
 }
 
 async function getFacultyWorkload(facultyId) {

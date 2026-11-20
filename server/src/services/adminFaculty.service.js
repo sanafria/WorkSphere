@@ -166,16 +166,8 @@ const getFacultyById = async (facultyId) => {
       return faculty;
     }
   } catch (err) {
-    console.warn('[adminFaculty.service] getFacultyById error, using fallback:', err.message);
+    console.error('[adminFaculty.service] getFacultyById error:', err.message);
   }
-
-  const targetId = String(facultyId || '').trim().toUpperCase();
-  const found = fallbackFaculty.find(f => 
-    f.faculty_id.toUpperCase() === targetId || 
-    (f.employee_id && f.employee_id.toUpperCase() === targetId) ||
-    (targetId === 'ISDT24' && f.faculty_id === 'FAC-01')
-  );
-  if (found) return found;
 
   const err = new Error(`Faculty member with ID '${facultyId}' not found.`);
   err.status = 404;
