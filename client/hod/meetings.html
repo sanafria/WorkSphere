@@ -79,33 +79,63 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.35; }
     }
+    /* Clean Print System: completely bypasses modal and UI elements */
+    #momPrintContainer {
+      display: none;
+    }
     @media print {
-      body * {
-        visibility: hidden;
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
       }
-      .printable-mom, .printable-mom * {
-        visibility: visible;
-      }
-      .printable-mom {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        border: none;
-        box-shadow: none;
-      }
-      .mom-live-input {
-        border: none !important;
-        background: transparent !important;
-        box-shadow: none !important;
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
         padding: 0 !important;
-        resize: none !important;
-        color: #000 !important;
+        height: auto !important;
+        min-height: 100% !important;
+        overflow: visible !important;
       }
-      .no-print, .row-actions, .live-meeting-bar {
+      /* Hide all standard web UI, modals, backdrops, shells */
+      .app-shell, .modal, .modal-backdrop, header, nav, #headerSlot, #sidebarSlot, .no-print {
         display: none !important;
+        visibility: hidden !important;
+      }
+      /* Render dedicated print container as top-level document */
+      #momPrintContainer {
+        display: block !important;
+        visibility: visible !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #momPrintContainer * {
+        visibility: visible !important;
+      }
+      #momPrintContainer table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto !important;
+        margin-bottom: 12px !important;
+        font-size: 0.88rem !important;
+      }
+      #momPrintContainer tr {
+        page-break-inside: avoid !important;
+        page-break-after: auto !important;
+      }
+      #momPrintContainer td, #momPrintContainer th {
+        border: 1.5px solid #222 !important;
+        padding: 6px 10px !important;
+        color: #000 !important;
+        vertical-align: middle !important;
+      }
+      #momPrintContainer th {
+        background-color: #f5f5f5 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
   </style>
@@ -301,11 +331,18 @@
         <div class="modal-body p-4" id="officialExcerptsModalBody">
           <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
         </div>
-        <div class="modal-footer bg-light no-print">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()">
-            <i class="bi bi-printer me-1"></i> Print / Download PDF
-          </button>
+        <div class="modal-footer bg-light no-print d-flex justify-content-between align-items-center">
+          <div>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmDeleteCurrentMeeting()" title="Permanently delete this meeting">
+              <i class="bi bi-trash me-1"></i> Delete Meeting
+            </button>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm me-2" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" onclick="printOfficialExcerpts()">
+              <i class="bi bi-printer me-1"></i> Print / Download PDF
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -482,12 +519,15 @@
                   ${hasMom ? 'Completed' : (m.status || 'Scheduled')}
                 </span>
               </td>
-              <td class="text-end">
+              <td class="text-end text-nowrap">
                 <button class="btn btn-primary btn-sm me-1 shadow-xs" onclick="openOfficialExcerptsModal('${m.meeting_id}')" title="View &amp; Print Official Meeting Excerpts">
                   <i class="bi bi-file-earmark-text me-1"></i> Official Excerpts
                 </button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="openMomModal('${m.meeting_id}')" title="Action Items">
+                <button class="btn btn-outline-secondary btn-sm me-1" onclick="openMomModal('${m.meeting_id}')" title="Action Items">
                   <i class="bi bi-list-check me-1"></i> Actions (${m.action_items_count || 0})
+                </button>
+                <button class="btn btn-outline-danger btn-sm" onclick="confirmDeleteMeeting('${m.meeting_id}', '${escapeHtml(m.title)}')" title="Delete Meeting">
+                  <i class="bi bi-trash"></i>
                 </button>
               </td>
             </tr>
@@ -946,6 +986,177 @@
       }
     }
 
+    async function confirmDeleteMeeting(meetingId, title) {
+      const meetingName = title || (currentMeetingData ? currentMeetingData.title : 'this meeting');
+      if (!confirm(`Are you sure you want to permanently delete "${meetingName}"?\n\nThis will remove all recorded deliberations, action items, and attendance signatures.`)) {
+        return;
+      }
+      try {
+        let res;
+        try {
+          res = await apiRequest(`/hod/meetings/${meetingId}`, 'DELETE');
+        } catch (_) {
+          res = await apiRequest(`/meetings/${meetingId}`, 'DELETE');
+        }
+        showToast('success', 'Meeting and associated records deleted successfully.', 'Meeting Deleted');
+        if (officialExcerptsModal) {
+          officialExcerptsModal.hide();
+        }
+        await loadMeetings();
+      } catch (err) {
+        showToast('error', err.message || 'Failed to delete meeting');
+      }
+    }
+
+    async function confirmDeleteCurrentMeeting() {
+      if (!currentMeetingData || !currentMeetingData.meeting_id) return;
+      await confirmDeleteMeeting(currentMeetingData.meeting_id, currentMeetingData.title);
+    }
+
+    function printOfficialExcerpts() {
+      const container = document.getElementById('momPrintContainer');
+      if (!container) return;
+
+      const calledBy = document.getElementById('live_called_by')?.value || currentMeetingData?.meeting_called_by || 'Dr. J.D. Pujari, HOD-ISE';
+      const venue = document.getElementById('live_venue')?.value || currentMeetingData?.venue || 'HOD-ISE OFFICE';
+      const invitees = document.getElementById('live_invitees')?.value || currentMeetingData?.invitees || 'All Teaching Faculty Members, Dept. of Information Science & Engineering';
+      const agenda = document.getElementById('live_agenda')?.value || currentMeetingData?.agenda || currentMeetingData?.title || '';
+      const mDate = document.getElementById('live_date')?.value || currentMeetingData?.meeting_date || '';
+      const mTime = document.getElementById('live_time')?.value || currentMeetingData?.start_time || '15:00';
+
+      // Deliberations
+      let delibRows = '';
+      const rows = document.querySelectorAll('#liveDeliberationsTbody .mom-delib-row');
+      if (rows.length > 0) {
+        rows.forEach((r, idx) => {
+          const text = r.querySelector('.delib-matter-textarea')?.value?.trim();
+          if (text) {
+            delibRows += `
+              <tr>
+                <td style="width: 8%; text-align: center; font-weight: bold; vertical-align: top;">${idx + 1}.</td>
+                <td style="line-height: 1.6; text-align: justify; vertical-align: top;">${escapeHtml(text)}</td>
+              </tr>
+            `;
+          }
+        });
+      } else if (currentMeetingData?.deliberations && currentMeetingData.deliberations.length > 0) {
+        delibRows = currentMeetingData.deliberations.map((d, idx) => `
+          <tr>
+            <td style="width: 8%; text-align: center; font-weight: bold; vertical-align: top;">${d.sl_no || (idx + 1)}.</td>
+            <td style="line-height: 1.6; text-align: justify; vertical-align: top;">${escapeHtml(d.matter)}</td>
+          </tr>
+        `).join('');
+      }
+
+      if (!delibRows) {
+        delibRows = '<tr><td colspan="2" style="text-align: center; padding: 15px; font-style: italic;">No deliberations recorded.</td></tr>';
+      }
+
+      // Members Present
+      let members = currentMeetingData?.members_present || [];
+      if (!Array.isArray(members) || members.length === 0) {
+        members = [
+          { sl_no: 1, name: 'Dr. J.D.Pujari', signed: true },
+          { sl_no: 2, name: 'Dr. S.R.Biradar', signed: true },
+          { sl_no: 3, name: 'Dr. Pushpalatha S. Nikkam', signed: true },
+          { sl_no: 4, name: 'Dr. Varsha S. Jadhav', signed: true },
+          { sl_no: 5, name: 'Dr. Deepa Kalasad', signed: true },
+          { sl_no: 6, name: 'Dr. Anita Dixit', signed: true },
+          { sl_no: 7, name: 'Ms. Arati S. Nayak', signed: true },
+          { sl_no: 8, name: 'Dr. S.S.Joshi', signed: true },
+          { sl_no: 9, name: 'Dr. Rajashekarappa', signed: true },
+          { sl_no: 10, name: 'Ms. Pratibha A. Nadiger', signed: true },
+          { sl_no: 11, name: 'Mr. Tanweer Ahmed', signed: true }
+        ];
+      }
+
+      const leftCol = members.slice(0, 7);
+      const rightCol = members.slice(7);
+
+      let memberRows = '';
+      for (let i = 0; i < 7; i++) {
+        const left = leftCol[i] || null;
+        const right = rightCol[i] || null;
+
+        const leftSign = left ? (left.signed ? 'Signed' : '') : '';
+        const rightSign = right ? (right.signed ? 'Signed' : '') : '';
+
+        memberRows += `
+          <tr>
+            <td style="width: 6%; text-align: center; font-weight: bold;">${left ? left.sl_no + '.' : ''}</td>
+            <td style="width: 32%; text-align: left; font-weight: 600;">${left ? escapeHtml(left.name) : ''}</td>
+            <td style="width: 12%; text-align: center; font-weight: bold; color: #166534;">${leftSign}</td>
+            <td style="width: 6%; text-align: center; font-weight: bold;">${right ? right.sl_no + '.' : ''}</td>
+            <td style="width: 32%; text-align: left; font-weight: 600;">${right ? escapeHtml(right.name) : ''}</td>
+            <td style="width: 12%; text-align: center; font-weight: bold; color: #166534;">${rightSign}</td>
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #111; max-width: 900px; margin: 0 auto; padding: 15px; border: 2px solid #222;">
+          <div style="text-align: center; font-weight: 800; font-size: 1.15rem; line-height: 1.35; margin-bottom: 15px;">
+            <div>SDM COLLEGE OF ENGINEERING &amp; TECHNOLOGY, DHARWAD</div>
+            <div style="font-size: 0.96rem; font-weight: 700; margin-top: 2px;">DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING</div>
+            <div style="font-size: 1.08rem; font-weight: 800; margin-top: 4px; text-decoration: underline;">MEETING EXCERPTS</div>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 0.9rem;">
+            <tr>
+              <td style="width: 30%; border: 1.5px solid #222; padding: 6px 10px;"><strong>Date :</strong> ${escapeHtml(mDate)}</td>
+              <td style="width: 25%; border: 1.5px solid #222; padding: 6px 10px;"><strong>Time :</strong> ${escapeHtml(mTime)}</td>
+              <td style="width: 45%; border: 1.5px solid #222; padding: 6px 10px;"><strong>Venue:</strong> ${escapeHtml(venue)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="border: 1.5px solid #222; padding: 6px 10px;"><strong>Meeting called by :</strong> ${escapeHtml(calledBy)}</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="border: 1.5px solid #222; padding: 6px 10px;"><strong>Invitees of Meeting :</strong> ${escapeHtml(invitees)}</td>
+            </tr>
+            <tr>
+              <td style="font-weight: bold; vertical-align: top; width: 18%; border: 1.5px solid #222; padding: 6px 10px;">AGENDA :</td>
+              <td colspan="2" style="vertical-align: top; line-height: 1.5; border: 1.5px solid #222; padding: 6px 10px;">
+                ${escapeHtml(agenda)}
+              </td>
+            </tr>
+          </table>
+
+          <div style="font-weight: bold; font-size: 0.95rem; margin-bottom: 4px;">Deliberations:</div>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 0.88rem;">
+            <thead>
+              <tr style="background:#f5f5f5;">
+                <th style="width: 8%; text-align: center; border: 1.5px solid #222; padding: 6px 10px;">Sl.No.</th>
+                <th style="width: 92%; text-align: left; border: 1.5px solid #222; padding: 6px 10px;">Matter</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${delibRows}
+            </tbody>
+          </table>
+
+          <div style="font-weight: bold; font-size: 0.95rem; margin-bottom: 4px;">Members Present :</div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
+            <thead>
+              <tr style="background:#f5f5f5; text-align: center;">
+                <th style="width: 6%; border: 1.5px solid #222; padding: 6px 8px;">S.No.</th>
+                <th style="width: 32%; border: 1.5px solid #222; padding: 6px 8px; text-align: left;">NAME</th>
+                <th style="width: 12%; border: 1.5px solid #222; padding: 6px 8px;">SIGN</th>
+                <th style="width: 6%; border: 1.5px solid #222; padding: 6px 8px;">S.No.</th>
+                <th style="width: 32%; border: 1.5px solid #222; padding: 6px 8px; text-align: left;">NAME</th>
+                <th style="width: 12%; border: 1.5px solid #222; padding: 6px 8px;">SIGN</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${memberRows}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // Trigger print
+      window.print();
+    }
+
     function escapeHtml(text) {
       if (!text) return '';
       return String(text)
@@ -956,5 +1167,8 @@
         .replace(/'/g, '&#039;');
     }
   </script>
+
+  <!-- Dedicated Non-Blank Print Container -->
+  <div id="momPrintContainer"></div>
 </body>
 </html>

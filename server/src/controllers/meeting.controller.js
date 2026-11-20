@@ -62,4 +62,14 @@ exports.signMeetingAttendance = async (req, res, next) => {
   }
 };
 
+exports.deleteMeeting = async (req, res, next) => {
+  try {
+    await meetingService.deleteMeeting(req.params.id);
+    res.status(200).json({ success: true, message: 'Meeting deleted successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+
 

@@ -20,6 +20,7 @@ router.post('/:id/excerpts', roleCheck(['faculty', 'hod', 'admin']), meetingCont
 // HOD & Admin scheduling and task conversion
 router.post('/', roleCheck(['hod', 'admin']), meetingController.createMeeting);
 router.put('/:id', roleCheck(['hod', 'admin']), meetingController.updateMeetingExcerpts);
+router.delete('/:id', roleCheck(['hod', 'admin']), meetingController.deleteMeeting);
 router.post('/action-items/:actionItemId/convert-to-task', roleCheck(['hod', 'admin']), meetingController.convertActionItemToTask);
 
 module.exports = router;
