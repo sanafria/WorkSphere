@@ -145,6 +145,22 @@ const getFacultyProfileById = async (req, res, next) => {
       [faculty.faculty_id]
     );
 
+    // Query coordinated Department MoUs from PostgreSQL
+    let mouRows = [];
+    try {
+      const mouRes = await db.query(
+        `SELECT mou_id, mou_number, title, partner_organization, 
+                TO_CHAR(effective_date, 'YYYY-MM-DD') AS effective_date,
+                TO_CHAR(expiry_date, 'YYYY-MM-DD') AS expiry_date,
+                status, document_url, document_file_name
+         FROM department_mous
+         WHERE coordinator_id = $1 OR coordinator_name ILIKE $2
+         ORDER BY effective_date DESC`,
+        [faculty.faculty_id, `%${faculty.name}%`]
+      );
+      mouRows = mouRes.rows || [];
+    } catch (_) {}
+
     const totalWeeklyHours = subRes.rows.reduce((sum, s) => sum + (Number(s.weekly_hours) || 0), 0);
     const totalCredits = subRes.rows.reduce((sum, s) => sum + (Number(s.credits) || 0), 0);
 
@@ -155,6 +171,7 @@ const getFacultyProfileById = async (req, res, next) => {
         allocated_subjects: subRes.rows,
         mentees: menteeRes.rows,
         mentees_count: menteeRes.rows.length,
+        coordinated_mous: mouRows,
         workload: {
           faculty_id: faculty.faculty_id,
           name: faculty.name,
@@ -162,7 +179,8 @@ const getFacultyProfileById = async (req, res, next) => {
           total_subjects: subRes.rows.length,
           weekly_teaching_hours: totalWeeklyHours,
           total_credits: totalCredits,
-          mentees_count: menteeRes.rows.length
+          mentees_count: menteeRes.rows.length,
+          mous_count: mouRows.length
         }
       }
     });

@@ -149,6 +149,10 @@ app.use('/api/placements', require('./routes/placement.routes'));
 // 18. Academic Governance Routes (BoS, BoE, PBSA Appraisals)
 app.use('/api/governance', require('./routes/academicGovernance.routes'));
 
+// 19. Department MoUs & Industry Collaborations Routes
+app.use('/api/mous', require('./routes/mou.routes'));
+app.use('/api/hod/mous', require('./routes/mou.routes'));
+
 // ==========================================
 // 404 Not Found Handler
 // ==========================================

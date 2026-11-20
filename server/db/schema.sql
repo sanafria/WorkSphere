@@ -495,6 +495,47 @@ CREATE TABLE IF NOT EXISTS placement_dept_placed (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ==============================================================================
+-- 23. DEPARTMENT MEMORANDUM OF UNDERSTANDING (MoU) TABLE
+-- Manages institutional industry collaborations, scopes, coordinators & agreements
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS department_mous (
+    mou_id SERIAL PRIMARY KEY,
+    mou_number VARCHAR(50) UNIQUE NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    partner_organization VARCHAR(200) NOT NULL,
+    partner_contact_person VARCHAR(100),
+    partner_position VARCHAR(50),
+    partner_email VARCHAR(100),
+    partner_phone VARCHAR(50),
+    partner_address TEXT,
+    gstin VARCHAR(50),
+    department VARCHAR(100) DEFAULT 'Information Science & Engineering',
+    college VARCHAR(150) DEFAULT 'SDM College of Engineering & Technology, Dharwad',
+    hod_name VARCHAR(100) DEFAULT 'Dr. J. D. Pujari',
+    coordinator_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
+    coordinator_name VARCHAR(100) DEFAULT 'Dr. Rajashekarappa',
+    coordinator_phone VARCHAR(50) DEFAULT '9008291634',
+    coordinator_email VARCHAR(100) DEFAULT 'rajashekarmb@gmail.com',
+    signatory_college VARCHAR(100) DEFAULT 'Dr. Ramesh L. Chakrasali',
+    signatory_college_role VARCHAR(50) DEFAULT 'Principal',
+    signatory_partner VARCHAR(100) DEFAULT 'Sunil T Shambhatnavar',
+    signatory_partner_role VARCHAR(50) DEFAULT 'CEO',
+    witness_college VARCHAR(100) DEFAULT 'Prof. V. K. Parvati',
+    witness_partner VARCHAR(100) DEFAULT 'Srinath D.S.',
+    effective_date DATE NOT NULL,
+    validity_years INT DEFAULT 2,
+    expiry_date DATE NOT NULL,
+    status VARCHAR(50) DEFAULT 'Active',
+    financial_terms VARCHAR(200) DEFAULT 'Non-commercial academic collaboration (No financial offerings)',
+    scope_of_work TEXT[],
+    document_file_name VARCHAR(150) DEFAULT 'SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
+    document_url VARCHAR(255) DEFAULT '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+
 
 
 

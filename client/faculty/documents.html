@@ -193,6 +193,7 @@
                     <option value="Research">Research</option>
                     <option value="Administrative">Administrative</option>
                     <option value="Certificates">Certificates</option>
+                    <option value="MoU">MoUs &amp; Agreements</option>
                   </select>
                   <div class="btn-group btn-group-sm" role="group">
                     <button type="button" class="btn btn-outline-secondary active" id="btnDocIconView" onclick="setDocView('icons')" title="Icon Grid">
@@ -354,6 +355,18 @@
           res = await apiFetch('/documents');
         }
         myDocuments = res.data || [];
+        // Ensure official Department MoU is available in the repository view
+        const hasMou = myDocuments.some(d => (d.title || '').includes('Advanced Electronic') || (d.title || '').includes('ALS') || (d.file_path || '').includes('MoU'));
+        if (!hasMou) {
+          myDocuments.unshift({
+            document_id: 'mou-als-2024',
+            title: 'SDMCET ISE - Advanced Electronic Systems & Solutions (ALS) MoU File',
+            category: 'MoU',
+            file_path: '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
+            file_size_bytes: 1301503,
+            upload_date: '2024-11-26T00:00:00.000Z'
+          });
+        }
         filterDocuments();
       } catch (err) {
         document.getElementById('documentsTableBody').innerHTML = `

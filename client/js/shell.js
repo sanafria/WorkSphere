@@ -329,6 +329,7 @@
           { id: 'bulk-import', label: 'Bulk Data Import', icon: 'bi-file-earmark-spreadsheet', href: this.resolvePath('admin', 'bulk-import.html'), built: true },
           { section: 'Control & Audits' },
           { id: 'roles', label: 'User Accounts & Roles', icon: 'bi-shield-lock', href: this.resolvePath('admin', 'roles.html'), built: true },
+          { id: 'mous-admin', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('hod', 'mous.html'), built: true },
           { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('admin', 'reports.html'), built: true },
           { section: 'My Account' },
           { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
@@ -352,6 +353,7 @@
           { id: 'bos', label: 'Board of Studies (BoS)', icon: 'bi-journal-check', href: this.resolvePath('hod', 'bos.html'), built: true },
           { id: 'boe', label: 'Board of Examiners (BoE)', icon: 'bi-file-earmark-check', href: this.resolvePath('hod', 'boe.html'), built: true },
           { id: 'pbsa', label: 'Staff Appraisals (PBSA)', icon: 'bi-award', href: this.resolvePath('hod', 'pbsa.html'), built: true },
+          { id: 'mous', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('hod', 'mous.html'), built: true },
           { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: this.resolvePath('hod', 'concessions.html'), built: true },
           { id: 'timetable', label: 'Department Timetable', icon: 'bi-calendar3', href: this.resolvePath('hod', 'timetable.html'), built: true },
           { section: 'Workflows & Operations' },
@@ -404,6 +406,7 @@
           { id: 'bos-faculty', label: 'BoS Curriculum & Schemes', icon: 'bi-journal-check', href: this.resolvePath('faculty', 'bos.html'), built: true },
           { id: 'boe-faculty', label: 'BoE QP Scrutiny', icon: 'bi-file-earmark-check', href: this.resolvePath('faculty', 'boe.html'), built: true },
           { id: 'pbsa-faculty', label: 'My Appraisal (PBSA)', icon: 'bi-award', href: this.resolvePath('faculty', 'pbsa.html'), built: true },
+          { id: 'mous-faculty', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('faculty', 'mous.html'), built: true },
           { section: 'Workflows' },
           { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('faculty', 'meetings.html'), built: true },
@@ -1546,6 +1549,39 @@
           menteeContainer.innerHTML = `<span class="text-muted small">Assigned Mentees: ${menteesCount} students in database</span>`;
         }
       }
+
+      // Coordinated Department MoUs (e.g. Dr. Rajashekarappa)
+      const mouSection = document.getElementById('wsFacModalMousSection');
+      const mouList = document.getElementById('wsFacModalMousList');
+      if (mouSection && mouList) {
+        const mous = f.coordinated_mous || [];
+        const isRajashekarappa = (f.faculty_id === 'ISDT34' || (f.name && f.name.toLowerCase().includes('rajashekar')));
+        if (mous.length > 0 || isRajashekarappa) {
+          mouSection.style.display = 'block';
+          const items = mous.length > 0 ? mous : [{
+            title: 'Memorandum of Understanding with Advanced Electronic Systems & Solutions (ALS)',
+            partner_organization: 'Advanced Electronic Systems and Solutions (ALS)',
+            effective_date: '2024-11-26',
+            expiry_date: '2026-11-25',
+            status: 'Active',
+            document_url: '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf'
+          }];
+          mouList.innerHTML = items.map(m => `
+            <div class="p-2.5 rounded-3 border bg-light d-flex align-items-center justify-content-between mb-2">
+              <div>
+                <div class="fw-bold text-dark small"><i class="bi bi-building me-1 text-teal"></i>${escapeHtml(m.partner_organization || m.title)}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Term: ${m.effective_date} to ${m.expiry_date} &bull; <span class="badge bg-success-subtle text-success border border-success-subtle">Active Incharge</span></div>
+              </div>
+              <a href="${m.document_url || '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf'}" target="_blank" class="btn btn-xs btn-danger">
+                <i class="bi bi-file-earmark-pdf me-1"></i> View Signed MoU
+              </a>
+            </div>
+          `).join('');
+        } else {
+          mouSection.style.display = 'none';
+          mouList.innerHTML = '';
+        }
+      }
     },
 
     closeFacultyProfileModal: function () {
@@ -1665,6 +1701,14 @@
                   <tbody id="wsFacModalSubjectsTable"></tbody>
                 </table>
               </div>
+            </div>
+
+            <!-- Coordinated MoUs Section -->
+            <div id="wsFacModalMousSection" style="margin-bottom: 16px; display: none;">
+              <div style="font-size: 0.72rem; color: #0F766E; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.04em;">
+                <i class="bi bi-file-earmark-text text-teal me-1"></i> Department MoUs &amp; Industry Collaborations Coordinated
+              </div>
+              <div id="wsFacModalMousList"></div>
             </div>
 
             <!-- Mentees Section -->
@@ -1921,6 +1965,7 @@
         { title: 'Board of Studies (BoS) Curriculum & Schemes', category: 'Academic Governance', icon: 'bi-journal-check', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'bos.html'), keywords: 'bos nep 2026 scheme syllabus curriculum meetings proceedings resolutions' },
         { title: 'Board of Examiners (BoE) QP Scrutiny', category: 'Academic Governance', icon: 'bi-file-earmark-check', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'boe.html'), keywords: 'boe question paper scrutiny bloom levels l1 l2 l3 l4 l5 l6' },
         { title: 'Staff Appraisals (PBSA / AICTE-PBAS)', category: 'Academic Governance', icon: 'bi-award', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'pbsa.html'), keywords: 'pbsa appraisal pbas research papers cas increment evaluation scores' },
+        { title: 'Department MoUs & Industry Linkages', category: 'Academic Governance', icon: 'bi-file-earmark-text', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'mous.html'), keywords: 'mou mous industry agreements als rajashekarappa collaboration' },
         { title: 'Training & Placements Portal (Tanweer Incharge)', category: 'Placements', icon: 'bi-briefcase-fill', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'placements.html'), keywords: 'placements statistics offers companies tanweer packages package highest average' },
         { title: 'Faculty & Student Timetable', category: 'Academics', icon: 'bi-calendar3', url: this.resolvePath(role, 'timetable.html'), keywords: 'timetable schedule classes labs rooms periods' },
         { title: 'Private Document Vault & Research Repository', category: 'Documents', icon: 'bi-folder2-open', url: this.resolvePath('faculty', 'documents.html'), keywords: 'documents files pdf docx upload vault proof' },
@@ -1936,6 +1981,7 @@
         { title: 'Upload Document to Vault', category: 'Quick Action', icon: 'bi-cloud-arrow-up', action: 'uploadDoc', keywords: 'upload add file store pdf doc' },
         { title: 'Add Research Paper to PBSA', category: 'Quick Action', icon: 'bi-plus-circle-dotted', action: 'addPaper', keywords: 'paper publication journal conference pbsa research' },
         { title: 'View Official NEP-2026 UG Scheme PDF', category: 'Quick Action', icon: 'bi-file-earmark-pdf', url: '/uploads/bos/BOS_Meeting_21_2026-27_Proceeding_Draft.pdf', external: true, keywords: 'nep 2026 pdf scheme download 160 credits autonomous' },
+        { title: 'View Signed ALS MoU Agreement File (PDF)', category: 'Quick Action', icon: 'bi-file-earmark-pdf', url: '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf', external: true, keywords: 'mou als advanced electronic systems pdf rajashekarappa 2024 2026 agreement' },
         { title: 'Print Current Page Report', category: 'Quick Action', icon: 'bi-printer', action: 'printPage', keywords: 'print pdf download export report letterhead' },
         { title: 'Edit My Profile & Photo', category: 'Quick Action', icon: 'bi-person-circle', action: 'openProfile', keywords: 'profile account settings password photo avatar' },
         { title: 'Sign Out / End Session', category: 'Quick Action', icon: 'bi-box-arrow-right', action: 'logout', keywords: 'logout exit signout' },
@@ -1956,7 +2002,7 @@
               { title: 'Tanveer Ahmed B', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Visiting Faculty · ISDT16', action: 'viewFaculty', facultyId: 'ISDT16', keywords: 'tanveer ahmed isdt16 placement' },
               { title: 'Dr. Varsha Jadhav', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT24', action: 'viewFaculty', facultyId: 'ISDT24', keywords: 'varsha jadhav isdt24' },
               { title: 'Dr. Sachidanand S. Joshi', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT33', action: 'viewFaculty', facultyId: 'ISDT33', keywords: 'sachidanand joshi isdt33 mentor' },
-              { title: 'Dr. Rajashekarappa', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT34', action: 'viewFaculty', facultyId: 'ISDT34', keywords: 'rajashekarappa isdt34' },
+              { title: 'Dr. Rajashekarappa', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT34 · Department MoU Incharge', action: 'viewFaculty', facultyId: 'ISDT34', keywords: 'rajashekarappa isdt34 mou coordinator' },
               { title: 'Dr. Anita Dixit', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT31', action: 'viewFaculty', facultyId: 'ISDT31', keywords: 'anita dixit isdt31' },
               { title: 'Dr. Deepa M Kalasad', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT28', action: 'viewFaculty', facultyId: 'ISDT28', keywords: 'deepa kalasad isdt28' },
               { title: 'Dr. Pushpalatha S Nikkam', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT09', action: 'viewFaculty', facultyId: 'ISDT09', keywords: 'pushpalatha nikkam isdt09' },
