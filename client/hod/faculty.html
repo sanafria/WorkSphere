@@ -121,9 +121,9 @@
         }
 
         tbody.innerHTML = allFaculty.map(f => `
-          <tr>
+          <tr style="cursor: pointer;" onclick="viewFacultyDetails('${f.faculty_id}')" title="Click to view full academic profile of ${f.name}">
             <td>
-              <div class="fw-semibold text-dark">${f.name}</div>
+              <div class="fw-semibold text-primary">${f.name}</div>
               <div class="text-muted small">${f.qualification || 'Ph.D / M.Tech'}</div>
             </td>
             <td class="text-muted small">${f.email}</td>
@@ -135,7 +135,7 @@
                 ${f.status || 'Active'}
               </span>
             </td>
-            <td class="text-end">
+            <td class="text-end" onclick="event.stopPropagation()">
               <button class="btn btn-outline-primary btn-sm" onclick="viewFacultyDetails('${f.faculty_id}')">
                 <i class="bi bi-eye"></i> Details
               </button>
@@ -149,20 +149,34 @@
     }
 
     async function viewFacultyDetails(facultyId) {
-      detailModal.show();
+      const localFac = allFaculty.find(x => String(x.faculty_id) === String(facultyId));
+
+      try {
+        if (typeof detailModal !== 'undefined' && detailModal && detailModal.show) {
+          detailModal.show();
+        } else if (window.bootstrap && bootstrap.Modal) {
+          const m = bootstrap.Modal.getOrCreateInstance(document.getElementById('facultyDetailModal'));
+          if (m) m.show();
+        }
+      } catch (e) {
+        console.warn('Bootstrap modal show issue:', e);
+      }
+
       const body = document.getElementById('modalFacultyBody');
-      body.innerHTML = '<div class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary"></span> Loading profile...</div>';
+      if (body) {
+        body.innerHTML = '<div class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary"></span> Loading profile...</div>';
+      }
 
       try {
         const [profileRes, subjectsRes, workloadRes] = await Promise.all([
-          apiRequest(`/hod/faculty/${facultyId}`),
-          apiRequest(`/hod/faculty/${facultyId}/subjects`),
-          apiRequest(`/hod/faculty/${facultyId}/workload`)
+          apiRequest(`/hod/faculty/${facultyId}`).catch(() => null),
+          apiRequest(`/hod/faculty/${facultyId}/subjects`).catch(() => null),
+          apiRequest(`/hod/faculty/${facultyId}/workload`).catch(() => null)
         ]);
 
-        const f = profileRes.data;
-        const subjects = subjectsRes.data || [];
-        const wl = workloadRes.data || {};
+        const f = (profileRes && profileRes.data) ? profileRes.data : (localFac || { name: 'Faculty Member', designation: 'Assistant Professor', faculty_id: facultyId });
+        const subjects = (subjectsRes && subjectsRes.data) ? subjectsRes.data : [];
+        const wl = (workloadRes && workloadRes.data) ? workloadRes.data : {};
 
         body.innerHTML = `
           <div class="d-flex align-items-center mb-3">
@@ -224,7 +238,12 @@
           </div>
         `;
       } catch (err) {
-        body.innerHTML = `<div class="text-danger small py-3">${err.message}</div>`;
+        console.warn('viewFacultyDetails API error, falling back to universal profile modal:', err);
+        if (typeof WorkSphereShell !== 'undefined' && WorkSphereShell.viewFacultyProfile) {
+          WorkSphereShell.viewFacultyProfile(localFac || facultyId);
+        } else if (body) {
+          body.innerHTML = `<div class="text-danger small py-3">${err.message}</div>`;
+        }
       }
     }
   </script>

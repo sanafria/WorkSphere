@@ -432,15 +432,15 @@
         }
 
         tbody.innerHTML = allFaculty.map(f => `
-          <tr>
-            <td class="text-center">
+          <tr style="cursor: pointer;" onclick="viewFaculty('${f.faculty_id}')" title="Click to view details of ${f.name}">
+            <td class="text-center" onclick="event.stopPropagation()">
               <input type="checkbox" class="form-check-input faculty-select-cb" value="${f.faculty_id}" onchange="updateSelectedCount()">
             </td>
             <td>
               <span class="badge bg-light text-primary font-monospace fw-bold border">${f.faculty_id}</span>
             </td>
             <td>
-              <div class="fw-semibold text-dark">${f.name}</div>
+              <div class="fw-semibold text-primary">${f.name}</div>
               <div class="text-muted small">${f.qualification || 'M.Tech'}</div>
             </td>
             <td>
@@ -463,7 +463,7 @@
                 ${f.status || 'Active'}
               </span>
             </td>
-            <td class="text-end">
+            <td class="text-end" onclick="event.stopPropagation()">
               <div class="btn-group btn-group-sm">
                 <button class="btn btn-outline-secondary" onclick="viewFaculty('${f.faculty_id}')" title="View Profile">
                   <i class="bi bi-eye"></i>
@@ -612,14 +612,22 @@
     }
 
     async function viewFaculty(facultyId) {
-      viewModal.show();
+      const localFac = allFaculty.find(item => String(item.faculty_id) === String(facultyId));
+      if (viewModal && viewModal.show) viewModal.show();
       const body = document.getElementById('viewFacultyModalBody');
       body.innerHTML = '<div class="text-center py-4"><span class="spinner-border spinner-border-sm text-primary"></span> Loading...</div>';
 
       try {
-        const res = await apiRequest(`/admin/faculty/${facultyId}`);
-        if (!res || !res.success) throw new Error('Failed to fetch details');
-        const f = res.data;
+        let f = null;
+        try {
+          const res = await apiRequest(`/admin/faculty/${facultyId}`);
+          if (res && res.success) f = res.data;
+        } catch (apiErr) {
+          console.warn('API error in viewFaculty, using cached faculty data:', apiErr);
+        }
+
+        if (!f) f = localFac;
+        if (!f) throw new Error('Faculty profile not found');
 
         body.innerHTML = `
           <div class="text-center mb-3">

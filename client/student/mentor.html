@@ -63,12 +63,17 @@
                 </div>
               </div>
 
-              <div class="d-flex gap-2">
-                <a href="mailto:varshasj@sdmcet.ac.in" class="btn btn-primary flex-fill btn-sm py-2" id="btnMailMentor">
-                  <i class="bi bi-envelope-fill me-1"></i> Send Email
-                </a>
-                <button class="btn btn-outline-primary flex-fill btn-sm py-2" onclick="document.getElementById('counselingMsg').focus()">
-                  <i class="bi bi-chat-text-fill me-1"></i> Message Mentor
+              <div class="d-flex flex-column gap-2">
+                <div class="d-flex gap-2">
+                  <a href="mailto:varshasj@sdmcet.ac.in" class="btn btn-primary flex-fill btn-sm py-2" id="btnMailMentor">
+                    <i class="bi bi-envelope-fill me-1"></i> Send Email
+                  </a>
+                  <button class="btn btn-outline-primary flex-fill btn-sm py-2" onclick="document.getElementById('counselingMsg').focus()">
+                    <i class="bi bi-chat-text-fill me-1"></i> Message Mentor
+                  </button>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-1.5" onclick="WorkSphereShell.viewFacultyProfile(document.getElementById('mentorName').textContent || 'Dr. Varsha S. Jadhav')">
+                  <i class="bi bi-person-badge me-1 text-primary"></i> View Full Faculty Profile &amp; Portfolios
                 </button>
               </div>
             </div>

@@ -820,9 +820,10 @@
         .ws-profile-backdrop {
           position: fixed;
           top: 0; left: 0; width: 100vw; height: 100vh;
-          background: rgba(15, 23, 42, 0.65);
-          backdrop-filter: blur(4px);
-          z-index: 1060;
+          background: rgba(15, 23, 42, 0.68);
+          backdrop-filter: blur(5px);
+          -webkit-backdrop-filter: blur(5px);
+          z-index: 99999;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -837,15 +838,16 @@
         .ws-profile-dialog {
           background: #ffffff;
           border-radius: 16px;
-          max-width: 620px;
+          max-width: 640px;
           width: 94%;
           max-height: 90vh;
           display: flex;
           flex-direction: column;
           overflow: hidden;
-          box-shadow: 0 20px 45px rgba(0,0,0,0.22);
+          box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35);
           transform: translateY(20px) scale(0.98);
           transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+          font-family: inherit;
         }
         .ws-profile-backdrop.show .ws-profile-dialog {
           transform: translateY(0) scale(1);
@@ -894,10 +896,31 @@
           box-shadow: 0 4px 12px rgba(28,25,23,0.15);
         }
         .ws-profile-info-pill {
-          background: #f1f5f9;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
           border-radius: 8px;
           padding: 0.6rem 0.85rem;
         }
+        /* Standalone helpers ensuring dialog renders perfectly on non-Bootstrap pages */
+        .ws-profile-dialog .d-none { display: none !important; }
+        .ws-profile-dialog .d-flex { display: flex !important; }
+        .ws-profile-dialog .flex-column { flex-direction: column !important; }
+        .ws-profile-dialog .flex-grow-1 { flex-grow: 1 !important; }
+        .ws-profile-dialog .align-items-center { align-items: center !important; }
+        .ws-profile-dialog .justify-content-between { justify-content: space-between !important; }
+        .ws-profile-dialog .justify-content-center { justify-content: center !important; }
+        .ws-profile-dialog .gap-2 { gap: 0.5rem !important; }
+        .ws-profile-dialog .gap-3 { gap: 1rem !important; }
+        .ws-profile-dialog .row { display: flex; flex-wrap: wrap; margin-left: -0.375rem; margin-right: -0.375rem; }
+        .ws-profile-dialog .col-sm-6 { flex: 0 0 auto; width: 50%; padding-left: 0.375rem; padding-right: 0.375rem; box-sizing: border-box; }
+        .ws-profile-dialog .col-sm-4 { flex: 0 0 auto; width: 33.333%; padding-left: 0.375rem; padding-right: 0.375rem; box-sizing: border-box; }
+        .ws-profile-dialog .col-sm-12 { flex: 0 0 auto; width: 100%; padding-left: 0.375rem; padding-right: 0.375rem; box-sizing: border-box; }
+        .ws-profile-dialog .form-control { width: 100%; padding: 0.42rem 0.65rem; font-size: 0.82rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .ws-profile-dialog .btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.42rem 0.85rem; font-size: 0.82rem; font-weight: 600; border-radius: 6px; border: 1px solid transparent; cursor: pointer; text-decoration: none; transition: all 0.15s ease; }
+        .ws-profile-dialog .btn-primary { background-color: #1B4332; color: #FFFFFF; border-color: #1B4332; }
+        .ws-profile-dialog .btn-secondary { background-color: #64748B; color: #FFFFFF; border-color: #64748B; }
+        .ws-profile-dialog .btn-outline-secondary { background-color: transparent; border-color: #CBD5E1; color: #475569; }
+        .ws-profile-dialog .btn-outline-danger { background-color: transparent; border-color: #EF4444; color: #EF4444; }
       `;
       document.head.appendChild(styleEl);
 
@@ -1313,6 +1336,555 @@
     },
 
     /**
+     * Master Roster of Department Faculty with complete academic and governance portfolios
+     */
+    facultyRoster: [
+      {
+        faculty_id: 'ISDT01',
+        name: 'Dr. Jagadeesh D. Pujari',
+        designation: 'Professor & Head of Department (HOD)',
+        department: 'Department of Information Science & Engineering',
+        qualification: 'Ph.D in Computer Science & Engineering (VTU Belagavi)',
+        experience_years: 24,
+        email: 'hodise@sdmcet.ac.in',
+        phone: '9448123456',
+        dob: '15-08-1975',
+        joining_date: '02-08-2004',
+        cabin: 'ISE Department Office, Room 201 (2nd Floor)',
+        advisory_hours: '11:00 AM – 1:00 PM & 3:00 PM – 5:00 PM (Mon–Fri)',
+        status: 'Active',
+        avatar_bg: '#4A1525',
+        roles: [
+          'Head of Department (HOD)',
+          'BoS Chairman & BoE Chief Scrutinizer',
+          'Academic Council & Governing Body Member'
+        ],
+        allocated_subjects: [
+          { code: '22IS51', name: 'Machine Learning & Deep Learning', semester: 5, section: 'A & B', credits: 4, weekly_hours: 4 },
+          { code: '22IS71', name: 'Advanced Computer Architecture', semester: 7, section: 'A', credits: 3, weekly_hours: 3 }
+        ],
+        workload: {
+          weekly_teaching_hours: 8,
+          total_credits: 7,
+          mentees_count: 22,
+          publications: '48 IEEE / Scopus Papers'
+        }
+      },
+      {
+        faculty_id: 'ISDT16',
+        name: 'Prof. Tanweer Ahmed',
+        designation: 'Assistant Professor & Placement Incharge',
+        department: 'Department of Information Science & Engineering',
+        qualification: 'M.Tech in CSE, (Ph.D pursuing)',
+        experience_years: 12,
+        email: 'tanweer@sdmcet.ac.in',
+        phone: '9845123456',
+        dob: '20-03-1985',
+        joining_date: '10-07-2012',
+        cabin: 'Room 203, ISE Department Block (2nd Floor)',
+        advisory_hours: '2:00 PM – 4:30 PM (Mon–Fri)',
+        status: 'Active',
+        avatar_bg: '#1B4332',
+        roles: [
+          'Training & Placements Head (Highest Package: ₹42 LPA)',
+          'Department Mentoring & Proctorial Coordinator',
+          'BoS NEP-2026 Industry-Elective Lead'
+        ],
+        allocated_subjects: [
+          { code: '22IS52', name: 'Database Management Systems & NoSQL', semester: 5, section: 'A', credits: 4, weekly_hours: 4 },
+          { code: '22IS56', name: 'Cloud Computing, DevOps & Kubernetes Lab', semester: 5, section: 'A & B', credits: 2, weekly_hours: 4 },
+          { code: '22IS73', name: 'Full Stack Web Development & Microservices', semester: 7, section: 'A', credits: 3, weekly_hours: 3 }
+        ],
+        workload: {
+          weekly_teaching_hours: 11,
+          total_credits: 9,
+          mentees_count: 28,
+          publications: '45+ Campus Placement Drives'
+        }
+      },
+      {
+        faculty_id: 'ISDT24',
+        name: 'Dr. Varsha S. Jadhav',
+        designation: 'Associate Professor',
+        department: 'Department of Information Science & Engineering',
+        qualification: 'Ph.D in Image Processing & AI, M.Tech (CSE)',
+        experience_years: 14,
+        email: 'varshasj@sdmcet.ac.in',
+        phone: '9876543210',
+        dob: '12-05-1980',
+        joining_date: '15-01-2011',
+        cabin: 'ISE Faculty Room 204 (2nd Floor)',
+        advisory_hours: '2:00 PM – 4:00 PM (Mon–Fri)',
+        status: 'Active',
+        avatar_bg: '#2A9D8F',
+        roles: [
+          'Staff Appraisals (PBSA / AICTE-PBAS) Lead',
+          'Board of Examiners (BoE) Paper Scrutinizer',
+          'Semester 5 Section A Academic Counselor'
+        ],
+        allocated_subjects: [
+          { code: '22IS53', name: 'Software Engineering & Agile Methodologies', semester: 5, section: 'A', credits: 4, weekly_hours: 4 },
+          { code: '22IS57', name: 'Artificial Intelligence & Python Studio', semester: 5, section: 'A', credits: 2, weekly_hours: 3 },
+          { code: '22IS31', name: 'Object-Oriented Programming with Java', semester: 3, section: 'B', credits: 4, weekly_hours: 4 }
+        ],
+        workload: {
+          weekly_teaching_hours: 11,
+          total_credits: 10,
+          mentees_count: 24,
+          publications: '18 Scopus Papers · 142 Citations'
+        }
+      },
+      {
+        faculty_id: 'ISDT08',
+        name: 'Dr. Rajashekarappa',
+        designation: 'Professor & BoS Convener',
+        department: 'Department of Information Science & Engineering',
+        qualification: 'Ph.D, M.Tech in Computer Engineering',
+        experience_years: 22,
+        email: 'rajashekarappa@sdmcet.ac.in',
+        phone: '9448987654',
+        dob: '10-04-1976',
+        joining_date: '18-08-2005',
+        cabin: 'Room 202, ISE Faculty Wing',
+        advisory_hours: '10:00 AM – 12:00 PM (Tue, Thu, Fri)',
+        status: 'Active',
+        avatar_bg: '#4F46E5',
+        roles: [
+          'Convener, Board of Studies (BoS) Curriculum Committee',
+          'Doctoral Research Committee Senior Reviewer'
+        ],
+        allocated_subjects: [
+          { code: '22IS54', name: 'Computer Networks & Network Security', semester: 5, section: 'A & B', credits: 4, weekly_hours: 4 },
+          { code: '22IS72', name: 'Cryptography & Cyber Physical Systems', semester: 7, section: 'A', credits: 3, weekly_hours: 3 }
+        ],
+        workload: {
+          weekly_teaching_hours: 8,
+          total_credits: 7,
+          mentees_count: 20,
+          publications: '4 Ph.D Scholars Guided'
+        }
+      },
+      {
+        faculty_id: 'ISDT03',
+        name: 'Dr. H. S. Jayanna',
+        designation: 'Senior Professor & Former HOD',
+        department: 'Department of Information Science & Engineering',
+        qualification: 'Ph.D (IIT Madras), M.Tech',
+        experience_years: 28,
+        email: 'jayanna@sdmcet.ac.in',
+        phone: '9448112233',
+        dob: '05-01-1969',
+        joining_date: '01-09-1998',
+        cabin: 'Room 205, Senior Faculty Block',
+        advisory_hours: '11:30 AM – 1:30 PM (Mon–Thu)',
+        status: 'Active',
+        avatar_bg: '#0F766E',
+        roles: [
+          'Former Head of Department & Senior Academic Advisor',
+          'Institutional Research & Innovation Council Member'
+        ],
+        allocated_subjects: [
+          { code: '22IS74', name: 'Pattern Recognition & Speech Processing', semester: 7, section: 'A', credits: 3, weekly_hours: 3 },
+          { code: '22ISRM', name: 'Research Methodology & Intellectual Property', semester: 5, section: 'A', credits: 2, weekly_hours: 2 }
+        ],
+        workload: {
+          weekly_teaching_hours: 6,
+          total_credits: 5,
+          mentees_count: 18,
+          publications: '35 International Journal Papers'
+        }
+      },
+      {
+        faculty_id: 'ISDT12',
+        name: 'Dr. Shantala Giraddi',
+        designation: 'Associate Professor',
+        department: 'Department of Information Science & Engineering',
+        qualification: 'Ph.D, M.Tech (CSE)',
+        experience_years: 16,
+        email: 'shantala@sdmcet.ac.in',
+        phone: '9448334455',
+        dob: '22-09-1981',
+        joining_date: '14-02-2009',
+        cabin: 'Room 206, ISE Block',
+        advisory_hours: '2:30 PM – 4:30 PM (Mon–Wed)',
+        status: 'Active',
+        avatar_bg: '#7C3AED',
+        roles: [
+          'Department NBA Criterion 3 & NAAC Coordinator',
+          'Department Alumni Association Faculty Secretary'
+        ],
+        allocated_subjects: [
+          { code: '22IS32', name: 'Data Structures & Algorithms', semester: 3, section: 'A', credits: 4, weekly_hours: 4 },
+          { code: '22IS55', name: 'Automata Theory & Computability', semester: 5, section: 'A', credits: 3, weekly_hours: 3 }
+        ],
+        workload: {
+          weekly_teaching_hours: 9,
+          total_credits: 7,
+          mentees_count: 22,
+          publications: 'NBA Accreditation Evaluator'
+        }
+      }
+    ],
+
+    /**
+     * Universal Faculty Profile Modal Opener
+     */
+    viewFacultyProfile: async function(target) {
+      this.injectFacultyProfileModal();
+
+      let f = null;
+      if (typeof target === 'object' && target !== null) {
+        f = Object.assign({}, target);
+      }
+
+      const queryStr = (typeof target === 'string') ? target.trim() : (f ? (f.faculty_id || f.name || '') : '');
+      const lowerQuery = queryStr.toLowerCase();
+
+      // Find in local roster
+      const matched = this.facultyRoster.find(item => 
+        item.faculty_id.toLowerCase() === lowerQuery ||
+        item.name.toLowerCase().includes(lowerQuery) ||
+        (f && f.name && item.name.toLowerCase().includes(f.name.toLowerCase())) ||
+        (f && f.email && item.email.toLowerCase() === f.email.toLowerCase())
+      );
+
+      if (matched) {
+        f = Object.assign({}, matched, f || {});
+      } else if (!f) {
+        f = {
+          name: queryStr || 'Faculty Member',
+          faculty_id: 'ISDT-FAC',
+          designation: 'Faculty Member',
+          department: 'Department of Information Science & Engineering',
+          qualification: 'M.Tech / Ph.D',
+          email: 'faculty@sdmcet.ac.in',
+          phone: '9876543210',
+          cabin: 'ISE Department Wing, 2nd Floor',
+          advisory_hours: '2:00 PM – 4:00 PM (Mon–Fri)',
+          status: 'Active',
+          avatar_bg: '#1B4332',
+          allocated_subjects: [
+            { code: '22IS51', name: 'Core Course Instruction', semester: 5, section: 'A', credits: 4, weekly_hours: 4 }
+          ],
+          workload: { weekly_teaching_hours: 8, total_credits: 6, mentees_count: 20 }
+        };
+      }
+
+      // Ensure lists and structures are present
+      f.allocated_subjects = f.allocated_subjects || [];
+      f.roles = f.roles || ['Department Faculty Member'];
+      f.workload = f.workload || { weekly_teaching_hours: 8, total_credits: 6, mentees_count: 20 };
+
+      // Populate UI
+      const initials = f.name.split(' ').filter(p => !p.toLowerCase().startsWith('dr') && !p.toLowerCase().startsWith('prof')).map(p => p[0]).slice(0, 2).join('').toUpperCase() || f.name.slice(0, 2).toUpperCase();
+      
+      document.getElementById('wsFacModalInitials').textContent = initials;
+      document.getElementById('wsFacModalInitials').style.backgroundColor = f.avatar_bg || '#1B4332';
+      document.getElementById('wsFacModalName').textContent = f.name;
+      document.getElementById('wsFacModalDesignation').textContent = f.designation || 'Faculty Member';
+      document.getElementById('wsFacModalIdBadge').textContent = f.faculty_id || 'ISDT';
+      document.getElementById('wsFacModalDept').textContent = f.department || 'Department of Information Science & Engineering';
+      document.getElementById('wsFacModalQual').textContent = f.qualification || 'M.Tech / Ph.D';
+      
+      document.getElementById('wsFacModalEmail').textContent = f.email || '-';
+      document.getElementById('wsFacModalEmailLink').href = f.email ? `mailto:${f.email}` : '#';
+      document.getElementById('wsFacModalPhone').textContent = f.phone || '-';
+      document.getElementById('wsFacModalPhoneLink').href = f.phone ? `tel:${f.phone}` : '#';
+      document.getElementById('wsFacModalCabin').textContent = f.cabin || 'Room 204, ISE Department';
+      document.getElementById('wsFacModalHours').textContent = f.advisory_hours || '2:00 PM – 4:00 PM (Mon–Fri)';
+
+      document.getElementById('wsFacModalHoursStat').textContent = (f.workload.weekly_teaching_hours || 8) + ' hrs';
+      document.getElementById('wsFacModalCoursesStat').textContent = f.allocated_subjects.length || 2;
+      document.getElementById('wsFacModalMenteesStat').textContent = f.workload.mentees_count || 24;
+      document.getElementById('wsFacModalExpStat').textContent = (f.experience_years || 10) + ' yrs';
+
+      // Roles badges
+      const rolesContainer = document.getElementById('wsFacModalRoles');
+      rolesContainer.innerHTML = f.roles.map(r => 
+        `<span class="badge" style="background:#e8f5e9; color:#1b4332; border:1px solid #c8e6c9; font-weight:600; font-size:0.75rem; padding:0.35rem 0.65rem;"><i class="bi bi-shield-check me-1"></i>${r}</span>`
+      ).join('');
+
+      // Subjects table
+      const subTbody = document.getElementById('wsFacModalSubjectsTable');
+      if (f.allocated_subjects.length === 0) {
+        subTbody.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">No courses currently allocated</td></tr>`;
+      } else {
+        subTbody.innerHTML = f.allocated_subjects.map(s => `
+          <tr>
+            <td class="font-monospace fw-bold" style="color:#1B4332; font-size:0.8rem;">${s.code}</td>
+            <td class="fw-semibold text-dark">${s.name}</td>
+            <td class="text-center"><span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #e2e8f0;">Sem ${s.semester} · ${s.section}</span></td>
+            <td class="text-center fw-bold text-dark">${s.credits || 4}</td>
+            <td class="text-center text-muted">${s.weekly_hours || 4} hrs</td>
+          </tr>
+        `).join('');
+      }
+
+      // Show modal
+      const backdrop = document.getElementById('wsFacultyModalBackdrop');
+      if (backdrop) backdrop.classList.add('show');
+    },
+
+    closeFacultyProfileModal: function() {
+      const backdrop = document.getElementById('wsFacultyModalBackdrop');
+      if (backdrop) backdrop.classList.remove('show');
+    },
+
+    injectFacultyProfileModal: function() {
+      if (document.getElementById('wsFacultyModalBackdrop')) return;
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'wsFacultyModalBackdrop';
+      backdrop.className = 'ws-profile-backdrop';
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) WorkSphereShell.closeFacultyProfileModal();
+      };
+
+      backdrop.innerHTML = `
+        <div class="ws-profile-dialog" style="max-width: 680px;" role="dialog" aria-modal="true" aria-labelledby="wsFacModalName">
+          <!-- Banner Header -->
+          <div style="background: linear-gradient(135deg, #1B4332 0%, #2D6A4F 100%); padding: 1.25rem 1.5rem; position: relative; color: white;">
+            <button type="button" class="btn btn-sm" onclick="WorkSphereShell.closeFacultyProfileModal()" title="Close" style="position: absolute; top: 14px; right: 14px; color: white; background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+              <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="d-flex align-items-center gap-3">
+              <div id="wsFacModalInitials" style="width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; color: white; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+                VJ
+              </div>
+              <div style="overflow: hidden;">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <h5 class="fw-bold mb-0 text-white" id="wsFacModalName" style="font-size: 1.15rem;">Faculty Name</h5>
+                  <span class="badge" id="wsFacModalIdBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); font-family: monospace;">ISDT01</span>
+                </div>
+                <div style="color: #D8F3DC; font-size: 0.84rem; font-weight: 500; margin-top: 2px;" id="wsFacModalDesignation">Associate Professor</div>
+                <div style="color: rgba(255,255,255,0.75); font-size: 0.74rem;" id="wsFacModalDept">Dept. of Information Science &amp; Engineering, SDMCET</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Bar -->
+          <div style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 0.65rem 1.5rem; display: flex; gap: 0.65rem; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
+            <a id="wsFacModalEmailLink" href="#" class="btn btn-sm btn-outline-secondary" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
+              <i class="bi bi-envelope-fill me-1 text-primary"></i> Send Email
+            </a>
+            <a id="wsFacModalPhoneLink" href="#" class="btn btn-sm btn-outline-secondary" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
+              <i class="bi bi-telephone-fill me-1 text-success"></i> Call Cabin
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
+              <i class="bi bi-printer me-1"></i> Print Portfolio
+            </button>
+          </div>
+
+          <!-- Body Content -->
+          <div class="ws-profile-body" style="padding: 1.25rem 1.5rem; max-height: calc(85vh - 180px); overflow-y: auto;">
+            <!-- 4 Quick Workload KPI Cards -->
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;">
+              <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
+                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Teaching Load</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #1B4332;" id="wsFacModalHoursStat">11 hrs</div>
+              </div>
+              <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
+                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Courses</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #2D6A4F;" id="wsFacModalCoursesStat">3</div>
+              </div>
+              <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
+                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Mentees</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #52B788;" id="wsFacModalMenteesStat">24</div>
+              </div>
+              <div style="background: #FAF8F5; border: 1px solid #E7E2DA; border-radius: 8px; padding: 8px; text-align: center;">
+                <div style="font-size: 0.68rem; color: #78716C; text-transform: uppercase; font-weight: 600;">Experience</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: #40916C;" id="wsFacModalExpStat">14 yrs</div>
+              </div>
+            </div>
+
+            <!-- Contact & Cabin Info Grid -->
+            <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.82rem;">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Official Email</div>
+                  <div class="fw-semibold text-dark text-truncate" id="wsFacModalEmail">faculty@sdmcet.ac.in</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Contact Phone</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalPhone">9876543210</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Cabin Location</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalCabin">Room 204, ISE Department</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Advisory Consultation</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalHours">2:00 PM – 4:00 PM (Mon–Fri)</div>
+                </div>
+                <div style="grid-column: span 2;">
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Qualification</div>
+                  <div class="fw-semibold text-dark" id="wsFacModalQual">Ph.D in AI &amp; Image Processing, M.Tech</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Governance & Institutional Portfolios -->
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 0.72rem; color: #64748B; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.04em;">
+                <i class="bi bi-award me-1 text-primary"></i> Academic &amp; Institutional Governance Roles
+              </div>
+              <div id="wsFacModalRoles" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+            </div>
+
+            <!-- Allocated Subjects Table -->
+            <div>
+              <div style="font-size: 0.72rem; color: #64748B; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.04em;">
+                <i class="bi bi-journal-bookmark me-1 text-primary"></i> Currently Allocated Teaching Subjects
+              </div>
+              <div style="border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+                  <thead style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #475569; font-size: 0.72rem; text-transform: uppercase;">
+                    <tr>
+                      <th style="padding: 8px 10px; text-align: left;">Code</th>
+                      <th style="padding: 8px 10px; text-align: left;">Course Title</th>
+                      <th style="padding: 8px 10px; text-align: center;">Cohort</th>
+                      <th style="padding: 8px 10px; text-align: center;">Credits</th>
+                      <th style="padding: 8px 10px; text-align: center;">Hrs/Wk</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wsFacModalSubjectsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="ws-profile-footer" style="padding: 0.85rem 1.5rem;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="WorkSphereShell.closeFacultyProfileModal()">Close</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+    },
+
+    /**
+     * Universal Student Profile Modal Opener
+     */
+    viewStudentProfile: function(target) {
+      this.injectStudentProfileModal();
+      
+      const isShriya = typeof target === 'string' && (target.toLowerCase().includes('shriya') || target.toUpperCase().includes('2SD24IS046'));
+      
+      const s = isShriya ? {
+        usn: '2SD24IS046',
+        name: 'Shriya Santosh Daddikar',
+        program: 'B.E. Information Science & Engineering',
+        semester: '5th Semester, Section A',
+        cgpa: '9.93',
+        attendance: '96.4%',
+        email: '2sd24is046@sdmcet.ac.in',
+        phone: '9845012345',
+        dob: '18-04-2005',
+        mentor_name: 'Dr. Varsha S. Jadhav',
+        academic_year: '2026-2027 (Odd Term)'
+      } : {
+        usn: (typeof target === 'string' ? target : (target.usn || '2SD24IS001')),
+        name: (typeof target === 'object' && target.name ? target.name : 'Student'),
+        program: 'B.E. Information Science & Engineering',
+        semester: '5th Semester, Section A',
+        cgpa: '8.85',
+        attendance: '91.2%',
+        email: 'student@sdmcet.ac.in',
+        phone: '9876543210',
+        dob: '01-01-2005',
+        mentor_name: 'Dr. Varsha S. Jadhav',
+        academic_year: '2026-2027'
+      };
+
+      document.getElementById('wsStuModalName').textContent = s.name;
+      document.getElementById('wsStuModalUsnBadge').textContent = s.usn;
+      document.getElementById('wsStuModalSem').textContent = s.semester;
+      document.getElementById('wsStuModalCgpa').textContent = s.cgpa;
+      document.getElementById('wsStuModalAtt').textContent = s.attendance;
+      document.getElementById('wsStuModalEmail').textContent = s.email;
+      document.getElementById('wsStuModalPhone').textContent = s.phone;
+      document.getElementById('wsStuModalMentor').textContent = s.mentor_name;
+
+      const backdrop = document.getElementById('wsStudentModalBackdrop');
+      if (backdrop) backdrop.classList.add('show');
+    },
+
+    closeStudentProfileModal: function() {
+      const backdrop = document.getElementById('wsStudentModalBackdrop');
+      if (backdrop) backdrop.classList.remove('show');
+    },
+
+    injectStudentProfileModal: function() {
+      if (document.getElementById('wsStudentModalBackdrop')) return;
+
+      const backdrop = document.createElement('div');
+      backdrop.id = 'wsStudentModalBackdrop';
+      backdrop.className = 'ws-profile-backdrop';
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) WorkSphereShell.closeStudentProfileModal();
+      };
+
+      backdrop.innerHTML = `
+        <div class="ws-profile-dialog" style="max-width: 580px;" role="dialog" aria-modal="true" aria-labelledby="wsStuModalName">
+          <div style="background: linear-gradient(135deg, #1D3557 0%, #457B9D 100%); padding: 1.25rem 1.5rem; position: relative; color: white;">
+            <button type="button" class="btn btn-sm" onclick="WorkSphereShell.closeStudentProfileModal()" title="Close" style="position: absolute; top: 14px; right: 14px; color: white; background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+              <i class="bi bi-x-lg"></i>
+            </button>
+            <div class="d-flex align-items-center gap-3">
+              <div style="width: 60px; height: 60px; border-radius: 50%; background: #E63946; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.5rem; color: white; border: 3px solid rgba(255,255,255,0.85); box-shadow: 0 4px 12px rgba(0,0,0,0.25);">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <h5 class="fw-bold mb-0 text-white" id="wsStuModalName">Student Name</h5>
+                  <span class="badge" id="wsStuModalUsnBadge" style="background: rgba(255,255,255,0.25); color: #ffffff; border: 1px solid rgba(255,255,255,0.4); font-family: monospace;">2SD24IS046</span>
+                </div>
+                <div style="color: #A8DADC; font-size: 0.84rem;" id="wsStuModalSem">5th Semester, Section A</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ws-profile-body" style="padding: 1.25rem 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;">
+              <div style="background: #F1FAEE; border: 1px solid #A8DADC; border-radius: 8px; padding: 10px; text-align: center;">
+                <div style="font-size: 0.7rem; color: #457B9D; text-transform: uppercase; font-weight: 700;">Cumulative GPA</div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #1D3557;" id="wsStuModalCgpa">9.93</div>
+              </div>
+              <div style="background: #F1FAEE; border: 1px solid #A8DADC; border-radius: 8px; padding: 10px; text-align: center;">
+                <div style="font-size: 0.7rem; color: #457B9D; text-transform: uppercase; font-weight: 700;">Overall Attendance</div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #2A9D8F;" id="wsStuModalAtt">96.4%</div>
+              </div>
+            </div>
+
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px 14px; font-size: 0.82rem;">
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Official Email</div>
+                  <div class="fw-semibold text-dark text-truncate" id="wsStuModalEmail">student@sdmcet.ac.in</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Phone</div>
+                  <div class="fw-semibold text-dark" id="wsStuModalPhone">9876543210</div>
+                </div>
+                <div style="grid-column: span 2;">
+                  <div style="font-size: 0.68rem; color: #64748B; text-transform: uppercase; font-weight: 600;">Assigned Faculty Mentor</div>
+                  <div class="fw-bold text-primary" id="wsStuModalMentor" style="cursor: pointer;" onclick="WorkSphereShell.viewFacultyProfile('Dr. Varsha S. Jadhav')">Dr. Varsha S. Jadhav <i class="bi bi-box-arrow-up-right ms-1"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ws-profile-footer" style="padding: 0.85rem 1.5rem;">
+            <button type="button" class="btn btn-sm btn-secondary" onclick="WorkSphereShell.closeStudentProfileModal()">Close</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+    },
+
+    /**
      * Initialize Shell inside the page
      */
     init: async function (options = {}) {
@@ -1422,12 +1994,13 @@
         { title: 'Sign Out / End Session', category: 'Quick Action', icon: 'bi-box-arrow-right', action: 'logout', keywords: 'logout exit signout' },
 
         // Department People
-        { title: 'Dr. Jagadeesh D. Pujari', category: 'People (HOD)', icon: 'bi-person-badge', subtitle: 'Professor & Head of Department · ISDT01', keywords: 'pujari hod professor head jagadeesh' },
-        { title: 'Prof. Tanweer Ahmed', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Assistant Professor & Placement Incharge · ISDT16', keywords: 'tanweer ahmed placement coordinator incharge mentor' },
-        { title: 'Dr. Varsha Jadhav', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Associate Professor · ISDT24', keywords: 'varsha jadhav associate professor pbsa' },
-        { title: 'Dr. Rajashekarappa', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Professor & BoS Convener · ISDT08', keywords: 'rajashekarappa convener professor bos' },
-        { title: 'Dr. H. S. Jayanna', category: 'People (Faculty)', icon: 'bi-person-badge', subtitle: 'Senior Professor · Former HOD', keywords: 'jayanna professor senior former' },
-        { title: 'Shriya Santosh Daddikar', category: 'People (Student)', icon: 'bi-mortarboard', subtitle: 'USN: 2SD24IS046 · 5th Sem ISE (CGPA: 9.93)', keywords: 'shriya student 2sd24is046 daddikar' }
+        { title: 'Dr. Jagadeesh D. Pujari', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Professor & Head of Department · ISDT01', action: 'viewFaculty', facultyId: 'ISDT01', keywords: 'pujari hod professor head jagadeesh' },
+        { title: 'Prof. Tanweer Ahmed', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Assistant Professor & Placement Incharge · ISDT16', action: 'viewFaculty', facultyId: 'ISDT16', keywords: 'tanweer ahmed placement coordinator incharge mentor' },
+        { title: 'Dr. Varsha Jadhav', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Associate Professor · ISDT24', action: 'viewFaculty', facultyId: 'ISDT24', keywords: 'varsha jadhav associate professor pbsa' },
+        { title: 'Dr. Rajashekarappa', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Professor & BoS Convener · ISDT08', action: 'viewFaculty', facultyId: 'ISDT08', keywords: 'rajashekarappa convener professor bos' },
+        { title: 'Dr. H. S. Jayanna', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Senior Professor · Former HOD', action: 'viewFaculty', facultyId: 'ISDT03', keywords: 'jayanna professor senior former' },
+        { title: 'Dr. Shantala Giraddi', category: 'Department People', icon: 'bi-person-badge', subtitle: 'Associate Professor · NBA Coordinator · ISDT12', action: 'viewFaculty', facultyId: 'ISDT12', keywords: 'shantala giraddi associate professor nba' },
+        { title: 'Shriya Santosh Daddikar', category: 'Department People', icon: 'bi-mortarboard', subtitle: 'USN: 2SD24IS046 · 5th Sem ISE (CGPA: 9.93)', action: 'viewStudent', studentUsn: '2SD24IS046', keywords: 'shriya student 2sd24is046 daddikar' }
       ];
     },
 
@@ -1696,6 +2269,10 @@
         window.print();
       } else if (item.action === 'openProfile') {
         WorkSphereShell.openProfileModal();
+      } else if (item.action === 'viewFaculty') {
+        WorkSphereShell.viewFacultyProfile(item.facultyId || item.title);
+      } else if (item.action === 'viewStudent') {
+        WorkSphereShell.viewStudentProfile(item.studentUsn || item.title);
       } else if (item.action === 'logout') {
         WorkSphereShell.handleLogout();
       } else if (item.url) {
