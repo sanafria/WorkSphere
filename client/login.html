@@ -483,32 +483,54 @@
   <script src="js/api.js"></script>
 
   <script>
-    // Immediate Session Invalidation on Login Page:
-    // If the user navigates back to the login screen without signing out,
-    // all cached credentials and session tokens are immediately wiped.
-    // This prevents browser Forward-button re-entry without re-authenticating.
+    // Automatic dashboard redirection if an active authenticated session already exists
+    (function checkExistingSession() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const isExplicitLogout = urlParams.get('logout') === 'true';
+        if (!isExplicitLogout) {
+          const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+          const role = (localStorage.getItem('role') || '').toLowerCase();
+          const user = localStorage.getItem('user');
+          if (token && role && user) {
+            const inClient = window.location.pathname.includes('/client/');
+            const prefix = inClient ? '/client' : '';
+            const target = role === 'admin' ? `${prefix}/admin/dashboard.html`
+                         : role === 'hod' ? `${prefix}/hod/dashboard.html`
+                         : role === 'faculty' ? `${prefix}/faculty/dashboard.html`
+                         : role === 'student' ? `${prefix}/student/dashboard.html`
+                         : null;
+            if (target) {
+              window.location.replace(target);
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+    })();
+
     function purgeExistingSession() {
       try {
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
-        localStorage.removeItem('user');
-        localStorage.removeItem('uaas_auth_token');
-        localStorage.removeItem('uaas_user_data');
-        localStorage.removeItem('auth_user');
-        sessionStorage.clear();
-        if (typeof clearSession === 'function') clearSession();
-        const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
-        fetch(`${apiBase.replace(/\/api$/, '')}/api/auth/logout`, {
-          method: 'POST',
-          credentials: 'include'
-        }).catch(() => {});
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('logout') === 'true') {
+          localStorage.removeItem('token');
+          localStorage.removeItem('role');
+          localStorage.removeItem('user');
+          localStorage.removeItem('uaas_auth_token');
+          localStorage.removeItem('uaas_user_data');
+          localStorage.removeItem('auth_user');
+          sessionStorage.clear();
+          if (typeof clearSession === 'function') clearSession();
+          const apiBase = (typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : 'http://localhost:5000/api';
+          fetch(`${apiBase.replace(/\/api$/, '')}/api/auth/logout`, {
+            method: 'POST',
+            credentials: 'include'
+          }).catch(() => {});
+        }
       } catch (_) {}
     }
 
     purgeExistingSession();
-    window.addEventListener('pageshow', () => {
-      purgeExistingSession();
-    });
 
     // Elements
     const loginForm = document.getElementById('loginForm');
@@ -671,6 +693,7 @@
         if (data.token) {
           localStorage.setItem('token', data.token);
           localStorage.setItem('role', role);
+          localStorage.setItem('user', JSON.stringify(data.user || { role: role, name: data.name || role }));
           if (typeof setSession === 'function') {
             setSession(data.token, role, data.user);
           }

@@ -45,17 +45,17 @@
   // Back-Forward Cache (bfcache) Protection:
   // If a user logs out and then presses the browser back arrow, browsers may try to
   // restore a cached snapshot of the dashboard. This listener intercepts the 'pageshow' event,
-  // verifies active credentials, and immediately blanks the screen & redirects to landing.
+  // verifies active credentials, and redirects to login if completely unauthenticated.
   window.addEventListener('pageshow', function (event) {
     const path = window.location.pathname;
     const isProtected = path.includes('/admin/') || path.includes('/hod/') || path.includes('/faculty/') || path.includes('/student/');
     if (isProtected) {
       const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
       const user = localStorage.getItem('user') || localStorage.getItem('uaas_user_data');
-      if (!token || !user || token === 'demo-token') {
+      if (!token && !user) {
         document.documentElement.style.display = 'none';
         const inClient = path.includes('/client/');
-        window.location.replace(inClient ? '/client/index.html' : '/index.html');
+        window.location.replace(inClient ? '/client/login.html' : '/login.html');
       }
     }
   });
@@ -172,6 +172,21 @@
     },
 
     /**
+     * Clear all stored credentials and redirect to login
+     */
+    clearSessionAndRedirect: function () {
+      localStorage.removeItem('token');
+      localStorage.removeItem('role');
+      localStorage.removeItem('user');
+      localStorage.removeItem('uaas_auth_token');
+      localStorage.removeItem('uaas_user_data');
+      localStorage.removeItem('auth_user');
+      sessionStorage.clear();
+      document.documentElement.style.display = 'none';
+      window.location.replace(this.getLoginUrl());
+    },
+
+    /**
      * Authenticate session & perform page guard check
      * @param {Array<string>} allowedRoles
      * @returns {Promise<object>}
@@ -186,20 +201,29 @@
         cachedUser = null;
       }
 
-      // If no valid authenticated session exists, do NOT auto-login preview demo sessions.
-      // Immediately hide DOM to prevent any visual flash and redirect to the login page.
-      if (!token || !cachedUser || token === 'demo-token') {
+      // If absolutely no credentials exist, redirect to login
+      if (!token && !cachedUser) {
         console.warn('[Shell Guard] No active session found. Redirecting to login page...');
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
-        localStorage.removeItem('user');
-        localStorage.removeItem('uaas_auth_token');
-        localStorage.removeItem('uaas_user_data');
-        localStorage.removeItem('auth_user');
-        sessionStorage.clear();
-        document.documentElement.style.display = 'none';
-        window.location.replace(this.getLoginUrl());
+        this.clearSessionAndRedirect();
         return null;
+      }
+
+      // If demo session or preview session, allow immediately without blocking
+      if (token === 'demo-token') {
+        const verifiedUser = cachedUser || { role: (typeof getRole === 'function' ? getRole() : localStorage.getItem('role')) || 'student' };
+        this.currentUser = verifiedUser;
+        if (allowedRoles && allowedRoles.length > 0) {
+          const userRole = (verifiedUser.role || '').toLowerCase();
+          const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
+          const hasAccess = normalizedAllowed.includes(userRole) ||
+            (userRole === 'admin' && normalizedAllowed.includes('hod')) ||
+            (userRole === 'hod' && normalizedAllowed.includes('admin'));
+          if (!hasAccess) {
+            window.location.replace(this.getDashboardUrl(userRole));
+            return null;
+          }
+        }
+        return verifiedUser;
       }
 
       // Verify with backend /api/auth/me
@@ -210,7 +234,7 @@
           : 'http://localhost:5000/api');
       try {
         const headers = { 'Content-Type': 'application/json' };
-        headers['Authorization'] = `Bearer ${token}`;
+        if (token) headers['Authorization'] = `Bearer ${token}`;
 
         const res = await fetch(`${apiBase}/auth/me`, {
           method: 'GET',
@@ -219,7 +243,16 @@
         });
 
         if (!res.ok) {
-          throw new Error('Session verification failed with status ' + res.status);
+          if (res.status === 401) {
+            console.warn('[Shell Guard] Session unauthorized/revoked (401). Redirecting to login.');
+            this.clearSessionAndRedirect();
+            return null;
+          }
+          // Server error 500/503/404: preserve user session from cache so Ctrl+F5 does not kick them out
+          console.warn(`[Shell Guard] /api/auth/me returned status ${res.status}. Preserving cached session.`);
+          const fallbackUser = cachedUser || { role: (typeof getRole === 'function' ? getRole() : localStorage.getItem('role')) || 'student' };
+          this.currentUser = fallbackUser;
+          return fallbackUser;
         }
 
         const data = await res.json();
@@ -245,16 +278,14 @@
 
         return verifiedUser;
       } catch (err) {
-        console.warn('[Shell Guard] Session verification failed, clearing session:', err.message);
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
-        localStorage.removeItem('user');
-        localStorage.removeItem('uaas_auth_token');
-        localStorage.removeItem('uaas_user_data');
-        localStorage.removeItem('auth_user');
-        sessionStorage.clear();
-        document.documentElement.style.display = 'none';
-        window.location.replace(this.getLoginUrl());
+        // Network offline, server restarting, or transient failure during Ctrl+F5:
+        // NEVER wipe session! Keep user logged in with cachedUser
+        console.warn('[Shell Guard] Backend unreachable during session verification, keeping cached session:', err.message);
+        if (cachedUser) {
+          this.currentUser = cachedUser;
+          return cachedUser;
+        }
+        this.clearSessionAndRedirect();
         return null;
       }
     },
@@ -2487,7 +2518,7 @@
     const inClient = window.location.pathname.includes('/client/');
     const loginUrl = inClient ? '/client/login.html' : '/login.html';
 
-    if (!token || !user || token === 'demo-token') {
+    if (!token && !user) {
       document.documentElement.style.display = 'none';
       window.location.replace(loginUrl);
       return;

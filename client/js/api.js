@@ -202,8 +202,8 @@ async function apiFetch(endpoint, options = {}, maybeBody = null, maybeExtra = {
   try {
     const response = await fetch(url, config);
 
-    // Auto-logout on 401 Unauthorized (unless requesting login itself)
-    if (response.status === 401 && !endpoint.includes('/auth/login')) {
+    // Auto-logout on 401 Unauthorized (unless requesting login itself or verifying session)
+    if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/me')) {
       console.warn('Authentication token expired or unauthorized. Logging out...');
       logout();
       return;

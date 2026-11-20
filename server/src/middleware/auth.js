@@ -80,22 +80,7 @@ const requireAuth = (req, res, next) => {
     return;
   }
 
-  // Enforce 30-minute inactivity timeout
-  if (decoded.lastActivity) {
-    const elapsed = Date.now() - decoded.lastActivity;
-    if (elapsed > INACTIVITY_TIMEOUT_MS) {
-      if (res && typeof res.status === 'function') {
-        return res.status(401).json({
-          success: false,
-          message: 'Session expired due to 30 minutes of inactivity. Please login again.'
-        });
-      }
-      return;
-    }
-  }
-
   req.user = decoded;
-  // Update last activity timestamp for active request
   req.user.lastActivity = Date.now();
 
   if (typeof next === 'function') {
