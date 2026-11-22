@@ -163,10 +163,10 @@ async function checkConflict(entry, excludeId = null) {
   const cleanExcludeId = excludeId ? parseInt(excludeId, 10) : null;
 
   try {
-    // 1. Disallow continuous theory classes of the same subject on the same day
+    // 1. Disallow continuous theory classes of the same subject on the same day (Exemptions: Labs, Mathematics subjects, and NSS)
     if (day_of_week && semester && section && subject_id && sTime && eTime) {
       const prevClass = await db.query(
-        `SELECT te.*, s.name AS subject_name, s.course_type 
+        `SELECT te.*, s.name AS subject_name, s.code AS subject_code, s.course_type 
          FROM timetable_entries te
          JOIN subjects s ON te.subject_id = s.subject_id
          WHERE te.day_of_week = $1 
@@ -181,8 +181,14 @@ async function checkConflict(entry, excludeId = null) {
       );
       if (prevClass.rows.length > 0) {
         const row = prevClass.rows[0];
-        const isLab = (row.course_type === 'Laboratory') || (row.subject_name || '').toLowerCase().includes('lab') || (row.subject_name || '').toLowerCase().includes('project');
-        if (!isLab) {
+        const subName = (row.subject_name || '').toLowerCase();
+        const subCode = (row.subject_code || '').toUpperCase();
+
+        const isLab = (row.course_type === 'Laboratory') || subName.includes('lab') || subName.includes('project');
+        const isMaths = subCode.includes('MAC') || subCode.includes('MBA') || subCode.includes('MAT') || subName.includes('math');
+        const isNSS = subCode.includes('NSK') || subName.includes('nss') || subName.includes('national service scheme');
+
+        if (!isLab && !isMaths && !isNSS) {
           return `Continuous Class Conflict: Subject ${row.subject_name} is already scheduled back-to-back at ${row.start_time} - ${row.end_time} on ${day_of_week}. Two continuous theory classes are disallowed.`;
         }
       }
