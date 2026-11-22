@@ -225,10 +225,19 @@
                 <button type="button" class="btn btn-outline-dark btn-sm" onclick="printApplicationSheet()">
                   <i class="bi bi-printer me-1"></i> Print / Download Form
                 </button>
-                <button type="button" class="btn btn-primary btn-sm px-3" onclick="saveMentorshipDetails()">
-                  <i class="bi bi-cloud-arrow-up-fill me-1"></i> Save Application
+                <button type="button" class="btn btn-primary btn-sm px-3" id="btnSaveMentorshipApp" onclick="saveMentorshipDetails()">
+                  <i class="bi bi-cloud-arrow-up-fill me-1"></i> Submit Application
                 </button>
               </div>
+            </div>
+
+            <!-- Application Submission Status Banner -->
+            <div id="mentorshipStatusBanner" class="alert alert-warning d-flex align-items-center justify-content-between py-2 px-3 mb-3 no-print small">
+              <div>
+                <i class="bi bi-hourglass-split me-1"></i>
+                <strong>Application Status:</strong> Checking submission status...
+              </div>
+              <span class="badge bg-warning text-dark" id="mentorshipStatusBadge">Pending</span>
             </div>
 
             <!-- The Physical Sheet Container (Exact Match to Image 1) -->
@@ -743,10 +752,38 @@
         // Signature & updated at
         const signName = d.student_signature || d.full_name || 'STUDENT SIGNATURE';
         document.getElementById('studentSignDisplay').textContent = signName;
+        const statusBanner = document.getElementById('mentorshipStatusBanner');
+        const statusBadge = document.getElementById('mentorshipStatusBadge');
+        const saveBtn = document.getElementById('btnSaveMentorshipApp');
+
         if (d.updated_at) {
           const dateStr = new Date(d.updated_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+          const timeStr = new Date(d.updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
           document.getElementById('sheetLastSaved').textContent = `Last updated: ${dateStr}`;
           document.getElementById('studentSignDate').textContent = `Date: ${dateStr}`;
+          if (statusBanner) {
+            statusBanner.className = 'alert alert-success d-flex align-items-center justify-content-between py-2 px-3 mb-3 no-print small';
+            statusBanner.innerHTML = `
+              <div>
+                <i class="bi bi-check-circle-fill me-1"></i>
+                <strong>Application Status: SUBMITTED</strong> &mdash; Last submitted on ${dateStr} at ${timeStr}. Your mentor can view these details live.
+              </div>
+              <span class="badge bg-success" id="mentorshipStatusBadge">Submitted</span>
+            `;
+          }
+          if (saveBtn) saveBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Update Submitted Application';
+        } else {
+          if (statusBanner) {
+            statusBanner.className = 'alert alert-warning d-flex align-items-center justify-content-between py-2 px-3 mb-3 no-print small';
+            statusBanner.innerHTML = `
+              <div>
+                <i class="bi bi-exclamation-circle-fill me-1"></i>
+                <strong>Application Status: NOT SUBMITTED YET</strong> &mdash; Please fill in your details below and click <strong>Submit Application</strong>.
+              </div>
+              <span class="badge bg-warning text-dark" id="mentorshipStatusBadge">Not Submitted</span>
+            `;
+          }
+          if (saveBtn) saveBtn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i> Submit Application';
         }
 
         // Mentor details in Banner & Tab 3
@@ -754,7 +791,7 @@
 
       } catch (err) {
         console.error('Error loading mentorship details:', err);
-        WorkSphereShell.showToast('Could not load mentorship details: ' + err.message, 'warning');
+        showToast('warning', 'Could not load mentorship details: ' + err.message);
       }
     }
 
@@ -831,17 +868,31 @@
         student_signature: fullName
       };
 
+      const saveBtn = document.getElementById('btnSaveMentorshipApp');
+      const origHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Submitting...';
+      }
+
       try {
         const res = await apiFetch('/student/mentorship-details', {
           method: 'POST',
           body: payload
         });
 
-        WorkSphereShell.showToast(res.message || 'Mentorship application saved and live-synced to your mentor!', 'success');
+        showToast('success', res.message || 'Mentorship application submitted and live-synced to your mentor!', 'Application Submitted');
         await loadMentorshipDetails();
       } catch (err) {
         console.error('Save error:', err);
-        WorkSphereShell.showToast('Failed to save mentorship details: ' + err.message, 'danger');
+        showToast('error', 'Failed to submit mentorship details: ' + err.message, 'Submission Failed');
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          if (!document.getElementById('mentorshipStatusBadge')?.textContent?.includes('Submitted')) {
+            saveBtn.innerHTML = origHtml;
+          }
+        }
       }
     }
 
@@ -985,7 +1036,7 @@
         const res = await apiFetch(`/student/mentorship-records/${recordId}/sign`, {
           method: 'POST'
         });
-        WorkSphereShell.showToast(res.message || 'Meeting record signed and confirmed!', 'success');
+        showToast('success', res.message || 'Meeting record signed and confirmed!');
         await loadMentoringRecords();
       } catch (err) {
         alert('Failed to sign record: ' + err.message);

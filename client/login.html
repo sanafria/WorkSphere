@@ -700,6 +700,8 @@
         }
 
         showAlert(`Login successful! Redirecting as <strong>${role.toUpperCase()}</strong>...`, 'success');
+        sessionStorage.setItem('ws_just_signed_in', '1');
+        sessionStorage.removeItem('ws_notif_popup_shown');
 
         let dest = redirectTarget;
         if (!dest) {
@@ -749,6 +751,8 @@
 
           if (demoRole) {
             showAlert(`Offline preview mode: Connecting as <strong>${demoRole.toUpperCase()}</strong>...`, 'info');
+            sessionStorage.setItem('ws_just_signed_in', '1');
+            sessionStorage.removeItem('ws_notif_popup_shown');
             localStorage.setItem('token', 'demo-token');
             localStorage.setItem('role', demoRole);
             localStorage.setItem('user', JSON.stringify(demoUser));

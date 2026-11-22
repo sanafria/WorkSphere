@@ -619,6 +619,30 @@ class MentoringService {
     ];
 
     const res = await db.query(sql, values);
+
+    // Notify assigned faculty mentor that student submitted/updated their mentorship application
+    try {
+      const mentorLookup = await db.query(
+        `SELECT s.name AS student_name, f.user_id AS mentor_user_id
+         FROM students s
+         JOIN faculty f ON s.mentor_id = f.faculty_id
+         WHERE UPPER(s.usn) = UPPER($1)
+         LIMIT 1`,
+        [usn]
+      );
+      if (mentorLookup.rows.length > 0 && mentorLookup.rows[0].mentor_user_id) {
+        const { student_name, mentor_user_id } = mentorLookup.rows[0];
+        await db.query(
+          `INSERT INTO notifications (user_id, event, message)
+           VALUES ($1, 'MENTOR_APPLICATION_SUBMITTED', $2)`,
+          [
+            mentor_user_id,
+            `${student_name || data.full_name || usn} (${usn}) submitted their Mentorship Application Details.`
+          ]
+        );
+      }
+    } catch (e) {}
+
     return res.rows[0];
   }
 

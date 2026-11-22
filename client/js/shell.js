@@ -763,7 +763,7 @@
     /**
      * Check unread notifications to activate dot indicator & populate dropdown
      */
-    checkNotifications: async function () {
+    checkNotifications: async function (user = null) {
       try {
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (!token) return;
@@ -780,8 +780,104 @@
           const items = data.data ? (data.data.notifications || []) : [];
           const count = data.data ? (data.data.unread_count ?? items.filter(n => !n.is_read).length) : 0;
           this.populateNotifications(items, count);
+
+          const role = (user && user.role ? user.role : (localStorage.getItem('role') || '')).toLowerCase();
+          const shouldPopup = sessionStorage.getItem('ws_just_signed_in') === '1' || sessionStorage.getItem('ws_notif_popup_shown') !== '1';
+          if ((role === 'faculty' || role === 'hod') && shouldPopup) {
+            sessionStorage.setItem('ws_notif_popup_shown', '1');
+            sessionStorage.removeItem('ws_just_signed_in');
+            this.showFacultySignInNotifPopup(items, count, user, apiBase, token);
+          }
         }
       } catch (e) { }
+    },
+
+    /**
+     * Show prominent sign-in notification/message popup for Faculty & HOD
+     */
+    showFacultySignInNotifPopup: function (items, count, user, apiBase, token) {
+      if (typeof bootstrap === 'undefined' || !bootstrap.Modal) return;
+
+      const existing = document.getElementById('wsFacultySignInNotifModal');
+      if (existing) existing.remove();
+
+      const unreadItems = (items || []).filter(n => !n.is_read);
+      const userName = (user && user.name) ? user.name : 'Faculty';
+      const notifUrl = this.resolvePath('', 'notifications.html');
+
+      const headerCls = count > 0 ? 'bg-primary text-white' : 'bg-success text-white';
+      const headerTitle = count > 0
+        ? `<i class="bi bi-bell-fill me-2"></i>You Have ${count} New Notification${count > 1 ? 's' : ''} / Message${count > 1 ? 's' : ''}`
+        : `<i class="bi bi-check-circle-fill me-2"></i>No New Notifications or Messages`;
+
+      const listHtml = count > 0
+        ? `<div class="list-group list-group-flush border rounded" style="max-height: 300px; overflow-y: auto;">
+            ${unreadItems.slice(0, 8).map(n => {
+              const dt = n.created_at ? new Date(n.created_at).toLocaleString('en-IN') : 'Recent';
+              const ev = String(n.event || 'ALERT').replace(/_/g, ' ');
+              return `
+                <div class="list-group-item py-2 px-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.7rem;">${ev}</span>
+                    <span class="text-muted" style="font-size: 0.72rem;">${dt}</span>
+                  </div>
+                  <div class="small text-dark">${n.message || ''}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>`
+        : `<div class="text-center py-3">
+            <i class="bi bi-envelope-open text-success fs-1 d-block mb-2"></i>
+            <div class="fw-semibold text-dark">Welcome back, ${userName}!</div>
+            <div class="small text-muted mt-1">You have <strong>0</strong> unread notifications or messages right now.</div>
+          </div>`;
+
+      const modalHtml = `
+        <div class="modal fade" id="wsFacultySignInNotifModal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0">
+              <div class="modal-header ${headerCls}">
+                <h5 class="modal-title fw-bold mb-0">${headerTitle}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body p-4">
+                ${listHtml}
+              </div>
+              <div class="modal-footer bg-light d-flex justify-content-between">
+                <a href="${notifUrl}" class="btn btn-outline-secondary btn-sm">
+                  <i class="bi bi-bell me-1"></i>Notification Center
+                </a>
+                <div class="d-flex gap-2">
+                  ${count > 0 ? `<button type="button" class="btn btn-outline-primary btn-sm" id="wsPopupMarkAllReadBtn"><i class="bi bi-check2-all me-1"></i>Mark All Read</button>` : ''}
+                  <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">OK, Got It</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+      const modalEl = document.getElementById('wsFacultySignInNotifModal');
+      const modalInst = bootstrap.Modal.getOrCreateInstance(modalEl);
+
+      const markBtn = document.getElementById('wsPopupMarkAllReadBtn');
+      if (markBtn) {
+        markBtn.addEventListener('click', async () => {
+          try {
+            await fetch(`${apiBase}/notifications/mark-all-read`, {
+              method: 'PATCH',
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            this.populateNotifications(items.map(i => ({ ...i, is_read: true })), 0);
+            modalInst.hide();
+            if (typeof showToast === 'function') showToast('success', 'All notifications marked as read.');
+          } catch (e) {}
+        });
+      }
+
+      modalEl.addEventListener('hidden.bs.modal', () => modalEl.remove());
+      modalInst.show();
     },
 
     /**
@@ -1944,7 +2040,7 @@
         headerContainer.innerHTML = this.renderHeaderHtml(user, pageTitle, pageSubtitle);
       }
 
-      this.checkNotifications();
+      this.checkNotifications(user);
       this.injectProfileModal(user);
       this.injectSpotlightPalette(user);
       return user;
