@@ -41,12 +41,18 @@ const ADDITIONAL_ROLE_RELAXATIONS = [
 function resolveDesignationNorm(rawDesignation) {
   const d = (rawDesignation || '').trim().toLowerCase();
   if (d === 'principal') return DESIGNATION_NORMS[0];
-  if (d.includes('dean') && !d.includes('deputy') || d === 'coe' || d.includes('deans and coe')) return DESIGNATION_NORMS[1];
+  if ((d.includes('dean') && !d.includes('deputy')) || d === 'coe' || d.includes('deans and coe')) return DESIGNATION_NORMS[1];
   if (d.includes('asst') && (d.includes('hod') || d.includes('director'))) return DESIGNATION_NORMS[3];
   if (d.includes('hod') || d.includes('head of department')) return DESIGNATION_NORMS[2];
   if (d === 'professor') return DESIGNATION_NORMS[4];
   if (d.includes('associate professor')) return DESIGNATION_NORMS[5];
   return DESIGNATION_NORMS[6];
+}
+
+function isLabCourse(courseType, subjectName) {
+  if (courseType === 'Laboratory') return true;
+  const n = (subjectName || '').toLowerCase();
+  return n.includes('lab') || n.includes('minor project') || n.includes('major project');
 }
 
 function parseHoursFromSlot(startTime, endTime) {
@@ -67,14 +73,13 @@ function getNormsConfig() {
 
 async function getDepartmentWorkload() {
   try {
-    // 1. Fetch faculty base details + assigned subjects + mentee counts
+    // 1. Fetch faculty base details + subject_allocations + mentee counts
     const facQuery = `
       SELECT 
         f.faculty_id,
         f.name,
         COALESCE(f.designation, 'Assistant Professor') AS designation,
         COALESCE(f.additional_roles, '[]'::jsonb) AS additional_roles,
-        COALESCE(COUNT(DISTINCT sa.allocation_id), 0)::int AS total_subjects,
         COALESCE(COUNT(DISTINCT st.usn), 0)::int AS mentees_count,
         json_agg(
           DISTINCT jsonb_build_object(
@@ -97,36 +102,60 @@ async function getDepartmentWorkload() {
     `;
     const facRes = await db.query(facQuery);
 
-    // 2. Fetch actual scheduled timetable hours per faculty (read-only)
+    // 2. Fetch actual scheduled timetable hours & courses per faculty (read-only)
     const ttQuery = `
       SELECT 
         te.faculty_id,
         te.assistant_faculty_id,
+        te.semester,
+        COALESCE(te.section, 'A') AS section,
         te.start_time,
         te.end_time,
-        COALESCE(s.course_type, 'Core') AS course_type,
-        s.name AS subject_name
+        s.code AS subject_code,
+        s.name AS subject_name,
+        COALESCE(s.course_type, 'Core') AS course_type
       FROM timetable_entries te
       JOIN subjects s ON te.subject_id = s.subject_id
     `;
     const ttRes = await db.query(ttQuery);
 
-    const ttHoursMap = {};
+    const ttFacultyMap = {};
     for (const row of (ttRes.rows || [])) {
       const hrs = parseHoursFromSlot(row.start_time, row.end_time);
-      const isLab = row.course_type === 'Laboratory' ||
-                    (row.subject_name || '').toLowerCase().includes('lab') ||
-                    (row.subject_name || '').toLowerCase().includes('project');
+      const labFlag = isLabCourse(row.course_type, row.subject_name);
 
-      const assignedIds = [row.faculty_id, row.assistant_faculty_id].filter(Boolean);
-      for (const fid of assignedIds) {
-        if (!ttHoursMap[fid]) ttHoursMap[fid] = { theory: 0, lab: 0, slots: 0 };
-        if (isLab) {
-          ttHoursMap[fid].lab += hrs;
-        } else {
-          ttHoursMap[fid].theory += hrs;
+      const assignments = [];
+      if (row.faculty_id) assignments.push({ fid: row.faculty_id, role: 'Primary' });
+      if (row.assistant_faculty_id && row.assistant_faculty_id !== row.faculty_id) {
+        assignments.push({ fid: row.assistant_faculty_id, role: 'Assistant' });
+      }
+
+      for (const { fid, role } of assignments) {
+        if (!ttFacultyMap[fid]) {
+          ttFacultyMap[fid] = { theory: 0, lab: 0, slots: 0, courses: {} };
         }
-        ttHoursMap[fid].slots += 1;
+        if (labFlag) {
+          ttFacultyMap[fid].lab += hrs;
+        } else {
+          ttFacultyMap[fid].theory += hrs;
+        }
+        ttFacultyMap[fid].slots += 1;
+
+        const courseKey = `${row.subject_code}-${row.semester}-${row.section}`;
+        if (!ttFacultyMap[fid].courses[courseKey]) {
+          ttFacultyMap[fid].courses[courseKey] = {
+            code: row.subject_code,
+            name: row.subject_name,
+            semester: row.semester,
+            section: row.section,
+            course_type: row.course_type,
+            is_lab: labFlag,
+            role,
+            scheduled_hours: 0
+          };
+        }
+        ttFacultyMap[fid].courses[courseKey].scheduled_hours += hrs;
+        if (role === 'Primary') ttFacultyMap[fid].courses[courseKey].role = 'Primary';
       }
     }
 
@@ -140,8 +169,40 @@ async function getDepartmentWorkload() {
         const totalRelaxation = normInfo.relaxation_hours + roleRelaxation;
         const minRequiredHours = Math.max(0, normInfo.norm_hours - totalRelaxation);
 
-        // Use actual timetable hours if scheduled; otherwise compute from subject_allocations
-        const ttEntry = ttHoursMap[row.faculty_id];
+        // Merge subjects from timetable_entries and subject_allocations accurately
+        const ttEntry = ttFacultyMap[row.faculty_id];
+        const mergedCourseMap = {};
+
+        // First add timetable courses (exact scheduled hours + primary/assistant role)
+        if (ttEntry && ttEntry.courses) {
+          for (const [k, c] of Object.entries(ttEntry.courses)) {
+            mergedCourseMap[k] = { ...c, scheduled_hours: Math.round(c.scheduled_hours * 10) / 10 };
+          }
+        }
+
+        // Also include any subject_allocations not already in timetable
+        if (Array.isArray(row.subjects)) {
+          for (const sub of row.subjects) {
+            const k = `${sub.code}-${sub.semester}-${sub.section || 'A'}`;
+            if (!mergedCourseMap[k]) {
+              mergedCourseMap[k] = {
+                code: sub.code,
+                name: sub.name,
+                semester: sub.semester,
+                section: sub.section || 'A',
+                course_type: sub.course_type || 'Core',
+                is_lab: isLabCourse(sub.course_type, sub.name),
+                role: 'Allocated',
+                scheduled_hours: 0
+              };
+            }
+          }
+        }
+
+        const mergedSubjects = Object.values(mergedCourseMap).sort((a, b) =>
+          (Number(a.semester) - Number(b.semester)) || String(a.code).localeCompare(String(b.code))
+        );
+
         let theoryHours = 0;
         let labHours = 0;
 
@@ -150,9 +211,9 @@ async function getDepartmentWorkload() {
           labHours = Math.round(ttEntry.lab * 10) / 10;
         } else if (Array.isArray(row.subjects) && row.subjects.length > 0) {
           for (const sub of row.subjects) {
-            const isLab = sub.course_type === 'Laboratory' || (sub.name || '').toLowerCase().includes('lab');
+            const labFlag = isLabCourse(sub.course_type, sub.name);
             const hrs = Number(sub.weekly_hours) || 4;
-            if (isLab) labHours += hrs;
+            if (labFlag) labHours += hrs;
             else theoryHours += hrs;
           }
         }
@@ -179,13 +240,13 @@ async function getDepartmentWorkload() {
           role_relaxation: roleRelaxation,
           total_relaxation: totalRelaxation,
           min_required_hours: minRequiredHours,
-          total_subjects: row.total_subjects,
+          total_subjects: mergedSubjects.length,
           weekly_hours: theoryHours,
           lab_hours: labHours,
           total_contact_hours: totalContactHours,
           variance,
           mentees_count: row.mentees_count,
-          subjects: row.subjects || [],
+          subjects: mergedSubjects,
           status
         };
       });

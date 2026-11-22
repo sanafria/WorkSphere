@@ -367,11 +367,14 @@
                   <span>Labs: <strong>${f.lab_hours} hrs</strong></span>
                 </div>
                 <div class="border-top pt-2 mt-2">
-                  <div class="small fw-semibold text-secondary mb-1">Allocated Courses:</div>
+                  <div class="small fw-semibold text-secondary mb-1">Courses &amp; Labs (${(f.subjects || []).length}):</div>
                   <div class="d-flex flex-wrap gap-1">
-                    ${(f.subjects || []).map(s => `
-                      <span class="badge bg-light text-primary border" title="${escapeHtml(s.name)}">${escapeHtml(s.code)} (Sem ${s.semester}-${escapeHtml(s.section)})</span>
-                    `).join('') || '<span class="text-muted small">None</span>'}
+                    ${(f.subjects || []).map(s => {
+                      const badgeCls = s.is_lab ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-primary border';
+                      const roleTag = s.role === 'Assistant' ? ' &bull; Asst' : '';
+                      const hrsTag = s.scheduled_hours > 0 ? ` &bull; ${s.scheduled_hours}h` : '';
+                      return `<span class="badge ${badgeCls}" title="${escapeHtml(s.name)} (${escapeHtml(s.role)})">${escapeHtml(s.code)} (Sem ${s.semester}-${escapeHtml(s.section)}${roleTag}${hrsTag})</span>`;
+                    }).join('') || '<span class="text-muted small">None</span>'}
                   </div>
                 </div>
               </div>
