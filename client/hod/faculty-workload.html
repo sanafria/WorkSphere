@@ -19,26 +19,54 @@
 
       <main class="ws-content">
         <!-- Top Title Bar -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
           <div>
             <h4 class="fw-bold mb-1 text-slate-800">Faculty Teaching Workload Analysis</h4>
-            <div class="text-muted small">Distribution of lecture contact hours, practical sessions, and course allocation loads.</div>
+            <div class="text-muted small">Institutional cadre norms, administrative role relaxations, and scheduled contact hours (read-only on timetable &amp; allocations).</div>
           </div>
-          <a href="subject-allocation.html" class="btn btn-primary btn-sm">
-            <i class="bi bi-journal-plus me-1"></i> Adjust Subject Allocations
-          </a>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#normsReferenceModal">
+              <i class="bi bi-table me-1"></i> Official Workload Norms
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="loadWorkload()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+          </div>
         </div>
 
-        <!-- Workload Cards Summary Grid -->
-        <div class="row g-3 mb-4" id="workloadCardsGrid">
-          <div class="col-12 text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading workload statistics...</div>
+        <!-- Summary KPI Cards -->
+        <div class="row g-3 mb-4" id="workloadKpiRow">
+          <div class="col-md-3 col-6">
+            <div class="ws-card p-3 h-100">
+              <div class="text-muted small fw-semibold">Total Department Faculty</div>
+              <div class="fs-3 fw-bold text-dark mt-1" id="kpiTotalFac">-</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="ws-card p-3 h-100 border-start border-success border-4">
+              <div class="text-muted small fw-semibold">Optimal / Meets Norm</div>
+              <div class="fs-3 fw-bold text-success mt-1" id="kpiOptimal">-</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="ws-card p-3 h-100 border-start border-warning border-4">
+              <div class="text-muted small fw-semibold">Below Minimum Norm</div>
+              <div class="fs-3 fw-bold text-warning mt-1" id="kpiBelow">-</div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="ws-card p-3 h-100 border-start border-danger border-4">
+              <div class="text-muted small fw-semibold">Overloaded</div>
+              <div class="fs-3 fw-bold text-danger mt-1" id="kpiOverloaded">-</div>
+            </div>
+          </div>
         </div>
 
         <!-- Detailed Workload Table Card -->
-        <div class="ws-card">
-          <div class="ws-card-header d-flex justify-content-between align-items-center">
-            <h6 class="ws-card-title mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Faculty Contact Hours Distribution</h6>
-            <button class="btn btn-outline-secondary btn-sm" onclick="loadWorkload()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        <div class="ws-card mb-4">
+          <div class="ws-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h6 class="ws-card-title mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Faculty Contact Hours vs. Institutional Norms</h6>
+            <span class="badge bg-light text-secondary border">Min Load = Cadre Norm &minus; Relaxations</span>
           </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
@@ -46,23 +74,132 @@
                 <thead class="table-light small">
                   <tr>
                     <th>Faculty Member</th>
-                    <th>Designation</th>
-                    <th class="text-center">Total Courses</th>
-                    <th class="text-center">Theory Hours/Wk</th>
-                    <th class="text-center">Lab Hours/Wk</th>
-                    <th class="text-center">Total Contact Hours</th>
+                    <th>Designation &amp; Administrative Roles</th>
+                    <th class="text-center">Norm / Relax</th>
+                    <th class="text-center">Min Required</th>
+                    <th class="text-center">Theory</th>
+                    <th class="text-center">Lab</th>
+                    <th class="text-center">Actual Load</th>
                     <th class="text-center">Mentees</th>
                     <th class="text-center">Status</th>
+                    <th class="text-end">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="workloadTableBody">
-                  <tr><td colspan="8" class="text-center py-4 text-muted">Loading workload data...</td></tr>
+                  <tr><td colspan="10" class="text-center py-4 text-muted">Loading workload data...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
+
+        <!-- Workload Cards Summary Grid -->
+        <h6 class="fw-bold text-secondary mb-3"><i class="bi bi-grid-3x3-gap me-2"></i>Faculty Breakdown &amp; Course Allocations</h6>
+        <div class="row g-3 mb-4" id="workloadCardsGrid">
+          <div class="col-12 text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading workload statistics...</div>
+        </div>
       </main>
+    </div>
+  </div>
+
+  <!-- Edit Faculty Designation & Additional Roles Modal -->
+  <div class="modal fade" id="editRolesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="editRolesForm">
+          <input type="hidden" id="editRoleFacultyId">
+          <div class="modal-header">
+            <div>
+              <h5 class="modal-title fw-bold"><i class="bi bi-sliders me-2 text-primary"></i>Configure Workload Norms &amp; Roles</h5>
+              <div class="small text-muted" id="editRoleFacultyName">-</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-info py-2 px-3 small mb-3">
+              <i class="bi bi-info-circle me-1"></i> Changing designation or administrative roles updates the faculty member's minimum teaching load norm without modifying any subject allocations or timetables.
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Designation / Cadre *</label>
+              <select id="editRoleDesignation" class="form-select" onchange="recalculateRolePreview()" required>
+                <option value="Principal">Principal (Norm: 6 hrs)</option>
+                <option value="Deans and COE">Deans and COE (Norm: 14 hrs, Relaxation: 2 hrs &rarr; Min: 12 hrs)</option>
+                <option value="Professor/ Associate Professor & HoD">Professor / Associate Professor &amp; HoD (Norm: 14 hrs, Relaxation: 2 hrs &rarr; Min: 12 hrs)</option>
+                <option value="Asst. Professor & HoD or Director">Asst. Professor &amp; HoD or Director (Norm: 16 hrs, Relaxation: 2 hrs &rarr; Min: 14 hrs)</option>
+                <option value="Professor">Professor (Norm: 14 hrs)</option>
+                <option value="Associate Professor">Associate Professor (Norm: 14 hrs)</option>
+                <option value="Assistant Professor">Assistant Professor / Equivalent (Norm: 16 hrs)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold mb-2">Additional Administrative / Institutional Roles (Relaxation in Hours)</label>
+              <div class="border rounded p-2 bg-light" style="max-height: 260px; overflow-y: auto;" id="additionalRolesChecklist">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Live Calculation Preview -->
+            <div class="card bg-primary-subtle border-primary-subtle">
+              <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                <div>Cadre Norm: <strong id="previewNormHrs">16</strong> hrs</div>
+                <div>Total Relaxation: <strong id="previewRelaxHrs" class="text-success">0</strong> hrs</div>
+                <div>Min Required Load: <strong id="previewMinHrs" class="text-primary fs-6">16</strong> hrs/wk</div>
+                <div>Current Scheduled Load: <strong id="previewActualHrs">0</strong> hrs/wk</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="saveRolesBtn"><i class="bi bi-check2-circle me-1"></i>Save Workload Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Institutional Workload Norms Reference Modal -->
+  <div class="modal fade" id="normsReferenceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-journal-check me-2 text-primary"></i>Official Faculty Workload Norms</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h6 class="fw-bold small text-uppercase text-secondary mb-2">1. Cadre-wise Teaching Load Norms</h6>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm table-bordered align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Designation</th>
+                  <th class="text-center">As per norms (hrs)</th>
+                  <th class="text-center">Relaxation (hrs)</th>
+                  <th class="text-center">Actual teaching load (Min hrs)</th>
+                </tr>
+              </thead>
+              <tbody id="normsDesignationTableBody"></tbody>
+            </table>
+          </div>
+
+          <h6 class="fw-bold small text-uppercase text-secondary mb-2">2. Additional Institutional Role Relaxations</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Administrative / Additional Role</th>
+                  <th>Workload Relaxation Rule</th>
+                </tr>
+              </thead>
+              <tbody id="normsRolesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -74,6 +211,9 @@
   <script src="../js/shell.js"></script>
 
   <script>
+    let workloadData = [];
+    let normsConfig = { designations: [], additional_roles: [] };
+
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         activeMenuId: 'faculty-workload',
@@ -81,8 +221,48 @@
         pageTitle: 'WorkSphere Faculty Workload'
       });
 
+      document.getElementById('editRolesForm').addEventListener('submit', handleSaveRoles);
       loadWorkload();
     });
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Optimal') return 'bg-success-subtle text-success';
+      if (status === 'Overloaded') return 'bg-danger-subtle text-danger';
+      return 'bg-warning-subtle text-warning-emphasis';
+    }
+
+    function renderNormsReferenceTables() {
+      const desBody = document.getElementById('normsDesignationTableBody');
+      const roleBody = document.getElementById('normsRolesTableBody');
+      if (desBody && normsConfig.designations) {
+        desBody.innerHTML = normsConfig.designations.map(d => `
+          <tr>
+            <td class="fw-semibold">${escapeHtml(d.label)}</td>
+            <td class="text-center">${String(d.norm_hours).padStart(2, '0')}</td>
+            <td class="text-center">${d.relaxation_hours > 0 ? String(d.relaxation_hours).padStart(2, '0') : '-'}</td>
+            <td class="text-center fw-bold text-primary">${String(d.min_hours).padStart(2, '0')}</td>
+          </tr>
+        `).join('');
+      }
+      if (roleBody && normsConfig.additional_roles) {
+        roleBody.innerHTML = normsConfig.additional_roles.map(r => `
+          <tr>
+            <td>${escapeHtml(r.label)}</td>
+            <td>Work load based on designation (cadre) as per norms &minus; <strong>${r.relaxation} hour${r.relaxation > 1 ? 's' : ''}</strong></td>
+          </tr>
+        `).join('');
+      }
+    }
 
     async function loadWorkload() {
       const tbody = document.getElementById('workloadTableBody');
@@ -93,37 +273,104 @@
         if (!res || !res.success) throw new Error('Failed to load workload data');
 
         const list = res.data || [];
+        workloadData = list;
+        if (res.norms) {
+          normsConfig = res.norms;
+          renderNormsReferenceTables();
+        }
+
+        // Update KPI Summary
+        document.getElementById('kpiTotalFac').textContent = list.length;
+        document.getElementById('kpiOptimal').textContent = list.filter(f => f.status === 'Optimal').length;
+        document.getElementById('kpiBelow').textContent = list.filter(f => f.status === 'Below Norm').length;
+        document.getElementById('kpiOverloaded').textContent = list.filter(f => f.status === 'Overloaded').length;
+
         if (list.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No workload records found.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No workload records found.</td></tr>';
+          grid.innerHTML = '';
           return;
         }
 
+        // Render Table
+        tbody.innerHTML = list.map(f => {
+          const rolesHtml = (f.additional_roles || []).map(r => `
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1 mt-1" style="font-size:0.7rem;">
+              ${escapeHtml(r.label)} (-${r.relaxation}h)
+            </span>
+          `).join('');
+
+          const statusBadge = getStatusBadgeClass(f.status);
+          const diffText = f.variance > 0 ? `+${f.variance}h` : `${f.variance}h`;
+
+          return `
+            <tr>
+              <td>
+                <div class="fw-bold text-dark">${escapeHtml(f.name)}</div>
+                <div class="small text-muted font-monospace">${escapeHtml(f.faculty_id)}</div>
+              </td>
+              <td>
+                <span class="badge bg-light text-secondary border">${escapeHtml(f.designation)}</span>
+                <div class="d-flex flex-wrap">${rolesHtml}</div>
+              </td>
+              <td class="text-center small">
+                <div><strong>${f.norm_hours}h</strong> norm</div>
+                ${f.total_relaxation > 0 ? `<div class="text-success">&minus;${f.total_relaxation}h relax</div>` : '<div class="text-muted">No relax</div>'}
+              </td>
+              <td class="text-center fw-bold text-dark">${f.min_required_hours} hrs</td>
+              <td class="text-center">${f.weekly_hours} hrs</td>
+              <td class="text-center">${f.lab_hours} hrs</td>
+              <td class="text-center">
+                <span class="fw-bold text-primary fs-6">${f.total_contact_hours} hrs</span>
+                <div class="small ${f.variance < 0 ? 'text-warning-emphasis' : 'text-muted'}" style="font-size:0.72rem;">(${diffText} vs min)</div>
+              </td>
+              <td class="text-center fw-semibold text-success">${f.mentees_count}</td>
+              <td class="text-center">
+                <span class="badge ${statusBadge}">${escapeHtml(f.status)}</span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-outline-primary btn-sm" onclick="openEditRolesModal('${escapeHtml(f.faculty_id)}')" title="Configure Cadre &amp; Roles">
+                  <i class="bi bi-sliders me-1"></i>Roles
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
         // Render Cards Grid
         grid.innerHTML = list.map(f => {
-          const statusBadge = f.status === 'Optimal' 
-            ? 'bg-success-subtle text-success' 
-            : (f.status === 'Overloaded' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning');
+          const statusBadge = getStatusBadgeClass(f.status);
+          const pct = f.min_required_hours > 0 ? Math.min(100, Math.round((f.total_contact_hours / f.min_required_hours) * 100)) : 100;
+          const barColor = f.status === 'Optimal' ? 'bg-success' : (f.status === 'Overloaded' ? 'bg-danger' : 'bg-warning');
 
           return `
             <div class="col-md-4">
               <div class="ws-card h-100 p-3">
                 <div class="d-flex justify-content-between align-items-start mb-2">
                   <div>
-                    <h6 class="fw-bold mb-0 text-dark">${f.name}</h6>
-                    <span class="text-muted small">${f.designation}</span>
+                    <h6 class="fw-bold mb-0 text-dark">${escapeHtml(f.name)}</h6>
+                    <span class="text-muted small">${escapeHtml(f.designation)}</span>
                   </div>
-                  <span class="badge ${statusBadge}">${f.status}</span>
+                  <span class="badge ${statusBadge}">${escapeHtml(f.status)}</span>
                 </div>
-                <div class="display-6 fw-bold text-primary my-2">${f.total_contact_hours || 0} <span class="fs-6 text-muted fw-normal">hrs/week</span></div>
+                <div class="d-flex align-items-baseline justify-content-between my-2">
+                  <div class="display-6 fw-bold text-primary">${f.total_contact_hours || 0} <span class="fs-6 text-muted fw-normal">hrs/wk</span></div>
+                  <div class="text-end small">
+                    <div class="text-muted">Min Norm: <strong class="text-dark">${f.min_required_hours} hrs</strong></div>
+                    ${f.total_relaxation > 0 ? `<div class="text-success" style="font-size:0.75rem;">Relaxation: &minus;${f.total_relaxation} hrs</div>` : ''}
+                  </div>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                  <div class="progress-bar ${barColor}" style="width: ${pct}%"></div>
+                </div>
                 <div class="text-muted small mb-2">
-                  <span>Theory: <strong>${f.weekly_hours} hrs</strong></span> · 
+                  <span>Theory: <strong>${f.weekly_hours} hrs</strong></span> &middot; 
                   <span>Labs: <strong>${f.lab_hours} hrs</strong></span>
                 </div>
                 <div class="border-top pt-2 mt-2">
                   <div class="small fw-semibold text-secondary mb-1">Allocated Courses:</div>
                   <div class="d-flex flex-wrap gap-1">
                     ${(f.subjects || []).map(s => `
-                      <span class="badge bg-light text-primary border" title="${s.name}">${s.code} (Sem ${s.semester}-${s.section})</span>
+                      <span class="badge bg-light text-primary border" title="${escapeHtml(s.name)}">${escapeHtml(s.code)} (Sem ${s.semester}-${escapeHtml(s.section)})</span>
                     `).join('') || '<span class="text-muted small">None</span>'}
                   </div>
                 </div>
@@ -132,29 +379,109 @@
           `;
         }).join('');
 
-        // Render Table
-        tbody.innerHTML = list.map(f => `
-          <tr>
-            <td><strong>${f.name}</strong></td>
-            <td><span class="badge bg-light text-secondary border">${f.designation}</span></td>
-            <td class="text-center fw-semibold">${f.total_subjects}</td>
-            <td class="text-center">${f.weekly_hours} hrs</td>
-            <td class="text-center">${f.lab_hours} hrs</td>
-            <td class="text-center fw-bold text-primary fs-6">${f.total_contact_hours} hrs/wk</td>
-            <td class="text-center fw-semibold text-success">${f.mentees_count}</td>
-            <td class="text-center">
-              <span class="badge ${f.status === 'Optimal' ? 'bg-success-subtle text-success' : (f.status === 'Overloaded' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning')}">
-                ${f.status}
-              </span>
-            </td>
-          </tr>
-        `).join('');
-
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function openEditRolesModal(facultyId) {
+      const faculty = workloadData.find(f => f.faculty_id === facultyId);
+      if (!faculty) return;
+
+      document.getElementById('editRoleFacultyId').value = faculty.faculty_id;
+      document.getElementById('editRoleFacultyName').textContent = `${faculty.name} (${faculty.faculty_id})`;
+      document.getElementById('previewActualHrs').textContent = faculty.total_contact_hours || 0;
+
+      // Match designation dropdown
+      const desSelect = document.getElementById('editRoleDesignation');
+      const rawDes = (faculty.designation || '').trim();
+      let matched = false;
+      for (let i = 0; i < desSelect.options.length; i++) {
+        if (desSelect.options[i].value.toLowerCase() === rawDes.toLowerCase()) {
+          desSelect.selectedIndex = i;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) {
+        if (rawDes.toLowerCase().includes('hod') || rawDes.toLowerCase().includes('head of department')) {
+          desSelect.value = 'Professor/ Associate Professor & HoD';
+        } else if (rawDes.toLowerCase().includes('professor') && !rawDes.toLowerCase().includes('assistant') && !rawDes.toLowerCase().includes('associate')) {
+          desSelect.value = 'Professor';
+        } else if (rawDes.toLowerCase().includes('associate')) {
+          desSelect.value = 'Associate Professor';
+        } else {
+          desSelect.value = 'Assistant Professor';
+        }
+      }
+
+      // Render roles checklist
+      const assignedIds = new Set(faculty.additional_role_ids || []);
+      const checklistEl = document.getElementById('additionalRolesChecklist');
+      checklistEl.innerHTML = (normsConfig.additional_roles || []).map(r => `
+        <div class="form-check py-1 border-bottom border-light-subtle">
+          <input class="form-check-input role-checkbox" type="checkbox" value="${escapeHtml(r.id)}" data-relax="${r.relaxation}" id="roleChk_${escapeHtml(r.id)}" ${assignedIds.has(r.id) ? 'checked' : ''} onchange="recalculateRolePreview()">
+          <label class="form-check-label small d-flex justify-content-between align-items-center w-100" for="roleChk_${escapeHtml(r.id)}">
+            <span>${escapeHtml(r.label)}</span>
+            <span class="badge bg-success-subtle text-success border ms-2">&minus;${r.relaxation} hr${r.relaxation > 1 ? 's' : ''}</span>
+          </label>
+        </div>
+      `).join('');
+
+      recalculateRolePreview();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('editRolesModal')).show();
+    }
+
+    function recalculateRolePreview() {
+      const desVal = document.getElementById('editRoleDesignation').value;
+      const desInfo = (normsConfig.designations || []).find(d => d.key === desVal) || { norm_hours: 16, relaxation_hours: 0 };
+
+      let roleRelax = 0;
+      document.querySelectorAll('.role-checkbox:checked').forEach(chk => {
+        roleRelax += parseInt(chk.getAttribute('data-relax'), 10) || 0;
+      });
+
+      const totalRelax = desInfo.relaxation_hours + roleRelax;
+      const minRequired = Math.max(0, desInfo.norm_hours - totalRelax);
+
+      document.getElementById('previewNormHrs').textContent = desInfo.norm_hours;
+      document.getElementById('previewRelaxHrs').textContent = totalRelax;
+      document.getElementById('previewMinHrs').textContent = minRequired;
+    }
+
+    async function handleSaveRoles(e) {
+      e.preventDefault();
+      const facultyId = document.getElementById('editRoleFacultyId').value;
+      const designation = document.getElementById('editRoleDesignation').value;
+      const additional_roles = [];
+      document.querySelectorAll('.role-checkbox:checked').forEach(chk => {
+        additional_roles.push(chk.value);
+      });
+
+      const btn = document.getElementById('saveRolesBtn');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
+      try {
+        const res = await apiRequest(`/hod/faculty-workload/${encodeURIComponent(facultyId)}`, 'PUT', {
+          designation,
+          additional_roles
+        });
+        if (res && res.success) {
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('editRolesModal')).hide();
+          showToast('success', 'Faculty workload norms & roles updated successfully!', 'Workload Updated');
+          loadWorkload();
+        } else {
+          showToast('error', (res && res.message) || 'Failed to update workload profile');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error updating workload profile');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
       }
     }
   </script>
 </body>
 </html>
-

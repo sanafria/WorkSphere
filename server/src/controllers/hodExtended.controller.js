@@ -231,7 +231,18 @@ const deleteMentorAllocation = async (req, res, next) => {
 const getDepartmentFacultyWorkload = async (req, res, next) => {
   try {
     const data = await facultyWorkloadService.getDepartmentWorkload();
-    return res.status(200).json({ success: true, count: data.length, data });
+    const norms = facultyWorkloadService.getNormsConfig();
+    return res.status(200).json({ success: true, count: data.length, data, norms });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateFacultyWorkloadProfile = async (req, res, next) => {
+  try {
+    const { facultyId } = req.params;
+    const updated = await facultyWorkloadService.updateFacultyWorkloadProfile(facultyId, req.body);
+    return res.status(200).json({ success: true, message: 'Faculty workload profile & roles updated', data: updated });
   } catch (error) {
     next(error);
   }
@@ -687,6 +698,7 @@ module.exports = {
   createMentorAllocation,
   deleteMentorAllocation,
   getDepartmentFacultyWorkload,
+  updateFacultyWorkloadProfile,
   getAcademicAttendance,
   getAcademicCie,
   getAcademicEligibility,

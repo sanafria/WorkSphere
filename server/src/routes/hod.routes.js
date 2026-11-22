@@ -56,6 +56,7 @@ router.delete('/mentor-allocations/:allocationId', hodExt.deleteMentorAllocation
 
 // --- Faculty Workload ---
 router.get('/faculty-workload', hodExt.getDepartmentFacultyWorkload);
+router.put('/faculty-workload/:facultyId', hodExt.updateFacultyWorkloadProfile);
 
 // --- Academic Monitoring ---
 router.get('/academic/attendance', hodExt.getAcademicAttendance);

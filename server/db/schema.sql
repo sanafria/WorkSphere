@@ -58,6 +58,7 @@ CREATE TABLE faculty (
     dob VARCHAR(50),
     joining_date VARCHAR(50),
     designation VARCHAR(100) DEFAULT 'Assistant Professor',
+    additional_roles JSONB DEFAULT '[]'::jsonb,
     qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D',
     experience_years INT DEFAULT 5,
     mentee_capacity INT DEFAULT 15 CHECK (mentee_capacity > 0),
