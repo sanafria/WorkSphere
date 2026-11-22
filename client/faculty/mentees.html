@@ -1486,7 +1486,7 @@
       const usn = document.getElementById('pmUsn').value;
       const url = `${window.location.origin}/parent-portal.html?usn=${encodeURIComponent(usn)}`;
       navigator.clipboard.writeText(url).then(() => {
-        WorkSphereShell.showToast('Parent Portal link copied! Share it with the parent.', 'success');
+        showToast('success', 'Parent Portal link copied! Share it with the parent.');
       }).catch(() => {
         prompt('Copy Parent Portal Link:', url);
       });
@@ -1514,7 +1514,7 @@
           method: 'POST',
           body: JSON.stringify(payload)
         });
-        WorkSphereShell.showToast('Message sent and delivered to parent in Parent Portal!', 'success');
+        showToast('success', 'Message sent and delivered to parent in Parent Portal!', 'Message Sent');
         updateExternalDispatchLinks();
         document.getElementById('pmSubject').value = '';
         document.getElementById('pmBody').value = '';
@@ -1524,7 +1524,7 @@
         const res = await apiFetch(`/faculty/me/mentees/${encodeURIComponent(usn)}/parent-messages`);
         renderParentMessageHistory((res.data && res.data.messages) || []);
       } catch (err) {
-        alert('Failed to send message: ' + err.message);
+        showToast('error', err.message || 'Failed to send message', 'Send Failed');
       } finally {
         btn.disabled = false;
         btn.innerHTML = origHtml;
