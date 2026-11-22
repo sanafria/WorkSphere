@@ -391,10 +391,10 @@
   <div class="modal fade" id="parentMessageModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-dark text-white">
+        <div class="modal-header bg-primary text-white">
           <div>
-            <h5 class="modal-title fw-bold mb-0">
-              <i class="bi bi-envelope-paper-fill text-info me-2"></i>Message Mentee's Parent / Guardian
+            <h5 class="modal-title fw-bold mb-0 text-white">
+              <i class="bi bi-envelope-paper-fill me-2"></i>Message Mentee's Parent / Guardian
             </h5>
             <div class="small text-white-50" id="pmStudentHeader">-</div>
           </div>
@@ -431,11 +431,11 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-bold">Parent Phone (Optional)</label>
-                <input type="text" id="pmParentPhone" class="form-control form-control-sm" placeholder="e.g. 9876543210">
+                <input type="text" id="pmParentPhone" class="form-control form-control-sm" placeholder="e.g. 9876543210" oninput="updateExternalDispatchLinks()">
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-bold">Parent Email (Optional)</label>
-                <input type="email" id="pmParentEmail" class="form-control form-control-sm" placeholder="parent@email.com">
+                <input type="email" id="pmParentEmail" class="form-control form-control-sm" placeholder="parent@email.com" oninput="updateExternalDispatchLinks()">
               </div>
             </div>
             <div class="mb-2">
@@ -450,11 +450,11 @@
             </div>
             <div class="mb-2">
               <label class="form-label small fw-bold">Subject *</label>
-              <input type="text" id="pmSubject" class="form-control form-control-sm" placeholder="e.g. Attendance &amp; Academic Progress Update" required>
+              <input type="text" id="pmSubject" class="form-control form-control-sm" placeholder="e.g. Attendance &amp; Academic Progress Update" oninput="updateExternalDispatchLinks()" required>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-bold">Message to Parent *</label>
-              <textarea id="pmBody" rows="3" class="form-control form-control-sm" placeholder="Write your message clearly for the parent/guardian..." required></textarea>
+              <textarea id="pmBody" rows="3" class="form-control form-control-sm" placeholder="Write your message clearly for the parent/guardian..." oninput="updateExternalDispatchLinks()" required></textarea>
             </div>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               <div class="d-flex gap-2">
