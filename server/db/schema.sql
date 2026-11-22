@@ -275,8 +275,16 @@ CREATE TABLE timetable_entries (
     day_of_week VARCHAR(15) NOT NULL CHECK (day_of_week IN ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')),
     time_slot VARCHAR(30) NOT NULL,
     subject_id INT NOT NULL REFERENCES subjects(subject_id),
-    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id),
+    faculty_id VARCHAR(50) REFERENCES faculty(faculty_id),
+    faculty_name VARCHAR(150),
+    assistant_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id),
+    assistant_name VARCHAR(150),
+    batch VARCHAR(20) DEFAULT 'All',
+    start_time VARCHAR(20),
+    end_time VARCHAR(20),
     room_number VARCHAR(20),
+    academic_year VARCHAR(30) DEFAULT '2026-2027',
+    is_published BOOLEAN DEFAULT false,
     UNIQUE(day_of_week, time_slot, faculty_id),
     UNIQUE(day_of_week, time_slot, semester, section)
 );

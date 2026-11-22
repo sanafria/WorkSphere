@@ -48,9 +48,9 @@ async function getTimetable(options = {}) {
         s.name AS subject_name,
         COALESCE(s.course_type, 'Core') AS course_type,
         t.faculty_id,
-        f.name AS faculty_name,
+        COALESCE(t.faculty_name, f.name, 'Department Faculty') AS faculty_name,
         t.assistant_faculty_id,
-        af.name AS assistant_name,
+        COALESCE(t.assistant_name, af.name) AS assistant_name,
         t.day_of_week,
         t.time_slot,
         COALESCE(t.batch, 'All') AS batch,
@@ -121,8 +121,43 @@ async function getFacultySchedule(facultyId) {
   return getTimetable({ faculty_id: facultyId });
 }
 
+async function resolveFacultyFields(facultyId, facultyName) {
+  let finalId = facultyId || null;
+  let finalName = (facultyName || '').trim() || null;
+
+  if (finalId === '__CUSTOM__' || finalId === '__TYPE_CUSTOM__') {
+    finalId = null;
+  }
+
+  // If finalId is provided, lookup faculty name from DB if not provided
+  if (finalId && !finalName) {
+    try {
+      const facRes = await db.query('SELECT name FROM faculty WHERE faculty_id = $1', [finalId]);
+      if (facRes.rows.length > 0) {
+        finalName = facRes.rows[0].name;
+      }
+    } catch (e) {}
+  }
+
+  // If finalName is provided without ID, check if it matches an existing faculty in DB
+  if (!finalId && finalName) {
+    try {
+      const matchRes = await db.query(
+        'SELECT faculty_id, name FROM faculty WHERE LOWER(TRIM(name)) = LOWER($1) LIMIT 1',
+        [finalName]
+      );
+      if (matchRes.rows.length > 0) {
+        finalId = matchRes.rows[0].faculty_id;
+        finalName = matchRes.rows[0].name;
+      }
+    } catch (e) {}
+  }
+
+  return { faculty_id: finalId, faculty_name: finalName };
+}
+
 async function checkConflict(entry, excludeId = null) {
-  const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, semester, section, batch, subject_id } = entry;
+  const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, faculty_name, semester, section, batch, subject_id } = entry;
   const sTime = start_time || (time_slot ? time_slot.split(' - ')[0]?.trim() : null);
   const eTime = end_time || (time_slot ? time_slot.split(' - ')[1]?.trim() : null);
 
@@ -155,7 +190,7 @@ async function checkConflict(entry, excludeId = null) {
     if (time_slot) {
       if (semester && section) {
         const secRes = await db.query(
-          `SELECT te.*, s.code AS subject_code, f.name AS faculty_name 
+          `SELECT te.*, s.code AS subject_code, COALESCE(te.faculty_name, f.name, 'Department Faculty') AS faculty_name 
            FROM timetable_entries te
            JOIN subjects s ON te.subject_id = s.subject_id
            LEFT JOIN faculty f ON te.faculty_id = f.faculty_id
@@ -175,25 +210,35 @@ async function checkConflict(entry, excludeId = null) {
         }
       }
 
-      if (faculty_id) {
+      if (faculty_id || faculty_name) {
         const facRes = await db.query(
-          `SELECT te.*, s.code AS subject_code 
+          `SELECT te.*, s.code AS subject_code, COALESCE(te.faculty_name, f.name) AS faculty_name
            FROM timetable_entries te
            JOIN subjects s ON te.subject_id = s.subject_id
-           WHERE te.day_of_week = $1 AND te.time_slot = $2 AND (te.faculty_id = $3 OR te.assistant_faculty_id = $3)
-           ${excludeId ? 'AND te.entry_id <> $4' : ''}`,
-          excludeId ? [day_of_week, time_slot, faculty_id, excludeId] : [day_of_week, time_slot, faculty_id]
+           LEFT JOIN faculty f ON te.faculty_id = f.faculty_id
+           WHERE te.day_of_week = $1 AND te.time_slot = $2 
+             AND (
+               ($3::varchar IS NOT NULL AND (te.faculty_id = $3 OR te.assistant_faculty_id = $3))
+               OR ($4::varchar IS NOT NULL AND (
+                    (te.faculty_name IS NOT NULL AND LOWER(TRIM(te.faculty_name)) = LOWER(TRIM($4)))
+                    OR (te.assistant_name IS NOT NULL AND LOWER(TRIM(te.assistant_name)) = LOWER(TRIM($4)))
+                  ))
+             )
+           ${excludeId ? 'AND te.entry_id <> $5' : ''}`,
+          excludeId 
+            ? [day_of_week, time_slot, faculty_id || null, faculty_name || null, excludeId] 
+            : [day_of_week, time_slot, faculty_id || null, faculty_name || null]
         );
         if (facRes.rows.length > 0) {
           const clash = facRes.rows[0];
-          return `Faculty Clash: Faculty is already booked for ${clash.subject_code} (Sem ${clash.semester}-${clash.section}) at ${day_of_week} ${time_slot}`;
+          return `Faculty Clash: ${clash.faculty_name || 'Faculty'} is already booked for ${clash.subject_code} (Sem ${clash.semester}-${clash.section}) at ${day_of_week} ${time_slot}`;
         }
       }
     }
 
     if (start_time && end_time) {
       let query = `
-        SELECT entry_id, room_number, faculty_id, assistant_faculty_id, day_of_week, start_time, end_time, batch
+        SELECT entry_id, room_number, faculty_id, assistant_faculty_id, faculty_name, assistant_name, day_of_week, start_time, end_time, batch
         FROM timetable_entries
         WHERE day_of_week = $1
           AND (
@@ -201,9 +246,16 @@ async function checkConflict(entry, excludeId = null) {
             (start_time < $3 AND end_time >= $3) OR
             (start_time >= $2 AND end_time <= $3)
           )
-          AND (room_number = $4 OR faculty_id = $5 OR assistant_faculty_id = $5)
+          AND (
+            room_number = $4
+            OR ($5::varchar IS NOT NULL AND (faculty_id = $5 OR assistant_faculty_id = $5))
+            OR ($6::varchar IS NOT NULL AND (
+                 (faculty_name IS NOT NULL AND LOWER(TRIM(faculty_name)) = LOWER(TRIM($6)))
+                 OR (assistant_name IS NOT NULL AND LOWER(TRIM(assistant_name)) = LOWER(TRIM($6)))
+               ))
+          )
       `;
-      const params = [day_of_week, start_time, end_time, room_number, faculty_id];
+      const params = [day_of_week, start_time, end_time, room_number, faculty_id || null, faculty_name || null];
       if (excludeId) {
         params.push(excludeId);
         query += ` AND entry_id <> $${params.length}`;
@@ -214,7 +266,7 @@ async function checkConflict(entry, excludeId = null) {
         if (room_number && clash.room_number === room_number) {
           return `Classroom clash: ${room_number} is already occupied on ${day_of_week} between ${clash.start_time} - ${clash.end_time}`;
         }
-        return `Faculty conflict: Faculty is already assigned another class on ${day_of_week} between ${clash.start_time} - ${clash.end_time}`;
+        return `Faculty conflict: ${clash.faculty_name || 'Faculty'} is already assigned another class on ${day_of_week} between ${clash.start_time} - ${clash.end_time}`;
       }
     }
   } catch (err) {
@@ -224,10 +276,19 @@ async function checkConflict(entry, excludeId = null) {
 }
 
 async function createTimetableEntry(data) {
+  // Resolve primary faculty and assistant faculty
+  const primary = await resolveFacultyFields(data.faculty_id, data.faculty_name);
+  const assistant = await resolveFacultyFields(data.assistant_faculty_id, data.assistant_name);
+
+  data.faculty_id = primary.faculty_id;
+  data.faculty_name = primary.faculty_name;
+  data.assistant_faculty_id = assistant.faculty_id;
+  data.assistant_name = assistant.faculty_name;
+
   const conflict = await checkConflict(data);
   if (conflict) throw new Error(conflict);
 
-  const { semester, section = 'A', subject_id, faculty_id, assistant_faculty_id = null, batch = 'All', day_of_week, start_time, end_time, time_slot, room_number, academic_year = '2026-2027' } = data;
+  const { semester, section = 'A', subject_id, batch = 'All', day_of_week, start_time, end_time, time_slot, room_number, academic_year = '2026-2027' } = data;
   try {
     const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
     const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
@@ -235,23 +296,25 @@ async function createTimetableEntry(data) {
 
     const query = `
       INSERT INTO timetable_entries 
-      (semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number, academic_year, is_published)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, false)
+      (semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number, academic_year, is_published, faculty_name, assistant_name)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, false, $13, $14)
       RETURNING *
     `;
     const res = await db.query(query, [
       parseInt(semester, 10),
       section.toUpperCase(),
       parseInt(subject_id, 10),
-      faculty_id || null,
-      assistant_faculty_id || null,
+      data.faculty_id,
+      data.assistant_faculty_id,
       batch || 'All',
       day_of_week,
       sTime,
       eTime,
       slot,
       room_number || null,
-      academic_year
+      academic_year,
+      data.faculty_name,
+      data.assistant_name
     ]);
     return res.rows[0];
   } catch (err) {
@@ -264,8 +327,10 @@ async function createTimetableEntry(data) {
       semester: Number(semester),
       section: section.toUpperCase(),
       subject_id: Number(subject_id),
-      faculty_id,
-      assistant_faculty_id,
+      faculty_id: data.faculty_id,
+      faculty_name: data.faculty_name,
+      assistant_faculty_id: data.assistant_faculty_id,
+      assistant_name: data.assistant_name,
       batch: batch || 'All',
       day_of_week,
       start_time: sTime,
@@ -295,10 +360,19 @@ async function createEntry(data, userIdentifier = 'HOD') {
 }
 
 async function updateTimetableEntry(entryId, data) {
+  // Resolve primary faculty and assistant faculty
+  const primary = await resolveFacultyFields(data.faculty_id, data.faculty_name);
+  const assistant = await resolveFacultyFields(data.assistant_faculty_id, data.assistant_name);
+
+  data.faculty_id = primary.faculty_id;
+  data.faculty_name = primary.faculty_name;
+  data.assistant_faculty_id = assistant.faculty_id;
+  data.assistant_name = assistant.faculty_name;
+
   const conflict = await checkConflict(data, entryId);
   if (conflict) throw new Error(conflict);
 
-  const { semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number } = data;
+  const { semester, section, subject_id, batch, day_of_week, start_time, end_time, time_slot, room_number } = data;
   const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
   const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
   const eTime = end_time || (slot ? slot.split(' - ')[1]?.trim() : null);
@@ -316,22 +390,26 @@ async function updateTimetableEntry(entryId, data) {
           start_time = COALESCE($8, start_time),
           end_time = COALESCE($9, end_time),
           time_slot = COALESCE($10, time_slot),
-          room_number = COALESCE($11, room_number)
-      WHERE entry_id = $12
+          room_number = COALESCE($11, room_number),
+          faculty_name = COALESCE($12, faculty_name),
+          assistant_name = $13
+      WHERE entry_id = $14
       RETURNING *
     `;
     const res = await db.query(query, [
       semester ? parseInt(semester, 10) : null,
       section ? section.toUpperCase() : null,
       subject_id ? parseInt(subject_id, 10) : null,
-      faculty_id !== undefined ? (faculty_id || null) : null,
-      assistant_faculty_id !== undefined ? (assistant_faculty_id || null) : null,
+      data.faculty_id,
+      data.assistant_faculty_id,
       batch || 'All',
       day_of_week,
       sTime,
       eTime,
       slot,
       room_number,
+      data.faculty_name,
+      data.assistant_name,
       entryId
     ]);
     if (res.rows.length > 0) return res.rows[0];
@@ -670,7 +748,16 @@ async function generateConflictFreeTimetable(options = {}) {
       subMap[`${r.semester}_${r.code.toUpperCase()}`] = r.subject_id;
     });
 
-    // 2. Clear existing entries for targeted semesters
+    // 2. Fetch faculty members from DB to populate real faculty names
+    const facultyRes = await client.query('SELECT faculty_id, name FROM faculty');
+    const dbFacultyMap = {};
+    facultyRes.rows.forEach(f => {
+      dbFacultyMap[f.faculty_id] = f.name;
+    });
+
+    const customAllocations = options.faculty_allocations || {};
+
+    // 3. Clear existing entries for targeted semesters
     await client.query(
       `DELETE FROM timetable_entries WHERE semester = ANY($1) AND academic_year = $2`,
       [targetSemesters, academicYear]
@@ -683,15 +770,23 @@ async function generateConflictFreeTimetable(options = {}) {
       const subjectId = subMap[`${entry.sem}_${entry.code.toUpperCase()}`];
       if (!subjectId) continue;
 
+      const customPrimary = customAllocations[entry.code] || (entry.fac ? customAllocations[entry.fac] : null);
+      const facultyId = customPrimary ? null : entry.fac;
+      const facultyName = customPrimary || (entry.fac ? (dbFacultyMap[entry.fac] || FALLBACK_FACULTY_MAP[entry.fac]) : 'Department Faculty');
+
+      const customAsst = customAllocations[`${entry.code}_asst`] || (entry.asst ? customAllocations[entry.asst] : null);
+      const asstId = customAsst ? null : entry.asst;
+      const asstName = customAsst || (entry.asst ? (dbFacultyMap[entry.asst] || FALLBACK_FACULTY_MAP[entry.asst]) : null);
+
       await client.query(
         `INSERT INTO timetable_entries 
-         (semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number, academic_year, is_published)
-         VALUES ($1, 'A', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+         (semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number, academic_year, is_published, faculty_name, assistant_name)
+         VALUES ($1, 'A', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
         [
           entry.sem,
           subjectId,
-          entry.fac,
-          entry.asst,
+          facultyId,
+          asstId,
           entry.batch || 'All',
           entry.day,
           entry.start,
@@ -699,11 +794,17 @@ async function generateConflictFreeTimetable(options = {}) {
           entry.slot,
           entry.room,
           academicYear,
-          autoPublish
+          autoPublish,
+          facultyName,
+          asstName
         ]
       );
 
-      generatedEntries.push(entry);
+      generatedEntries.push({
+        ...entry,
+        faculty_name: facultyName,
+        assistant_name: asstName
+      });
     }
 
     await client.query('COMMIT');

@@ -139,6 +139,9 @@
             <div class="text-muted small">Schedule classroom lectures, lab hours, prevent instructor room clashes, and publish timetables.</div>
           </div>
           <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#generateTimetableModal">
+              <i class="bi bi-magic me-1"></i> Auto-Generate Timetable
+            </button>
             <button class="btn btn-outline-success btn-sm" id="publishTimetableBtn">
               <i class="bi bi-broadcast me-1"></i> Publish Timetable
             </button>
@@ -425,10 +428,25 @@
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-7">
-                <label class="form-label small fw-semibold">Primary Faculty Handler *</label>
-                <select name="faculty_id" id="ttFacultySelect" class="form-select" required>
-                  <option value="">-- Select Faculty --</option>
-                </select>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-semibold mb-0">Primary Faculty Handler *</label>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="ttFacToggleBtn" onclick="toggleFacultyInput('add', 'primary')" style="font-size:0.75rem;">
+                    <i class="bi bi-pencil-square me-1"></i>Type Custom Name
+                  </button>
+                </div>
+                <div id="ttFacSelectWrap">
+                  <select name="faculty_id" id="ttFacultySelect" class="form-select" onchange="handleFacultySelectChange(this, 'add', 'primary')">
+                    <option value="">-- Select Faculty --</option>
+                  </select>
+                </div>
+                <div id="ttFacInputWrap" class="d-none">
+                  <div class="input-group">
+                    <input type="text" name="faculty_name" id="ttFacultyNameInput" class="form-control" list="facultyDatalist" placeholder="Type faculty name (e.g. Dr. Rajashekarappa)">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleFacultyInput('add', 'primary')" title="Switch to dropdown list">
+                      <i class="bi bi-list-ul"></i>
+                    </button>
+                  </div>
+                </div>
               </div>
               <div class="col-md-5">
                 <label class="form-label small fw-semibold">Batch</label>
@@ -441,10 +459,25 @@
               </div>
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Assistant Faculty (Optional for Labs)</label>
-              <select name="assistant_faculty_id" id="ttAsstFacultySelect" class="form-select">
-                <option value="">-- None (Single Instructor) --</option>
-              </select>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-semibold mb-0">Assistant Faculty (Optional for Labs)</label>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="ttAsstFacToggleBtn" onclick="toggleFacultyInput('add', 'asst')" style="font-size:0.75rem;">
+                  <i class="bi bi-pencil-square me-1"></i>Type Custom Name
+                </button>
+              </div>
+              <div id="ttAsstSelectWrap">
+                <select name="assistant_faculty_id" id="ttAsstFacultySelect" class="form-select" onchange="handleFacultySelectChange(this, 'add', 'asst')">
+                  <option value="">-- None (Single Instructor) --</option>
+                </select>
+              </div>
+              <div id="ttAsstInputWrap" class="d-none">
+                <div class="input-group">
+                  <input type="text" name="assistant_name" id="ttAsstFacultyNameInput" class="form-control" list="facultyDatalist" placeholder="Type assistant faculty name">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleFacultyInput('add', 'asst')" title="Switch to dropdown list">
+                    <i class="bi bi-list-ul"></i>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -540,10 +573,25 @@
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-7">
-                <label class="form-label small fw-semibold">Primary Faculty Handler *</label>
-                <select name="faculty_id" id="editFacultySelect" class="form-select" required>
-                  <option value="">-- Select Faculty --</option>
-                </select>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-semibold mb-0">Primary Faculty Handler *</label>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="editFacToggleBtn" onclick="toggleFacultyInput('edit', 'primary')" style="font-size:0.75rem;">
+                    <i class="bi bi-pencil-square me-1"></i>Type Custom Name
+                  </button>
+                </div>
+                <div id="editFacSelectWrap">
+                  <select name="faculty_id" id="editFacultySelect" class="form-select" onchange="handleFacultySelectChange(this, 'edit', 'primary')">
+                    <option value="">-- Select Faculty --</option>
+                  </select>
+                </div>
+                <div id="editFacInputWrap" class="d-none">
+                  <div class="input-group">
+                    <input type="text" name="faculty_name" id="editFacultyNameInput" class="form-control" list="facultyDatalist" placeholder="Type faculty name (e.g. Dr. Rajashekarappa)">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleFacultyInput('edit', 'primary')" title="Switch to dropdown list">
+                      <i class="bi bi-list-ul"></i>
+                    </button>
+                  </div>
+                </div>
               </div>
               <div class="col-md-5">
                 <label class="form-label small fw-semibold">Batch</label>
@@ -556,10 +604,25 @@
               </div>
             </div>
             <div class="mb-3">
-              <label class="form-label small fw-semibold">Assistant Faculty (Optional for Labs)</label>
-              <select name="assistant_faculty_id" id="editAsstFacultySelect" class="form-select">
-                <option value="">-- None (Single Instructor) --</option>
-              </select>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-semibold mb-0">Assistant Faculty (Optional for Labs)</label>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="editAsstFacToggleBtn" onclick="toggleFacultyInput('edit', 'asst')" style="font-size:0.75rem;">
+                  <i class="bi bi-pencil-square me-1"></i>Type Custom Name
+                </button>
+              </div>
+              <div id="editAsstSelectWrap">
+                <select name="assistant_faculty_id" id="editAsstFacultySelect" class="form-select" onchange="handleFacultySelectChange(this, 'edit', 'asst')">
+                  <option value="">-- None (Single Instructor) --</option>
+                </select>
+              </div>
+              <div id="editAsstInputWrap" class="d-none">
+                <div class="input-group">
+                  <input type="text" name="assistant_name" id="editAsstFacultyNameInput" class="form-control" list="facultyDatalist" placeholder="Type assistant faculty name">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleFacultyInput('edit', 'asst')" title="Switch to dropdown list">
+                    <i class="bi bi-list-ul"></i>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -570,6 +633,79 @@
       </div>
     </div>
   </div>
+
+  <!-- Auto-Generate Timetable Modal -->
+  <div class="modal fade" id="generateTimetableModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="generateTimetableForm" onsubmit="handleGenerateTimetableSubmit(event)">
+          <div class="modal-header bg-light">
+            <div>
+              <h5 class="modal-title fw-bold text-slate-800"><i class="bi bi-magic me-2 text-primary"></i>Auto-Generate Department Timetable</h5>
+              <div class="text-muted small">Generates conflict-free timetable schedules with options to select or type custom faculty names.</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-info py-2 small mb-3">
+              <i class="bi bi-info-circle me-1"></i> <strong>SDMCET Conflict-Free Engine:</strong> Generates non-overlapping slots, enforces zero back-to-back theory lectures, preserves 2-hour lab blocks, and allows custom/visiting faculty allocations.
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Target Semesters *</label>
+                <select id="genSemSelect" class="form-select form-select-sm" onchange="renderGenerateCourseOverrides()">
+                  <option value="all">All Semesters (Sem 3, 5, 7)</option>
+                  <option value="3">Semester 3 Only (2nd Year)</option>
+                  <option value="5" selected>Semester 5 Only (3rd Year)</option>
+                  <option value="7">Semester 7 Only (4th Year)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Academic Year</label>
+                <input type="text" id="genAcademicYear" class="form-control form-control-sm" value="2026-2027" readonly>
+              </div>
+            </div>
+
+            <div class="card border mb-2">
+              <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                <span class="small fw-bold text-dark"><i class="bi bi-person-lines-fill me-1 text-primary"></i>Faculty Allocations &amp; Custom Name Overrides</span>
+                <span class="badge bg-secondary-subtle text-secondary small">Optional Overrides</span>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                  <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.82rem;">
+                    <thead class="table-light sticky-top">
+                      <tr>
+                        <th style="width: 15%;">Course</th>
+                        <th style="width: 35%;">Subject Name</th>
+                        <th style="width: 50%;">Faculty Handler (Select or Type Name)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="genAllocationsTbody">
+                      <!-- Dynamically rendered per selected semester -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="small text-muted fst-italic">
+              * Leave blank or default to use standard institutional allocations, or directly type any custom faculty name in the input box.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btnRunGenerate">
+              <i class="bi bi-cpu me-1"></i> Generate Conflict-Free Schedule
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Faculty Datalist for Autocomplete -->
+  <datalist id="facultyDatalist"></datalist>
 
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -623,11 +759,30 @@
         const data = Object.fromEntries(new FormData(e.target).entries());
         data.time_slot = `${data.start_time} - ${data.end_time}`;
 
+        // Ensure faculty_name and assistant_name are resolved if selected from dropdown
+        const facSelect = document.getElementById('ttFacultySelect');
+        if (facSelect && facSelect.selectedIndex > 0 && !data.faculty_name) {
+          const opt = facSelect.options[facSelect.selectedIndex];
+          if (opt && opt.getAttribute('data-name')) {
+            data.faculty_name = opt.getAttribute('data-name');
+          }
+        }
+        const asstSelect = document.getElementById('ttAsstFacultySelect');
+        if (asstSelect && asstSelect.selectedIndex > 0 && !data.assistant_name) {
+          const opt = asstSelect.options[asstSelect.selectedIndex];
+          if (opt && opt.getAttribute('data-name')) {
+            data.assistant_name = opt.getAttribute('data-name');
+          }
+        }
+
         try {
           const res = await apiRequest('/hod/timetable', 'POST', data);
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('addEntryModal')).hide();
             e.target.reset();
+            // Reset to dropdown view
+            toggleFacultyInput('add', 'primary', true);
+            toggleFacultyInput('add', 'asst', true);
             showToast('success', 'Timetable slot added successfully!', 'Slot Scheduled');
             loadTimetable();
           } else {
@@ -645,6 +800,22 @@
         const data = Object.fromEntries(formData.entries());
         const entryId = data.entry_id;
         data.time_slot = `${data.start_time} - ${data.end_time}`;
+
+        // Ensure faculty_name and assistant_name are resolved if selected from dropdown
+        const facSelect = document.getElementById('editFacultySelect');
+        if (facSelect && facSelect.selectedIndex > 0 && !data.faculty_name) {
+          const opt = facSelect.options[facSelect.selectedIndex];
+          if (opt && opt.getAttribute('data-name')) {
+            data.faculty_name = opt.getAttribute('data-name');
+          }
+        }
+        const asstSelect = document.getElementById('editAsstFacultySelect');
+        if (asstSelect && asstSelect.selectedIndex > 0 && !data.assistant_name) {
+          const opt = asstSelect.options[asstSelect.selectedIndex];
+          if (opt && opt.getAttribute('data-name')) {
+            data.assistant_name = opt.getAttribute('data-name');
+          }
+        }
 
         try {
           const res = await apiRequest(`/hod/timetable/${entryId}`, 'PUT', data);
@@ -707,11 +878,51 @@
       const subSelect = document.getElementById('editSubjectSelect');
       if (subSelect) subSelect.value = entry.subject_id;
 
+      // Handle Primary Faculty (Select vs Custom Text)
       const facSelect = document.getElementById('editFacultySelect');
-      if (facSelect) facSelect.value = entry.faculty_id || '';
+      const facInput = document.getElementById('editFacultyNameInput');
+      let foundFac = false;
+      if (entry.faculty_id && facSelect) {
+        for (let i = 0; i < facSelect.options.length; i++) {
+          if (facSelect.options[i].value === String(entry.faculty_id)) {
+            facSelect.selectedIndex = i;
+            foundFac = true;
+            break;
+          }
+        }
+      }
+      if (foundFac) {
+        toggleFacultyInput('edit', 'primary', true);
+      } else if (entry.faculty_name) {
+        toggleFacultyInput('edit', 'primary', false);
+        if (facInput) facInput.value = entry.faculty_name;
+      } else {
+        toggleFacultyInput('edit', 'primary', true);
+        if (facSelect) facSelect.value = '';
+      }
 
+      // Handle Assistant Faculty (Select vs Custom Text)
       const asstSelect = document.getElementById('editAsstFacultySelect');
-      if (asstSelect) asstSelect.value = entry.assistant_faculty_id || '';
+      const asstInput = document.getElementById('editAsstFacultyNameInput');
+      let foundAsst = false;
+      if (entry.assistant_faculty_id && asstSelect) {
+        for (let i = 0; i < asstSelect.options.length; i++) {
+          if (asstSelect.options[i].value === String(entry.assistant_faculty_id)) {
+            asstSelect.selectedIndex = i;
+            foundAsst = true;
+            break;
+          }
+        }
+      }
+      if (foundAsst) {
+        toggleFacultyInput('edit', 'asst', true);
+      } else if (entry.assistant_name) {
+        toggleFacultyInput('edit', 'asst', false);
+        if (asstInput) asstInput.value = entry.assistant_name;
+      } else {
+        toggleFacultyInput('edit', 'asst', true);
+        if (asstSelect) asstSelect.value = '';
+      }
 
       const batchSelect = document.getElementById('editBatch');
       if (batchSelect) batchSelect.value = entry.batch || 'All';
@@ -724,6 +935,48 @@
       }
 
       bootstrap.Modal.getOrCreateInstance(document.getElementById('editEntryModal')).show();
+    }
+
+    function toggleFacultyInput(context, type, forceDropdown = null) {
+      const prefix = context === 'add' ? (type === 'primary' ? 'ttFac' : 'ttAsst') : (type === 'primary' ? 'editFac' : 'editAsst');
+      const selectWrap = document.getElementById(`${prefix}SelectWrap`);
+      const inputWrap = document.getElementById(`${prefix}InputWrap`);
+      const toggleBtn = document.getElementById(`${prefix}ToggleBtn`);
+
+      if (!selectWrap || !inputWrap) return;
+
+      const shouldShowSelect = (forceDropdown !== null) ? forceDropdown : !selectWrap.classList.contains('d-none');
+
+      if (shouldShowSelect && forceDropdown === null) {
+        selectWrap.classList.add('d-none');
+        inputWrap.classList.remove('d-none');
+        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-list-ul me-1"></i>Select from List';
+        const selectField = selectWrap.querySelector('select');
+        if (selectField) selectField.value = '';
+        const inputField = inputWrap.querySelector('input');
+        if (inputField) inputField.focus();
+      } else if (!shouldShowSelect && forceDropdown === null) {
+        inputWrap.classList.add('d-none');
+        selectWrap.classList.remove('d-none');
+        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-pencil-square me-1"></i>Type Custom Name';
+        const inputField = inputWrap.querySelector('input');
+        if (inputField) inputField.value = '';
+      } else if (forceDropdown === true) {
+        inputWrap.classList.add('d-none');
+        selectWrap.classList.remove('d-none');
+        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-pencil-square me-1"></i>Type Custom Name';
+      } else if (forceDropdown === false) {
+        selectWrap.classList.add('d-none');
+        inputWrap.classList.remove('d-none');
+        if (toggleBtn) toggleBtn.innerHTML = '<i class="bi bi-list-ul me-1"></i>Select from List';
+      }
+    }
+
+    function handleFacultySelectChange(selectEl, context, type) {
+      if (selectEl.value === '__CUSTOM__') {
+        selectEl.value = '';
+        toggleFacultyInput(context, type, false);
+      }
     }
 
     function syncHodSlotTimes(val) {
@@ -1068,6 +1321,127 @@
       }
     }
 
+    let cachedFacultyList = [];
+
+    function renderGenerateCourseOverrides() {
+      const semVal = document.getElementById('genSemSelect')?.value || 'all';
+      const tbody = document.getElementById('genAllocationsTbody');
+      if (!tbody) return;
+
+      let courses = [];
+      if (semVal === 'all') {
+        courses = [
+          ...(officialCourseCatalog[3] || []).map(c => ({ ...c, sem: 3 })),
+          ...(officialCourseCatalog[5] || []).map(c => ({ ...c, sem: 5 })),
+          ...(officialCourseCatalog[7] || []).map(c => ({ ...c, sem: 7 }))
+        ];
+      } else {
+        const s = parseInt(semVal, 10);
+        courses = (officialCourseCatalog[s] || []).map(c => ({ ...c, sem: s }));
+      }
+
+      if (courses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center py-3 text-muted">No course catalog found for this semester.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = courses.map(c => {
+        const defaultFac = c.faculty || 'Department Faculty';
+        return `
+          <tr>
+            <td>
+              <span class="badge bg-light text-primary border font-monospace">${escapeHtml(c.code)}</span>
+              <div class="small text-muted">Sem ${c.sem}</div>
+            </td>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(c.name)}</div>
+              <div class="small text-muted">${c.ltp} &bull; ${c.credits} Cr</div>
+            </td>
+            <td>
+              <div class="input-group input-group-sm">
+                <input type="text" class="form-control form-control-sm gen-fac-input" 
+                       data-code="${escapeHtml(c.code)}" 
+                       list="facultyDatalist" 
+                       placeholder="Select or type faculty name..." 
+                       value="${escapeHtml(defaultFac)}">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" title="Choose from faculty list"></button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="max-height: 200px; overflow-y: auto;">
+                  ${cachedFacultyList.map(f => `
+                    <li><a class="dropdown-item small" href="javascript:void(0)" onclick="setGenFaculty('${escapeHtml(c.code)}', '${escapeHtml(f.name)}')">${escapeHtml(f.name)}</a></li>
+                  `).join('')}
+                </ul>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setGenFaculty(courseCode, facName) {
+      const inputs = document.querySelectorAll('.gen-fac-input');
+      inputs.forEach(inp => {
+        if (inp.getAttribute('data-code') === courseCode) {
+          inp.value = facName;
+        }
+      });
+    }
+
+    async function handleGenerateTimetableSubmit(e) {
+      e.preventDefault();
+      const semVal = document.getElementById('genSemSelect').value;
+      const targetSemesters = semVal === 'all' ? [3, 5, 7] : [parseInt(semVal, 10)];
+      
+      const allocations = {};
+      const inputs = document.querySelectorAll('.gen-fac-input');
+      inputs.forEach(inp => {
+        const code = inp.getAttribute('data-code');
+        const val = inp.value.trim();
+        if (code && val) {
+          allocations[code] = val;
+        }
+      });
+
+      const confirmed = await showConfirm({
+        title: 'Generate Conflict-Free Timetable',
+        message: `Generate official conflict-free timetable for ${semVal === 'all' ? 'All Semesters (3, 5, 7)' : 'Semester ' + semVal}? This will schedule all theory and laboratory slots without clashes and apply your faculty allocations.`,
+        confirmText: 'Generate Timetable',
+        type: 'primary'
+      });
+      if (!confirmed) return;
+
+      const btn = document.getElementById('btnRunGenerate');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Generating Schedule...';
+      }
+
+      try {
+        const payload = {
+          semesters: targetSemesters,
+          academic_year: '2026-2027',
+          is_published: true,
+          faculty_allocations: allocations
+        };
+
+        const res = await apiRequest('/hod/timetable/generate', 'POST', payload);
+        if (res && res.success) {
+          const genModal = bootstrap.Modal.getInstance(document.getElementById('generateTimetableModal'));
+          if (genModal) genModal.hide();
+          showToast('success', res.message || 'Timetable generated and published successfully!', 'Timetable Generated');
+          loadTimetable();
+        } else {
+          showToast('error', res.message || 'Failed to generate timetable');
+        }
+      } catch (err) {
+        showToast('error', err.message || 'Error generating timetable');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-cpu me-1"></i> Generate Conflict-Free Schedule';
+        }
+      }
+    }
+
     async function loadSubjectsAndFaculty() {
       const subSelect = document.getElementById('ttSubjectSelect');
       const editSubSelect = document.getElementById('editSubjectSelect');
@@ -1102,12 +1476,24 @@
       try {
         const res = await apiRequest('/hod/faculty');
         const facList = (res && res.data) ? res.data : [];
+        cachedFacultyList = facList;
+
+        const datalistEl = document.getElementById('facultyDatalist');
+        if (datalistEl && facList.length > 0) {
+          datalistEl.innerHTML = facList.map(f => `<option value="${escapeHtml(f.name)}">`).join('');
+        }
+
         if (facList.length > 0) {
-          const primaryOpts = '<option value="">-- Select Faculty --</option>' + facList.map(f => `
-            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+          const primaryOpts = '<option value="">-- Select Faculty --</option>' +
+            '<option value="__CUSTOM__">✍️ + Type Custom Faculty Name...</option>' +
+            facList.map(f => `
+            <option value="${f.faculty_id}" data-name="${escapeHtml(f.name)}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
           `).join('');
-          const asstOpts = '<option value="">-- None (Single Instructor) --</option>' + facList.map(f => `
-            <option value="${f.faculty_id}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
+
+          const asstOpts = '<option value="">-- None (Single Instructor) --</option>' +
+            '<option value="__CUSTOM__">✍️ + Type Custom Faculty Name...</option>' +
+            facList.map(f => `
+            <option value="${f.faculty_id}" data-name="${escapeHtml(f.name)}">${escapeHtml(f.name)} (${escapeHtml(f.designation || 'Faculty')})</option>
           `).join('');
 
           if (facSelect) facSelect.innerHTML = primaryOpts;
@@ -1115,6 +1501,8 @@
           if (asstSelect) asstSelect.innerHTML = asstOpts;
           if (editAsstSelect) editAsstSelect.innerHTML = asstOpts;
         }
+
+        renderGenerateCourseOverrides();
       } catch (e) {}
     }
 

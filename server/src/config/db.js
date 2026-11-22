@@ -149,6 +149,8 @@ const ensureSchemaColumns = async () => {
 
         ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS assistant_faculty_id VARCHAR(50);
         ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS batch VARCHAR(20);
+        ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS faculty_name VARCHAR(150);
+        ALTER TABLE timetable_entries ADD COLUMN IF NOT EXISTS assistant_name VARCHAR(150);
       `);
       schemaEnsured = true;
     } catch (err) {
