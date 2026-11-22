@@ -430,8 +430,8 @@
                 </select>
               </div>
               <div class="col-md-4">
-                <label class="form-label small fw-bold">Parent Phone (Optional)</label>
-                <input type="text" id="pmParentPhone" class="form-control form-control-sm" placeholder="e.g. 9876543210" oninput="updateExternalDispatchLinks()">
+                <label class="form-label small fw-bold">Parent Phone (WhatsApp) *</label>
+                <input type="text" id="pmParentPhone" class="form-control form-control-sm" placeholder="e.g. 9876543210" oninput="updateExternalDispatchLinks()" required>
               </div>
               <div class="col-md-4">
                 <label class="form-label small fw-bold">Parent Email (Optional)</label>
@@ -468,8 +468,8 @@
                   <i class="bi bi-envelope me-1"></i>Email Client
                 </a>
               </div>
-              <button type="submit" class="btn btn-primary btn-sm fw-semibold" id="btnSendParentMsg">
-                <i class="bi bi-send-fill me-1"></i>Send to Parent
+              <button type="submit" class="btn btn-success btn-sm fw-semibold" id="btnSendParentMsg">
+                <i class="bi bi-whatsapp me-1"></i>Send on WhatsApp
               </button>
             </div>
           </form>
@@ -1432,28 +1432,23 @@
       updateExternalDispatchLinks();
     }
 
+    function buildWhatsappUrl(phoneRaw, usn, subject, body) {
+      const phone = String(phoneRaw || '').replace(/\D/g, '');
+      if (phone.length < 10) return null;
+      const waNum = phone.length === 10 ? `91${phone}` : phone;
+      const stName = activeStudent ? activeStudent.student_name : usn;
+      const waText = encodeURIComponent(`*SDMCET ISE Mentorship Update*\nStudent: ${stName} (${usn})\nSubject: ${subject}\n\n${body}`);
+      return `https://wa.me/${waNum}?text=${waText}`;
+    }
+
     function updateExternalDispatchLinks() {
-      const phone = (document.getElementById('pmParentPhone').value || '').replace(/\D/g, '');
       const email = (document.getElementById('pmParentEmail').value || '').trim();
       const sub = document.getElementById('pmSubject').value || 'Update from Faculty Mentor';
       const body = document.getElementById('pmBody').value || '';
-      const usn = document.getElementById('pmUsn').value;
-      const portalUrl = `${window.location.origin}/parent-portal.html?usn=${encodeURIComponent(usn)}`;
-
-      const waBtn = document.getElementById('pmWhatsappBtn');
       const mailBtn = document.getElementById('pmMailtoBtn');
 
-      if (phone.length >= 10) {
-        const waNum = phone.length === 10 ? `91${phone}` : phone;
-        const waText = encodeURIComponent(`*SDMCET ISE Mentorship Update*\nStudent: ${activeStudent ? activeStudent.student_name : usn} (${usn})\nSubject: ${sub}\n\n${body}\n\nView & Reply in Parent Portal: ${portalUrl}`);
-        waBtn.href = `https://wa.me/${waNum}?text=${waText}`;
-        waBtn.classList.remove('d-none');
-      } else {
-        waBtn.classList.add('d-none');
-      }
-
       if (email) {
-        mailBtn.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('[SDMCET Mentorship] ' + sub)}&body=${encodeURIComponent(body + '\n\nView & Reply in Parent Portal: ' + portalUrl)}`;
+        mailBtn.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('[SDMCET Mentorship] ' + sub)}&body=${encodeURIComponent(body)}`;
         mailBtn.classList.remove('d-none');
       } else {
         mailBtn.classList.add('d-none');
@@ -1482,31 +1477,31 @@
       updateExternalDispatchLinks();
     }
 
-    function copyParentPortalLink() {
-      const usn = document.getElementById('pmUsn').value;
-      const url = `${window.location.origin}/parent-portal.html?usn=${encodeURIComponent(usn)}`;
-      navigator.clipboard.writeText(url).then(() => {
-        showToast('success', 'Parent Portal link copied! Share it with the parent.');
-      }).catch(() => {
-        prompt('Copy Parent Portal Link:', url);
-      });
-    }
-
     async function handleSendParentMessage(e) {
       e.preventDefault();
       const usn = document.getElementById('pmUsn').value;
+      const phone = document.getElementById('pmParentPhone').value.trim();
+      const subject = document.getElementById('pmSubject').value.trim();
+      const body = document.getElementById('pmBody').value.trim();
+
+      const waUrl = buildWhatsappUrl(phone, usn, subject, body);
+      if (!waUrl) {
+        showToast('warning', 'Please enter a valid 10-digit Parent Phone Number for WhatsApp.', 'Invalid Phone');
+        return;
+      }
+
       const btn = document.getElementById('btnSendParentMsg');
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Sending...';
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Opening WhatsApp...';
 
       const payload = {
         recipient_type: document.getElementById('pmRecipientType').value,
-        parent_phone: document.getElementById('pmParentPhone').value.trim(),
+        parent_phone: phone,
         parent_email: document.getElementById('pmParentEmail').value.trim(),
-        subject: document.getElementById('pmSubject').value.trim(),
-        message_body: document.getElementById('pmBody').value.trim(),
-        channel: 'Parent Portal'
+        subject,
+        message_body: body,
+        channel: 'WhatsApp'
       };
 
       try {
@@ -1514,8 +1509,11 @@
           method: 'POST',
           body: JSON.stringify(payload)
         });
-        showToast('success', 'Message sent and delivered to parent in Parent Portal!', 'Message Sent');
-        updateExternalDispatchLinks();
+        showToast('success', 'Message logged and redirecting to WhatsApp...', 'Redirecting to WhatsApp');
+
+        // Redirect / Open WhatsApp with prefilled parent number and message
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
         document.getElementById('pmSubject').value = '';
         document.getElementById('pmBody').value = '';
         document.getElementById('pmTemplateSelect').value = '';
@@ -1540,31 +1538,21 @@
 
       container.innerHTML = messages.map(m => {
         const sentAt = m.created_at ? new Date(m.created_at).toLocaleString('en-IN') : '-';
-        const readBadge = m.is_read
-          ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2-all me-1"></i>Read by Parent${m.read_at ? ' (' + new Date(m.read_at).toLocaleDateString('en-IN') + ')' : ''}</span>`
-          : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-check2 me-1"></i>Delivered (Unread)</span>`;
-
-        const replyHtml = m.parent_reply
-          ? `<div class="mt-2 p-2 rounded bg-success-subtle border border-success-subtle small">
-               <div class="fw-bold text-success"><i class="bi bi-reply-fill me-1"></i>Parent Reply (${m.replied_at ? new Date(m.replied_at).toLocaleString('en-IN') : ''}):</div>
-               <div class="text-dark mt-1" style="white-space: pre-wrap;">${escapeHtml(m.parent_reply)}</div>
-             </div>`
-          : '';
+        const waLink = buildWhatsappUrl(m.parent_phone, m.usn, m.subject, m.message_body);
 
         return `
           <div class="border rounded p-3 mb-2 bg-white">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-1 mb-1">
               <div>
                 <span class="fw-bold text-dark">${escapeHtml(m.subject)}</span>
-                <span class="badge bg-light text-secondary border ms-1">To: ${escapeHtml(m.recipient_type)}${m.parent_name ? ' (' + escapeHtml(m.parent_name) + ')' : ''}</span>
+                <span class="badge bg-light text-secondary border ms-1">To: ${escapeHtml(m.recipient_type)}${m.parent_phone ? ' (' + escapeHtml(m.parent_phone) + ')' : ''}</span>
               </div>
               <div class="d-flex align-items-center gap-2">
-                ${readBadge}
+                ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="badge bg-success-subtle text-success border border-success-subtle text-decoration-none"><i class="bi bi-whatsapp me-1"></i>Open in WhatsApp</a>` : ''}
                 <span class="text-muted" style="font-size: 0.72rem;">${sentAt}</span>
               </div>
             </div>
             <div class="small text-secondary mt-1" style="white-space: pre-wrap;">${escapeHtml(m.message_body)}</div>
-            ${replyHtml}
           </div>
         `;
       }).join('');
