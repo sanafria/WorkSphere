@@ -1039,37 +1039,45 @@
     };
 
     function getShortSubjectLabel(code, name) {
-      const c = (code || '').toUpperCase();
-      const n = (name || '').toLowerCase();
-      if (c.includes('300')) return 'LDCO';
-      if (c.includes('301')) return 'FAFL';
-      if (c.includes('302')) return 'SE';
-      if (c.includes('303')) return 'DC LAB';
-      if (c.includes('304')) return 'DS LAB';
-      if (c.includes('305')) return 'DS';
-      if (c.includes('321')) return 'IWP LAB';
-      if (c.includes('MAC300')) return 'MATHS';
-      if (c.includes('MBA301')) return 'MATHS (DIP)';
-      if (c.includes('NSK307')) return 'NSS';
-      if (c.includes('507') && n.includes('human')) return 'UHV';
-      if (c.includes('500')) return 'PME';
-      if (c.includes('501')) return 'JAVA';
-      if (c.includes('502')) return 'DBMS';
-      if (c.includes('521') || c.includes('522')) return 'ADS/HCI';
-      if (c.includes('503')) return 'DBMS LAB';
-      if (c.includes('504')) return 'JAVA LAB';
-      if (c.includes('505')) return 'Minor Project-I';
-      if (c.includes('506')) return 'RM and IPR';
-      if (c.includes('IES507')) return 'ES';
-      if (c.includes('508')) return 'Soft Skills';
-      if (c.includes('509')) return 'YOGA';
-      if (c.includes('700')) return 'CSC';
-      if (c.includes('722')) return 'EC';
-      if (c.includes('732')) return 'CC';
-      if (c.includes('0742')) return 'SCM';
-      if (c.includes('701')) return 'ML LAB';
-      if (c.includes('702')) return 'Major Project-I';
-      return code;
+      const c = (code || '').toUpperCase().trim();
+      const n = (name || '').toLowerCase().trim();
+
+      // Specific subject codes / prefixes FIRST to avoid substring collisions (e.g. 22UMAC300 vs 22UISC300)
+      if (c.includes('MAC300') || n.includes('mathematics-iii') || n.includes('maths-iii') || (n.includes('math') && !n.includes('dip'))) return 'MATHS';
+      if (c.includes('MBA301') || n.includes('diploma') || (n.includes('math') && n.includes('dip'))) return 'MATHS (DIP)';
+      if (c.includes('UISC300') || (c.includes('300') && !c.includes('MAC') && (n.includes('logic') || n.includes('ldco')))) return 'LDCO';
+      if (c.includes('UISC301') || (c.includes('301') && !c.includes('MBA') && (n.includes('automata') || n.includes('fafl')))) return 'FAFL';
+      if (c.includes('UISC302') || (c.includes('302') && n.includes('software'))) return 'SE';
+      if (c.includes('UISC303') || c.includes('UISL303') || (c.includes('303') && n.includes('circuit'))) return 'DC LAB';
+      if (c.includes('UISC304') || c.includes('UISL304') || (c.includes('304') && n.includes('struct') && n.includes('lab'))) return 'DS LAB';
+      if (c.includes('UISC305') || (c.includes('305') && n.includes('struct'))) return 'DS';
+      if (c.includes('UISE321') || n.includes('web programming') || n.includes('iwp')) return 'IWP LAB';
+      if (c.includes('NSK307') || n.includes('nss')) return 'NSS';
+      if ((c.includes('507') || n.includes('human')) && !c.includes('UIES')) return 'UHV';
+      if (c.includes('UIES507') || n.includes('environmental')) return 'ES';
+      if (c.includes('UISC500') || (c.includes('500') && n.includes('project management'))) return 'PME';
+      if (c.includes('UISC501') || (c.includes('501') && n.includes('java') && !n.includes('lab'))) return 'JAVA';
+      if (c.includes('UISC502') || (c.includes('502') && n.includes('database') && !n.includes('lab'))) return 'DBMS';
+      if (c.includes('UISE521') || c.includes('UISE522') || n.includes('ads') || n.includes('hci')) return 'ADS/HCI';
+      if (c.includes('UISL503') || (c.includes('503') && n.includes('lab'))) return 'DBMS LAB';
+      if (c.includes('UISL504') || (c.includes('504') && n.includes('lab'))) return 'JAVA LAB';
+      if (c.includes('UISL505') || (c.includes('505') && n.includes('minor'))) return 'Minor Project-I';
+      if (c.includes('URMK506') || (c.includes('506') && n.includes('research'))) return 'RM and IPR';
+      if (c.includes('UISSK508') || (c.includes('508') && n.includes('soft skills'))) return 'Soft Skills';
+      if (c.includes('UPYS509') || (c.includes('509') && (n.includes('yoga') || n.includes('pe')))) return 'YOGA';
+      if (c.includes('UISC700') || (c.includes('700') && n.includes('cyber'))) return 'CSC';
+      if (c.includes('UISE722') || (c.includes('722') && n.includes('edge'))) return 'EC';
+      if (c.includes('UISE732') || (c.includes('732') && n.includes('cloud'))) return 'CC';
+      if (c.includes('UIS0742') || n.includes('supply chain') || n.includes('scm')) return 'SCM';
+      if (c.includes('UISL701') || (c.includes('701') && n.includes('machine learning'))) return 'ML LAB';
+      if (c.includes('UISL702') || (c.includes('702') && n.includes('major project'))) return 'Major Project-I';
+
+      // Fallback
+      if (c.includes('UISC300')) return 'LDCO';
+      if (c.includes('UISC301')) return 'FAFL';
+      if (c.includes('UISC302')) return 'SE';
+      if (c.includes('UISC305')) return 'DS';
+      return code || name || '';
     }
 
     async function loadTimetable() {

@@ -160,6 +160,7 @@ async function checkConflict(entry, excludeId = null) {
   const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, faculty_name, semester, section, batch, subject_id } = entry;
   const sTime = start_time || (time_slot ? time_slot.split(' - ')[0]?.trim() : null);
   const eTime = end_time || (time_slot ? time_slot.split(' - ')[1]?.trim() : null);
+  const cleanExcludeId = excludeId ? parseInt(excludeId, 10) : null;
 
   try {
     // 1. Disallow continuous theory classes of the same subject on the same day
@@ -173,9 +174,9 @@ async function checkConflict(entry, excludeId = null) {
            AND te.section = $3 
            AND te.subject_id = $4
            AND (te.end_time = $5 OR te.start_time = $6)
-           ${excludeId ? 'AND te.entry_id <> $7' : ''}`,
-        excludeId 
-          ? [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime, excludeId]
+           ${cleanExcludeId ? 'AND te.entry_id <> $7' : ''}`,
+        cleanExcludeId 
+          ? [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime, cleanExcludeId]
           : [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime]
       );
       if (prevClass.rows.length > 0) {
@@ -195,8 +196,8 @@ async function checkConflict(entry, excludeId = null) {
            JOIN subjects s ON te.subject_id = s.subject_id
            LEFT JOIN faculty f ON te.faculty_id = f.faculty_id
            WHERE te.day_of_week = $1 AND te.time_slot = $2 AND te.semester = $3 AND te.section = $4
-           ${excludeId ? 'AND te.entry_id <> $5' : ''}`,
-          excludeId ? [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase(), excludeId] : [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase()]
+           ${cleanExcludeId ? 'AND te.entry_id <> $5' : ''}`,
+          cleanExcludeId ? [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase(), cleanExcludeId] : [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase()]
         );
         if (secRes.rows.length > 0) {
           const entryBatch = batch || 'All';
@@ -224,9 +225,9 @@ async function checkConflict(entry, excludeId = null) {
                     OR (te.assistant_name IS NOT NULL AND LOWER(TRIM(te.assistant_name)) = LOWER(TRIM($4)))
                   ))
              )
-           ${excludeId ? 'AND te.entry_id <> $5' : ''}`,
-          excludeId 
-            ? [day_of_week, time_slot, faculty_id || null, faculty_name || null, excludeId] 
+           ${cleanExcludeId ? 'AND te.entry_id <> $5' : ''}`,
+          cleanExcludeId 
+            ? [day_of_week, time_slot, faculty_id || null, faculty_name || null, cleanExcludeId] 
             : [day_of_week, time_slot, faculty_id || null, faculty_name || null]
         );
         if (facRes.rows.length > 0) {
@@ -256,8 +257,8 @@ async function checkConflict(entry, excludeId = null) {
           )
       `;
       const params = [day_of_week, start_time, end_time, room_number, faculty_id || null, faculty_name || null];
-      if (excludeId) {
-        params.push(excludeId);
+      if (cleanExcludeId) {
+        params.push(cleanExcludeId);
         query += ` AND entry_id <> $${params.length}`;
       }
       const res = await db.query(query, params);
