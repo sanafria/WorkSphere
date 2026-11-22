@@ -254,7 +254,7 @@ async function checkConflict(entry, excludeId = null) {
             (start_time >= $2 AND end_time <= $3)
           )
           AND (
-            room_number = $4
+            ($4::varchar IS NOT NULL AND TRIM($4::varchar) <> '' AND LOWER(TRIM($4::varchar)) NOT IN ('tba', 'unassigned') AND room_number = $4)
             OR ($5::varchar IS NOT NULL AND (faculty_id = $5 OR assistant_faculty_id = $5))
             OR ($6::varchar IS NOT NULL AND (
                  (faculty_name IS NOT NULL AND LOWER(TRIM(faculty_name)) = LOWER(TRIM($6)))
@@ -295,7 +295,7 @@ async function createTimetableEntry(data) {
   const conflict = await checkConflict(data);
   if (conflict) throw new Error(conflict);
 
-  const { semester, section = 'A', subject_id, batch = 'All', day_of_week, start_time, end_time, time_slot, room_number, academic_year = '2026-2027' } = data;
+  const { semester, section = 'A', subject_id, batch = 'All', day_of_week, start_time, end_time, time_slot, room_number, academic_year = '2026-2027', is_published = true } = data;
   try {
     const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
     const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
@@ -304,7 +304,7 @@ async function createTimetableEntry(data) {
     const query = `
       INSERT INTO timetable_entries 
       (semester, section, subject_id, faculty_id, assistant_faculty_id, batch, day_of_week, start_time, end_time, time_slot, room_number, academic_year, is_published, faculty_name, assistant_name)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, false, $13, $14)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
       RETURNING *
     `;
     const res = await db.query(query, [
@@ -320,6 +320,7 @@ async function createTimetableEntry(data) {
       slot,
       room_number || null,
       academic_year,
+      is_published === undefined ? true : Boolean(is_published),
       data.faculty_name,
       data.assistant_name
     ]);

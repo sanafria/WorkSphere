@@ -145,7 +145,7 @@
             <button class="btn btn-outline-success btn-sm" id="publishTimetableBtn">
               <i class="bi bi-broadcast me-1"></i> Publish Timetable
             </button>
-            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addEntryModal">
+            <button class="btn btn-primary btn-sm" onclick="openAddSlotModal()">
               <i class="bi bi-plus-circle me-1"></i> Add Timetable Slot
             </button>
           </div>
@@ -356,15 +356,16 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
+            <div id="addEntryAlert" class="alert alert-danger d-none py-2 px-3 small mb-3"></div>
             <div class="row g-2 mb-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Semester *</label>
-                <select name="semester" class="form-select" required>
+                <select name="semester" id="addSemesterSelect" class="form-select" onchange="onAddSemesterChange(this.value)" required>
                   <option value="1">Sem 1</option>
                   <option value="2">Sem 2</option>
-                  <option value="3">Sem 3</option>
+                  <option value="3" selected>Sem 3</option>
                   <option value="4">Sem 4</option>
-                  <option value="5" selected>Sem 5</option>
+                  <option value="5">Sem 5</option>
                   <option value="6">Sem 6</option>
                   <option value="7">Sem 7</option>
                   <option value="8">Sem 8</option>
@@ -372,7 +373,7 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Section *</label>
-                <select name="section" class="form-select" required>
+                <select name="section" id="addSectionSelect" class="form-select" required>
                   <option value="A" selected>Sec A</option>
                   <option value="B">Sec B</option>
                 </select>
@@ -392,7 +393,7 @@
               </div>
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Room / Lab *</label>
-                <input type="text" name="room_number" class="form-control" placeholder="LH-201 or CS-Lab 2" required>
+                <input type="text" name="room_number" id="addRoomInput" class="form-control" placeholder="Hall 30, LH-201, or CS-Lab 2" value="Hall 30" required>
               </div>
             </div>
             <div class="mb-3">
@@ -422,7 +423,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Course Subject *</label>
-              <select name="subject_id" id="ttSubjectSelect" class="form-select" required>
+              <select name="subject_id" id="ttSubjectSelect" class="form-select" onchange="onAddSubjectSelectChange(this)" required>
                 <option value="">-- Select Configured Subject --</option>
               </select>
             </div>
@@ -500,10 +501,11 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
+            <div id="editEntryAlert" class="alert alert-danger d-none py-2 px-3 small mb-3"></div>
             <div class="row g-2 mb-3">
               <div class="col-md-6">
                 <label class="form-label small fw-semibold">Semester *</label>
-                <select name="semester" id="editSemester" class="form-select" required>
+                <select name="semester" id="editSemester" class="form-select" onchange="onEditSemesterChange(this.value)" required>
                   <option value="1">Sem 1</option>
                   <option value="2">Sem 2</option>
                   <option value="3">Sem 3</option>
@@ -756,6 +758,16 @@
       // Add Timetable Form
       document.getElementById('addEntryForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const alertEl = document.getElementById('addEntryAlert');
+        if (alertEl) alertEl.classList.add('d-none');
+
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Scheduling...';
+        }
+
         const data = Object.fromEntries(new FormData(e.target).entries());
         data.time_slot = `${data.start_time} - ${data.end_time}`;
 
@@ -778,24 +790,60 @@
         try {
           const res = await apiRequest('/hod/timetable', 'POST', data);
           if (res && res.success) {
-            bootstrap.Modal.getInstance(document.getElementById('addEntryModal')).hide();
+            const modalEl = document.getElementById('addEntryModal');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            if (modal) modal.hide();
+            modalEl.querySelector('[data-bs-dismiss="modal"]')?.click();
+
             e.target.reset();
             // Reset to dropdown view
             toggleFacultyInput('add', 'primary', true);
             toggleFacultyInput('add', 'asst', true);
             showToast('success', 'Timetable slot added successfully!', 'Slot Scheduled');
-            loadTimetable();
+
+            // Switch to added semester if different from currently viewed
+            if (String(data.semester) === String(document.getElementById('filterSem').value)) {
+              loadTimetable();
+            } else {
+              document.getElementById('filterSem').value = data.semester;
+              loadTimetable();
+            }
           } else {
-            showToast('error', res.message || 'Clash detected: Faculty or Room conflict!');
+            const msg = (res && res.message) || 'Clash detected: Faculty or Room conflict!';
+            if (alertEl) {
+              alertEl.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i> ${escapeHtml(msg)}`;
+              alertEl.classList.remove('d-none');
+            }
+            showToast('error', msg, 'Conflict Detected');
           }
         } catch (err) {
-          showToast('error', err.message || 'Error creating timetable entry');
+          const msg = err.message || 'Error creating timetable entry';
+          if (alertEl) {
+            alertEl.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i> ${escapeHtml(msg)}`;
+            alertEl.classList.remove('d-none');
+          }
+          showToast('error', msg, 'Schedule Conflict');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
         }
       });
 
       // Edit Timetable Form
       document.getElementById('editEntryForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const alertEl = document.getElementById('editEntryAlert');
+        if (alertEl) alertEl.classList.add('d-none');
+
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+        }
+
         const formData = new FormData(e.target);
         const data = Object.fromEntries(formData.entries());
         const entryId = data.entry_id;
@@ -821,20 +869,131 @@
           const res = await apiRequest(`/hod/timetable/${entryId}`, 'PUT', data);
           if (res && res.success) {
             const modalEl = document.getElementById('editEntryModal');
-            const modalInst = bootstrap.Modal.getInstance(modalEl);
+            const modalInst = bootstrap.Modal.getOrCreateInstance(modalEl);
             if (modalInst) modalInst.hide();
+            modalEl.querySelector('[data-bs-dismiss="modal"]')?.click();
             showToast('success', 'Timetable slot updated successfully!', 'Slot Updated');
             loadTimetable();
           } else {
-            showToast('error', res.message || 'Clash detected: Faculty or Room conflict!');
+            const msg = (res && res.message) || 'Clash detected: Faculty or Room conflict!';
+            if (alertEl) {
+              alertEl.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i> ${escapeHtml(msg)}`;
+              alertEl.classList.remove('d-none');
+            }
+            showToast('error', msg, 'Conflict Detected');
           }
         } catch (err) {
-          showToast('error', err.message || 'Error updating timetable entry');
+          const msg = err.message || 'Error updating timetable entry';
+          if (alertEl) {
+            alertEl.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-2"></i> ${escapeHtml(msg)}`;
+            alertEl.classList.remove('d-none');
+          }
+          showToast('error', msg, 'Schedule Conflict');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
         }
       });
     });
 
     let loadedTimetableEntries = [];
+    let cachedSubjectList = [];
+
+    function populateSemesterSubjects(selectId, semester, selectedSubjectId = null) {
+      const selectEl = document.getElementById(selectId);
+      if (!selectEl) return;
+      const semNum = parseInt(semester, 10);
+      const filtered = (cachedSubjectList || []).filter(s => parseInt(s.semester, 10) === semNum);
+
+      if (filtered.length === 0) {
+        selectEl.innerHTML = '<option value="">-- No Subjects for Sem ' + semester + ' --</option>';
+        return;
+      }
+
+      selectEl.innerHTML = '<option value="">-- Select Subject --</option>' + filtered.map(s => {
+        const isSel = selectedSubjectId && String(s.subject_id) === String(selectedSubjectId);
+        return `<option value="${s.subject_id}" data-type="${escapeHtml(s.course_type || '')}" data-code="${escapeHtml(s.code || '')}" data-name="${escapeHtml(s.name || '')}" data-fac="${escapeHtml(s.assigned_faculty_id || '')}" ${isSel ? 'selected' : ''}>${escapeHtml(s.code)} - ${escapeHtml(s.name)}</option>`;
+      }).join('');
+    }
+
+    function openAddSlotModal() {
+      const filterSem = document.getElementById('filterSem').value || '3';
+      const filterSec = document.getElementById('filterSec').value || 'A';
+      const semSelect = document.getElementById('addSemesterSelect');
+      const secSelect = document.getElementById('addSectionSelect');
+      if (semSelect) semSelect.value = filterSem;
+      if (secSelect) secSelect.value = filterSec;
+
+      populateSemesterSubjects('ttSubjectSelect', filterSem);
+
+      const roomInput = document.getElementById('addRoomInput');
+      if (roomInput) {
+        roomInput.value = filterSem === '3' ? 'Hall 30' : (filterSem === '5' || filterSem === '7' ? 'Hall 32' : 'LH-201');
+      }
+
+      const alertEl = document.getElementById('addEntryAlert');
+      if (alertEl) alertEl.classList.add('d-none');
+
+      toggleFacultyInput('add', 'primary', true);
+      toggleFacultyInput('add', 'asst', true);
+
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('addEntryModal')).show();
+    }
+
+    function onAddSemesterChange(newSem) {
+      populateSemesterSubjects('ttSubjectSelect', newSem);
+      const roomInp = document.getElementById('addRoomInput');
+      if (roomInp) {
+        roomInp.value = newSem === '3' ? 'Hall 30' : (newSem === '5' || newSem === '7' ? 'Hall 32' : 'LH-201');
+      }
+    }
+
+    function onEditSemesterChange(newSem) {
+      populateSemesterSubjects('editSubjectSelect', newSem);
+    }
+
+    function onAddSubjectSelectChange(selectEl) {
+      if (!selectEl || selectEl.selectedIndex <= 0) return;
+      const opt = selectEl.options[selectEl.selectedIndex];
+      if (!opt) return;
+      const assignedFac = opt.getAttribute('data-fac');
+      const courseType = opt.getAttribute('data-type');
+      const courseName = (opt.getAttribute('data-name') || '').toLowerCase();
+
+      // Auto-select assigned faculty if available
+      if (assignedFac) {
+        const facSelect = document.getElementById('ttFacultySelect');
+        if (facSelect) {
+          for (let i = 0; i < facSelect.options.length; i++) {
+            if (facSelect.options[i].value === assignedFac) {
+              facSelect.selectedIndex = i;
+              toggleFacultyInput('add', 'primary', true);
+              break;
+            }
+          }
+        }
+      }
+
+      // If lab, auto suggest lab room if default hall is filled
+      const roomInp = document.getElementById('addRoomInput');
+      if (roomInp && (courseType === 'Laboratory' || courseName.includes('lab'))) {
+        if (courseName.includes('digital circuit') || courseName.includes('hardware')) {
+          roomInp.value = 'ISE Hardware Lab (CC-2)';
+        } else if (courseName.includes('web programming') || courseName.includes('network')) {
+          roomInp.value = 'ISE Web Tech Lab (CC-1)';
+        } else if (courseName.includes('data structure')) {
+          roomInp.value = 'ISE Programming Lab (CC-2)';
+        } else if (courseName.includes('database') || courseName.includes('dbms')) {
+          roomInp.value = 'ISE Database Lab (CC-1)';
+        } else if (courseName.includes('java')) {
+          roomInp.value = 'ISE Programming Lab (CC-2)';
+        } else if (courseName.includes('machine learning')) {
+          roomInp.value = 'AI & Data Science Lab (CC-3)';
+        }
+      }
+    }
 
     function switchHodView(view) {
       const sheetView = document.getElementById('hodSheetView');
@@ -875,8 +1034,9 @@
       document.getElementById('editStartTime').value = entry.start_time || '';
       document.getElementById('editEndTime').value = entry.end_time || '';
       
-      const subSelect = document.getElementById('editSubjectSelect');
-      if (subSelect) subSelect.value = entry.subject_id;
+      populateSemesterSubjects('editSubjectSelect', entry.semester, entry.subject_id);
+      const alertEl = document.getElementById('editEntryAlert');
+      if (alertEl) alertEl.classList.add('d-none');
 
       // Handle Primary Faculty (Select vs Custom Text)
       const facSelect = document.getElementById('editFacultySelect');
@@ -1451,8 +1611,6 @@
     }
 
     async function loadSubjectsAndFaculty() {
-      const subSelect = document.getElementById('ttSubjectSelect');
-      const editSubSelect = document.getElementById('editSubjectSelect');
       const facSelect = document.getElementById('ttFacultySelect');
       const editFacSelect = document.getElementById('editFacultySelect');
       const asstSelect = document.getElementById('ttAsstFacultySelect');
@@ -1464,21 +1622,10 @@
           res = await apiRequest('/admin/subjects');
         }
         const subjects = (res && res.data) ? res.data : [];
-        if (subjects.length > 0) {
-          const opts = '<option value="">-- Select Subject --</option>' + subjects.map(s => `
-            <option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>
-          `).join('');
-          if (subSelect) subSelect.innerHTML = opts;
-          if (editSubSelect) editSubSelect.innerHTML = opts;
-        } else {
-          const emptyOpts = '<option value="">-- No Subjects Configured --</option>';
-          if (subSelect) subSelect.innerHTML = emptyOpts;
-          if (editSubSelect) editSubSelect.innerHTML = emptyOpts;
-        }
+        cachedSubjectList = subjects;
+        populateSemesterSubjects('ttSubjectSelect', document.getElementById('filterSem').value || '3');
       } catch (e) {
-        const errOpts = '<option value="">-- No Subjects Configured --</option>';
-        if (subSelect) subSelect.innerHTML = errOpts;
-        if (editSubSelect) editSubSelect.innerHTML = errOpts;
+        cachedSubjectList = [];
       }
 
       try {
