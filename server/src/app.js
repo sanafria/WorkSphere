@@ -153,6 +153,9 @@ app.use('/api/governance', require('./routes/academicGovernance.routes'));
 app.use('/api/mous', require('./routes/mou.routes'));
 app.use('/api/hod/mous', require('./routes/mou.routes'));
 
+// 20. Parent Portal & Mentor-Parent Messaging Routes
+app.use('/api/parent', require('./routes/parent.routes'));
+
 // ==========================================
 // 404 Not Found Handler
 // ==========================================

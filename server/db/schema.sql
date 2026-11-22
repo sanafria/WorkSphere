@@ -602,6 +602,28 @@ CREATE TABLE IF NOT EXISTS student_mentorship_details (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ==============================================================================
+-- MENTOR-TO-PARENT MESSAGES TABLE
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS parent_messages (
+    message_id SERIAL PRIMARY KEY,
+    usn VARCHAR(20) NOT NULL REFERENCES students(usn) ON DELETE CASCADE,
+    mentor_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    recipient_type VARCHAR(20) DEFAULT 'Both' CHECK (recipient_type IN ('Father', 'Mother', 'Both')),
+    parent_name VARCHAR(150),
+    parent_email VARCHAR(255),
+    parent_phone VARCHAR(50),
+    subject VARCHAR(255) NOT NULL,
+    message_body TEXT NOT NULL,
+    channel VARCHAR(50) DEFAULT 'Parent Portal',
+    delivery_status VARCHAR(50) DEFAULT 'Delivered',
+    is_read BOOLEAN DEFAULT false,
+    read_at TIMESTAMPTZ,
+    parent_reply TEXT,
+    replied_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
 
 
 

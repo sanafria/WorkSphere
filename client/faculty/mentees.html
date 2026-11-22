@@ -243,6 +243,8 @@
               <div class="col-lg-2 col-md-3">
                 <select id="semesterFilter" class="form-select form-select-sm" onchange="applyFilters()">
                   <option value="ALL">All Semesters</option>
+                  <option value="1">Semester 1</option>
+                  <option value="3">Semester 3</option>
                   <option value="5">Semester 5</option>
                   <option value="7">Semester 7</option>
                 </select>
@@ -299,6 +301,9 @@
         </div>
         <div class="modal-footer bg-light">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-outline-info btn-sm" id="btnOpenParentMsgFromProfile">
+            <i class="bi bi-envelope-paper-fill me-1"></i> Message Parent
+          </button>
           <button type="button" class="btn btn-primary btn-sm" id="btnOpenRemarkFromProfile">
             <i class="bi bi-pencil-square me-1"></i> Record Counseling Session
           </button>
@@ -382,6 +387,108 @@
     </div>
   </div>
 
+  <!-- Modal: Send Message to Mentee's Parent -->
+  <div class="modal fade" id="parentMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <div>
+            <h5 class="modal-title fw-bold mb-0">
+              <i class="bi bi-envelope-paper-fill text-info me-2"></i>Message Mentee's Parent / Guardian
+            </h5>
+            <div class="small text-white-50" id="pmStudentHeader">-</div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <!-- Parent Contact Summary -->
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <div class="p-2 border rounded bg-light small">
+                <div class="fw-bold text-dark"><i class="bi bi-person me-1 text-primary"></i>Father Details</div>
+                <div id="pmFatherInfo" class="text-muted mt-1">Loading...</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-2 border rounded bg-light small">
+                <div class="fw-bold text-dark"><i class="bi bi-person me-1 text-danger"></i>Mother Details</div>
+                <div id="pmMotherInfo" class="text-muted mt-1">Loading...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compose Message Form -->
+          <form id="parentMessageForm" class="border rounded p-3 mb-4 bg-white shadow-sm">
+            <input type="hidden" id="pmUsn">
+            <div class="row g-2 mb-2">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Send To</label>
+                <select id="pmRecipientType" class="form-select form-select-sm" onchange="onParentRecipientChange()">
+                  <option value="Both">Both Parents</option>
+                  <option value="Father">Father</option>
+                  <option value="Mother">Mother</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Parent Phone (Optional)</label>
+                <input type="text" id="pmParentPhone" class="form-control form-control-sm" placeholder="e.g. 9876543210">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Parent Email (Optional)</label>
+                <input type="email" id="pmParentEmail" class="form-control form-control-sm" placeholder="parent@email.com">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Quick Template</label>
+              <select id="pmTemplateSelect" class="form-select form-select-sm" onchange="applyParentTemplate()">
+                <option value="">-- Custom Message --</option>
+                <option value="attendance">Attendance Shortage Alert</option>
+                <option value="cie">CIE / Academic Performance Update</option>
+                <option value="meeting">Parent-Mentor Meeting Request</option>
+                <option value="appreciation">Positive Progress Update</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Subject *</label>
+              <input type="text" id="pmSubject" class="form-control form-control-sm" placeholder="e.g. Attendance &amp; Academic Progress Update" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Message to Parent *</label>
+              <textarea id="pmBody" rows="3" class="form-control form-control-sm" placeholder="Write your message clearly for the parent/guardian..." required></textarea>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyParentPortalLink()" title="Copy Parent Portal Link to share with parent">
+                  <i class="bi bi-link-45deg me-1"></i>Copy Parent Portal Link
+                </button>
+                <a id="pmWhatsappBtn" href="#" target="_blank" class="btn btn-outline-success btn-sm d-none">
+                  <i class="bi bi-whatsapp me-1"></i>WhatsApp
+                </a>
+                <a id="pmMailtoBtn" href="#" class="btn btn-outline-primary btn-sm d-none">
+                  <i class="bi bi-envelope me-1"></i>Email Client
+                </a>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm fw-semibold" id="btnSendParentMsg">
+                <i class="bi bi-send-fill me-1"></i>Send to Parent
+              </button>
+            </div>
+          </form>
+
+          <!-- Sent Messages & Parent Replies History -->
+          <h6 class="fw-bold small text-uppercase text-secondary mb-2">
+            <i class="bi bi-chat-left-text me-1 text-primary"></i>Sent Messages &amp; Parent Replies
+          </h6>
+          <div id="pmHistoryList">
+            <div class="text-center py-3 text-muted small">Loading message history...</div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
@@ -397,6 +504,8 @@
     let profileModalInstance = null;
     let remarkModalInstance = null;
     let historyModalInstance = null;
+    let parentMessageModalInstance = null;
+    let activeParentContact = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
@@ -409,6 +518,7 @@
       profileModalInstance = new bootstrap.Modal(document.getElementById('profileModal'));
       remarkModalInstance = new bootstrap.Modal(document.getElementById('remarkModal'));
       historyModalInstance = new bootstrap.Modal(document.getElementById('historyModal'));
+      parentMessageModalInstance = new bootstrap.Modal(document.getElementById('parentMessageModal'));
 
       // Set default meeting date to today (YYYY-MM-DD)
       document.getElementById('remarkMeetingDate').value = new Date().toISOString().split('T')[0];
@@ -419,6 +529,15 @@
           openRemarkModal(activeStudent.usn);
         }
       });
+
+      document.getElementById('btnOpenParentMsgFromProfile').addEventListener('click', () => {
+        if (activeStudent) {
+          profileModalInstance.hide();
+          openParentMessageModal(activeStudent.usn);
+        }
+      });
+
+      document.getElementById('parentMessageForm').addEventListener('submit', handleSendParentMessage);
 
       loadMentees();
     });
@@ -577,6 +696,9 @@
                 </button>
                 <button class="btn btn-outline-success" onclick="openRemarkModal('${escapeHtml(st.usn)}')" title="Record Meeting / Counseling Session">
                   <i class="bi bi-journal-plus"></i>
+                </button>
+                <button class="btn btn-outline-info" onclick="openParentMessageModal('${escapeHtml(st.usn)}')" title="Send Message to Parent">
+                  <i class="bi bi-envelope-paper-fill"></i>
                 </button>
                 <button class="btn btn-outline-secondary" onclick="openHistoryModal('${escapeHtml(st.usn)}')" title="Mentoring History Timeline">
                   <i class="bi bi-clock-history"></i>
@@ -1249,6 +1371,203 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
+
+    // ==================== Mentor -> Parent Messaging ====================
+    async function openParentMessageModal(usn) {
+      activeUsn = usn;
+      const st = allMentees.find(m => m.usn.toUpperCase() === usn.toUpperCase());
+      activeStudent = st;
+
+      document.getElementById('pmUsn').value = usn;
+      document.getElementById('pmStudentHeader').textContent = st
+        ? `${st.student_name} (${usn}) • Sem ${st.semester} Sec ${st.section}`
+        : usn;
+      document.getElementById('pmSubject').value = '';
+      document.getElementById('pmBody').value = '';
+      document.getElementById('pmTemplateSelect').value = '';
+      document.getElementById('pmHistoryList').innerHTML = '<div class="text-center py-3 text-muted small"><span class="spinner-border spinner-border-sm me-1"></span>Loading messages...</div>';
+
+      parentMessageModalInstance.show();
+
+      try {
+        const res = await apiFetch(`/faculty/me/mentees/${encodeURIComponent(usn)}/parent-messages`);
+        const { student, messages } = res.data || {};
+        activeParentContact = student || {};
+
+        document.getElementById('pmFatherInfo').innerHTML = student && (student.father_name || student.father_contact || student.father_email)
+          ? `<strong>${escapeHtml(student.father_name || 'Father')}</strong><br><i class="bi bi-telephone me-1"></i>${escapeHtml(student.father_contact || 'Not entered')}<br><i class="bi bi-envelope me-1"></i>${escapeHtml(student.father_email || 'Not entered')}`
+          : '<span class="text-muted">Not filled in mentorship form yet</span>';
+
+        document.getElementById('pmMotherInfo').innerHTML = student && (student.mother_name || student.mother_contact || student.mother_email)
+          ? `<strong>${escapeHtml(student.mother_name || 'Mother')}</strong><br><i class="bi bi-telephone me-1"></i>${escapeHtml(student.mother_contact || 'Not entered')}<br><i class="bi bi-envelope me-1"></i>${escapeHtml(student.mother_email || 'Not entered')}`
+          : '<span class="text-muted">Not filled in mentorship form yet</span>';
+
+        onParentRecipientChange();
+        renderParentMessageHistory(messages || []);
+      } catch (err) {
+        document.getElementById('pmHistoryList').innerHTML = `<div class="alert alert-danger small py-2">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function onParentRecipientChange() {
+      const type = document.getElementById('pmRecipientType').value;
+      const stu = activeParentContact || {};
+      let phone = '';
+      let email = '';
+
+      if (type === 'Father') {
+        phone = stu.father_contact || '';
+        email = stu.father_email || '';
+      } else if (type === 'Mother') {
+        phone = stu.mother_contact || '';
+        email = stu.mother_email || '';
+      } else {
+        phone = stu.father_contact || stu.mother_contact || '';
+        email = stu.father_email || stu.mother_email || '';
+      }
+
+      document.getElementById('pmParentPhone').value = phone;
+      document.getElementById('pmParentEmail').value = email;
+      updateExternalDispatchLinks();
+    }
+
+    function updateExternalDispatchLinks() {
+      const phone = (document.getElementById('pmParentPhone').value || '').replace(/\D/g, '');
+      const email = (document.getElementById('pmParentEmail').value || '').trim();
+      const sub = document.getElementById('pmSubject').value || 'Update from Faculty Mentor';
+      const body = document.getElementById('pmBody').value || '';
+      const usn = document.getElementById('pmUsn').value;
+      const portalUrl = `${window.location.origin}/parent-portal.html?usn=${encodeURIComponent(usn)}`;
+
+      const waBtn = document.getElementById('pmWhatsappBtn');
+      const mailBtn = document.getElementById('pmMailtoBtn');
+
+      if (phone.length >= 10) {
+        const waNum = phone.length === 10 ? `91${phone}` : phone;
+        const waText = encodeURIComponent(`*SDMCET ISE Mentorship Update*\nStudent: ${activeStudent ? activeStudent.student_name : usn} (${usn})\nSubject: ${sub}\n\n${body}\n\nView & Reply in Parent Portal: ${portalUrl}`);
+        waBtn.href = `https://wa.me/${waNum}?text=${waText}`;
+        waBtn.classList.remove('d-none');
+      } else {
+        waBtn.classList.add('d-none');
+      }
+
+      if (email) {
+        mailBtn.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('[SDMCET Mentorship] ' + sub)}&body=${encodeURIComponent(body + '\n\nView & Reply in Parent Portal: ' + portalUrl)}`;
+        mailBtn.classList.remove('d-none');
+      } else {
+        mailBtn.classList.add('d-none');
+      }
+    }
+
+    function applyParentTemplate() {
+      const tpl = document.getElementById('pmTemplateSelect').value;
+      const stName = activeStudent ? activeStudent.student_name : 'your ward';
+      const att = activeStudent ? Number(activeStudent.overall_attendance || 0).toFixed(1) : '-';
+      const cie = activeStudent ? Number(activeStudent.overall_cie || 0).toFixed(1) : '-';
+
+      if (tpl === 'attendance') {
+        document.getElementById('pmSubject').value = `Attendance Shortage Alert - ${stName}`;
+        document.getElementById('pmBody').value = `Dear Parent/Guardian,\n\nThis is to inform you that your ward ${stName} currently has an average attendance of ${att}%, which is below the required 85% norm. Kindly advise your ward to attend all classes regularly to avoid detention.\n\nRegards,\nFaculty Mentor, Dept. of ISE, SDMCET`;
+      } else if (tpl === 'cie') {
+        document.getElementById('pmSubject').value = `CIE Performance Update - ${stName}`;
+        document.getElementById('pmBody').value = `Dear Parent/Guardian,\n\nYour ward ${stName} has an average CIE score of ${cie}/50 in the current semester. Please encourage consistent preparation for upcoming internal assessments and lab evaluations.\n\nRegards,\nFaculty Mentor, Dept. of ISE, SDMCET`;
+      } else if (tpl === 'meeting') {
+        document.getElementById('pmSubject').value = `Parent-Mentor Counseling Meeting Request - ${stName}`;
+        document.getElementById('pmBody').value = `Dear Parent/Guardian,\n\nYou are kindly requested to meet or connect with the Faculty Mentor at the Department of ISE, SDMCET regarding the academic progress of ${stName}. Please reply with your convenient date and time.\n\nRegards,\nFaculty Mentor, Dept. of ISE, SDMCET`;
+      } else if (tpl === 'appreciation') {
+        document.getElementById('pmSubject').value = `Commendable Academic Progress - ${stName}`;
+        document.getElementById('pmBody').value = `Dear Parent/Guardian,\n\nWe are pleased to share that ${stName} is maintaining good attendance (${att}%) and steady academic performance (Avg CIE: ${cie}/50). Keep encouraging them!\n\nRegards,\nFaculty Mentor, Dept. of ISE, SDMCET`;
+      }
+      updateExternalDispatchLinks();
+    }
+
+    function copyParentPortalLink() {
+      const usn = document.getElementById('pmUsn').value;
+      const url = `${window.location.origin}/parent-portal.html?usn=${encodeURIComponent(usn)}`;
+      navigator.clipboard.writeText(url).then(() => {
+        WorkSphereShell.showToast('Parent Portal link copied! Share it with the parent.', 'success');
+      }).catch(() => {
+        prompt('Copy Parent Portal Link:', url);
+      });
+    }
+
+    async function handleSendParentMessage(e) {
+      e.preventDefault();
+      const usn = document.getElementById('pmUsn').value;
+      const btn = document.getElementById('btnSendParentMsg');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Sending...';
+
+      const payload = {
+        recipient_type: document.getElementById('pmRecipientType').value,
+        parent_phone: document.getElementById('pmParentPhone').value.trim(),
+        parent_email: document.getElementById('pmParentEmail').value.trim(),
+        subject: document.getElementById('pmSubject').value.trim(),
+        message_body: document.getElementById('pmBody').value.trim(),
+        channel: 'Parent Portal'
+      };
+
+      try {
+        await apiFetch(`/faculty/me/mentees/${encodeURIComponent(usn)}/parent-messages`, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        WorkSphereShell.showToast('Message sent and delivered to parent in Parent Portal!', 'success');
+        updateExternalDispatchLinks();
+        document.getElementById('pmSubject').value = '';
+        document.getElementById('pmBody').value = '';
+        document.getElementById('pmTemplateSelect').value = '';
+
+        // Refresh history
+        const res = await apiFetch(`/faculty/me/mentees/${encodeURIComponent(usn)}/parent-messages`);
+        renderParentMessageHistory((res.data && res.data.messages) || []);
+      } catch (err) {
+        alert('Failed to send message: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    function renderParentMessageHistory(messages) {
+      const container = document.getElementById('pmHistoryList');
+      if (!messages || messages.length === 0) {
+        container.innerHTML = '<div class="text-center py-3 text-muted small border rounded bg-light">No messages sent to this student\'s parents yet.</div>';
+        return;
+      }
+
+      container.innerHTML = messages.map(m => {
+        const sentAt = m.created_at ? new Date(m.created_at).toLocaleString('en-IN') : '-';
+        const readBadge = m.is_read
+          ? `<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2-all me-1"></i>Read by Parent${m.read_at ? ' (' + new Date(m.read_at).toLocaleDateString('en-IN') + ')' : ''}</span>`
+          : `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-check2 me-1"></i>Delivered (Unread)</span>`;
+
+        const replyHtml = m.parent_reply
+          ? `<div class="mt-2 p-2 rounded bg-success-subtle border border-success-subtle small">
+               <div class="fw-bold text-success"><i class="bi bi-reply-fill me-1"></i>Parent Reply (${m.replied_at ? new Date(m.replied_at).toLocaleString('en-IN') : ''}):</div>
+               <div class="text-dark mt-1" style="white-space: pre-wrap;">${escapeHtml(m.parent_reply)}</div>
+             </div>`
+          : '';
+
+        return `
+          <div class="border rounded p-3 mb-2 bg-white">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-1 mb-1">
+              <div>
+                <span class="fw-bold text-dark">${escapeHtml(m.subject)}</span>
+                <span class="badge bg-light text-secondary border ms-1">To: ${escapeHtml(m.recipient_type)}${m.parent_name ? ' (' + escapeHtml(m.parent_name) + ')' : ''}</span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                ${readBadge}
+                <span class="text-muted" style="font-size: 0.72rem;">${sentAt}</span>
+              </div>
+            </div>
+            <div class="small text-secondary mt-1" style="white-space: pre-wrap;">${escapeHtml(m.message_body)}</div>
+            ${replyHtml}
+          </div>
+        `;
+      }).join('');
     }
 
     function escapeHtml(text) {

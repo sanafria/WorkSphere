@@ -6,6 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const mentoringController = require('../controllers/mentoring.controller');
+const parentMessageController = require('../controllers/parentMessage.controller');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
@@ -24,6 +25,10 @@ router.get('/me/mentees/:usn/mentorship-details', mentoringController.getMenteeM
 router.get('/me/mentees/:usn/mentorship-records', mentoringController.getMenteeRecords);
 router.post('/me/mentees/:usn/mentorship-records', mentoringController.addMenteeRecord);
 router.delete('/me/mentees/:usn/mentorship-records/:recordId', mentoringController.deleteMenteeRecord);
+
+// Mentor -> Parent Messaging endpoints
+router.get('/me/mentees/:usn/parent-messages', parentMessageController.getMenteeParentMessages);
+router.post('/me/mentees/:usn/parent-messages', parentMessageController.sendParentMessage);
 
 // Timetable endpoint (Read-only weekly schedule)
 router.get('/me/timetable', mentoringController.getFacultyTimetable);
