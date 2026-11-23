@@ -587,15 +587,17 @@
             <div class="card border-0 shadow-sm p-3 h-100 bg-white">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge bg-primary-subtle text-primary fw-semibold">Academic Council</span>
-                <span class="badge bg-success text-white">Meeting 21 Ratified</span>
+                <span class="badge bg-success text-white" id="hodBosFilesBadge">Loading...</span>
               </div>
-              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
+              <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-1">
                 <i class="bi bi-journal-check text-primary"></i> Board of Studies (BoS)
               </h6>
-              <p class="text-muted small mb-3">NEP-2026 1st-8th Sem Scheme &amp; NEP-2022 Syllabus approved with external experts from Google, Intel, IIIT.</p>
+              <div id="hodBosFilesList" class="small mb-3" style="max-height: 155px; overflow-y: auto;">
+                <div class="text-muted py-2">Reading BoS files...</div>
+              </div>
               <div class="mt-auto d-flex gap-2">
-                <a href="bos.html" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
-                  Manage BoS Meetings &rarr;
+                <a href="reports.html" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
+                  Open BoS Folder in Reports &rarr;
                 </a>
               </div>
             </div>
@@ -604,15 +606,17 @@
             <div class="card border-0 shadow-sm p-3 h-100 bg-white">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="badge fw-semibold" style="background-color: #EDE9FE; color: #6D28D9;">Autonomous Exam Body</span>
-                <span class="badge bg-info-subtle text-info">SEE 2025-26</span>
+                <span class="badge bg-info-subtle text-info" id="hodBoeFilesBadge">Loading...</span>
               </div>
-              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
+              <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-1">
                 <i class="bi bi-file-earmark-check text-info"></i> Board of Examiners (BoE)
               </h6>
-              <p class="text-muted small mb-3">QP scrutiny matrix, Bloom's Taxonomy cognitive distribution audit, and scheme of valuation validation.</p>
+              <div id="hodBoeFilesList" class="small mb-3" style="max-height: 155px; overflow-y: auto;">
+                <div class="text-muted py-2">Reading BoE files...</div>
+              </div>
               <div class="mt-auto d-flex gap-2">
-                <a href="boe.html" class="btn btn-sm btn-outline-info w-100 fw-semibold text-dark">
-                  BoE Scrutiny Console &rarr;
+                <a href="reports.html" class="btn btn-sm btn-outline-info w-100 fw-semibold text-dark">
+                  Open BoE Folder in Reports &rarr;
                 </a>
               </div>
             </div>
@@ -626,10 +630,10 @@
               <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
                 <i class="bi bi-award text-warning"></i> Staff Appraisals (PBSA)
               </h6>
-              <p class="text-muted small mb-3">Performance Based Staff Appraisals: Category I (Teaching), II (Research), III (Institutional) scoring &amp; CAS promotions.</p>
+              <p class="text-muted small mb-3">Performance Based Staff Appraisals: faculty activity submissions, research proofs, and HOD qualitative evaluations.</p>
               <div class="mt-auto d-flex gap-2">
                 <a href="pbsa.html" class="btn btn-sm btn-outline-warning w-100 fw-semibold text-dark">
-                  Evaluate Appraisals &rarr;
+                  Review Appraisals &rarr;
                 </a>
               </div>
             </div>
@@ -1096,6 +1100,7 @@
       loadDashFacultyOptions();
       loadHodMyMentees();
       loadHodPlacementStats();
+      loadHodBosBoeFiles();
 
       // Real-time polling so Tanweer sir's uploads reflect in HOD dashboard immediately
       setInterval(loadHodPlacementStats, 8000);
@@ -1822,6 +1827,72 @@
           </tr>
         `).join('');
       }
+    }
+
+    async function loadHodBosBoeFiles() {
+      const renderFolderFiles = async (folder, listElId, badgeElId) => {
+        const listEl = document.getElementById(listElId);
+        const badgeEl = document.getElementById(badgeElId);
+        if (!listEl || !badgeEl) return;
+        if (!folder) {
+          badgeEl.textContent = '0 files';
+          listEl.innerHTML = '<div class="text-muted py-2">Folder not found in Department Reports.</div>';
+          return;
+        }
+        try {
+          const res = await apiRequest(`/incharge-reports/folders/${folder.folder_id}/files`);
+          const files = (res.data && res.data.files) ? res.data.files : [];
+          badgeEl.textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
+          if (!files.length) {
+            listEl.innerHTML = '<div class="text-muted py-2">No files uploaded yet.</div>';
+            return;
+          }
+          listEl.innerHTML = files.map(fl => `
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+              <div class="text-truncate me-2" title="${escapeHtml(fl.title)}">
+                <i class="bi bi-file-earmark-text text-primary me-1"></i>
+                <span class="fw-medium text-dark">${escapeHtml(fl.title)}</span>
+              </div>
+              <button class="btn btn-link btn-sm p-0 text-decoration-none text-nowrap" onclick="downloadHodDashFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')">
+                <i class="bi bi-download"></i>
+              </button>
+            </div>
+          `).join('');
+        } catch (err) {
+          badgeEl.textContent = 'Error';
+          listEl.innerHTML = `<div class="text-danger py-2">${escapeHtml(err.message)}</div>`;
+        }
+      };
+
+      try {
+        const res = await apiRequest('/incharge-reports/folders');
+        const folders = res.data || [];
+        const bosFolder = folders.find(f => /board of studies|\bbos\b/i.test(f.name || ''));
+        const boeFolder = folders.find(f => /board of examiners|\bboe\b/i.test(f.name || ''));
+        await Promise.all([
+          renderFolderFiles(bosFolder, 'hodBosFilesList', 'hodBosFilesBadge'),
+          renderFolderFiles(boeFolder, 'hodBoeFilesList', 'hodBoeFilesBadge')
+        ]);
+      } catch (err) {
+        console.error('Failed to load BoS/BoE files:', err);
+      }
+    }
+
+    async function downloadHodDashFile(fileId, filename) {
+      const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+      const res = await fetch(`/api/incharge-reports/files/${fileId}/download`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return alert('Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'document';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     }
   </script>
 </body>

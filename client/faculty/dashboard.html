@@ -1473,6 +1473,42 @@
               </a>
             </div>
 
+            <!-- BoS & BoE Meetings & Available Files (Live from Department Reports) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-xs font-bold text-brand-pine flex items-center gap-1.5">
+                    <i class="bi bi-journal-check text-brand-teal"></i> BoS &amp; BoE Meetings &amp; Documents
+                  </h3>
+                  <p class="text-[10px] text-brand-sage">Live files read from Department Reports (Board of Studies &amp; Board of Examiners)</p>
+                </div>
+                <a href="reports.html"
+                  class="px-2.5 py-1 rounded-lg bg-brand-bg border border-brand-sage/40 text-brand-teal text-[11px] font-bold hover:bg-white transition-colors">
+                  Open Department Reports &rarr;
+                </a>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-2.5 rounded-xl bg-brand-bg/50 border border-brand-sage/20">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold text-brand-pine"><i class="bi bi-folder-fill text-amber-500 mr-1"></i>Board of Studies (BoS)</span>
+                    <span id="facultyBosCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-brand-teal border border-brand-sage/30">Loading...</span>
+                  </div>
+                  <div id="facultyBosFilesList" class="space-y-1 max-h-40 overflow-y-auto text-[11px]">
+                    <div class="text-brand-sage py-2">Reading BoS files...</div>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-brand-bg/50 border border-brand-sage/20">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold text-brand-pine"><i class="bi bi-folder-fill text-amber-500 mr-1"></i>Board of Examiners (BoE)</span>
+                    <span id="facultyBoeCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-brand-teal border border-brand-sage/30">Loading...</span>
+                  </div>
+                  <div id="facultyBoeFilesList" class="space-y-1 max-h-40 overflow-y-auto text-[11px]">
+                    <div class="text-brand-sage py-2">Reading BoE files...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
 
           <!-- Right Rail: Calendar + Schedule + Reminders (4 cols) -->
@@ -1803,6 +1839,9 @@
 
       // 2. Set Time of day greeting
       updateGreetingTime();
+
+      // 2b. Load BoS & BoE files from Department Reports
+      loadFacultyBosBoeFiles();
 
       // 3. Setup Global Search (Cmd+K / Ctrl+K)
       setupKeyboardShortcuts();
@@ -3287,6 +3326,72 @@
       } catch (e) {
         return dateStr;
       }
+    }
+
+    async function loadFacultyBosBoeFiles() {
+      const renderFolder = async (folder, listId, countId) => {
+        const listEl = document.getElementById(listId);
+        const countEl = document.getElementById(countId);
+        if (!listEl || !countEl) return;
+        if (!folder) {
+          countEl.textContent = '0 files';
+          listEl.innerHTML = '<div class="text-brand-sage py-1">Folder not created yet.</div>';
+          return;
+        }
+        try {
+          const res = await apiRequest(`/incharge-reports/folders/${folder.folder_id}/files`);
+          const files = (res.data && res.data.files) ? res.data.files : [];
+          countEl.textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
+          if (!files.length) {
+            listEl.innerHTML = '<div class="text-brand-sage py-1">No files uploaded yet.</div>';
+            return;
+          }
+          listEl.innerHTML = files.map(fl => `
+            <div class="flex items-center justify-between gap-2 py-1 px-1.5 rounded bg-white border border-brand-sage/20">
+              <span class="truncate text-brand-pine font-medium" title="${escapeHtml(fl.title)}">
+                <i class="bi bi-file-earmark-text text-brand-teal mr-1"></i>${escapeHtml(fl.title)}
+              </span>
+              <button type="button" onclick="downloadFacultyInchargeFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')"
+                class="text-brand-teal hover:text-brand-pine font-semibold flex-shrink-0" title="Download">
+                <i class="bi bi-download"></i>
+              </button>
+            </div>
+          `).join('');
+        } catch (err) {
+          countEl.textContent = 'Error';
+          listEl.innerHTML = `<div class="text-red-600 py-1">${escapeHtml(err.message)}</div>`;
+        }
+      };
+
+      try {
+        const res = await apiRequest('/incharge-reports/folders');
+        const folders = res.data || [];
+        const bosFolder = folders.find(f => /board of studies|\bbos\b/i.test(f.name || ''));
+        const boeFolder = folders.find(f => /board of examiners|\bboe\b/i.test(f.name || ''));
+        await Promise.all([
+          renderFolder(bosFolder, 'facultyBosFilesList', 'facultyBosCount'),
+          renderFolder(boeFolder, 'facultyBoeFilesList', 'facultyBoeCount')
+        ]);
+      } catch (err) {
+        console.error('Failed to load faculty BoS/BoE files:', err);
+      }
+    }
+
+    async function downloadFacultyInchargeFile(fileId, filename) {
+      const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+      const res = await fetch(`/api/incharge-reports/files/${fileId}/download`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return alert('Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'document';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     }
   </script>
 </body>
