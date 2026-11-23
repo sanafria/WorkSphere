@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Department Reports & Incharge Files</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .folder-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .folder-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Top Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-folder-symlink text-primary me-2"></i>Department Reports &amp; Incharge Files
+            </h4>
+            <div class="text-muted small">
+              Create subfolders for your incharge portfolio (e.g., NBA, Placement, Lab, Events, IQAC) and upload segregated reports and files.
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" id="newFolderBtn" data-bs-toggle="modal" data-bs-target="#newFolderModal">
+              <i class="bi bi-folder-plus me-1"></i> New Subfolder
+            </button>
+            <button class="btn btn-success btn-sm d-none" id="uploadFileBtn" data-bs-toggle="modal" data-bs-target="#uploadFileModal">
+              <i class="bi bi-cloud-upload me-1"></i> Upload File
+            </button>
+          </div>
+        </div>
+
+        <!-- Folders Grid View -->
+        <div id="foldersView">
+          <div class="ws-card mb-3">
+            <div class="ws-card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="input-group input-group-sm" style="max-width: 340px;">
+                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" class="form-control" id="folderSearchInput" placeholder="Search subfolder, role, or faculty..." oninput="renderFolders()">
+              </div>
+              <button class="btn btn-outline-secondary btn-sm" onclick="loadFolders()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-3" id="foldersGrid">
+            <div class="col-12 text-center py-5 text-muted">
+              <span class="spinner-border spinner-border-sm me-2"></span>Loading subfolders...
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Folder Files View -->
+        <div id="filesView" class="d-none">
+          <div class="ws-card mb-3">
+            <div class="ws-card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm" onclick="showFoldersView()">
+                  <i class="bi bi-arrow-left me-1"></i> All Subfolders
+                </button>
+                <span class="text-muted">/</span>
+                <span class="fw-bold text-dark" id="activeFolderTitle">Folder</span>
+                <span class="badge bg-primary-subtle text-primary" id="activeFolderRole"></span>
+              </div>
+              <div class="small text-muted" id="activeFolderMeta"></div>
+            </div>
+          </div>
+
+          <div class="ws-card">
+            <div class="ws-card-header d-flex justify-content-between align-items-center">
+              <h6 class="ws-card-title mb-0"><i class="bi bi-files me-2 text-primary"></i>Files in Subfolder (<span id="filesCount">0</span>)</h6>
+              <button class="btn btn-outline-secondary btn-sm" onclick="openFolder(activeFolderId)">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+            <div class="ws-card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light small">
+                    <tr>
+                      <th>Title / File</th>
+                      <th>Type</th>
+                      <th>Size</th>
+                      <th>Uploaded By</th>
+                      <th>Uploaded On</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="filesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Subfolder Modal -->
+  <div class="modal fade" id="newFolderModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-folder-plus me-2 text-primary"></i>Create Department Report Subfolder</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="newFolderForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Subfolder Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="folderNameInput" placeholder="e.g., NBA Criterion 3, Placement Drives 2026" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Incharge Role / Portfolio</label>
+              <input type="text" class="form-control form-control-sm" id="folderRoleInput" placeholder="e.g., Placement Incharge, Lab Incharge, Event Coordinator">
+            </div>
+            <div class="mb-0">
+              <label class="form-label small fw-bold">Description</label>
+              <textarea class="form-control form-control-sm" id="folderDescInput" rows="2" placeholder="Optional notes about what files belong in this folder..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Create Subfolder</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload File Modal -->
+  <div class="modal fade" id="uploadFileModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-cloud-upload me-2 text-success"></i>Upload File to Subfolder</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="uploadFileForm">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Document Title <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="fileTitleInput" placeholder="e.g., Semester Placement Summary Report" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold">Select File <span class="text-danger">*</span></label>
+              <input type="file" class="form-control form-control-sm" id="fileInput" required>
+            </div>
+            <div class="mb-0">
+              <label class="form-label small fw-bold">Notes / Description</label>
+              <textarea class="form-control form-control-sm" id="fileDescInput" rows="2" placeholder="Optional remarks..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success btn-sm" id="uploadSubmitBtn">Upload File</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let allFolders = [];
+    let activeFolderId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'incharge-reports',
+        allowedRoles: ['faculty', 'hod', 'admin'],
+        pageTitle: 'Department Reports & Incharge Files'
+      });
+
+      loadFolders();
+
+      document.getElementById('newFolderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await apiRequest('/incharge-reports/folders', {
+            method: 'POST',
+            body: JSON.stringify({
+              name: document.getElementById('folderNameInput').value.trim(),
+              incharge_role: document.getElementById('folderRoleInput').value.trim(),
+              description: document.getElementById('folderDescInput').value.trim()
+            })
+          });
+          if (res && res.success) {
+            bootstrap.Modal.getInstance(document.getElementById('newFolderModal')).hide();
+            document.getElementById('newFolderForm').reset();
+            await loadFolders();
+          }
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById('uploadFileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeFolderId) return;
+        const fileEl = document.getElementById('fileInput');
+        if (!fileEl.files || !fileEl.files[0]) return;
+
+        const btn = document.getElementById('uploadSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+
+        try {
+          const formData = new FormData();
+          formData.append('title', document.getElementById('fileTitleInput').value.trim());
+          formData.append('description', document.getElementById('fileDescInput').value.trim());
+          formData.append('file', fileEl.files[0]);
+
+          const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+          const res = await fetch(`/api/incharge-reports/folders/${activeFolderId}/files`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'Upload failed');
+
+          bootstrap.Modal.getInstance(document.getElementById('uploadFileModal')).hide();
+          document.getElementById('uploadFileForm').reset();
+          await openFolder(activeFolderId);
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Upload File';
+        }
+      });
+    });
+
+    async function loadFolders() {
+      const grid = document.getElementById('foldersGrid');
+      try {
+        const res = await apiRequest('/incharge-reports/folders');
+        allFolders = res.data || [];
+        renderFolders();
+      } catch (err) {
+        grid.innerHTML = `<div class="col-12 text-center py-4 text-danger">${err.message}</div>`;
+      }
+    }
+
+    function renderFolders() {
+      const grid = document.getElementById('foldersGrid');
+      const q = (document.getElementById('folderSearchInput')?.value || '').trim().toLowerCase();
+      const list = allFolders.filter(f => {
+        if (!q) return true;
+        return `${f.name || ''} ${f.incharge_role || ''} ${f.created_by_name || ''} ${f.description || ''}`.toLowerCase().includes(q);
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="ws-card p-5 text-center text-muted">
+              <i class="bi bi-folder2 fs-1 d-block mb-2 text-primary opacity-50"></i>
+              <div class="fw-semibold">No subfolders yet</div>
+              <div class="small mb-3">Click "New Subfolder" to create a folder for your incharge responsibilities and upload files.</div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(f => `
+        <div class="col-md-6 col-lg-4">
+          <div class="ws-card folder-card h-100 p-3" onclick="openFolder(${f.folder_id})">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="rounded bg-warning-subtle text-warning-emphasis p-2">
+                  <i class="bi bi-folder-fill fs-4"></i>
+                </div>
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">${escapeHtml(f.name)}</h6>
+                  <span class="badge bg-primary-subtle text-primary">${escapeHtml(f.incharge_role || 'Incharge')}</span>
+                </div>
+              </div>
+              <button class="btn btn-outline-danger btn-sm py-0 px-1" onclick="event.stopPropagation(); deleteFolder(${f.folder_id}, '${escapeHtml(f.name)}')" title="Delete Subfolder">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+            <p class="small text-muted mb-3">${escapeHtml(f.description || 'No description provided.')}</p>
+            <div class="d-flex justify-content-between align-items-center small text-muted border-top pt-2 mt-auto">
+              <span><i class="bi bi-person me-1"></i>${escapeHtml(f.created_by_name || f.created_by || 'Faculty')}</span>
+              <span class="fw-semibold text-dark"><i class="bi bi-file-earmark me-1"></i>${f.file_count || 0} file(s)</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function openFolder(folderId) {
+      activeFolderId = folderId;
+      document.getElementById('foldersView').classList.add('d-none');
+      document.getElementById('filesView').classList.remove('d-none');
+      document.getElementById('newFolderBtn').classList.add('d-none');
+      document.getElementById('uploadFileBtn').classList.remove('d-none');
+
+      const tbody = document.getElementById('filesTableBody');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading files...</td></tr>';
+
+      try {
+        const res = await apiRequest(`/incharge-reports/folders/${folderId}/files`);
+        const { folder, files } = res.data;
+        document.getElementById('activeFolderTitle').textContent = folder.name;
+        document.getElementById('activeFolderRole').textContent = folder.incharge_role || 'Incharge';
+        document.getElementById('activeFolderMeta').textContent = `Created by ${folder.created_by_name || folder.created_by}`;
+        document.getElementById('filesCount').textContent = files.length;
+
+        if (!files.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No files uploaded in this subfolder yet. Click "Upload File" to add one.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = files.map(fl => `
+          <tr>
+            <td>
+              <div class="fw-semibold text-dark">${escapeHtml(fl.title)}</div>
+              <div class="small text-muted">${escapeHtml(fl.original_filename)}${fl.description ? ' • ' + escapeHtml(fl.description) : ''}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border font-monospace">${escapeHtml(fl.file_type || 'FILE')}</span></td>
+            <td class="small text-muted text-nowrap">${formatBytes(fl.file_size_bytes)}</td>
+            <td class="small">${escapeHtml(fl.uploaded_by_name || fl.uploaded_by)}</td>
+            <td class="small text-muted text-nowrap">${new Date(fl.uploaded_at).toLocaleDateString()}</td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-outline-primary btn-sm me-1" onclick="downloadInchargeFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')">
+                <i class="bi bi-download"></i> Download
+              </button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteInchargeFile(${fl.file_id})">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    function showFoldersView() {
+      activeFolderId = null;
+      document.getElementById('filesView').classList.add('d-none');
+      document.getElementById('foldersView').classList.remove('d-none');
+      document.getElementById('uploadFileBtn').classList.add('d-none');
+      document.getElementById('newFolderBtn').classList.remove('d-none');
+      loadFolders();
+    }
+
+    async function downloadInchargeFile(fileId, filename) {
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+        const res = await fetch(`/api/incharge-reports/files/${fileId}/download`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Download failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename || 'report';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteInchargeFile(fileId) {
+      if (!confirm('Delete this file?')) return;
+      try {
+        await apiRequest(`/incharge-reports/files/${fileId}`, { method: 'DELETE' });
+        await openFolder(activeFolderId);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function deleteFolder(folderId, name) {
+      if (!confirm(`Delete subfolder "${name}" and all files inside it?`)) return;
+      try {
+        await apiRequest(`/incharge-reports/folders/${folderId}`, { method: 'DELETE' });
+        await loadFolders();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes) || 0;
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+  </script>
+</body>
+</html>

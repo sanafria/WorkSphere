@@ -411,6 +411,7 @@
           { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('faculty', 'meetings.html'), built: true },
           { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: this.resolvePath('faculty', 'documents.html'), built: true },
+          { id: 'incharge-reports', label: 'Department Reports', icon: 'bi-folder-symlink', href: this.resolvePath('faculty', 'reports.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('faculty', 'announcements.html'), built: true },
           { section: 'My Account' },
           { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }

@@ -156,6 +156,9 @@ app.use('/api/hod/mous', require('./routes/mou.routes'));
 // 20. Parent Portal & Mentor-Parent Messaging Routes
 app.use('/api/parent', require('./routes/parent.routes'));
 
+// 21. Department Reports - Faculty Incharge Subfolders & Files
+app.use('/api/incharge-reports', require('./routes/inchargeReport.routes'));
+
 // ==========================================
 // 404 Not Found Handler
 // ==========================================

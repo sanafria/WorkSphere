@@ -61,6 +61,11 @@
               <i class="bi bi-briefcase me-2"></i>Placements Report
             </button>
           </li>
+          <li class="nav-item">
+            <button class="nav-link" id="rep-incharge-tab" data-bs-toggle="pill" data-bs-target="#rep-incharge" onclick="loadHodInchargeFolders()">
+              <i class="bi bi-folder-symlink me-2"></i>Incharge Files &amp; Folders
+            </button>
+          </li>
         </ul>
 
         <!-- Filter Bar -->
@@ -304,6 +309,55 @@
                       <tr><td colspan="6" class="text-center py-4 text-muted">Loading placement report...</td></tr>
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Faculty Incharge Files & Subfolders -->
+          <div class="tab-pane fade" id="rep-incharge">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <h6 class="ws-card-title mb-0"><i class="bi bi-folder-symlink me-2 text-primary"></i>Faculty Incharge Subfolders &amp; Uploaded Reports</h6>
+                  <small class="text-muted">Segregated folders created by faculty incharges for department records</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary btn-sm" onclick="openHodNewFolderModal()"><i class="bi bi-folder-plus me-1"></i> New Subfolder</button>
+                  <button class="btn btn-outline-secondary btn-sm" onclick="loadHodInchargeFolders()"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+              </div>
+              <div class="ws-card-body p-3">
+                <div id="hodFoldersView">
+                  <div class="row g-3" id="hodFoldersGrid">
+                    <div class="col-12 text-center py-4 text-muted">Click to load subfolders...</div>
+                  </div>
+                </div>
+                <div id="hodFilesView" class="d-none">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                      <button class="btn btn-outline-secondary btn-sm" onclick="showHodFoldersView()"><i class="bi bi-arrow-left me-1"></i> All Subfolders</button>
+                      <span class="text-muted">/</span>
+                      <strong id="hodActiveFolderTitle">Folder</strong>
+                      <span class="badge bg-primary-subtle text-primary" id="hodActiveFolderRole"></span>
+                    </div>
+                    <button class="btn btn-success btn-sm" onclick="openHodUploadModal()"><i class="bi bi-cloud-upload me-1"></i> Upload File</button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                      <thead class="table-light small">
+                        <tr>
+                          <th>Title / File</th>
+                          <th>Type</th>
+                          <th>Size</th>
+                          <th>Uploaded By</th>
+                          <th>Date</th>
+                          <th class="text-end">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="hodFilesTbody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -625,6 +679,158 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+    }
+
+    let hodActiveFolderId = null;
+
+    async function loadHodInchargeFolders() {
+      const grid = document.getElementById('hodFoldersGrid');
+      grid.innerHTML = '<div class="col-12 text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading subfolders...</div>';
+      try {
+        const res = await apiRequest('/incharge-reports/folders');
+        const list = res.data || [];
+        if (!list.length) {
+          grid.innerHTML = '<div class="col-12 text-center py-4 text-muted">No faculty incharge subfolders created yet.</div>';
+          return;
+        }
+        grid.innerHTML = list.map(f => `
+          <div class="col-md-6 col-lg-4">
+            <div class="ws-card h-100 p-3 border" style="cursor:pointer;" onclick="openHodFolder(${f.folder_id})">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded bg-warning-subtle text-warning-emphasis p-2"><i class="bi bi-folder-fill fs-5"></i></div>
+                  <div>
+                    <div class="fw-bold text-dark">${f.name}</div>
+                    <span class="badge bg-primary-subtle text-primary">${f.incharge_role || 'Incharge'}</span>
+                  </div>
+                </div>
+                <button class="btn btn-outline-danger btn-sm py-0 px-1" onclick="event.stopPropagation(); deleteHodFolder(${f.folder_id})"><i class="bi bi-trash"></i></button>
+              </div>
+              <div class="small text-muted mb-2">${f.description || 'No description'}</div>
+              <div class="d-flex justify-content-between small text-muted border-top pt-2">
+                <span>${f.created_by_name || f.created_by}</span>
+                <span class="fw-semibold text-dark">${f.file_count || 0} file(s)</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="col-12 text-center py-4 text-danger">${err.message}</div>`;
+      }
+    }
+
+    async function openHodFolder(folderId) {
+      hodActiveFolderId = folderId;
+      document.getElementById('hodFoldersView').classList.add('d-none');
+      document.getElementById('hodFilesView').classList.remove('d-none');
+      const tbody = document.getElementById('hodFilesTbody');
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Loading files...</td></tr>';
+      try {
+        const res = await apiRequest(`/incharge-reports/folders/${folderId}/files`);
+        const { folder, files } = res.data;
+        document.getElementById('hodActiveFolderTitle').textContent = folder.name;
+        document.getElementById('hodActiveFolderRole').textContent = folder.incharge_role || 'Incharge';
+        if (!files.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No files in this subfolder yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = files.map(fl => `
+          <tr>
+            <td>
+              <div class="fw-semibold">${fl.title}</div>
+              <div class="small text-muted">${fl.original_filename}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border font-monospace">${fl.file_type || 'FILE'}</span></td>
+            <td class="small text-muted">${((Number(fl.file_size_bytes) || 0) / 1024).toFixed(1)} KB</td>
+            <td class="small">${fl.uploaded_by_name || fl.uploaded_by}</td>
+            <td class="small text-muted">${new Date(fl.uploaded_at).toLocaleDateString()}</td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-outline-primary btn-sm me-1" onclick="downloadHodInchargeFile(${fl.file_id}, '${fl.original_filename.replace(/'/g, "\\'")}')"><i class="bi bi-download"></i> Download</button>
+              <button class="btn btn-outline-danger btn-sm" onclick="deleteHodInchargeFile(${fl.file_id})"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${err.message}</td></tr>`;
+      }
+    }
+
+    function showHodFoldersView() {
+      hodActiveFolderId = null;
+      document.getElementById('hodFilesView').classList.add('d-none');
+      document.getElementById('hodFoldersView').classList.remove('d-none');
+      loadHodInchargeFolders();
+    }
+
+    async function openHodNewFolderModal() {
+      const name = prompt('Enter new subfolder name:');
+      if (!name || !name.trim()) return;
+      const incharge_role = prompt('Enter incharge role / portfolio (e.g., Placement, NBA, Lab):', 'Department Incharge') || 'Department Incharge';
+      try {
+        await apiRequest('/incharge-reports/folders', {
+          method: 'POST',
+          body: JSON.stringify({ name: name.trim(), incharge_role: incharge_role.trim() })
+        });
+        loadHodInchargeFolders();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function openHodUploadModal() {
+      if (!hodActiveFolderId) return;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.onchange = async () => {
+        if (!input.files || !input.files[0]) return;
+        const title = prompt('Document title:', input.files[0].name) || input.files[0].name;
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('file', input.files[0]);
+        const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+        try {
+          const res = await fetch(`/api/incharge-reports/folders/${hodActiveFolderId}/files`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'Upload failed');
+          openHodFolder(hodActiveFolderId);
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+      input.click();
+    }
+
+    async function downloadHodInchargeFile(fileId, filename) {
+      const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+      const res = await fetch(`/api/incharge-reports/files/${fileId}/download`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return alert('Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'report';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function deleteHodInchargeFile(fileId) {
+      if (!confirm('Delete this file?')) return;
+      await apiRequest(`/incharge-reports/files/${fileId}`, { method: 'DELETE' });
+      openHodFolder(hodActiveFolderId);
+    }
+
+    async function deleteHodFolder(folderId) {
+      if (!confirm('Delete this subfolder and all its files?')) return;
+      await apiRequest(`/incharge-reports/folders/${folderId}`, { method: 'DELETE' });
+      loadHodInchargeFolders();
     }
   </script>
 </body>
