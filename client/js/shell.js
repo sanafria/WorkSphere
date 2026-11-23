@@ -350,8 +350,6 @@
           { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: this.resolvePath('hod', 'faculty-workload.html'), built: true },
           { section: 'Academics & Quality' },
           { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: this.resolvePath('hod', 'academic-monitoring.html'), built: true },
-          { id: 'bos', label: 'Board of Studies (BoS)', icon: 'bi-journal-check', href: this.resolvePath('hod', 'bos.html'), built: true },
-          { id: 'boe', label: 'Board of Examiners (BoE)', icon: 'bi-file-earmark-check', href: this.resolvePath('hod', 'boe.html'), built: true },
           { id: 'pbsa', label: 'Staff Appraisals (PBSA)', icon: 'bi-award', href: this.resolvePath('hod', 'pbsa.html'), built: true },
           { id: 'mous', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('hod', 'mous.html'), built: true },
           { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: this.resolvePath('hod', 'concessions.html'), built: true },
@@ -403,8 +401,6 @@
         facultyItems.push(
           { id: 'timetable', label: 'Faculty Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html'), built: true },
           { section: 'Academic Governance' },
-          { id: 'bos-faculty', label: 'BoS Curriculum & Schemes', icon: 'bi-journal-check', href: this.resolvePath('faculty', 'bos.html'), built: true },
-          { id: 'boe-faculty', label: 'BoE QP Scrutiny', icon: 'bi-file-earmark-check', href: this.resolvePath('faculty', 'boe.html'), built: true },
           { id: 'pbsa-faculty', label: 'My Appraisal (PBSA)', icon: 'bi-award', href: this.resolvePath('faculty', 'pbsa.html'), built: true },
           { id: 'mous-faculty', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('faculty', 'mous.html'), built: true },
           { section: 'Workflows' },
@@ -2059,8 +2055,7 @@
         // Navigation Pages
         { title: 'Overview Dashboard', category: 'Pages', icon: 'bi-speedometer2', url: this.getDashboardUrl(role), keywords: 'home dashboard main overview' },
         { title: 'Attendance & CIE Performance', category: 'Pages', icon: 'bi-pencil-square', url: this.resolvePath(role === 'student' ? 'student' : 'faculty', role === 'student' ? 'attendance.html' : 'attendance-cie.html'), keywords: 'cie marks attendance test test1 test2 eligibility' },
-        { title: 'Board of Studies (BoS) Curriculum & Schemes', category: 'Academic Governance', icon: 'bi-journal-check', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'bos.html'), keywords: 'bos nep 2026 scheme syllabus curriculum meetings proceedings resolutions' },
-        { title: 'Board of Examiners (BoE) QP Scrutiny', category: 'Academic Governance', icon: 'bi-file-earmark-check', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'boe.html'), keywords: 'boe question paper scrutiny bloom levels l1 l2 l3 l4 l5 l6' },
+        { title: 'Department Documents & Reports (BoS, BoE, Incharge Files)', category: 'Documents & Reports', icon: 'bi-folder-symlink', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'reports.html'), keywords: 'bos boe incharge folders documents reports nep 2026 scheme syllabus curriculum' },
         { title: 'Staff Appraisals (PBSA / AICTE-PBAS)', category: 'Academic Governance', icon: 'bi-award', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'pbsa.html'), keywords: 'pbsa appraisal pbas research papers cas increment evaluation scores' },
         { title: 'Department MoUs & Industry Linkages', category: 'Academic Governance', icon: 'bi-file-earmark-text', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'mous.html'), keywords: 'mou mous industry agreements als rajashekarappa collaboration' },
         { title: 'Training & Placements Portal (Tanweer Incharge)', category: 'Placements', icon: 'bi-briefcase-fill', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'placements.html'), keywords: 'placements statistics offers companies tanweer packages package highest average' },
@@ -2223,7 +2218,7 @@
         <div class="ws-spotlight-modal" onclick="event.stopPropagation()">
           <div class="ws-spotlight-header">
             <i class="bi bi-search text-muted fs-5"></i>
-            <input type="text" id="wsSpotlightInput" class="ws-spotlight-input" placeholder="Quick Jump: Type a page, BoS, Placements, CIE, or Teacher..." autocomplete="off">
+            <input type="text" id="wsSpotlightInput" class="ws-spotlight-input" placeholder="Quick Jump: Type a page, Reports, Placements, CIE, or Teacher..." autocomplete="off">
             <span class="badge bg-light text-muted border px-2 py-1" style="font-family: monospace; font-size: 0.68rem; cursor: pointer;" onclick="WorkSphereShell.closeSpotlight()">ESC</span>
           </div>
           <div class="ws-spotlight-body" id="wsSpotlightResults"></div>

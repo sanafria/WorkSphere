@@ -31,7 +31,110 @@ async function ensureTables() {
       uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  await seedGovernanceFolders();
   tablesReady = true;
+}
+
+async function seedGovernanceFolders() {
+  try {
+    // 1. Transfer all BoS PDFs into "Board of Studies (BoS)" folder if not already present
+    const existingBos = await db.query(
+      "SELECT folder_id FROM incharge_folders WHERE name = 'Board of Studies (BoS)' LIMIT 1"
+    );
+    if (existingBos.rows.length === 0) {
+      const folderRes = await db.query(
+        `INSERT INTO incharge_folders (name, incharge_role, description, created_by, created_by_name)
+         VALUES ($1, $2, $3, $4, $5) RETURNING folder_id`,
+        [
+          'Board of Studies (BoS)',
+          'BoS Coordinator',
+          'Board of Studies meeting proceedings, schemes, and curriculum documents.',
+          'ISDT34',
+          'Dr. Rajashekarappa'
+        ]
+      );
+      const bosFolderId = folderRes.rows[0].folder_id;
+      const bosDir = path.join(__dirname, '../../uploads/bos');
+      if (fs.existsSync(bosDir)) {
+        const files = fs.readdirSync(bosDir).filter(f => f.toLowerCase().endsWith('.pdf')).sort();
+        for (const filename of files) {
+          const abs = path.join(bosDir, filename);
+          const stat = fs.statSync(abs);
+          const title = filename
+            .replace(/\.pdf$/i, '')
+            .replace(/_/g, ' ');
+          await db.query(
+            `INSERT INTO incharge_files
+              (folder_id, title, description, original_filename, file_path, file_type, file_size_bytes, uploaded_by, uploaded_by_name)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+            [
+              bosFolderId,
+              title,
+              'Transferred from Board of Studies (BoS) repository',
+              filename,
+              `/uploads/bos/${filename}`,
+              'PDF',
+              stat.size || 0,
+              'ISDT34',
+              'Dr. Rajashekarappa'
+            ]
+          );
+        }
+      }
+    }
+
+    // 2. Create "Board of Examiners (BoE)" folder with scrutiny summary file if not already present
+    const existingBoe = await db.query(
+      "SELECT folder_id FROM incharge_folders WHERE name = 'Board of Examiners (BoE)' LIMIT 1"
+    );
+    if (existingBoe.rows.length === 0) {
+      const boeFolderRes = await db.query(
+        `INSERT INTO incharge_folders (name, incharge_role, description, created_by, created_by_name)
+         VALUES ($1, $2, $3, $4, $5) RETURNING folder_id`,
+        [
+          'Board of Examiners (BoE)',
+          'BoE Coordinator',
+          'Board of Examiners question paper scrutiny records and examination committee documents.',
+          'ISDT15',
+          'Dr. Jagadeesh D. Pujari'
+        ]
+      );
+      const boeFolderId = boeFolderRes.rows[0].folder_id;
+      const inchargeDir = path.join(__dirname, '../../uploads/incharge');
+      if (!fs.existsSync(inchargeDir)) fs.mkdirSync(inchargeDir, { recursive: true });
+
+      const csvFilename = 'BoE_QP_Scrutiny_Records_2025-26.csv';
+      const csvPath = path.join(inchargeDir, csvFilename);
+      const csvRows = [
+        'Subject Code,Subject Name,Semester,Exam Cycle,QP Setter,Scrutinizer,Scrutiny Date,Syllabus Coverage %,Verdict',
+        '"21IS302","Data Structures and Applications",3,"SEE 2025-26 Odd","Prof. Anitha B. (External - BEC Bagalkot)","Dr. Rajashekarappa","2026-01-12",100,"Approved"',
+        '"21IS403","Operating Systems & Linux Architecture",4,"SEE 2025-26 Even","Prof. Tanweer Ahmed (Internal)","Dr. S. R. Biradar","2026-05-04",100,"Approved"',
+        '"21IS602","Machine Learning & Neural Networks",6,"SEE 2025-26 Even","Dr. S. R. Biradar (Internal)","Dr. Varsha S. Jadhav","2026-05-08",100,"Approved"',
+        '"21IS701","Cloud Computing & DevOps",7,"SEE 2025-26 Odd","Prof. K. G. Patil (External - BEC Bagalkot)","Prof. Tanweer Ahmed","2026-01-16",100,"Approved"'
+      ].join('\n');
+      fs.writeFileSync(csvPath, csvRows, 'utf8');
+      const stat = fs.statSync(csvPath);
+
+      await db.query(
+        `INSERT INTO incharge_files
+          (folder_id, title, description, original_filename, file_path, file_type, file_size_bytes, uploaded_by, uploaded_by_name)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [
+          boeFolderId,
+          'BoE Question Paper Scrutiny Register (2025-26)',
+          'Transferred from Board of Examiners (BoE) QP scrutiny records',
+          csvFilename,
+          `/uploads/incharge/${csvFilename}`,
+          'CSV',
+          stat.size || 0,
+          'ISDT15',
+          'Dr. Jagadeesh D. Pujari'
+        ]
+      );
+    }
+  } catch (e) {
+    console.warn('[inchargeReport.service] seedGovernanceFolders warning:', e.message);
+  }
 }
 
 async function resolveActor(user) {
