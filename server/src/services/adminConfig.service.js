@@ -140,7 +140,12 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
       newSub.subject_id = res.rows[0].subject_id;
     }
   } catch (err) {
-    console.warn('[adminConfig.service] createSubject DB error, saved to in-memory store:', err.message);
+    if (err.status === 409 || err.code === '23505') {
+      const dupErr = new Error(err.message || `Subject '${cleanCode}' for Semester ${semNum} Section ${cleanSec} already exists.`);
+      dupErr.status = 409;
+      throw dupErr;
+    }
+    throw err;
   }
 
   // Always keep inMemorySubjects updated so main dashboard reflects it immediately

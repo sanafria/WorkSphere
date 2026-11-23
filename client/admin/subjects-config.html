@@ -143,7 +143,7 @@
             <div class="row g-2 mb-3">
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Semester *</label>
-                <select name="semester" class="form-select" required>
+                <select name="semester" id="addSubjectSemester" class="form-select" required>
                   <option value="1">Sem 1</option>
                   <option value="2">Sem 2</option>
                   <option value="3">Sem 3</option>
@@ -330,6 +330,18 @@
         }
       });
 
+      // Sync Add Subject Modal semester with active filter when opened
+      const addSubModalEl = document.getElementById('addSubjectModal');
+      if (addSubModalEl) {
+        addSubModalEl.addEventListener('show.bs.modal', () => {
+          const activeSem = document.getElementById('filterSem').value;
+          const modalSem = document.getElementById('addSubjectSemester');
+          if (modalSem && activeSem) {
+            modalSem.value = activeSem;
+          }
+        });
+      }
+
       // Add Subject
       document.getElementById('addSubjectForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -338,15 +350,25 @@
         try {
           const res = await apiRequest('/admin/subjects', 'POST', data);
           if (res && res.success) {
-            bootstrap.Modal.getInstance(document.getElementById('addSubjectModal')).hide();
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('addSubjectModal')).hide();
             e.target.reset();
-            alert('Subject added successfully!');
+            const filterSemEl = document.getElementById('filterSem');
+            if (filterSemEl && filterSemEl.value && String(filterSemEl.value) !== String(data.semester)) {
+              filterSemEl.value = data.semester;
+            }
+            if (typeof showToast === 'function') {
+              showToast('success', 'Subject added successfully!', 'Subject Created');
+            } else {
+              alert('Subject added successfully!');
+            }
             loadSubjects();
           } else {
-            alert(res.message || 'Failed to add subject');
+            if (typeof showToast === 'function') showToast('error', res.message || 'Failed to add subject');
+            else alert(res.message || 'Failed to add subject');
           }
         } catch (err) {
-          alert(err.message || 'Error adding subject');
+          if (typeof showToast === 'function') showToast('error', err.message || 'Error adding subject');
+          else alert(err.message || 'Error adding subject');
         }
       });
 
