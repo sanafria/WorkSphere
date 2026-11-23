@@ -511,7 +511,7 @@ const DEFAULT_PBSA_APPRAISALS = [
   },
   {
     id: 2,
-    faculty_id: 'ISDT02',
+    faculty_id: 'ISDT34',
     faculty_name: 'Dr. Rajashekarappa',
     designation: 'Professor',
     department: 'Information Science & Engineering',
@@ -558,57 +558,9 @@ const DEFAULT_PBSA_APPRAISALS = [
     ]
   },
   {
-    id: 3,
-    faculty_id: 'ISDT05',
-    faculty_name: 'Dr. Leena I. Sakri',
-    designation: 'Associate Professor',
-    department: 'Information Science & Engineering',
-    academic_year: '2025-26',
-    qualification: 'Ph.D., M.Tech',
-    experience_years: 17,
-    status: 'Reviewed & Scored',
-    submission_date: '2026-05-14',
-    review_date: '2026-05-22',
-
-    category_1: {
-      lectures_contact_hours: 46,
-      innovative_teaching_methods: 18,
-      exam_duties: 19,
-      student_feedback_index: 9.2,
-      self_score: 92.2,
-      hod_score: 91.5,
-      remarks: 'Superb instruction in Computer Networks and Cryptography.'
-    },
-    category_2: {
-      journal_publications: 30,
-      conferences_patents: 18,
-      sponsored_projects_consultancy: 14,
-      guidance_and_fdp: 13,
-      self_score: 75.0,
-      hod_score: 74.0,
-      remarks: 'Cybersecurity research papers in IEEE Conferences.'
-    },
-    category_3: {
-      dept_responsibilities: 27,
-      college_committees: 17,
-      self_score: 44.0,
-      hod_score: 44.0,
-      remarks: 'NBA Criteria 3 Coordinator, BoS Convener (Meeting 17).'
-    },
-
-    total_self_score: 211.2,
-    total_hod_score: 209.5,
-    performance_grade: 'Very Good',
-    hod_evaluation: 'Very solid overall performance. Deep commitment to accreditation work and laboratory development.',
-    hod_recommendations: [
-      'Recommended for Annual Performance Increment',
-      'Eligible for CAS Senior Scale Associate Professor'
-    ]
-  },
-  {
     id: 4,
-    faculty_id: 'ISDT08',
-    faculty_name: 'Dr. Deepa Kalasad',
+    faculty_id: 'ISDT28',
+    faculty_name: 'Dr. Deepa M Kalasad',
     designation: 'Associate Professor',
     department: 'Information Science & Engineering',
     academic_year: '2025-26',
@@ -1058,6 +1010,23 @@ const AcademicGovernanceService = {
   // --------------------------------------------------------------------------
   getPbsaAppraisals: async function (facultyId = null) {
     let appraisals = liveStore.pbsaAppraisals;
+    try {
+      const fRes = await db.query("SELECT faculty_id, name, designation FROM faculty WHERE status = 'Active'");
+      if (fRes && fRes.rows && fRes.rows.length > 0) {
+        const facultyMap = new Map(fRes.rows.map(f => [f.faculty_id, f]));
+        appraisals = appraisals
+          .filter(a => facultyMap.has(a.faculty_id))
+          .map(a => {
+            const f = facultyMap.get(a.faculty_id);
+            return {
+              ...a,
+              faculty_id: f.faculty_id,
+              designation: f.designation || a.designation
+            };
+          });
+      }
+    } catch (e) {}
+
     if (facultyId) {
       const q = String(facultyId).trim().toLowerCase();
       appraisals = appraisals.filter(a => {
@@ -1068,7 +1037,6 @@ const AcademicGovernanceService = {
                (q.includes('varsha') && fname.includes('varsha')) ||
                (q.includes('tanweer') && fname.includes('tanweer')) ||
                (q.includes('rajashekar') && fname.includes('rajashekar')) ||
-               (q.includes('leena') && fname.includes('leena')) ||
                (q.includes('deepa') && fname.includes('deepa'));
       });
     }
@@ -1163,14 +1131,14 @@ const AcademicGovernanceService = {
 
     const updated = {
       ...current,
-      status: 'Reviewed & Scored',
+      status: 'Reviewed',
       review_date: new Date().toISOString().split('T')[0],
       category_1: { ...current.category_1, hod_score: cat1Hod },
       category_2: { ...current.category_2, hod_score: cat2Hod },
       category_3: { ...current.category_3, hod_score: cat3Hod },
       total_hod_score: totalHod,
       performance_grade: grade,
-      hod_evaluation: reviewData.hod_evaluation || 'Appraisal reviewed and moderated in accordance with AICTE PBAS norms.',
+      hod_evaluation: reviewData.hod_evaluation || 'Appraisal reviewed in accordance with AICTE PBAS norms.',
       hod_recommendations: Array.isArray(reviewData.hod_recommendations)
         ? reviewData.hod_recommendations
         : [reviewData.recommendation || 'Recommended for Annual Performance Increment']
