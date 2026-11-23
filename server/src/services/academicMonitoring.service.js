@@ -48,7 +48,7 @@ async function getAttendanceMonitoring(options = {}) {
       params.push(subject_code);
       query += ` AND sub.code = $${params.length}`;
     }
-    query += ` ORDER BY percentage ASC`;
+    query += ` ORDER BY st.usn ASC, sub.code ASC`;
 
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;
@@ -100,7 +100,7 @@ async function getCieMonitoring(options = {}) {
       params.push(subject_code);
       query += ` AND sub.code = $${params.length}`;
     }
-    query += ` ORDER BY c.calculated_cie ASC`;
+    query += ` ORDER BY c.usn ASC, sub.code ASC`;
 
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;
@@ -141,7 +141,7 @@ async function getEligibilityRegister(options = {}) {
       params.push(section);
       query += ` AND s.section = $${params.length}`;
     }
-    query += ` ORDER BY e.status DESC, s.name ASC`;
+    query += ` ORDER BY e.usn ASC`;
 
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;

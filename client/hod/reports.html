@@ -89,18 +89,29 @@
                   <option value="B">Section B</option>
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-3">
                 <label class="form-label small text-muted mb-1">Subject</label>
                 <select class="form-select form-select-sm" id="repFilterSubject" onchange="applyReportFilters()">
                   <option value="">All Subjects</option>
                 </select>
               </div>
               <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Sort By</label>
+                <select class="form-select form-select-sm" id="repSortBy" onchange="applyReportFilters()">
+                  <option value="usn_asc" selected>USN (A–Z)</option>
+                  <option value="usn_desc">USN (Z–A)</option>
+                  <option value="name_asc">Name (A–Z)</option>
+                  <option value="name_desc">Name (Z–A)</option>
+                  <option value="score_desc">Score / % (High–Low)</option>
+                  <option value="score_asc">Score / % (Low–High)</option>
+                </select>
+              </div>
+              <div class="col-md-2">
                 <label class="form-label small text-muted mb-1">Search Student</label>
                 <input type="text" class="form-control form-control-sm" id="repFilterSearch" placeholder="USN or Name..." oninput="applyReportFilters()">
               </div>
-              <div class="col-md-2 d-flex gap-1">
-                <button class="btn btn-primary btn-sm flex-grow-1" onclick="applyReportFilters()"><i class="bi bi-funnel me-1"></i>Filter</button>
+              <div class="col-md-1 d-flex gap-1">
+                <button class="btn btn-primary btn-sm flex-grow-1" onclick="applyReportFilters()" title="Apply Filters"><i class="bi bi-funnel"></i></button>
                 <button class="btn btn-outline-secondary btn-sm" onclick="resetReportFilters()" title="Reset Filters"><i class="bi bi-x-lg"></i></button>
               </div>
             </div>
@@ -360,9 +371,26 @@
       document.getElementById('repFilterSem').value = '';
       document.getElementById('repFilterSec').value = '';
       document.getElementById('repFilterSubject').value = '';
+      document.getElementById('repSortBy').value = 'usn_asc';
       document.getElementById('repFilterSearch').value = '';
       populateSubjectFilter();
       applyReportFilters();
+    }
+
+    function sortReportRows(list, scoreField) {
+      const sortBy = document.getElementById('repSortBy')?.value || 'usn_asc';
+      return [...list].sort((a, b) => {
+        switch (sortBy) {
+          case 'usn_desc': return (b.usn || '').localeCompare(a.usn || '');
+          case 'name_asc': return (a.name || '').localeCompare(b.name || '');
+          case 'name_desc': return (b.name || '').localeCompare(a.name || '');
+          case 'score_desc': return ((Number(b[scoreField]) || -1) - (Number(a[scoreField]) || -1)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'score_asc': return ((Number(a[scoreField]) || -1) - (Number(b[scoreField]) || -1)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'usn_asc':
+          default:
+            return (a.usn || '').localeCompare(b.usn || '');
+        }
+      });
     }
 
     function getReportQueryParams() {
@@ -395,7 +423,7 @@
       const tbody = document.getElementById('attReportTbody');
       try {
         const res = await apiRequest(`/hod/reports/attendance${getReportQueryParams()}`);
-        const list = (res.data || []).filter(matchesReportSearch);
+        const list = sortReportRows((res.data || []).filter(matchesReportSearch), 'percentage');
         if (!list.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No attendance records match the selected filters.</td></tr>';
           return;
@@ -430,7 +458,7 @@
       const tbody = document.getElementById('cieReportTbody');
       try {
         const res = await apiRequest(`/hod/reports/cie${getReportQueryParams()}`);
-        const list = (res.data || []).filter(matchesReportSearch);
+        const list = sortReportRows((res.data || []).filter(matchesReportSearch), 'total_cie');
         if (!list.length) {
           tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No CIE records match the selected filters.</td></tr>';
           return;
@@ -457,7 +485,7 @@
       const tbody = document.getElementById('eligReportTbody');
       try {
         const res = await apiRequest(`/hod/reports/eligibility${getReportQueryParams()}`);
-        const list = (res.data || []).filter(matchesReportSearch);
+        const list = sortReportRows((res.data || []).filter(matchesReportSearch), 'overall_attendance');
         if (!list.length) {
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No eligibility records match the selected filters.</td></tr>';
           return;

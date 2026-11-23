@@ -71,8 +71,23 @@
 
         <!-- Students Directory Table Card -->
         <div class="ws-card">
-          <div class="ws-card-header d-flex justify-content-between align-items-center">
+          <div class="ws-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h6 class="ws-card-title mb-0"><i class="bi bi-people me-2 text-primary"></i>Department Students (<span id="studentCount">0</span>)</h6>
+            <div class="d-flex align-items-center gap-2">
+              <label for="sortStudents" class="small text-muted mb-0 text-nowrap">Sort by:</label>
+              <select id="sortStudents" class="form-select form-select-sm" style="width: auto;" onchange="renderStudents()">
+                <option value="usn_asc" selected>USN (A–Z)</option>
+                <option value="usn_desc">USN (Z–A)</option>
+                <option value="name_asc">Name (A–Z)</option>
+                <option value="name_desc">Name (Z–A)</option>
+                <option value="sem_asc">Semester (Low–High)</option>
+                <option value="sem_desc">Semester (High–Low)</option>
+                <option value="att_desc">Attendance (High–Low)</option>
+                <option value="att_asc">Attendance (Low–High)</option>
+                <option value="cie_desc">Avg CIE (High–Low)</option>
+                <option value="cie_asc">Avg CIE (Low–High)</option>
+              </select>
+            </div>
           </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
@@ -203,46 +218,70 @@
         if (!res || !res.success) throw new Error('Failed to load students');
 
         allStudents = res.data || [];
-        document.getElementById('studentCount').textContent = allStudents.length;
-
-        if (allStudents.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No student records matching criteria.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = allStudents.map(s => {
-          const attBadge = (s.overall_attendance >= 85) 
-            ? 'bg-success-subtle text-success' 
-            : (s.overall_attendance >= 75 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-danger-subtle text-danger');
-
-          const statusBadge = (s.status === 'Eligible') 
-            ? 'bg-success-subtle text-success' 
-            : 'bg-danger-subtle text-danger';
-
-          return `
-            <tr>
-              <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.usn}</span></td>
-              <td>
-                <div class="fw-semibold text-dark">${s.name}</div>
-                <div class="text-muted small">${s.email}</div>
-              </td>
-              <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester} - ${s.section}</span></td>
-              <td class="text-center"><span class="badge ${attBadge}">${s.overall_attendance}%</span></td>
-              <td class="text-center fw-bold ${s.average_cie < 30 ? 'text-danger' : 'text-dark'}">${s.average_cie} / 50</td>
-              <td class="text-center"><span class="badge ${statusBadge}">${s.status}</span></td>
-              <td class="text-center small">${s.mentor_name ? `<span class="text-info fw-semibold">${escapeHtml(s.mentor_name)}</span>` : '<span class="badge bg-light text-muted border">None</span>'}</td>
-              <td class="text-end">
-                <button class="btn btn-outline-primary btn-sm" onclick="viewStudentDetails('${s.usn}')">
-                  <i class="bi bi-eye"></i> Profile
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
+        renderStudents();
 
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">${err.message}</td></tr>`;
       }
+    }
+
+    function renderStudents() {
+      const tbody = document.getElementById('studentTableBody');
+      const sortBy = document.getElementById('sortStudents')?.value || 'usn_asc';
+
+      const sorted = [...allStudents].sort((a, b) => {
+        switch (sortBy) {
+          case 'usn_desc': return (b.usn || '').localeCompare(a.usn || '');
+          case 'name_asc': return (a.name || '').localeCompare(b.name || '');
+          case 'name_desc': return (b.name || '').localeCompare(a.name || '');
+          case 'sem_asc': return (Number(a.semester) - Number(b.semester)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'sem_desc': return (Number(b.semester) - Number(a.semester)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'att_desc': return (Number(b.overall_attendance) - Number(a.overall_attendance)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'att_asc': return (Number(a.overall_attendance) - Number(b.overall_attendance)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'cie_desc': return (Number(b.average_cie) - Number(a.average_cie)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'cie_asc': return (Number(a.average_cie) - Number(b.average_cie)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'usn_asc':
+          default:
+            return (a.usn || '').localeCompare(b.usn || '');
+        }
+      });
+
+      document.getElementById('studentCount').textContent = sorted.length;
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No student records matching criteria.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(s => {
+        const attBadge = (s.overall_attendance >= 85) 
+          ? 'bg-success-subtle text-success' 
+          : (s.overall_attendance >= 75 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-danger-subtle text-danger');
+
+        const statusBadge = (s.status === 'Eligible') 
+          ? 'bg-success-subtle text-success' 
+          : 'bg-danger-subtle text-danger';
+
+        return `
+          <tr>
+            <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.usn}</span></td>
+            <td>
+              <div class="fw-semibold text-dark">${s.name}</div>
+              <div class="text-muted small">${s.email}</div>
+            </td>
+            <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester} - ${s.section}</span></td>
+            <td class="text-center"><span class="badge ${attBadge}">${s.overall_attendance}%</span></td>
+            <td class="text-center fw-bold ${s.average_cie < 30 ? 'text-danger' : 'text-dark'}">${s.average_cie} / 50</td>
+            <td class="text-center"><span class="badge ${statusBadge}">${s.status}</span></td>
+            <td class="text-center small">${s.mentor_name ? `<span class="text-info fw-semibold">${escapeHtml(s.mentor_name)}</span>` : '<span class="badge bg-light text-muted border">None</span>'}</td>
+            <td class="text-end">
+              <button class="btn btn-outline-primary btn-sm" onclick="viewStudentDetails('${s.usn}')">
+                <i class="bi bi-eye"></i> Profile
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function viewStudentDetails(usn) {

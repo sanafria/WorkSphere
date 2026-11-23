@@ -118,7 +118,17 @@
             <h6 class="ws-card-title mb-0">
               <i class="bi bi-people me-2 text-primary"></i>Enrolled Students (<span id="studentsCount">0</span>)
             </h6>
-            <div class="d-flex gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <label for="sortStudents" class="small text-muted mb-0 text-nowrap">Sort by:</label>
+              <select id="sortStudents" class="form-select form-select-sm py-0" style="width: auto;" onchange="renderStudents()">
+                <option value="usn_asc" selected>USN (A–Z)</option>
+                <option value="usn_desc">USN (Z–A)</option>
+                <option value="name_asc">Name (A–Z)</option>
+                <option value="name_desc">Name (Z–A)</option>
+                <option value="sem_asc">Semester (Low–High)</option>
+                <option value="sem_desc">Semester (High–Low)</option>
+                <option value="status_asc">Status (A–Z)</option>
+              </select>
               <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="loadStudents()">
                 <i class="bi bi-arrow-clockwise"></i> Refresh
               </button>
@@ -770,75 +780,96 @@
         if (!res || !res.success) throw new Error('Failed to load students');
 
         allStudents = res.data || [];
-        document.getElementById('studentsCount').textContent = allStudents.length;
         updateGraduatedBadge();
-
-        if (allStudents.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No student records match the selected criteria.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = allStudents.map(s => {
-          const sem = parseInt(s.semester, 10) || 1;
-          const yearLabel = s.year_of_study || (sem <= 2 ? '1st Year' : (sem <= 4 ? '2nd Year' : (sem <= 6 ? '3rd Year' : '4th Year')));
-          const yearBadgeClass = yearLabel === '1st Year' ? 'badge-year-1' :
-                                (yearLabel === '2nd Year' ? 'badge-year-2' :
-                                (yearLabel === '3rd Year' ? 'badge-year-3' : 'badge-year-4'));
-
-          return `
-            <tr>
-              <td class="text-center">
-                <input type="checkbox" class="form-check-input student-select-cb" value="${s.usn}" onchange="updateSelectedCount()">
-              </td>
-              <td>
-                <span class="badge bg-light text-primary font-monospace fw-bold border">${s.usn}</span>
-              </td>
-              <td>
-                <div class="fw-semibold text-dark">${s.name}</div>
-                <div class="text-muted small">${s.phone || '-'}</div>
-              </td>
-              <td>
-                <div class="small">${s.email}</div>
-                <div class="text-secondary small font-monospace">${s.academic_year || '2026-2027'}</div>
-              </td>
-              <td>
-                <span class="badge bg-light text-dark font-monospace border">${s.dob || '-'}</span>
-              </td>
-              <td class="text-center">
-                <span class="badge ${yearBadgeClass}"><i class="bi bi-mortarboard me-1"></i>${yearLabel}</span>
-              </td>
-              <td class="text-center">
-                <span class="badge bg-light text-dark border">Sem ${s.semester} - Sec ${s.section}</span>
-              </td>
-              <td class="small text-truncate" style="max-width: 170px;">${s.department || 'Information Science & Engineering'}</td>
-              <td class="text-center">
-                <span class="badge ${s.status === 'Active' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border'}">
-                  ${s.status || 'Active'}
-                </span>
-              </td>
-              <td class="text-end">
-                <div class="btn-group btn-group-sm">
-                  <button class="btn btn-outline-secondary" onclick="viewStudent('${s.usn}')" title="View Profile">
-                    <i class="bi bi-eye"></i>
-                  </button>
-                  <button class="btn btn-outline-primary" onclick="openEditModal('${s.usn}')" title="Edit">
-                    <i class="bi bi-pencil"></i>
-                  </button>
-                  <button class="btn btn-outline-${s.status === 'Active' ? 'warning' : 'success'}" onclick="toggleStatus('${s.usn}', '${s.status}')" title="${s.status === 'Active' ? 'Deactivate' : 'Activate'}">
-                    <i class="bi bi-${s.status === 'Active' ? 'slash-circle' : 'check-circle'}"></i>
-                  </button>
-                  <button class="btn btn-outline-danger" onclick="deleteSingleStudent('${s.usn}', '${escapeHtml(s.name)}')" title="Delete Student Record">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join('');
+        renderStudents();
 
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">Error loading students: ${err.message}</td></tr>`;
       }
+    }
+
+    function renderStudents() {
+      const tbody = document.getElementById('studentsTableBody');
+      const sortBy = document.getElementById('sortStudents')?.value || 'usn_asc';
+
+      const sorted = [...allStudents].sort((a, b) => {
+        switch (sortBy) {
+          case 'usn_desc': return (b.usn || '').localeCompare(a.usn || '');
+          case 'name_asc': return (a.name || '').localeCompare(b.name || '');
+          case 'name_desc': return (b.name || '').localeCompare(a.name || '');
+          case 'sem_asc': return (Number(a.semester) - Number(b.semester)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'sem_desc': return (Number(b.semester) - Number(a.semester)) || (a.usn || '').localeCompare(b.usn || '');
+          case 'status_asc': return (a.status || '').localeCompare(b.status || '') || (a.usn || '').localeCompare(b.usn || '');
+          case 'usn_asc':
+          default:
+            return (a.usn || '').localeCompare(b.usn || '');
+        }
+      });
+
+      document.getElementById('studentsCount').textContent = sorted.length;
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted">No student records match the selected criteria.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(s => {
+        const sem = parseInt(s.semester, 10) || 1;
+        const yearLabel = s.year_of_study || (sem <= 2 ? '1st Year' : (sem <= 4 ? '2nd Year' : (sem <= 6 ? '3rd Year' : '4th Year')));
+        const yearBadgeClass = yearLabel === '1st Year' ? 'badge-year-1' :
+                              (yearLabel === '2nd Year' ? 'badge-year-2' :
+                              (yearLabel === '3rd Year' ? 'badge-year-3' : 'badge-year-4'));
+
+        return `
+          <tr>
+            <td class="text-center">
+              <input type="checkbox" class="form-check-input student-select-cb" value="${s.usn}" onchange="updateSelectedCount()">
+            </td>
+            <td>
+              <span class="badge bg-light text-primary font-monospace fw-bold border">${s.usn}</span>
+            </td>
+            <td>
+              <div class="fw-semibold text-dark">${s.name}</div>
+              <div class="text-muted small">${s.phone || '-'}</div>
+            </td>
+            <td>
+              <div class="small">${s.email}</div>
+              <div class="text-secondary small font-monospace">${s.academic_year || '2026-2027'}</div>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark font-monospace border">${s.dob || '-'}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge ${yearBadgeClass}"><i class="bi bi-mortarboard me-1"></i>${yearLabel}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-light text-dark border">Sem ${s.semester} - Sec ${s.section}</span>
+            </td>
+            <td class="small text-truncate" style="max-width: 170px;">${s.department || 'Information Science & Engineering'}</td>
+            <td class="text-center">
+              <span class="badge ${s.status === 'Active' ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border'}">
+                ${s.status || 'Active'}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary" onclick="viewStudent('${s.usn}')" title="View Profile">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button class="btn btn-outline-primary" onclick="openEditModal('${s.usn}')" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-outline-${s.status === 'Active' ? 'warning' : 'success'}" onclick="toggleStatus('${s.usn}', '${s.status}')" title="${s.status === 'Active' ? 'Deactivate' : 'Activate'}">
+                  <i class="bi bi-${s.status === 'Active' ? 'slash-circle' : 'check-circle'}"></i>
+                </button>
+                <button class="btn btn-outline-danger" onclick="deleteSingleStudent('${s.usn}', '${escapeHtml(s.name)}')" title="Delete Student Record">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function openEditModal(usn) {

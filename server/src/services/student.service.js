@@ -485,7 +485,7 @@ const getAllStudents = async (filters = {}) => {
     queryText += ` WHERE ${conditions.join(' AND ')}`;
   }
 
-  queryText += ` ORDER BY s.student_id ASC`;
+  queryText += ` ORDER BY s.roll_number ASC`;
 
   const result = await db.query(queryText, params);
   return result.rows;

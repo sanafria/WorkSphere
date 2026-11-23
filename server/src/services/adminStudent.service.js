@@ -106,7 +106,7 @@ const getStudents = async (filters = {}) => {
       queryStr += ` AND s.academic_year = $${params.length}`;
     }
 
-    queryStr += ` ORDER BY s.semester ASC, s.usn ASC`;
+    queryStr += ` ORDER BY s.usn ASC`;
 
     const res = await db.query(queryStr, params);
     if (res && res.rows) {

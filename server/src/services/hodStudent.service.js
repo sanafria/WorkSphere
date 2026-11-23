@@ -78,7 +78,7 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
     queryStr += ` AND s.section = $${params.length}`;
   }
 
-  queryStr += ` ORDER BY s.name ASC`;
+  queryStr += ` ORDER BY s.usn ASC`;
 
   try {
     const res = await db.query(queryStr, params);
