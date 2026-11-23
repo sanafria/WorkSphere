@@ -33,7 +33,7 @@ async function getAttendanceMonitoring(options = {}) {
       FROM attendance a
       JOIN students st ON a.usn = st.usn
       JOIN subjects sub ON a.subject_id = sub.subject_id
-      WHERE 1=1
+      WHERE COALESCE(a.classes_held, 0) > 0
     `;
     const params = [];
     if (semester) {
