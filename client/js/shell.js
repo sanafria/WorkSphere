@@ -230,7 +230,7 @@
       const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
       try {
         const headers = { 'Content-Type': 'application/json' };
@@ -769,7 +769,7 @@
         const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
         const res = await fetch(`${apiBase}/notifications/my-notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -896,7 +896,7 @@
       const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
 
@@ -1167,7 +1167,7 @@
       const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
@@ -1393,7 +1393,7 @@
       const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
@@ -1478,7 +1478,7 @@
         const apiBase = (typeof API_BASE_URL !== 'undefined')
           ? API_BASE_URL
           : (typeof window !== 'undefined' && window.location && window.location.hostname
-            ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+            ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
             : 'http://localhost:5000/api');
         const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
         const headers = { 'Content-Type': 'application/json' };
@@ -1535,7 +1535,7 @@
       const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
 
       const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
@@ -1848,7 +1848,7 @@
       const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
 
       const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
@@ -1998,7 +1998,7 @@
         const apiBase = (typeof API_BASE_URL !== 'undefined')
         ? API_BASE_URL
         : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? (window.location.port === '5000' ? '/api' : `${window.location.protocol}//${window.location.hostname}:5000/api`)
+          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
           : 'http://localhost:5000/api');
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (token && token !== 'demo-token') {
