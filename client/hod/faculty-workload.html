@@ -223,6 +223,14 @@
 
       document.getElementById('editRolesForm').addEventListener('submit', handleSaveRoles);
       loadWorkload();
+
+      // Auto-refresh workload in real time when returning to tab or every 15 seconds
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') loadWorkload();
+      });
+      setInterval(() => {
+        if (document.visibilityState === 'visible') loadWorkload();
+      }, 15000);
     });
 
     function escapeHtml(text) {

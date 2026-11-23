@@ -90,11 +90,12 @@ async function getDepartmentWorkload() {
             'section', sa.section,
             'credits', COALESCE(s.credits, 4),
             'weekly_hours', COALESCE(s.hours_per_week, s.credits, 4),
-            'course_type', COALESCE(s.course_type, 'Core')
+            'course_type', COALESCE(s.course_type, 'Core'),
+            'sa_role', CASE WHEN sa.faculty_id = f.faculty_id THEN 'Primary' ELSE 'Assistant' END
           )
         ) FILTER (WHERE sa.allocation_id IS NOT NULL) AS subjects
       FROM faculty f
-      LEFT JOIN subject_allocations sa ON f.faculty_id = sa.faculty_id
+      LEFT JOIN subject_allocations sa ON f.faculty_id = sa.faculty_id OR f.faculty_id = sa.assistant_faculty_id
       LEFT JOIN subjects s ON sa.subject_id = s.subject_id
       LEFT JOIN students st ON f.faculty_id = st.mentor_id
       GROUP BY f.faculty_id, f.name, f.designation, f.additional_roles
@@ -180,10 +181,11 @@ async function getDepartmentWorkload() {
           }
         }
 
-        // Also include any subject_allocations not already in timetable
+        // Also include any subject_allocations not already in timetable (so new allocations update workload immediately)
         if (Array.isArray(row.subjects)) {
           for (const sub of row.subjects) {
             const k = `${sub.code}-${sub.semester}-${sub.section || 'A'}`;
+            const hrs = Number(sub.weekly_hours) || 4;
             if (!mergedCourseMap[k]) {
               mergedCourseMap[k] = {
                 code: sub.code,
@@ -192,8 +194,8 @@ async function getDepartmentWorkload() {
                 section: sub.section || 'A',
                 course_type: sub.course_type || 'Core',
                 is_lab: isLabCourse(sub.course_type, sub.name),
-                role: 'Allocated',
-                scheduled_hours: 0
+                role: sub.sa_role === 'Assistant' ? 'Assistant' : 'Allocated',
+                scheduled_hours: hrs
               };
             }
           }
@@ -206,17 +208,13 @@ async function getDepartmentWorkload() {
         let theoryHours = 0;
         let labHours = 0;
 
-        if (ttEntry && ttEntry.slots > 0) {
-          theoryHours = Math.round(ttEntry.theory * 10) / 10;
-          labHours = Math.round(ttEntry.lab * 10) / 10;
-        } else if (Array.isArray(row.subjects) && row.subjects.length > 0) {
-          for (const sub of row.subjects) {
-            const labFlag = isLabCourse(sub.course_type, sub.name);
-            const hrs = Number(sub.weekly_hours) || 4;
-            if (labFlag) labHours += hrs;
-            else theoryHours += hrs;
-          }
+        for (const c of mergedSubjects) {
+          const hrs = Number(c.scheduled_hours) || 0;
+          if (c.is_lab) labHours += hrs;
+          else theoryHours += hrs;
         }
+        theoryHours = Math.round(theoryHours * 10) / 10;
+        labHours = Math.round(labHours * 10) / 10;
 
         const totalContactHours = Math.round((theoryHours + labHours) * 10) / 10;
         const variance = Math.round((totalContactHours - minRequiredHours) * 10) / 10;
