@@ -597,10 +597,16 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
     // Section: defaults to targetSec or 'A'
     const section = String(row.section || targetSec || 'A').toUpperCase().trim().slice(0, 1) || 'A';
     const academic_year = String(row.academic_year || defaultYear).trim();
+    const course_type = String(
+      row.course_type ||
+      (code.includes('UISL') || name.toLowerCase().includes('lab') ? 'Laboratory'
+        : (code.includes('UISE') ? 'Program Elective'
+          : (code.includes('UIS0') ? 'Open Elective' : 'Core')))
+    ).trim();
 
-    const uniqueKey = `${code}-${semester}-${section}`;
+    const uniqueKey = `${code}-${semester}-${section}-${course_type}`;
     if (seenKeys.has(uniqueKey)) {
-      errors.push({ row: rowNum, code, error: `Duplicate subject '${code}' for Sem ${semester} Sec ${section} in file` });
+      errors.push({ row: rowNum, code, error: `Duplicate subject '${code}' for Sem ${semester} Sec ${section} (${course_type}) in file` });
       continue;
     }
     seenKeys.add(uniqueKey);
@@ -612,7 +618,8 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
       hours_per_week,
       semester,
       section,
-      academic_year
+      academic_year,
+      course_type
     });
   }
 
@@ -628,15 +635,15 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
 
       for (const item of validRows) {
         await client.query(
-          `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           ON CONFLICT (code, semester, section)
+          `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year, course_type)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           ON CONFLICT (code, semester, section, COALESCE(course_type, 'Core'))
            DO UPDATE SET
              name = EXCLUDED.name,
              credits = EXCLUDED.credits,
              hours_per_week = EXCLUDED.hours_per_week,
              academic_year = EXCLUDED.academic_year`,
-          [item.code, item.name, item.semester, item.section, item.credits, item.hours_per_week, item.academic_year]
+          [item.code, item.name, item.semester, item.section, item.credits, item.hours_per_week, item.academic_year, item.course_type]
         );
         dbSuccessCount++;
       }
@@ -656,7 +663,7 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
       await client.query('COMMIT');
     } catch (dbErr) {
       await client.query('ROLLBACK');
-      console.warn('[adminImport.service] DB subjects import error, fallback sync:', dbErr.message);
+      throw dbErr;
     } finally {
       client.release();
     }
