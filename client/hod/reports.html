@@ -63,6 +63,50 @@
           </li>
         </ul>
 
+        <!-- Filter Bar -->
+        <div class="ws-card mb-3">
+          <div class="ws-card-body py-2 px-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Semester</label>
+                <select class="form-select form-select-sm" id="repFilterSem" onchange="onReportSemChange()">
+                  <option value="">All Semesters</option>
+                  <option value="1">Sem 1</option>
+                  <option value="2">Sem 2</option>
+                  <option value="3">Sem 3</option>
+                  <option value="4">Sem 4</option>
+                  <option value="5">Sem 5</option>
+                  <option value="6">Sem 6</option>
+                  <option value="7">Sem 7</option>
+                  <option value="8">Sem 8</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Section</label>
+                <select class="form-select form-select-sm" id="repFilterSec" onchange="applyReportFilters()">
+                  <option value="">All Sections</option>
+                  <option value="A">Section A</option>
+                  <option value="B">Section B</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Subject</label>
+                <select class="form-select form-select-sm" id="repFilterSubject" onchange="applyReportFilters()">
+                  <option value="">All Subjects</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Search Student</label>
+                <input type="text" class="form-control form-control-sm" id="repFilterSearch" placeholder="USN or Name..." oninput="applyReportFilters()">
+              </div>
+              <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-primary btn-sm flex-grow-1" onclick="applyReportFilters()"><i class="bi bi-funnel me-1"></i>Filter</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="resetReportFilters()" title="Reset Filters"><i class="bi bi-x-lg"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Report Panes -->
         <div class="tab-content">
           <!-- Attendance Report -->
@@ -77,13 +121,13 @@
                   <table class="table table-hover align-middle mb-0" id="attTable">
                     <thead class="table-light small">
                       <tr>
-                        <th>USN</th>
+                        <th class="text-nowrap">USN</th>
                         <th>Student Name</th>
-                        <th class="text-center">Sem / Sec</th>
+                        <th class="text-center text-nowrap">Sem / Sec</th>
                         <th>Subject</th>
-                        <th class="text-center">Attended / Total</th>
-                        <th class="text-center">Percentage</th>
-                        <th class="text-center">Status</th>
+                        <th class="text-center text-nowrap">Attended / Total</th>
+                        <th class="text-center text-nowrap">Percentage</th>
+                        <th class="text-center text-nowrap">Status</th>
                       </tr>
                     </thead>
                     <tbody id="attReportTbody">
@@ -266,6 +310,8 @@
   <script src="../js/shell.js"></script>
 
   <script>
+    let allReportSubjects = [];
+
     document.addEventListener('DOMContentLoaded', async () => {
       await WorkSphereShell.init({
         activeMenuId: 'reports',
@@ -273,8 +319,69 @@
         pageTitle: 'WorkSphere Department Reports'
       });
 
+      await loadReportSubjects();
       loadAllReports();
     });
+
+    async function loadReportSubjects() {
+      try {
+        const res = await apiRequest('/hod/subjects');
+        allReportSubjects = res.data || [];
+        populateSubjectFilter();
+      } catch (err) {
+        console.error('Failed to load subjects for report filter:', err);
+      }
+    }
+
+    function populateSubjectFilter() {
+      const sem = document.getElementById('repFilterSem').value;
+      const sel = document.getElementById('repFilterSubject');
+      const current = sel.value;
+      const filtered = sem ? allReportSubjects.filter(s => String(s.semester) === String(sem)) : allReportSubjects;
+      sel.innerHTML = '<option value="">All Subjects</option>' +
+        filtered.map(s => `<option value="${s.code}">${s.code} - ${s.name} (Sem ${s.semester})</option>`).join('');
+      if (filtered.some(s => s.code === current)) {
+        sel.value = current;
+      }
+    }
+
+    function onReportSemChange() {
+      populateSubjectFilter();
+      applyReportFilters();
+    }
+
+    function applyReportFilters() {
+      loadAttendanceReport();
+      loadCieReport();
+      loadEligibilityReport();
+    }
+
+    function resetReportFilters() {
+      document.getElementById('repFilterSem').value = '';
+      document.getElementById('repFilterSec').value = '';
+      document.getElementById('repFilterSubject').value = '';
+      document.getElementById('repFilterSearch').value = '';
+      populateSubjectFilter();
+      applyReportFilters();
+    }
+
+    function getReportQueryParams() {
+      const params = new URLSearchParams();
+      const sem = document.getElementById('repFilterSem')?.value || '';
+      const sec = document.getElementById('repFilterSec')?.value || '';
+      const subj = document.getElementById('repFilterSubject')?.value || '';
+      if (sem) params.append('semester', sem);
+      if (sec) params.append('section', sec);
+      if (subj) params.append('subject_code', subj);
+      const qs = params.toString();
+      return qs ? `?${qs}` : '';
+    }
+
+    function matchesReportSearch(row) {
+      const q = (document.getElementById('repFilterSearch')?.value || '').trim().toLowerCase();
+      if (!q) return true;
+      return (row.usn || '').toLowerCase().includes(q) || (row.name || '').toLowerCase().includes(q);
+    }
 
     function loadAllReports() {
       loadAttendanceReport();
@@ -287,19 +394,33 @@
     async function loadAttendanceReport() {
       const tbody = document.getElementById('attReportTbody');
       try {
-        const res = await apiRequest('/hod/reports/attendance');
-        const list = res.data || [];
-        tbody.innerHTML = list.map(a => `
+        const res = await apiRequest(`/hod/reports/attendance${getReportQueryParams()}`);
+        const list = (res.data || []).filter(matchesReportSearch);
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No attendance records match the selected filters.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(a => {
+          const held = Number(a.classes_held) || 0;
+          const hasClasses = held > 0 && a.percentage !== null && a.percentage !== undefined;
+          const pct = Number(a.percentage);
+          const pctText = hasClasses ? `${pct}%` : 'N/A';
+          const pctClass = !hasClasses ? 'text-muted' : (pct < 75 ? 'text-danger' : 'text-success');
+          const statusText = hasClasses ? a.status : 'No Classes Held';
+          const badgeClass = !hasClasses
+            ? 'bg-secondary-subtle text-secondary'
+            : (pct >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger');
+          return `
           <tr>
-            <td><span class="badge bg-light text-primary font-monospace border">${a.usn}</span></td>
+            <td class="text-nowrap"><span class="badge bg-light text-primary font-monospace border">${a.usn}</span></td>
             <td><strong>${a.name}</strong></td>
-            <td class="text-center">Sem ${a.semester}-${a.section}</td>
+            <td class="text-center text-nowrap">Sem ${a.semester}-${a.section}</td>
             <td>${a.subject_code} - ${a.subject_name}</td>
-            <td class="text-center">${a.classes_attended} / ${a.classes_held}</td>
-            <td class="text-center fw-bold ${a.percentage < 75 ? 'text-danger' : 'text-success'}">${a.percentage}%</td>
-            <td class="text-center"><span class="badge ${a.percentage >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${a.status}</span></td>
-          </tr>
-        `).join('');
+            <td class="text-center text-nowrap">${a.classes_attended} / ${a.classes_held}</td>
+            <td class="text-center text-nowrap fw-bold ${pctClass}">${pctText}</td>
+            <td class="text-center text-nowrap"><span class="badge ${badgeClass}">${statusText}</span></td>
+          </tr>`;
+        }).join('');
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
       }
@@ -308,18 +429,22 @@
     async function loadCieReport() {
       const tbody = document.getElementById('cieReportTbody');
       try {
-        const res = await apiRequest('/hod/reports/cie');
-        const list = res.data || [];
+        const res = await apiRequest(`/hod/reports/cie${getReportQueryParams()}`);
+        const list = (res.data || []).filter(matchesReportSearch);
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No CIE records match the selected filters.</td></tr>';
+          return;
+        }
         tbody.innerHTML = list.map(c => `
           <tr>
-            <td><span class="badge bg-light text-primary font-monospace border">${c.usn}</span></td>
+            <td class="text-nowrap"><span class="badge bg-light text-primary font-monospace border">${c.usn}</span></td>
             <td><strong>${c.name}</strong></td>
-            <td>${c.subject_code}</td>
+            <td class="text-nowrap">${c.subject_code}</td>
             <td class="text-center">${c.ia1}</td>
             <td class="text-center">${c.ia2}</td>
             <td class="text-center">${c.ia3}</td>
             <td class="text-center">${c.assignment}</td>
-            <td class="text-center fw-bold ${c.total_cie < 20 ? 'text-danger' : 'text-primary'}">${c.total_cie} / 50</td>
+            <td class="text-center text-nowrap fw-bold ${c.total_cie < 20 ? 'text-danger' : 'text-primary'}">${c.total_cie} / 50</td>
             <td class="text-center"><span class="badge bg-light text-dark border">${c.grade}</span></td>
           </tr>
         `).join('');
@@ -331,17 +456,21 @@
     async function loadEligibilityReport() {
       const tbody = document.getElementById('eligReportTbody');
       try {
-        const res = await apiRequest('/hod/reports/eligibility');
-        const list = res.data || [];
+        const res = await apiRequest(`/hod/reports/eligibility${getReportQueryParams()}`);
+        const list = (res.data || []).filter(matchesReportSearch);
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No eligibility records match the selected filters.</td></tr>';
+          return;
+        }
         tbody.innerHTML = list.map(e => `
           <tr>
-            <td><span class="badge bg-light text-primary font-monospace border">${e.usn}</span></td>
+            <td class="text-nowrap"><span class="badge bg-light text-primary font-monospace border">${e.usn}</span></td>
             <td><strong>${e.name}</strong></td>
-            <td class="text-center">Sem ${e.semester}-${e.section}</td>
-            <td class="text-center fw-bold">${e.overall_attendance}%</td>
-            <td class="text-center fw-bold">${e.average_cie} / 50</td>
-            <td class="text-center"><span class="badge ${e.status === 'Eligible' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${e.status}</span></td>
-            <td class="text-center"><span class="badge ${e.detention_risk === 'None' ? 'bg-light text-secondary' : 'bg-danger text-white'}">${e.detention_risk}</span></td>
+            <td class="text-center text-nowrap">Sem ${e.semester}-${e.section}</td>
+            <td class="text-center text-nowrap fw-bold">${e.overall_attendance !== null && e.overall_attendance !== undefined ? e.overall_attendance + '%' : 'N/A'}</td>
+            <td class="text-center text-nowrap fw-bold">${e.average_cie} / 50</td>
+            <td class="text-center text-nowrap"><span class="badge ${e.status === 'Eligible' ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${e.status}</span></td>
+            <td class="text-center text-nowrap"><span class="badge ${e.detention_risk === 'None' ? 'bg-light text-secondary' : 'bg-danger text-white'}">${e.detention_risk}</span></td>
           </tr>
         `).join('');
       } catch (err) {

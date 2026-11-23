@@ -276,7 +276,7 @@
             <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${a.semester}-${a.section}</span></td>
             <td><span class="badge bg-light text-secondary border">${a.subject_code}</span> ${a.subject_name}</td>
             <td class="text-center">${a.classes_attended} / ${a.classes_held}</td>
-            <td class="text-center fw-bold ${a.percentage < 75 ? 'text-danger' : 'text-success'}">${a.percentage}%</td>
+            <td class="text-center fw-bold ${a.classes_held > 0 ? (a.percentage < 75 ? 'text-danger' : 'text-success') : 'text-muted'}">${a.classes_held > 0 && a.percentage !== null ? a.percentage + '%' : 'N/A'}</td>
             <td class="text-center">
               <span class="badge ${a.percentage >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
                 ${a.status}

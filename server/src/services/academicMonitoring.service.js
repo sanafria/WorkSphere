@@ -25,6 +25,7 @@ async function getAttendanceMonitoring(options = {}) {
         a.concession_added,
         ROUND(((a.classes_attended + a.concession_added)::numeric / NULLIF(a.classes_held, 0)::numeric) * 100, 1) AS percentage,
         CASE 
+          WHEN COALESCE(a.classes_held, 0) = 0 THEN 'No Classes Held'
           WHEN ((a.classes_attended + a.concession_added)::numeric / NULLIF(a.classes_held, 0)::numeric) >= 0.85 THEN 'Satisfactory'
           WHEN ((a.classes_attended + a.concession_added)::numeric / NULLIF(a.classes_held, 0)::numeric) >= 0.75 THEN 'Satisfactory (Marginal)'
           ELSE 'Shortage'

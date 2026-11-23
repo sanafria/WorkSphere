@@ -119,19 +119,22 @@ async function getAdminActivityReports() {
 
 // --- HOD Reports ---
 
-async function getHodAttendanceReport(semester = '') {
+async function getHodAttendanceReport(filters = {}) {
   const { getAttendanceMonitoring } = require('./academicMonitoring.service');
-  return getAttendanceMonitoring({ semester });
+  const opts = typeof filters === 'object' ? filters : { semester: filters };
+  return getAttendanceMonitoring(opts);
 }
 
-async function getHodCieReport(semester = '') {
+async function getHodCieReport(filters = {}) {
   const { getCieMonitoring } = require('./academicMonitoring.service');
-  return getCieMonitoring({ semester });
+  const opts = typeof filters === 'object' ? filters : { semester: filters };
+  return getCieMonitoring(opts);
 }
 
-async function getHodEligibilityReport(semester = '') {
+async function getHodEligibilityReport(filters = {}) {
   const { getEligibilityRegister } = require('./academicMonitoring.service');
-  return getEligibilityRegister({ semester });
+  const opts = typeof filters === 'object' ? filters : { semester: filters };
+  return getEligibilityRegister(opts);
 }
 
 async function getHodWorkloadReport() {

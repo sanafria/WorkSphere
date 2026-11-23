@@ -651,8 +651,8 @@ const deleteAnnouncement = async (req, res, next) => {
 // ==================== Reports ====================
 const getHodAttendanceReport = async (req, res, next) => {
   try {
-    const { semester } = req.query;
-    const data = await reportService.getHodAttendanceReport(semester);
+    const { semester, section, subject_code } = req.query;
+    const data = await reportService.getHodAttendanceReport({ semester, section, subject_code });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);
@@ -661,8 +661,8 @@ const getHodAttendanceReport = async (req, res, next) => {
 
 const getHodCieReport = async (req, res, next) => {
   try {
-    const { semester } = req.query;
-    const data = await reportService.getHodCieReport(semester);
+    const { semester, section, subject_code } = req.query;
+    const data = await reportService.getHodCieReport({ semester, section, subject_code });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);
@@ -671,8 +671,8 @@ const getHodCieReport = async (req, res, next) => {
 
 const getHodEligibilityReport = async (req, res, next) => {
   try {
-    const { semester } = req.query;
-    const data = await reportService.getHodEligibilityReport(semester);
+    const { semester, section, subject_code } = req.query;
+    const data = await reportService.getHodEligibilityReport({ semester, section, subject_code });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);
