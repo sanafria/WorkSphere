@@ -57,8 +57,8 @@
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Active Semester Term</label>
                 <select id="cfgSemesterTerm" class="form-select form-select-sm">
-                  <option value="Odd" selected>Odd Semester (3, 5, 7)</option>
-                  <option value="Even">Even Semester (4, 6, 8)</option>
+                  <option value="Odd" selected>Odd Semester (1, 3, 5, 7)</option>
+                  <option value="Even">Even Semester (2, 4, 6, 8)</option>
                 </select>
               </div>
               <div class="col-md-3">
@@ -318,6 +318,7 @@
               btn.disabled = false;
             }, 2500);
             showToast('success', 'Academic policy configuration saved and applied to main dashboard!', 'Configuration Saved');
+            syncFilterSemToTerm(payload.semester_term, true);
           } else {
             btn.innerHTML = originalText;
             btn.disabled = false;
@@ -393,15 +394,40 @@
       });
     });
 
+    function syncFilterSemToTerm(term, reload = false) {
+      const filterEl = document.getElementById('filterSem');
+      if (!filterEl) return;
+      const cur = parseInt(filterEl.value, 10);
+      if (term === 'Even' && (!cur || cur % 2 !== 0)) {
+        filterEl.value = cur === 1 ? '2' : (cur === 3 ? '4' : (cur === 7 ? '8' : '4'));
+        if (reload) loadSubjects();
+      } else if (term === 'Odd' && (!cur || cur % 2 === 0)) {
+        filterEl.value = cur === 2 ? '1' : (cur === 4 ? '3' : (cur === 8 ? '7' : '5'));
+        if (reload) loadSubjects();
+      }
+    }
+
     async function loadConfig() {
       try {
         const res = await apiRequest('/admin/config');
         if (res && res.success && res.data) {
-          const cfg = res.data;
+          let cfg = {};
+          if (Array.isArray(res.data)) {
+            res.data.forEach(item => {
+              cfg[item.config_key] = item.config_value;
+            });
+          } else {
+            cfg = res.data;
+          }
           if (cfg.academic_year) document.getElementById('cfgAcademicYear').value = cfg.academic_year;
-          if (cfg.semester_term) document.getElementById('cfgSemesterTerm').value = cfg.semester_term;
-          if (cfg.minimum_attendance) document.getElementById('cfgMinAttendance').value = cfg.minimum_attendance;
-          if (cfg.minimum_cie) document.getElementById('cfgMinCie').value = cfg.minimum_cie;
+          if (cfg.semester_term) {
+            document.getElementById('cfgSemesterTerm').value = cfg.semester_term;
+            syncFilterSemToTerm(cfg.semester_term, true);
+          }
+          const minAtt = cfg.min_attendance_percentage ?? cfg.minimum_attendance;
+          if (minAtt !== undefined) document.getElementById('cfgMinAttendance').value = parseFloat(minAtt);
+          const minCie = cfg.min_cie_marks ?? cfg.minimum_cie;
+          if (minCie !== undefined) document.getElementById('cfgMinCie').value = parseFloat(minCie);
         }
       } catch (err) {
         console.warn('Config load:', err);

@@ -106,7 +106,7 @@ CREATE TABLE subjects (
 -- ==============================================================================
 CREATE TABLE config_parameters (
     config_key VARCHAR(50) PRIMARY KEY,
-    config_value NUMERIC(6, 2) NOT NULL,
+    config_value VARCHAR(100) NOT NULL,
     description TEXT
 );
 

@@ -267,18 +267,20 @@ const updateConfigParameters = async (parameters, adminIdentifier = 'admin') => 
     await client.query('BEGIN');
 
     const dbPairs = [
-      ['min_attendance_percentage', inMemoryConfig.minimum_attendance],
-      ['min_cie_marks', inMemoryConfig.minimum_cie]
+      ['academic_year', inMemoryConfig.academic_year, 'Current Active Academic Year'],
+      ['semester_term', inMemoryConfig.semester_term, 'Active Semester Term (Odd / Even)'],
+      ['min_attendance_percentage', String(inMemoryConfig.minimum_attendance), 'Minimum mandatory attendance threshold per SRS'],
+      ['min_cie_marks', String(inMemoryConfig.minimum_cie), 'Minimum CIE score out of 50 for exam eligibility']
     ];
 
-    for (const [key, val] of dbPairs) {
-      if (!isNaN(val)) {
+    for (const [key, val, desc] of dbPairs) {
+      if (val !== undefined && val !== null && val !== 'NaN') {
         await client.query(
-          `INSERT INTO config_parameters (config_key, config_value)
-           VALUES ($1, $2)
+          `INSERT INTO config_parameters (config_key, config_value, description)
+           VALUES ($1, $2, $3)
            ON CONFLICT (config_key) DO UPDATE
            SET config_value = EXCLUDED.config_value`,
-          [key, val]
+          [key, String(val), desc]
         );
       }
     }
