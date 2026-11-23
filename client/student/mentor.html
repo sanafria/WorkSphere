@@ -763,25 +763,33 @@
           document.getElementById('studentSignDate').textContent = `Date: ${dateStr}`;
           if (statusBanner) {
             statusBanner.className = 'alert alert-success d-flex align-items-center justify-content-between py-2 px-3 mb-3 no-print small';
-            statusBanner.innerHTML = `
-              <div>
+            const textDiv = statusBanner.querySelector('div');
+            if (textDiv) {
+              textDiv.innerHTML = `
                 <i class="bi bi-check-circle-fill me-1"></i>
                 <strong>Application Status: SUBMITTED</strong> &mdash; Last submitted on ${dateStr} at ${timeStr}. Your mentor can view these details live.
-              </div>
-              <span class="badge bg-success" id="mentorshipStatusBadge">Submitted</span>
-            `;
+              `;
+            }
+            if (statusBadge) {
+              statusBadge.className = 'badge bg-success';
+              statusBadge.textContent = 'Submitted';
+            }
           }
           if (saveBtn) saveBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Update Submitted Application';
         } else {
           if (statusBanner) {
             statusBanner.className = 'alert alert-warning d-flex align-items-center justify-content-between py-2 px-3 mb-3 no-print small';
-            statusBanner.innerHTML = `
-              <div>
+            const textDiv = statusBanner.querySelector('div');
+            if (textDiv) {
+              textDiv.innerHTML = `
                 <i class="bi bi-exclamation-circle-fill me-1"></i>
                 <strong>Application Status: NOT SUBMITTED YET</strong> &mdash; Please fill in your details below and click <strong>Submit Application</strong>.
-              </div>
-              <span class="badge bg-warning text-dark" id="mentorshipStatusBadge">Not Submitted</span>
-            `;
+              `;
+            }
+            if (statusBadge) {
+              statusBadge.className = 'badge bg-warning text-dark';
+              statusBadge.textContent = 'Not Submitted';
+            }
           }
           if (saveBtn) saveBtn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i> Submit Application';
         }

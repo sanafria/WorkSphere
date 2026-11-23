@@ -656,10 +656,17 @@
       }
     }
 
+    function escapeHodHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
     function exportActiveTableCsv() {
       const activePane = document.querySelector('.tab-pane.active');
-      const table = activePane.querySelector('table');
-      if (!table) return;
+      const table = activePane ? activePane.querySelector('table') : null;
+      if (!table || table.offsetParent === null) {
+        alert('Switch to a report table tab to export CSV.');
+        return;
+      }
 
       let csv = [];
       const rows = table.querySelectorAll('tr');
@@ -700,15 +707,15 @@
                 <div class="d-flex align-items-center gap-2">
                   <div class="rounded bg-warning-subtle text-warning-emphasis p-2"><i class="bi bi-folder-fill fs-5"></i></div>
                   <div>
-                    <div class="fw-bold text-dark">${f.name}</div>
-                    <span class="badge bg-primary-subtle text-primary">${f.incharge_role || 'Incharge'}</span>
+                    <div class="fw-bold text-dark">${escapeHodHtml(f.name)}</div>
+                    <span class="badge bg-primary-subtle text-primary">${escapeHodHtml(f.incharge_role || 'Incharge')}</span>
                   </div>
                 </div>
                 <button class="btn btn-outline-danger btn-sm py-0 px-1" onclick="event.stopPropagation(); deleteHodFolder(${f.folder_id})"><i class="bi bi-trash"></i></button>
               </div>
-              <div class="small text-muted mb-2">${f.description || 'No description'}</div>
+              <div class="small text-muted mb-2">${escapeHodHtml(f.description || 'No description')}</div>
               <div class="d-flex justify-content-between small text-muted border-top pt-2">
-                <span>${f.created_by_name || f.created_by}</span>
+                <span>${escapeHodHtml(f.created_by_name || f.created_by)}</span>
                 <span class="fw-semibold text-dark">${f.file_count || 0} file(s)</span>
               </div>
             </div>
@@ -737,15 +744,15 @@
         tbody.innerHTML = files.map(fl => `
           <tr>
             <td>
-              <div class="fw-semibold">${fl.title}</div>
-              <div class="small text-muted">${fl.original_filename}</div>
+              <div class="fw-semibold">${escapeHodHtml(fl.title)}</div>
+              <div class="small text-muted">${escapeHodHtml(fl.original_filename)}</div>
             </td>
-            <td><span class="badge bg-light text-dark border font-monospace">${fl.file_type || 'FILE'}</span></td>
+            <td><span class="badge bg-light text-dark border font-monospace">${escapeHodHtml(fl.file_type || 'FILE')}</span></td>
             <td class="small text-muted">${((Number(fl.file_size_bytes) || 0) / 1024).toFixed(1)} KB</td>
-            <td class="small">${fl.uploaded_by_name || fl.uploaded_by}</td>
+            <td class="small">${escapeHodHtml(fl.uploaded_by_name || fl.uploaded_by)}</td>
             <td class="small text-muted">${new Date(fl.uploaded_at).toLocaleDateString()}</td>
             <td class="text-end text-nowrap">
-              <button class="btn btn-outline-primary btn-sm me-1" onclick="downloadHodInchargeFile(${fl.file_id}, '${fl.original_filename.replace(/'/g, "\\'")}')"><i class="bi bi-download"></i> Download</button>
+              <button class="btn btn-outline-primary btn-sm me-1" onclick="downloadHodInchargeFile(${fl.file_id}, '${escapeHodHtml(fl.original_filename).replace(/'/g, "\\'")}')"><i class="bi bi-download"></i> Download</button>
               <button class="btn btn-outline-danger btn-sm" onclick="deleteHodInchargeFile(${fl.file_id})"><i class="bi bi-trash"></i></button>
             </td>
           </tr>
