@@ -150,7 +150,7 @@
       <div class="row g-3 mb-4">
         <div class="col-md-8">
           <div class="card border-0 shadow-sm p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex justify-content-between align-items-center">
               <div>
                 <span class="badge bg-primary-subtle text-primary fw-semibold mb-1">Academic Year 2025-26</span>
                 <h4 class="fw-bold text-dark mb-0" id="facultyNameDisplay">Loading Profile...</h4>
@@ -161,43 +161,12 @@
                 <div class="text-muted small mt-1" id="reviewDateDisplay">--</div>
               </div>
             </div>
-
-            <!-- Score Visualizer -->
-            <div class="row g-2 pt-2 border-top">
-              <div class="col-md-3">
-                <div class="score-chip text-center">
-                  <div class="text-muted small">Cat I: Teaching</div>
-                  <div class="fw-bold text-primary fs-5" id="cat1ScoreDisplay">0.0 <span class="fs-6 text-muted">/100</span></div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="score-chip text-center">
-                  <div class="text-muted small">Cat II: Research</div>
-                  <div class="fw-bold text-success fs-5" id="cat2ScoreDisplay">0.0 <span class="fs-6 text-muted">/100</span></div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="score-chip text-center">
-                  <div class="text-muted small">Cat III: Institutional</div>
-                  <div class="fw-bold text-warning fs-5" id="cat3ScoreDisplay">0.0 <span class="fs-6 text-muted">/50</span></div>
-                </div>
-              </div>
-              <div class="col-md-3">
-                <div class="score-chip text-center bg-primary text-white">
-                  <div class="small opacity-75">Total PBAS Score</div>
-                  <div class="fw-bold fs-5" id="totalScoreDisplay">0.0 <span class="fs-6 opacity-75">/250</span></div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
         <div class="col-md-4">
           <div class="card border-0 shadow-sm p-4 h-100 bg-light">
             <h6 class="fw-bold text-dark mb-2"><i class="bi bi-star-fill text-warning me-1"></i> HOD Recommendations</h6>
-            <div class="mb-2">
-              <span class="badge bg-secondary fs-6" id="gradeBadge">Not Evaluated</span>
-            </div>
             <p class="small text-muted mb-3" id="hodRemarksText">
               "Loading appraisal status..."
             </p>
@@ -281,14 +250,13 @@
                     <th>Indexing</th>
                     <th>Year</th>
                     <th>DOI / Link</th>
-                    <th>Claimed Points</th>
                     <th>Status</th>
                     <th class="text-end">Action</th>
                   </tr>
                 </thead>
                 <tbody id="researchPapersTableBody">
                   <tr>
-                    <td colspan="8" class="text-center py-3 text-muted">No research papers attached yet. Click "Add Research Paper" above.</td>
+                    <td colspan="7" class="text-center py-3 text-muted">No research papers attached yet. Click "Add Research Paper" above.</td>
                   </tr>
                 </tbody>
               </table>
@@ -325,69 +293,66 @@
         <form id="pbsaForm">
           <!-- Category 1 -->
           <div class="p-3 bg-light rounded-3 mb-4">
-            <h6 class="fw-bold text-primary mb-3">Category I: Teaching, Learning & Evaluation Activities (Max 100 Points)</h6>
+            <h6 class="fw-bold text-primary mb-3">Category I: Teaching, Learning & Evaluation Activities</h6>
             <div class="row g-3">
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Lectures & Practical Hours (Max 50)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_lectures" value="48" max="50" required>
+                <label class="form-label small fw-bold">Lectures & Practical Hours</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_lectures" value="48" required>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Innovative ICT / Pedagogy (Max 20)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_ict" value="19" max="20" required>
+                <label class="form-label small fw-bold">Innovative ICT / Pedagogy</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_ict" value="19" required>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Exam & CIE Duties (Max 20)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_exam" value="19" max="20" required>
+                <label class="form-label small fw-bold">Exam & CIE Duties</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_exam" value="19" required>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Student Feedback (Max 10)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_feedback" value="9.6" max="10" required>
+                <label class="form-label small fw-bold">Student Feedback Index</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c1_feedback" value="9.6" required>
               </div>
             </div>
           </div>
 
           <!-- Category 2 -->
           <div class="p-3 bg-light rounded-3 mb-4">
-            <h6 class="fw-bold text-success mb-3">Category II: Research, Publications & Intellectual Output (Max 100 Points)</h6>
+            <h6 class="fw-bold text-success mb-3">Category II: Research, Publications & Intellectual Output</h6>
             <div class="row g-3">
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Journal Publications (Max 40)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_journals" value="32" max="40" required>
+                <label class="form-label small fw-bold">Journal Publications</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_journals" value="32" required>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Conferences & Patents (Max 25)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_conferences" value="20" max="25" required>
+                <label class="form-label small fw-bold">Conferences & Patents</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_conferences" value="20" required>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-bold">R&D Projects / Grants (Max 20)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_grants" value="15" max="20" required>
+                <label class="form-label small fw-bold">R&D Projects / Grants</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_grants" value="15" required>
               </div>
               <div class="col-md-3">
-                <label class="form-label small fw-bold">Guidance & FDPs (Max 15)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_guidance" value="14" max="15" required>
+                <label class="form-label small fw-bold">Guidance & FDPs</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c2_guidance" value="14" required>
               </div>
             </div>
           </div>
 
           <!-- Category 3 -->
           <div class="p-3 bg-light rounded-3 mb-4">
-            <h6 class="fw-bold text-warning-emphasis mb-3">Category III: Departmental & Institutional Responsibilities (Max 50 Points)</h6>
+            <h6 class="fw-bold text-warning-emphasis mb-3">Category III: Departmental & Institutional Responsibilities</h6>
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label small fw-bold">Department Roles (Placement, Mentoring, Timetable, Labs - Max 30)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c3_dept" value="30" max="30" required>
+                <label class="form-label small fw-bold">Department Roles (Placement, Mentoring, Timetable, Labs)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c3_dept" value="30" required>
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-bold">College-Level Committees (NAAC, NIRF, Admissions - Max 20)</label>
-                <input type="number" step="0.1" class="form-control form-control-sm" id="c3_college" value="18" max="20" required>
+                <label class="form-label small fw-bold">College-Level Committees (NAAC, NIRF, Admissions)</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" id="c3_college" value="18" required>
               </div>
             </div>
           </div>
 
-          <div class="d-flex justify-content-between align-items-center">
-            <div class="fw-bold fs-6 text-dark">
-              Calculated Self-Appraisal Score: <span id="calculatedLiveScore" class="text-primary">224.6 / 250</span>
-            </div>
+          <div class="d-flex justify-content-end align-items-center">
             <button type="submit" class="btn btn-primary btn-sm px-4">
               <i class="bi bi-send-check me-1"></i> Submit Appraisal to HOD
             </button>
@@ -645,21 +610,7 @@
     });
 
     function updateLiveScore() {
-      const c1 = (parseFloat(document.getElementById('c1_lectures').value) || 0) +
-                 (parseFloat(document.getElementById('c1_ict').value) || 0) +
-                 (parseFloat(document.getElementById('c1_exam').value) || 0) +
-                 (parseFloat(document.getElementById('c1_feedback').value) || 0);
-
-      const c2 = (parseFloat(document.getElementById('c2_journals').value) || 0) +
-                 (parseFloat(document.getElementById('c2_conferences').value) || 0) +
-                 (parseFloat(document.getElementById('c2_grants').value) || 0) +
-                 (parseFloat(document.getElementById('c2_guidance').value) || 0);
-
-      const c3 = (parseFloat(document.getElementById('c3_dept').value) || 0) +
-                 (parseFloat(document.getElementById('c3_college').value) || 0);
-
-      const total = (c1 + c2 + c3).toFixed(1);
-      document.getElementById('calculatedLiveScore').textContent = `${total} / 250`;
+      // Scoring UI removed
     }
 
     async function loadFacultyAppraisal(user) {
@@ -692,14 +643,6 @@
           document.getElementById('appraisalStatusBadge').textContent = 'Draft / Not Yet Submitted';
           document.getElementById('appraisalStatusBadge').className = 'badge bg-secondary fs-6';
           document.getElementById('reviewDateDisplay').textContent = 'Pending Submission';
-
-          document.getElementById('cat1ScoreDisplay').innerHTML = `0.0 <span class="fs-6 text-muted">/100</span>`;
-          document.getElementById('cat2ScoreDisplay').innerHTML = `0.0 <span class="fs-6 text-muted">/100</span>`;
-          document.getElementById('cat3ScoreDisplay').innerHTML = `0.0 <span class="fs-6 text-muted">/50</span>`;
-          document.getElementById('totalScoreDisplay').innerHTML = `0.0 <span class="fs-6 opacity-75">/250</span>`;
-
-          document.getElementById('gradeBadge').textContent = 'Pending Submission';
-          document.getElementById('gradeBadge').className = 'badge bg-secondary fs-6';
           document.getElementById('hodRemarksText').textContent = 'No self-appraisal submitted for AY 2025-26 yet. Please attach your research papers, upload supporting documents, and submit to HOD.';
           document.getElementById('recommendationsList').innerHTML = '<li class="text-muted"><i class="bi bi-clock me-1"></i> Awaiting self-appraisal submission</li>';
           
@@ -711,8 +654,9 @@
         activeAppraisal = list[0];
         document.getElementById('facultyNameDisplay').textContent = activeAppraisal.faculty_name;
         document.getElementById('facultyMetaDisplay').textContent = `${activeAppraisal.faculty_id} • ${activeAppraisal.designation}`;
-        document.getElementById('appraisalStatusBadge').textContent = activeAppraisal.status;
-        document.getElementById('appraisalStatusBadge').className = activeAppraisal.status === 'Reviewed & Scored' ? 'badge bg-success fs-6' : 'badge bg-warning text-dark fs-6';
+        const isReviewed = activeAppraisal.status === 'Reviewed' || activeAppraisal.status === 'Reviewed & Scored';
+        document.getElementById('appraisalStatusBadge').textContent = isReviewed ? 'Reviewed' : activeAppraisal.status;
+        document.getElementById('appraisalStatusBadge').className = isReviewed ? 'badge bg-success fs-6' : 'badge bg-warning text-dark fs-6';
         if (activeAppraisal.review_date) {
           document.getElementById('reviewDateDisplay').textContent = `Reviewed: ${activeAppraisal.review_date}`;
         } else {
@@ -723,15 +667,6 @@
         const c2 = activeAppraisal.category_2 || {};
         const c3 = activeAppraisal.category_3 || {};
 
-        document.getElementById('cat1ScoreDisplay').innerHTML = `${c1.hod_score !== null && c1.hod_score !== undefined ? c1.hod_score : c1.self_score || 0} <span class="fs-6 text-muted">/100</span>`;
-        document.getElementById('cat2ScoreDisplay').innerHTML = `${c2.hod_score !== null && c2.hod_score !== undefined ? c2.hod_score : c2.self_score || 0} <span class="fs-6 text-muted">/100</span>`;
-        document.getElementById('cat3ScoreDisplay').innerHTML = `${c3.hod_score !== null && c3.hod_score !== undefined ? c3.hod_score : c3.self_score || 0} <span class="fs-6 text-muted">/50</span>`;
-        document.getElementById('totalScoreDisplay').innerHTML = `${activeAppraisal.total_hod_score || activeAppraisal.total_self_score || 0} <span class="fs-6 opacity-75">/250</span>`;
-
-        if (activeAppraisal.performance_grade) {
-          document.getElementById('gradeBadge').textContent = activeAppraisal.performance_grade;
-          document.getElementById('gradeBadge').className = activeAppraisal.performance_grade === 'Outstanding' ? 'badge bg-success fs-6' : 'badge bg-primary fs-6';
-        }
         if (activeAppraisal.hod_evaluation) {
           document.getElementById('hodRemarksText').textContent = `"${activeAppraisal.hod_evaluation}"`;
         }
@@ -842,7 +777,6 @@
                   ${p.indexing} • ${p.year}
                 </div>
                 <div class="d-flex align-items-center gap-1 justify-content-center">
-                  <span class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">+${p.points_claimed || 15} pts</span>
                   <span class="badge ${p.status === 'Verified by HOD' ? 'bg-success' : 'bg-warning text-dark'}" style="font-size: 0.65rem;">${p.status === 'Verified by HOD' ? 'Verified' : 'Pending'}</span>
                 </div>
               </a>
@@ -879,7 +813,6 @@
                 ` : (!p.document_url ? '<span class="text-muted small">--</span>' : '')}
               </div>
             </td>
-            <td><span class="badge bg-success-subtle text-success fw-bold">+${p.points_claimed || 15} pts</span></td>
             <td><span class="badge ${p.status === 'Verified by HOD' ? 'bg-success' : 'bg-warning text-dark'}">${p.status}</span></td>
             <td class="text-end">
               <button class="btn btn-sm btn-outline-danger py-0 px-1.5" onclick="deletePaper(${p.id})" title="Delete Paper">
