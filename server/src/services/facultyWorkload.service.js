@@ -55,6 +55,12 @@ function isLabCourse(courseType, subjectName) {
   return n.includes('lab') || n.includes('minor project') || n.includes('major project');
 }
 
+function isProjectCourse(subjectName, subjectCode) {
+  const n = (subjectName || '').toLowerCase();
+  const c = (subjectCode || '').toUpperCase();
+  return n.includes('minor project') || n.includes('major project') || c.includes('UISL505') || c.includes('UISL702');
+}
+
 function parseHoursFromSlot(startTime, endTime) {
   if (!startTime || !endTime) return 1;
   const [sh, sm] = String(startTime).split(':').map(Number);
@@ -127,9 +133,9 @@ async function getDepartmentWorkload() {
 
       const assignments = [];
       if (row.faculty_id) assignments.push({ fid: row.faculty_id, role: 'Primary' });
-      // Only count assistant_faculty_id from timetable for Laboratory/Project sessions
-      // (prevents parallel theory/elective slots like ADS/HCI from attributing HCI to the ADS faculty)
-      if (row.assistant_faculty_id && row.assistant_faculty_id !== row.faculty_id && labFlag) {
+      // Only count assistant_faculty_id from timetable for Laboratory sessions (excluding Minor & Major Projects)
+      const isProject = isProjectCourse(row.subject_name, row.subject_code);
+      if (row.assistant_faculty_id && row.assistant_faculty_id !== row.faculty_id && labFlag && !isProject) {
         assignments.push({ fid: row.assistant_faculty_id, role: 'Assistant' });
       }
 
@@ -186,6 +192,8 @@ async function getDepartmentWorkload() {
         // Also include any subject_allocations not already in timetable (so new allocations update workload immediately)
         if (Array.isArray(row.subjects)) {
           for (const sub of row.subjects) {
+            // Do not consider Minor/Major Project workload for assistants
+            if (sub.sa_role === 'Assistant' && isProjectCourse(sub.name, sub.code)) continue;
             const k = `${sub.code}-${sub.semester}-${sub.section || 'A'}`;
             const hrs = Number(sub.weekly_hours) || 4;
             if (!mergedCourseMap[k]) {
