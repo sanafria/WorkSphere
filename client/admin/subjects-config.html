@@ -165,11 +165,11 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Credits *</label>
-                <input type="number" name="credits" id="addSubjectCredits" class="form-control" value="4" min="1" max="8" required>
+                <input type="number" name="credits" id="addSubjectCredits" class="form-control" value="4" min="0" max="8" required>
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Weekly Hours</label>
-                <input type="number" name="weekly_hours" id="addSubjectHours" class="form-control" value="4" min="1" max="10">
+                <input type="number" name="weekly_hours" id="addSubjectHours" class="form-control" value="4" min="0" max="10">
               </div>
             </div>
             <div class="mb-3">
@@ -232,11 +232,11 @@
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Credits *</label>
-                <input type="number" name="credits" id="editSubjectCredits" class="form-control" min="1" max="8" required>
+                <input type="number" name="credits" id="editSubjectCredits" class="form-control" min="0" max="8" required>
               </div>
               <div class="col-md-3">
                 <label class="form-label small fw-semibold">Weekly Hours</label>
-                <input type="number" name="weekly_hours" id="editSubjectHours" class="form-control" min="1" max="10">
+                <input type="number" name="weekly_hours" id="editSubjectHours" class="form-control" min="0" max="10">
               </div>
             </div>
             <div class="mb-3">
@@ -271,7 +271,7 @@
         pageTitle: 'WorkSphere Subjects & Academic Config'
       });
 
-      loadConfig();
+      await loadConfig();
       loadSubjects();
 
       document.getElementById('filterSem').addEventListener('change', loadSubjects);
@@ -382,14 +382,17 @@
         try {
           const res = await apiRequest(`/admin/subjects/${id}`, 'PUT', data);
           if (res && res.success) {
-            editModal.hide();
-            alert('Subject updated successfully!');
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editSubjectModal')).hide();
+            if (typeof showToast === 'function') showToast('success', 'Subject updated successfully!', 'Subject Updated');
+            else alert('Subject updated successfully!');
             loadSubjects();
           } else {
-            alert(res.message || 'Failed to update subject');
+            if (typeof showToast === 'function') showToast('error', res.message || 'Failed to update subject');
+            else alert(res.message || 'Failed to update subject');
           }
         } catch (err) {
-          alert(err.message || 'Error updating subject');
+          if (typeof showToast === 'function') showToast('error', err.message || 'Error updating subject');
+          else alert(err.message || 'Error updating subject');
         }
       });
     });

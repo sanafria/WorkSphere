@@ -99,8 +99,10 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   const cleanName = name.trim();
   const semNum = parseInt(semester, 10);
   const cleanSec = section.trim().toUpperCase();
-  const credNum = parseInt(credits, 10) || 4;
-  const hoursNum = parseInt(data.weekly_hours || data.hours_per_week || credNum, 10) || credNum;
+  const parsedCred = parseInt(credits, 10);
+  const credNum = isNaN(parsedCred) ? 4 : parsedCred;
+  const parsedHrs = parseInt(data.weekly_hours !== undefined ? data.weekly_hours : data.hours_per_week, 10);
+  const hoursNum = isNaN(parsedHrs) ? credNum : parsedHrs;
   const courseType = data.course_type || (cleanCode.includes('UISL') ? 'Laboratory' : (cleanCode.includes('UISE') ? 'Program Elective' : (cleanCode.includes('UIS0') ? 'Open Elective' : 'Core')));
 
   const newSub = {

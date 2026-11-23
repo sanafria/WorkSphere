@@ -1054,10 +1054,13 @@
         const name = String(cleaned.name || cleaned.title || cleaned.course_title || cleaned.subject_name || '').trim();
 
         // Credits
-        const credits = parseInt(cleaned.credits || cleaned.credit, 10) || 4;
+        const parsedCred = parseInt(cleaned.credits !== undefined && cleaned.credits !== '' ? cleaned.credits : cleaned.credit, 10);
+        const credits = isNaN(parsedCred) ? 4 : parsedCred;
 
         // Hours per week: same as credits per requirement
-        const hours_per_week = parseInt(cleaned.hours_per_week || cleaned.weekly_hours || credits, 10) || credits;
+        const rawHrs = cleaned.hours_per_week !== undefined && cleaned.hours_per_week !== '' ? cleaned.hours_per_week : cleaned.weekly_hours;
+        const parsedHrs = parseInt(rawHrs, 10);
+        const hours_per_week = isNaN(parsedHrs) ? credits : parsedHrs;
 
         // Semester: from file, target option, or auto-detect from course code
         let semester = parseInt(cleaned.semester || cleaned.sem, 10);
@@ -1072,6 +1075,7 @@
 
         const section = String(cleaned.section || targetSection).toUpperCase().trim().slice(0, 1) || 'A';
         const academic_year = String(cleaned.academic_year || '2026-2027').trim();
+        const course_type = String(cleaned.course_type || cleaned.type || '').trim();
 
         return {
           code,
@@ -1081,6 +1085,7 @@
           semester,
           section,
           academic_year,
+          course_type,
           isValid: Boolean(code && name)
         };
       });
