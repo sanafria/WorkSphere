@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - BoS & BoE Meetings Scheduling</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+          <div>
+            <h4 class="fw-bold mb-1 text-slate-800">
+              <i class="bi bi-calendar2-event text-primary me-2"></i>BoS &amp; BoE Meetings Scheduling
+            </h4>
+            <div class="text-muted small">
+              Schedule and track Board of Studies (BoS) and Board of Examiners (BoE) meetings alongside files from Department Reports.
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#scheduleBosModal">
+              <i class="bi bi-plus-circle me-1"></i>Schedule BoS Meeting
+            </button>
+            <button class="btn btn-info btn-sm text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#scheduleBoeModal">
+              <i class="bi bi-plus-circle me-1"></i>Schedule BoE Meeting
+            </button>
+          </div>
+        </div>
+
+        <ul class="nav nav-pills mb-4" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-bos" type="button">
+              <i class="bi bi-journal-check me-1"></i>Board of Studies (BoS)
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-boe" type="button">
+              <i class="bi bi-file-earmark-check me-1"></i>Board of Examiners (BoE)
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- BoS Tab -->
+          <div class="tab-pane fade show active" id="tab-bos">
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <div class="ws-card h-100">
+                  <div class="ws-card-header d-flex justify-content-between align-items-center">
+                    <h6 class="ws-card-title mb-0">BoS Meetings (<span id="bosCount">0</span>)</h6>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="loadBosMeetings()"><i class="bi bi-arrow-clockwise"></i></button>
+                  </div>
+                  <div class="ws-card-body p-3" id="bosMeetingsList">
+                    <div class="text-muted py-4 text-center">Loading BoS meetings...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="ws-card h-100">
+                  <div class="ws-card-header d-flex justify-content-between align-items-center">
+                    <h6 class="ws-card-title mb-0">Available BoS Files</h6>
+                    <a href="reports.html" class="btn btn-outline-primary btn-sm">Open Reports</a>
+                  </div>
+                  <div class="ws-card-body p-3" id="bosFilesList">
+                    <div class="text-muted py-4 text-center">Loading BoS files...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BoE Tab -->
+          <div class="tab-pane fade" id="tab-boe">
+            <div class="row g-4">
+              <div class="col-lg-7">
+                <div class="ws-card h-100">
+                  <div class="ws-card-header d-flex justify-content-between align-items-center">
+                    <h6 class="ws-card-title mb-0">BoE Meetings (<span id="boeCount">0</span>)</h6>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="loadBoeMeetings()"><i class="bi bi-arrow-clockwise"></i></button>
+                  </div>
+                  <div class="ws-card-body p-3" id="boeMeetingsList">
+                    <div class="text-muted py-4 text-center">Loading BoE meetings...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-5">
+                <div class="ws-card h-100">
+                  <div class="ws-card-header d-flex justify-content-between align-items-center">
+                    <h6 class="ws-card-title mb-0">Available BoE Files</h6>
+                    <a href="reports.html" class="btn btn-outline-primary btn-sm">Open Reports</a>
+                  </div>
+                  <div class="ws-card-body p-3" id="boeFilesList">
+                    <div class="text-muted py-4 text-center">Loading BoE files...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Schedule BoS Meeting Modal -->
+  <div class="modal fade" id="scheduleBosModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Schedule Board of Studies (BoS) Meeting</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="scheduleBosForm">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-4"><label class="form-label small fw-bold">Meeting #</label><input type="number" class="form-control form-control-sm" name="meeting_no" id="bosNextNo" value="22" required></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Academic Year</label><input type="text" class="form-control form-control-sm" name="academic_year" value="2026-27" required></div>
+              <div class="col-md-4"><label class="form-label small fw-bold">Date</label><input type="date" class="form-control form-control-sm" name="date" required></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Chairperson</label><input type="text" class="form-control form-control-sm" name="chairperson" value="Dr. J. D. Pujari" required></div>
+              <div class="col-md-6"><label class="form-label small fw-bold">Convener</label><input type="text" class="form-control form-control-sm" name="convener" value="Dr. Rajashekarappa" required></div>
+              <div class="col-12"><label class="form-label small fw-bold">Venue / Mode</label><input type="text" class="form-control form-control-sm" name="venue" value="Department Seminar Hall, SDMCET" required></div>
+              <div class="col-12"><label class="form-label small fw-bold">Agenda Items (one per line)</label><textarea class="form-control form-control-sm" name="agenda" rows="3" required></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Schedule BoS Meeting</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schedule BoE Meeting Modal -->
+  <div class="modal fade" id="scheduleBoeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Schedule Board of Examiners (BoE) Meeting</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="scheduleBoeForm">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label small fw-bold">Meeting Title</label><input type="text" class="form-control form-control-sm" name="title" value="BoE Meeting - SEE QP Scrutiny" required></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Date</label><input type="date" class="form-control form-control-sm" name="meeting_date" required></div>
+              <div class="col-md-3"><label class="form-label small fw-bold">Time</label><input type="time" class="form-control form-control-sm" name="meeting_time" value="10:30" required></div>
+              <div class="col-12"><label class="form-label small fw-bold">Venue / Mode</label><input type="text" class="form-control form-control-sm" name="venue" value="ISE Department Board Room" required></div>
+              <div class="col-12"><label class="form-label small fw-bold">Agenda / Notes</label><textarea class="form-control form-control-sm" name="agenda" rows="3" placeholder="Question paper scrutiny & scheme of valuation review" required></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-info btn-sm text-dark fw-semibold">Schedule BoE Meeting</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        activeMenuId: 'bos-boe-meetings',
+        allowedRoles: ['hod', 'admin', 'faculty'],
+        pageTitle: 'BoS & BoE Meetings Scheduling'
+      });
+
+      loadBosMeetings();
+      loadBoeMeetings();
+      loadFolderFiles();
+
+      document.getElementById('scheduleBosForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        try {
+          await apiRequest('/governance/bos/meetings', {
+            method: 'POST',
+            body: JSON.stringify({
+              meeting_no: parseInt(form.meeting_no.value, 10),
+              academic_year: form.academic_year.value,
+              date: form.date.value,
+              chairperson: form.chairperson.value,
+              convener: form.convener.value,
+              venue: form.venue.value,
+              agenda: form.agenda.value.split('\n').map(s => s.trim()).filter(Boolean),
+              status: 'Scheduled'
+            })
+          });
+          bootstrap.Modal.getInstance(document.getElementById('scheduleBosModal')).hide();
+          form.reset();
+          loadBosMeetings();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById('scheduleBoeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        try {
+          await apiRequest('/meetings', {
+            method: 'POST',
+            body: JSON.stringify({
+              title: form.title.value.trim(),
+              meeting_type: 'BoE',
+              meeting_date: `${form.meeting_date.value}T${form.meeting_time.value || '10:30'}:00`,
+              venue: form.venue.value.trim(),
+              agenda: form.agenda.value.trim()
+            })
+          });
+          bootstrap.Modal.getInstance(document.getElementById('scheduleBoeModal')).hide();
+          form.reset();
+          loadBoeMeetings();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+    });
+
+    async function loadBosMeetings() {
+      const el = document.getElementById('bosMeetingsList');
+      try {
+        const res = await apiRequest('/governance/bos/meetings');
+        const list = res.data || [];
+        document.getElementById('bosCount').textContent = list.length;
+        if (list.length) {
+          document.getElementById('bosNextNo').value = Math.max(...list.map(m => Number(m.meeting_no) || 0)) + 1;
+        }
+        el.innerHTML = list.length ? list.map(m => `
+          <div class="border rounded p-3 mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>BoS Meeting #${m.meeting_no} (${m.academic_year})</strong>
+              <span class="badge ${m.status === 'Scheduled' ? 'bg-warning text-dark' : 'bg-success-subtle text-success'}">${m.status || 'Concluded'}</span>
+            </div>
+            <div class="small text-muted mb-1">${m.date || ''} &bull; ${m.venue || ''}</div>
+            <div class="small text-muted">Chair: ${m.chairperson || ''} &bull; Convener: ${m.convener || ''}</div>
+          </div>
+        `).join('') : '<div class="text-muted text-center py-4">No BoS meetings logged yet.</div>';
+      } catch (err) {
+        el.innerHTML = `<div class="text-danger">${err.message}</div>`;
+      }
+    }
+
+    async function loadBoeMeetings() {
+      const el = document.getElementById('boeMeetingsList');
+      try {
+        const res = await apiRequest('/meetings');
+        const list = (res.data || []).filter(m => /boe|board of examiners/i.test(`${m.title || ''} ${m.meeting_type || ''}`));
+        document.getElementById('boeCount').textContent = list.length;
+        el.innerHTML = list.length ? list.map(m => `
+          <div class="border rounded p-3 mb-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>${m.title}</strong>
+              <span class="badge bg-info-subtle text-info">${m.status || 'Scheduled'}</span>
+            </div>
+            <div class="small text-muted mb-1">${m.meeting_date ? String(m.meeting_date).slice(0, 10) : ''}</div>
+            <div class="small text-muted">${m.agenda || ''}</div>
+          </div>
+        `).join('') : '<div class="text-muted text-center py-4">No BoE meetings scheduled yet. Click "Schedule BoE Meeting" above.</div>';
+      } catch (err) {
+        el.innerHTML = `<div class="text-danger">${err.message}</div>`;
+      }
+    }
+
+    async function loadFolderFiles() {
+      try {
+        const res = await apiRequest('/incharge-reports/folders');
+        const folders = res.data || [];
+        const bosFolder = folders.find(f => /board of studies|\bbos\b/i.test(f.name || ''));
+        const boeFolder = folders.find(f => /board of examiners|\bboe\b/i.test(f.name || ''));
+
+        const renderFiles = async (folder, targetId) => {
+          const el = document.getElementById(targetId);
+          if (!folder) { el.innerHTML = '<div class="text-muted">Folder not found.</div>'; return; }
+          const fRes = await apiRequest(`/incharge-reports/folders/${folder.folder_id}/files`);
+          const files = (fRes.data && fRes.data.files) ? fRes.data.files : [];
+          el.innerHTML = files.length ? files.map(fl => `
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+              <div class="text-truncate me-2">
+                <div class="fw-semibold small">${fl.title}</div>
+                <div class="text-muted" style="font-size:0.75rem;">${fl.original_filename}</div>
+              </div>
+              <button class="btn btn-outline-primary btn-sm" onclick="downloadGovFile(${fl.file_id}, '${fl.original_filename.replace(/'/g, "\\'")}')">
+                <i class="bi bi-download"></i>
+              </button>
+            </div>
+          `).join('') : '<div class="text-muted text-center py-3">No files uploaded yet.</div>';
+        };
+
+        await Promise.all([
+          renderFiles(bosFolder, 'bosFilesList'),
+          renderFiles(boeFolder, 'boeFilesList')
+        ]);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function downloadGovFile(fileId, filename) {
+      const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
+      const res = await fetch(`/api/incharge-reports/files/${fileId}/download`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return alert('Download failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'document';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

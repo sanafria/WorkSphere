@@ -350,6 +350,7 @@
           { id: 'faculty-workload', label: 'Faculty Workload', icon: 'bi-clock-history', href: this.resolvePath('hod', 'faculty-workload.html'), built: true },
           { section: 'Academics & Quality' },
           { id: 'academic-monitoring', label: 'Academic Monitoring', icon: 'bi-graph-up', href: this.resolvePath('hod', 'academic-monitoring.html'), built: true },
+          { id: 'bos-boe-meetings', label: 'BoS & BoE Meetings', icon: 'bi-calendar2-event', href: this.resolvePath('hod', 'bos-boe-meetings.html'), built: true },
           { id: 'pbsa', label: 'Staff Appraisals (PBSA)', icon: 'bi-award', href: this.resolvePath('hod', 'pbsa.html'), built: true },
           { id: 'mous', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('hod', 'mous.html'), built: true },
           { id: 'concessions', label: 'Attendance Concessions', icon: 'bi-clipboard2-check', href: this.resolvePath('hod', 'concessions.html'), built: true },
@@ -401,6 +402,7 @@
         facultyItems.push(
           { id: 'timetable', label: 'Faculty Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html'), built: true },
           { section: 'Academic Governance' },
+          { id: 'bos-boe-meetings', label: 'BoS & BoE Meetings', icon: 'bi-calendar2-event', href: this.resolvePath('faculty', 'bos-boe-meetings.html'), built: true },
           { id: 'pbsa-faculty', label: 'My Appraisal (PBSA)', icon: 'bi-award', href: this.resolvePath('faculty', 'pbsa.html'), built: true },
           { id: 'mous-faculty', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('faculty', 'mous.html'), built: true },
           { section: 'Workflows' },
