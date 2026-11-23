@@ -118,11 +118,13 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   };
 
   try {
-    // Check unique (code, semester, section)
-    const check = await db.query(
-      `SELECT subject_id FROM subjects WHERE code = $1 AND semester = $2 AND section = $3`,
-      [cleanCode, semNum, cleanSec]
-    );
+    // Allow 1st year (Sem 1 & 2) Laboratory courses to share the same subject code as their Core theory counterpart
+    const isFirstYearLab = (semNum === 1 || semNum === 2) && courseType === 'Laboratory';
+    const checkQuery = isFirstYearLab
+      ? `SELECT subject_id FROM subjects WHERE code = $1 AND semester = $2 AND section = $3 AND course_type = 'Laboratory'`
+      : `SELECT subject_id FROM subjects WHERE code = $1 AND semester = $2 AND section = $3`;
+
+    const check = await db.query(checkQuery, [cleanCode, semNum, cleanSec]);
     if (check.rows.length > 0) {
       const err = new Error(`Subject '${cleanCode}' for Semester ${semNum} Section ${cleanSec} already exists.`);
       err.status = 409;

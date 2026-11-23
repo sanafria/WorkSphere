@@ -96,7 +96,8 @@ CREATE TABLE subjects (
     semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
     section CHAR(1) NOT NULL,
     assigned_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
-    UNIQUE(code, semester, section)
+    course_type VARCHAR(50) DEFAULT 'Core',
+    UNIQUE(code, semester, section, course_type)
 );
 
 -- ==============================================================================
