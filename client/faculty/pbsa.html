@@ -96,6 +96,7 @@
       word-break: break-word;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
       max-width: 100%;
@@ -771,7 +772,7 @@
                   <i class="bi ${isPdf ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-journal-code text-primary'}" style="font-size: 26px;"></i>
                   <span class="pdf-tag" style="background: ${isPdf ? '#EF4444' : '#2563EB'};">${isPdf ? 'PDF' : 'DOI'}</span>
                 </div>
-                <div class="file-card-title text-truncate-2" title="${p.title}" style="font-weight: 600; font-size: 0.8rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                <div class="file-card-title text-truncate-2" title="${p.title}" style="font-weight: 600; font-size: 0.8rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;">
                   ${p.title}
                 </div>
                 <div class="file-card-meta mb-1 text-muted" style="font-size: 0.72rem;">
@@ -862,7 +863,7 @@
                   <i class="bi ${iconClass}" style="font-size: 26px;"></i>
                   <span class="pdf-tag" style="background: #059669;">${badgeTag}</span>
                 </div>
-                <div class="file-card-title text-truncate-2" title="${d.title}" style="font-weight: 600; font-size: 0.8rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                <div class="file-card-title text-truncate-2" title="${d.title}" style="font-weight: 600; font-size: 0.8rem; line-height: 1.25; max-height: 2.5em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;">
                   ${d.title}
                 </div>
                 <div class="file-card-meta mb-1 text-muted" style="font-size: 0.72rem;">
