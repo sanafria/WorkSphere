@@ -127,7 +127,9 @@ async function getDepartmentWorkload() {
 
       const assignments = [];
       if (row.faculty_id) assignments.push({ fid: row.faculty_id, role: 'Primary' });
-      if (row.assistant_faculty_id && row.assistant_faculty_id !== row.faculty_id) {
+      // Only count assistant_faculty_id from timetable for Laboratory/Project sessions
+      // (prevents parallel theory/elective slots like ADS/HCI from attributing HCI to the ADS faculty)
+      if (row.assistant_faculty_id && row.assistant_faculty_id !== row.faculty_id && labFlag) {
         assignments.push({ fid: row.assistant_faculty_id, role: 'Assistant' });
       }
 
