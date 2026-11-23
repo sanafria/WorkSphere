@@ -595,7 +595,7 @@
               <p class="text-muted small mb-3" id="hodBosSummaryText">Reading available BoS meeting &amp; scheme files from Department Reports...</p>
               <div class="mt-auto d-flex gap-2">
                 <button type="button" onclick="openHodGovFilesModal('bos')" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
-                  View BoS Files &rarr;
+                  BoS Files &amp; Meetings &rarr;
                 </button>
               </div>
             </div>
@@ -612,7 +612,7 @@
               <p class="text-muted small mb-3" id="hodBoeSummaryText">Reading available BoE scrutiny &amp; exam files from Department Reports...</p>
               <div class="mt-auto d-flex gap-2">
                 <button type="button" onclick="openHodGovFilesModal('boe')" class="btn btn-sm btn-outline-info w-100 fw-semibold text-dark">
-                  View BoE Files &rarr;
+                  BoE Files &amp; Meetings &rarr;
                 </button>
               </div>
             </div>
@@ -1868,7 +1868,7 @@
       }
     }
 
-    function openHodGovFilesModal(type) {
+    async function openHodGovFilesModal(type) {
       let modalEl = document.getElementById('hodGovFilesModal');
       if (!modalEl) {
         document.body.insertAdjacentHTML('beforeend', `
@@ -1876,12 +1876,12 @@
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
               <div class="modal-content">
                 <div class="modal-header">
-                  <h5 class="modal-title fw-bold" id="hodGovFilesModalTitle">Files</h5>
+                  <h5 class="modal-title fw-bold" id="hodGovFilesModalTitle">Files &amp; Meetings</h5>
                   <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body" id="hodGovFilesModalBody"></div>
                 <div class="modal-footer">
-                  <a href="reports.html" class="btn btn-outline-primary btn-sm">Manage in Department Reports</a>
+                  <a href="reports.html" class="btn btn-outline-primary btn-sm">Manage Files in Department Reports</a>
                   <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                 </div>
               </div>
@@ -1894,15 +1894,96 @@
       const isBos = type === 'bos';
       const files = isBos ? hodGovFoldersCache.bosFiles : hodGovFoldersCache.boeFiles;
       document.getElementById('hodGovFilesModalTitle').innerHTML = isBos
-        ? '<i class="bi bi-journal-check text-primary me-2"></i>Board of Studies (BoS) Files'
-        : '<i class="bi bi-file-earmark-check text-info me-2"></i>Board of Examiners (BoE) Files';
+        ? '<i class="bi bi-journal-check text-primary me-2"></i>Board of Studies (BoS) — Files &amp; Meetings'
+        : '<i class="bi bi-file-earmark-check text-info me-2"></i>Board of Examiners (BoE) — Files &amp; Meetings';
 
       const body = document.getElementById('hodGovFilesModalBody');
-      if (!files.length) {
-        body.innerHTML = '<div class="text-center py-4 text-muted">No files found in this folder yet.</div>';
-      } else {
-        body.innerHTML = `
+      body.innerHTML = '<div class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading files &amp; meetings...</div>';
+      new bootstrap.Modal(modalEl).show();
+
+      let meetingsHtml = '';
+      if (isBos) {
+        let meetings = [];
+        try {
+          const mRes = await apiRequest('/governance/bos/meetings');
+          meetings = mRes.data || [];
+        } catch (e) {}
+        const nextNo = meetings.length ? Math.max(...meetings.map(m => Number(m.meeting_no) || 0)) + 1 : 22;
+        meetingsHtml = `
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">BoS Meetings (${meetings.length})</h6>
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#hodScheduleBosCollapse">
+              <i class="bi bi-plus-circle me-1"></i>Schedule BoS Meeting
+            </button>
+          </div>
+          <div class="collapse mb-3" id="hodScheduleBosCollapse">
+            <form id="hodDashBosForm" class="p-3 border rounded bg-light">
+              <div class="row g-2">
+                <div class="col-md-4"><label class="form-label small fw-bold">Meeting #</label><input type="number" class="form-control form-control-sm" name="meeting_no" value="${nextNo}" required></div>
+                <div class="col-md-4"><label class="form-label small fw-bold">Academic Year</label><input type="text" class="form-control form-control-sm" name="academic_year" value="2026-27" required></div>
+                <div class="col-md-4"><label class="form-label small fw-bold">Date</label><input type="date" class="form-control form-control-sm" name="date" required></div>
+                <div class="col-md-6"><label class="form-label small fw-bold">Chairperson</label><input type="text" class="form-control form-control-sm" name="chairperson" value="Dr. J. D. Pujari" required></div>
+                <div class="col-md-6"><label class="form-label small fw-bold">Convener</label><input type="text" class="form-control form-control-sm" name="convener" value="Dr. Rajashekarappa" required></div>
+                <div class="col-12"><label class="form-label small fw-bold">Venue / Mode</label><input type="text" class="form-control form-control-sm" name="venue" value="Department Seminar Hall, SDMCET" required></div>
+                <div class="col-12"><label class="form-label small fw-bold">Agenda (one per line)</label><textarea class="form-control form-control-sm" name="agenda" rows="2" required></textarea></div>
+                <div class="col-12 text-end"><button type="submit" class="btn btn-primary btn-sm">Confirm Schedule</button></div>
+              </div>
+            </form>
+          </div>
           <div class="list-group list-group-flush">
+            ${meetings.map(m => `
+              <div class="list-group-item px-0">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="text-dark">BoS Meeting #${m.meeting_no} (${escapeHtml(m.academic_year)})</strong>
+                  <span class="badge ${m.status === 'Scheduled' ? 'bg-warning text-dark' : 'bg-success-subtle text-success'}">${escapeHtml(m.status || 'Concluded')}</span>
+                </div>
+                <div class="small text-muted">${escapeHtml(m.date || '')} &bull; ${escapeHtml(m.venue || '')} &bull; Chair: ${escapeHtml(m.chairperson || '')}</div>
+              </div>
+            `).join('') || '<div class="text-muted small py-2">No BoS meetings logged yet.</div>'}
+          </div>
+        `;
+      } else {
+        let boeMeetings = [];
+        try {
+          const mRes = await apiRequest('/meetings');
+          boeMeetings = (mRes.data || []).filter(m => /boe|board of examiners/i.test(`${m.title || ''} ${m.meeting_type || ''}`));
+        } catch (e) {}
+        meetingsHtml = `
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">BoE Meetings (${boeMeetings.length})</h6>
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#hodScheduleBoeCollapse">
+              <i class="bi bi-plus-circle me-1"></i>Schedule BoE Meeting
+            </button>
+          </div>
+          <div class="collapse mb-3" id="hodScheduleBoeCollapse">
+            <form id="hodDashBoeForm" class="p-3 border rounded bg-light">
+              <div class="row g-2">
+                <div class="col-md-6"><label class="form-label small fw-bold">Meeting Title</label><input type="text" class="form-control form-control-sm" name="title" value="BoE Meeting - SEE QP Scrutiny" required></div>
+                <div class="col-md-3"><label class="form-label small fw-bold">Date</label><input type="date" class="form-control form-control-sm" name="meeting_date" required></div>
+                <div class="col-md-3"><label class="form-label small fw-bold">Time</label><input type="time" class="form-control form-control-sm" name="meeting_time" value="10:30" required></div>
+                <div class="col-12"><label class="form-label small fw-bold">Venue / Mode</label><input type="text" class="form-control form-control-sm" name="venue" value="ISE Department Board Room" required></div>
+                <div class="col-12"><label class="form-label small fw-bold">Agenda / Notes</label><textarea class="form-control form-control-sm" name="agenda" rows="2" placeholder="Question paper scrutiny & scheme of valuation review" required></textarea></div>
+                <div class="col-12 text-end"><button type="submit" class="btn btn-primary btn-sm">Confirm Schedule</button></div>
+              </div>
+            </form>
+          </div>
+          <div class="list-group list-group-flush">
+            ${boeMeetings.map(m => `
+              <div class="list-group-item px-0">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="text-dark">${escapeHtml(m.title)}</strong>
+                  <span class="badge bg-info-subtle text-info">${escapeHtml(m.status || 'Scheduled')}</span>
+                </div>
+                <div class="small text-muted">${escapeHtml(m.meeting_date ? String(m.meeting_date).slice(0,10) : '')} &bull; ${escapeHtml(m.agenda || '')}</div>
+              </div>
+            `).join('') || '<div class="text-muted small py-2">No BoE meetings scheduled yet. Click "Schedule BoE Meeting" above.</div>'}
+          </div>
+        `;
+      }
+
+      const filesHtml = !files.length
+        ? '<div class="text-center py-4 text-muted">No files found in this folder yet.</div>'
+        : `<div class="list-group list-group-flush">
             ${files.map(fl => `
               <div class="list-group-item d-flex justify-content-between align-items-center px-0">
                 <div class="me-3">
@@ -1914,10 +1995,69 @@
                 </button>
               </div>
             `).join('')}
-          </div>
-        `;
+          </div>`;
+
+      body.innerHTML = `
+        <ul class="nav nav-tabs mb-3" role="tablist">
+          <li class="nav-item"><button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#hodGovTabFiles" type="button">Available Files (${files.length})</button></li>
+          <li class="nav-item"><button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#hodGovTabMeetings" type="button">Meetings &amp; Schedule</button></li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="hodGovTabFiles">${filesHtml}</div>
+          <div class="tab-pane fade" id="hodGovTabMeetings">${meetingsHtml}</div>
+        </div>
+      `;
+
+      const bosForm = document.getElementById('hodDashBosForm');
+      if (bosForm) {
+        bosForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await apiRequest('/governance/bos/meetings', {
+              method: 'POST',
+              body: JSON.stringify({
+                meeting_no: parseInt(bosForm.meeting_no.value, 10),
+                academic_year: bosForm.academic_year.value,
+                date: bosForm.date.value,
+                chairperson: bosForm.chairperson.value,
+                convener: bosForm.convener.value,
+                venue: bosForm.venue.value,
+                agenda: bosForm.agenda.value.split('\n').map(s => s.trim()).filter(Boolean),
+                status: 'Scheduled'
+              })
+            });
+            alert('BoS Meeting scheduled successfully!');
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+            openHodGovFilesModal('bos');
+          } catch (err) {
+            alert(err.message);
+          }
+        });
       }
-      new bootstrap.Modal(modalEl).show();
+
+      const boeForm = document.getElementById('hodDashBoeForm');
+      if (boeForm) {
+        boeForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await apiRequest('/meetings', {
+              method: 'POST',
+              body: JSON.stringify({
+                title: boeForm.title.value.trim(),
+                meeting_type: 'BoE',
+                meeting_date: `${boeForm.meeting_date.value}T${boeForm.meeting_time.value || '10:30'}:00`,
+                venue: boeForm.venue.value.trim(),
+                agenda: boeForm.agenda.value.trim()
+              })
+            });
+            alert('BoE Meeting scheduled successfully!');
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+            openHodGovFilesModal('boe');
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+      }
     }
 
     async function downloadHodDashFile(fileId, filename) {
