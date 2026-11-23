@@ -746,16 +746,16 @@
               <span>Secure Vault</span>
             </a>
             <!-- BoS, BoE, PBSA Governance Shortcuts -->
-            <a href="bos.html"
+            <button type="button" onclick="openFacultyGovFilesModal('bos')"
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-semibold transition-all">
               <i class="bi bi-journal-check text-indigo-600"></i>
-              <span>BoS Curriculum</span>
-            </a>
-            <a href="boe.html"
+              <span>BoS Files</span>
+            </button>
+            <button type="button" onclick="openFacultyGovFilesModal('boe')"
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-[11px] font-semibold transition-all">
               <i class="bi bi-file-earmark-check text-purple-600"></i>
-              <span>BoE Scrutiny</span>
-            </a>
+              <span>BoE Files</span>
+            </button>
             <a href="pbsa.html"
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-semibold transition-all">
               <i class="bi bi-award text-amber-600"></i>
@@ -1473,39 +1473,39 @@
               </a>
             </div>
 
-            <!-- BoS & BoE Meetings & Available Files (Live from Department Reports) -->
-            <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <!-- BoS & BoE Compact Summary Cards (Reads available files from Department Reports) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
                 <div>
-                  <h3 class="text-xs font-bold text-brand-pine flex items-center gap-1.5">
-                    <i class="bi bi-journal-check text-brand-teal"></i> BoS &amp; BoE Meetings &amp; Documents
-                  </h3>
-                  <p class="text-[10px] text-brand-sage">Live files read from Department Reports (Board of Studies &amp; Board of Examiners)</p>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Academic Council</span>
+                    <span id="facultyBosCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Loading...</span>
+                  </div>
+                  <h4 class="text-xs font-bold text-brand-pine mb-1 flex items-center gap-1.5">
+                    <i class="bi bi-journal-check text-indigo-600"></i> Board of Studies (BoS)
+                  </h4>
+                  <p id="facultyBosSummary" class="text-[11px] text-brand-sage mb-3">Reading available BoS meeting &amp; scheme files...</p>
                 </div>
-                <a href="reports.html"
-                  class="px-2.5 py-1 rounded-lg bg-brand-bg border border-brand-sage/40 text-brand-teal text-[11px] font-bold hover:bg-white transition-colors">
-                  Open Department Reports &rarr;
-                </a>
+                <button type="button" onclick="openFacultyGovFilesModal('bos')"
+                  class="w-full py-1.5 px-3 rounded-lg border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100 text-indigo-900 text-[11px] font-bold transition-colors">
+                  View BoS Files &rarr;
+                </button>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="p-2.5 rounded-xl bg-brand-bg/50 border border-brand-sage/20">
+              <div class="bg-white p-3.5 rounded-2xl border border-brand-sage/30 shadow-card-soft flex flex-col justify-between">
+                <div>
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-bold text-brand-pine"><i class="bi bi-folder-fill text-amber-500 mr-1"></i>Board of Studies (BoS)</span>
-                    <span id="facultyBosCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-brand-teal border border-brand-sage/30">Loading...</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">Autonomous Exam Body</span>
+                    <span id="facultyBoeCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Loading...</span>
                   </div>
-                  <div id="facultyBosFilesList" class="space-y-1 max-h-40 overflow-y-auto text-[11px]">
-                    <div class="text-brand-sage py-2">Reading BoS files...</div>
-                  </div>
+                  <h4 class="text-xs font-bold text-brand-pine mb-1 flex items-center gap-1.5">
+                    <i class="bi bi-file-earmark-check text-purple-600"></i> Board of Examiners (BoE)
+                  </h4>
+                  <p id="facultyBoeSummary" class="text-[11px] text-brand-sage mb-3">Reading available BoE scrutiny &amp; exam files...</p>
                 </div>
-                <div class="p-2.5 rounded-xl bg-brand-bg/50 border border-brand-sage/20">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-bold text-brand-pine"><i class="bi bi-folder-fill text-amber-500 mr-1"></i>Board of Examiners (BoE)</span>
-                    <span id="facultyBoeCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-brand-teal border border-brand-sage/30">Loading...</span>
-                  </div>
-                  <div id="facultyBoeFilesList" class="space-y-1 max-h-40 overflow-y-auto text-[11px]">
-                    <div class="text-brand-sage py-2">Reading BoE files...</div>
-                  </div>
-                </div>
+                <button type="button" onclick="openFacultyGovFilesModal('boe')"
+                  class="w-full py-1.5 px-3 rounded-lg border border-purple-200 bg-purple-50/50 hover:bg-purple-100 text-purple-900 text-[11px] font-bold transition-colors">
+                  View BoE Files &rarr;
+                </button>
               </div>
             </div>
 
@@ -3328,53 +3328,97 @@
       }
     }
 
-    async function loadFacultyBosBoeFiles() {
-      const renderFolder = async (folder, listId, countId) => {
-        const listEl = document.getElementById(listId);
-        const countEl = document.getElementById(countId);
-        if (!listEl || !countEl) return;
-        if (!folder) {
-          countEl.textContent = '0 files';
-          listEl.innerHTML = '<div class="text-brand-sage py-1">Folder not created yet.</div>';
-          return;
-        }
-        try {
-          const res = await apiRequest(`/incharge-reports/folders/${folder.folder_id}/files`);
-          const files = (res.data && res.data.files) ? res.data.files : [];
-          countEl.textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
-          if (!files.length) {
-            listEl.innerHTML = '<div class="text-brand-sage py-1">No files uploaded yet.</div>';
-            return;
-          }
-          listEl.innerHTML = files.map(fl => `
-            <div class="flex items-center justify-between gap-2 py-1 px-1.5 rounded bg-white border border-brand-sage/20">
-              <span class="truncate text-brand-pine font-medium" title="${escapeHtml(fl.title)}">
-                <i class="bi bi-file-earmark-text text-brand-teal mr-1"></i>${escapeHtml(fl.title)}
-              </span>
-              <button type="button" onclick="downloadFacultyInchargeFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')"
-                class="text-brand-teal hover:text-brand-pine font-semibold flex-shrink-0" title="Download">
-                <i class="bi bi-download"></i>
-              </button>
-            </div>
-          `).join('');
-        } catch (err) {
-          countEl.textContent = 'Error';
-          listEl.innerHTML = `<div class="text-red-600 py-1">${escapeHtml(err.message)}</div>`;
-        }
-      };
+    let facultyGovFilesCache = { bosFiles: [], boeFiles: [] };
 
+    async function loadFacultyBosBoeFiles() {
       try {
         const res = await apiRequest('/incharge-reports/folders');
         const folders = res.data || [];
         const bosFolder = folders.find(f => /board of studies|\bbos\b/i.test(f.name || ''));
         const boeFolder = folders.find(f => /board of examiners|\bboe\b/i.test(f.name || ''));
-        await Promise.all([
-          renderFolder(bosFolder, 'facultyBosFilesList', 'facultyBosCount'),
-          renderFolder(boeFolder, 'facultyBoeFilesList', 'facultyBoeCount')
+
+        const [bosRes, boeRes] = await Promise.all([
+          bosFolder ? apiRequest(`/incharge-reports/folders/${bosFolder.folder_id}/files`) : Promise.resolve({ data: { files: [] } }),
+          boeFolder ? apiRequest(`/incharge-reports/folders/${boeFolder.folder_id}/files`) : Promise.resolve({ data: { files: [] } })
         ]);
+
+        const bosFiles = (bosRes.data && bosRes.data.files) ? bosRes.data.files : [];
+        const boeFiles = (boeRes.data && boeRes.data.files) ? boeRes.data.files : [];
+        facultyGovFilesCache.bosFiles = bosFiles;
+        facultyGovFilesCache.boeFiles = boeFiles;
+
+        const bosCount = document.getElementById('facultyBosCount');
+        const bosSummary = document.getElementById('facultyBosSummary');
+        if (bosCount) bosCount.textContent = `${bosFiles.length} File${bosFiles.length === 1 ? '' : 's'}`;
+        if (bosSummary) {
+          bosSummary.textContent = bosFiles.length
+            ? `Latest: ${bosFiles[0].title} (${bosFiles.length} BoS file${bosFiles.length === 1 ? '' : 's'} available).`
+            : 'No BoS files uploaded yet. Upload via Department Reports.';
+        }
+
+        const boeCount = document.getElementById('facultyBoeCount');
+        const boeSummary = document.getElementById('facultyBoeSummary');
+        if (boeCount) boeCount.textContent = `${boeFiles.length} File${boeFiles.length === 1 ? '' : 's'}`;
+        if (boeSummary) {
+          boeSummary.textContent = boeFiles.length
+            ? `Latest: ${boeFiles[0].title} (${boeFiles.length} BoE file${boeFiles.length === 1 ? '' : 's'} available).`
+            : 'No BoE files uploaded yet. Upload via Department Reports.';
+        }
       } catch (err) {
         console.error('Failed to load faculty BoS/BoE files:', err);
       }
+    }
+
+    function openFacultyGovFilesModal(type) {
+      let modalEl = document.getElementById('facultyGovFilesModal');
+      if (!modalEl) {
+        document.body.insertAdjacentHTML('beforeend', `
+          <div class="modal fade" id="facultyGovFilesModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title fw-bold" id="facultyGovFilesModalTitle">Files</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="facultyGovFilesModalBody"></div>
+                <div class="modal-footer">
+                  <a href="reports.html" class="btn btn-outline-primary btn-sm">Open in Department Reports</a>
+                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+        modalEl = document.getElementById('facultyGovFilesModal');
+      }
+
+      const isBos = type === 'bos';
+      const files = isBos ? facultyGovFilesCache.bosFiles : facultyGovFilesCache.boeFiles;
+      document.getElementById('facultyGovFilesModalTitle').innerHTML = isBos
+        ? '<i class="bi bi-journal-check text-primary me-2"></i>Board of Studies (BoS) Files'
+        : '<i class="bi bi-file-earmark-check text-info me-2"></i>Board of Examiners (BoE) Files';
+
+      const body = document.getElementById('facultyGovFilesModalBody');
+      if (!files.length) {
+        body.innerHTML = '<div class="text-center py-4 text-muted">No files found in this folder yet.</div>';
+      } else {
+        body.innerHTML = `
+          <div class="list-group list-group-flush">
+            ${files.map(fl => `
+              <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div class="me-3">
+                  <div class="fw-semibold text-dark">${escapeHtml(fl.title)}</div>
+                  <div class="small text-muted">${escapeHtml(fl.original_filename)} &bull; ${escapeHtml(fl.file_type || 'FILE')} &bull; ${escapeHtml(fl.uploaded_by_name || fl.uploaded_by || '')}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" onclick="downloadFacultyInchargeFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')">
+                  <i class="bi bi-download me-1"></i>Download
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      new bootstrap.Modal(modalEl).show();
     }
 
     async function downloadFacultyInchargeFile(fileId, filename) {

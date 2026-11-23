@@ -589,16 +589,14 @@
                 <span class="badge bg-primary-subtle text-primary fw-semibold">Academic Council</span>
                 <span class="badge bg-success text-white" id="hodBosFilesBadge">Loading...</span>
               </div>
-              <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-1">
+              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
                 <i class="bi bi-journal-check text-primary"></i> Board of Studies (BoS)
               </h6>
-              <div id="hodBosFilesList" class="small mb-3" style="max-height: 155px; overflow-y: auto;">
-                <div class="text-muted py-2">Reading BoS files...</div>
-              </div>
+              <p class="text-muted small mb-3" id="hodBosSummaryText">Reading available BoS meeting &amp; scheme files from Department Reports...</p>
               <div class="mt-auto d-flex gap-2">
-                <a href="reports.html" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
-                  Open BoS Folder in Reports &rarr;
-                </a>
+                <button type="button" onclick="openHodGovFilesModal('bos')" class="btn btn-sm btn-outline-primary w-100 fw-semibold">
+                  View BoS Files &rarr;
+                </button>
               </div>
             </div>
           </div>
@@ -608,16 +606,14 @@
                 <span class="badge fw-semibold" style="background-color: #EDE9FE; color: #6D28D9;">Autonomous Exam Body</span>
                 <span class="badge bg-info-subtle text-info" id="hodBoeFilesBadge">Loading...</span>
               </div>
-              <h6 class="fw-bold text-dark mb-2 d-flex align-items-center gap-1">
+              <h6 class="fw-bold text-dark mb-1 d-flex align-items-center gap-1">
                 <i class="bi bi-file-earmark-check text-info"></i> Board of Examiners (BoE)
               </h6>
-              <div id="hodBoeFilesList" class="small mb-3" style="max-height: 155px; overflow-y: auto;">
-                <div class="text-muted py-2">Reading BoE files...</div>
-              </div>
+              <p class="text-muted small mb-3" id="hodBoeSummaryText">Reading available BoE scrutiny &amp; exam files from Department Reports...</p>
               <div class="mt-auto d-flex gap-2">
-                <a href="reports.html" class="btn btn-sm btn-outline-info w-100 fw-semibold text-dark">
-                  Open BoE Folder in Reports &rarr;
-                </a>
+                <button type="button" onclick="openHodGovFilesModal('boe')" class="btn btn-sm btn-outline-info w-100 fw-semibold text-dark">
+                  View BoE Files &rarr;
+                </button>
               </div>
             </div>
           </div>
@@ -1829,53 +1825,99 @@
       }
     }
 
-    async function loadHodBosBoeFiles() {
-      const renderFolderFiles = async (folder, listElId, badgeElId) => {
-        const listEl = document.getElementById(listElId);
-        const badgeEl = document.getElementById(badgeElId);
-        if (!listEl || !badgeEl) return;
-        if (!folder) {
-          badgeEl.textContent = '0 files';
-          listEl.innerHTML = '<div class="text-muted py-2">Folder not found in Department Reports.</div>';
-          return;
-        }
-        try {
-          const res = await apiRequest(`/incharge-reports/folders/${folder.folder_id}/files`);
-          const files = (res.data && res.data.files) ? res.data.files : [];
-          badgeEl.textContent = `${files.length} file${files.length === 1 ? '' : 's'}`;
-          if (!files.length) {
-            listEl.innerHTML = '<div class="text-muted py-2">No files uploaded yet.</div>';
-            return;
-          }
-          listEl.innerHTML = files.map(fl => `
-            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
-              <div class="text-truncate me-2" title="${escapeHtml(fl.title)}">
-                <i class="bi bi-file-earmark-text text-primary me-1"></i>
-                <span class="fw-medium text-dark">${escapeHtml(fl.title)}</span>
-              </div>
-              <button class="btn btn-link btn-sm p-0 text-decoration-none text-nowrap" onclick="downloadHodDashFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')">
-                <i class="bi bi-download"></i>
-              </button>
-            </div>
-          `).join('');
-        } catch (err) {
-          badgeEl.textContent = 'Error';
-          listEl.innerHTML = `<div class="text-danger py-2">${escapeHtml(err.message)}</div>`;
-        }
-      };
+    let hodGovFoldersCache = { bos: null, boe: null, bosFiles: [], boeFiles: [] };
 
+    async function loadHodBosBoeFiles() {
       try {
         const res = await apiRequest('/incharge-reports/folders');
         const folders = res.data || [];
         const bosFolder = folders.find(f => /board of studies|\bbos\b/i.test(f.name || ''));
         const boeFolder = folders.find(f => /board of examiners|\bboe\b/i.test(f.name || ''));
-        await Promise.all([
-          renderFolderFiles(bosFolder, 'hodBosFilesList', 'hodBosFilesBadge'),
-          renderFolderFiles(boeFolder, 'hodBoeFilesList', 'hodBoeFilesBadge')
+        hodGovFoldersCache.bos = bosFolder || null;
+        hodGovFoldersCache.boe = boeFolder || null;
+
+        const [bosRes, boeRes] = await Promise.all([
+          bosFolder ? apiRequest(`/incharge-reports/folders/${bosFolder.folder_id}/files`) : Promise.resolve({ data: { files: [] } }),
+          boeFolder ? apiRequest(`/incharge-reports/folders/${boeFolder.folder_id}/files`) : Promise.resolve({ data: { files: [] } })
         ]);
+
+        const bosFiles = (bosRes.data && bosRes.data.files) ? bosRes.data.files : [];
+        const boeFiles = (boeRes.data && boeRes.data.files) ? boeRes.data.files : [];
+        hodGovFoldersCache.bosFiles = bosFiles;
+        hodGovFoldersCache.boeFiles = boeFiles;
+
+        const bosBadge = document.getElementById('hodBosFilesBadge');
+        const bosSummary = document.getElementById('hodBosSummaryText');
+        if (bosBadge) bosBadge.textContent = `${bosFiles.length} File${bosFiles.length === 1 ? '' : 's'}`;
+        if (bosSummary) {
+          bosSummary.textContent = bosFiles.length
+            ? `Latest: ${bosFiles[0].title} (${bosFiles.length} BoS file${bosFiles.length === 1 ? '' : 's'} available in Department Reports).`
+            : 'No BoS files uploaded yet. Add files in Department Reports.';
+        }
+
+        const boeBadge = document.getElementById('hodBoeFilesBadge');
+        const boeSummary = document.getElementById('hodBoeSummaryText');
+        if (boeBadge) boeBadge.textContent = `${boeFiles.length} File${boeFiles.length === 1 ? '' : 's'}`;
+        if (boeSummary) {
+          boeSummary.textContent = boeFiles.length
+            ? `Latest: ${boeFiles[0].title} (${boeFiles.length} BoE file${boeFiles.length === 1 ? '' : 's'} available in Department Reports).`
+            : 'No BoE files uploaded yet. Add files in Department Reports.';
+        }
       } catch (err) {
         console.error('Failed to load BoS/BoE files:', err);
       }
+    }
+
+    function openHodGovFilesModal(type) {
+      let modalEl = document.getElementById('hodGovFilesModal');
+      if (!modalEl) {
+        document.body.insertAdjacentHTML('beforeend', `
+          <div class="modal fade" id="hodGovFilesModal" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title fw-bold" id="hodGovFilesModalTitle">Files</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="hodGovFilesModalBody"></div>
+                <div class="modal-footer">
+                  <a href="reports.html" class="btn btn-outline-primary btn-sm">Manage in Department Reports</a>
+                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+        modalEl = document.getElementById('hodGovFilesModal');
+      }
+
+      const isBos = type === 'bos';
+      const files = isBos ? hodGovFoldersCache.bosFiles : hodGovFoldersCache.boeFiles;
+      document.getElementById('hodGovFilesModalTitle').innerHTML = isBos
+        ? '<i class="bi bi-journal-check text-primary me-2"></i>Board of Studies (BoS) Files'
+        : '<i class="bi bi-file-earmark-check text-info me-2"></i>Board of Examiners (BoE) Files';
+
+      const body = document.getElementById('hodGovFilesModalBody');
+      if (!files.length) {
+        body.innerHTML = '<div class="text-center py-4 text-muted">No files found in this folder yet.</div>';
+      } else {
+        body.innerHTML = `
+          <div class="list-group list-group-flush">
+            ${files.map(fl => `
+              <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div class="me-3">
+                  <div class="fw-semibold text-dark">${escapeHtml(fl.title)}</div>
+                  <div class="small text-muted">${escapeHtml(fl.original_filename)} &bull; ${escapeHtml(fl.file_type || 'FILE')} &bull; ${escapeHtml(fl.uploaded_by_name || fl.uploaded_by || '')}</div>
+                </div>
+                <button class="btn btn-sm btn-outline-primary text-nowrap" onclick="downloadHodDashFile(${fl.file_id}, '${escapeHtml(fl.original_filename)}')">
+                  <i class="bi bi-download me-1"></i>Download
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      new bootstrap.Modal(modalEl).show();
     }
 
     async function downloadHodDashFile(fileId, filename) {
