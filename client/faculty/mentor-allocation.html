@@ -350,12 +350,7 @@
       const filterSelect = document.getElementById('filterFaculty');
       const modalSelect = document.getElementById('assignFacultySelect');
       try {
-        let res = null;
-        try {
-          res = await apiRequest('/faculty/mentor-allocations/faculty-list');
-        } catch (e1) {
-          res = await apiRequest('/hod/faculty');
-        }
+        const res = await apiRequest('/faculty/mentor-allocations/faculty-list');
         const facultyList = (res && res.data) ? res.data : [];
         if (facultyList.length > 0) {
           const filterOptions = '<option value="">All Faculty Mentors</option>' + facultyList.map(f => `

@@ -1689,20 +1689,16 @@
       const elText = kpis.eligibility_status || (overallAtt >= 75 && cieAvg >= 20 ? 'Eligible' : 'Check Criteria');
       const elEl = document.getElementById('kpiEligibility');
       const elSub = document.getElementById('kpiEligibilitySub');
-      const elIcon = document.getElementById('kpiEligibilityIconBox');
       elEl.textContent = elText;
 
       if (elText.toLowerCase().includes('eligible') && !elText.toLowerCase().includes('not') && !elText.toLowerCase().includes('conditional')) {
         elEl.style.color = '#2E8B57';
-        if (elIcon) { elIcon.style.backgroundColor = '#E4F3F0'; elIcon.style.color = '#2A9D8F'; }
         if (elSub) elSub.textContent = 'All courses safe';
       } else if (elText.toLowerCase().includes('conditional') || elText.toLowerCase().includes('concession')) {
         elEl.style.color = '#805B00';
-        if (elIcon) { elIcon.style.backgroundColor = '#FFF6D8'; elIcon.style.color = '#FFB703'; }
         if (elSub) elSub.textContent = 'Subject to concession approval';
       } else {
         elEl.style.color = '#8E3B35';
-        if (elIcon) { elIcon.style.backgroundColor = '#FFF0ED'; elIcon.style.color = '#FF6F61'; }
         if (elSub) elSub.textContent = 'Action required with HOD';
       }
 
@@ -1710,15 +1706,12 @@
       const pendingCount = kpis.pending_concession_count ?? concessions.filter(c => c.status === 'Pending').length;
       const conEl = document.getElementById('kpiConcessions');
       const conSub = document.getElementById('kpiConcessionsSub');
-      const conIcon = document.getElementById('kpiConcessionIconBox');
 
       conEl.textContent = `${pendingCount} Pending`;
       if (pendingCount > 0) {
         conSub.innerHTML = `<i class="bi bi-clock-history me-1" style="color: #805B00;"></i> Under HOD review`;
-        if (conIcon) { conIcon.style.backgroundColor = '#FFF6D8'; conIcon.style.color = '#FFB703'; }
       } else {
         conSub.innerHTML = `<i class="bi bi-check-circle me-1 text-success"></i> No active requests`;
-        if (conIcon) { conIcon.style.backgroundColor = '#F2F6F7'; conIcon.style.color = '#526B73'; }
       }
     }
 

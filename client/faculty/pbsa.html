@@ -480,9 +480,10 @@
     let currentUser = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
-      currentUser = await WorkSphereShell.init('faculty', {
-        title: 'Staff Appraisals (PBSA)',
-        activeMenuItem: 'pbsa-faculty'
+      currentUser = await WorkSphereShell.init({
+        activeMenuId: 'pbsa-faculty',
+        allowedRoles: ['faculty', 'hod', 'admin'],
+        pageTitle: 'Staff Appraisals (PBSA)'
       });
 
       if (!currentUser) return;

@@ -288,9 +288,10 @@
     let currentAppraisals = [];
 
     document.addEventListener('DOMContentLoaded', async () => {
-      const user = await WorkSphereShell.init('hod', {
-        title: 'Staff Appraisals (PBSA)',
-        activeMenuItem: 'pbsa'
+      const user = await WorkSphereShell.init({
+        activeMenuId: 'pbsa',
+        allowedRoles: ['hod', 'admin'],
+        pageTitle: 'Staff Appraisals (PBSA)'
       });
 
       if (!user) return;
