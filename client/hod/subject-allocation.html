@@ -225,6 +225,15 @@
         if (filterSem) filterSem.value = semParam;
         const allocSem = document.getElementById('allocSemSelect');
         if (allocSem) allocSem.value = semParam;
+      } else {
+        try {
+          const termRes = await apiRequest('/hod/active-term');
+          if (termRes && termRes.success && termRes.data) {
+            const defaultSem = termRes.data.term === 'Even' ? '4' : '5';
+            const allocSem = document.getElementById('allocSemSelect');
+            if (allocSem) allocSem.value = defaultSem;
+          }
+        } catch (_) {}
       }
 
       await loadFacultyOptions();

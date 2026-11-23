@@ -724,6 +724,16 @@
         pageTitle: 'WorkSphere Timetable Management'
       });
 
+      try {
+        const termRes = await apiRequest('/hod/active-term');
+        if (termRes && termRes.success && termRes.data && termRes.data.term === 'Even') {
+          const filterSemEl = document.getElementById('filterSem');
+          if (filterSemEl && Number(filterSemEl.value) % 2 !== 0) {
+            filterSemEl.value = '4';
+          }
+        }
+      } catch (_) {}
+
       loadTimetable();
       loadSubjectsAndFaculty();
 

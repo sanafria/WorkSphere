@@ -5,6 +5,7 @@
  */
 
 const db = require('../config/db');
+const adminConfigService = require('./adminConfig.service');
 
 const DESIGNATION_NORMS = [
   { key: 'Principal', label: 'Principal', norm_hours: 6, relaxation_hours: 0, min_hours: 6 },
@@ -79,7 +80,10 @@ function getNormsConfig() {
 
 async function getDepartmentWorkload() {
   try {
-    // 1. Fetch faculty base details + subject_allocations + mentee counts
+    const termInfo = await adminConfigService.getActiveSemesterTermInfo();
+    const activeSemesters = termInfo.semesters; // [1,3,5,7] or [2,4,6,8]
+
+    // 1. Fetch faculty base details + subject_allocations (filtered to active term) + mentee counts
     const facQuery = `
       SELECT 
         f.faculty_id,
@@ -101,15 +105,16 @@ async function getDepartmentWorkload() {
           )
         ) FILTER (WHERE sa.allocation_id IS NOT NULL) AS subjects
       FROM faculty f
-      LEFT JOIN subject_allocations sa ON f.faculty_id = sa.faculty_id OR f.faculty_id = sa.assistant_faculty_id
+      LEFT JOIN subject_allocations sa ON (f.faculty_id = sa.faculty_id OR f.faculty_id = sa.assistant_faculty_id)
+        AND sa.semester = ANY($1::int[])
       LEFT JOIN subjects s ON sa.subject_id = s.subject_id
       LEFT JOIN students st ON f.faculty_id = st.mentor_id
       GROUP BY f.faculty_id, f.name, f.designation, f.additional_roles
       ORDER BY f.name ASC
     `;
-    const facRes = await db.query(facQuery);
+    const facRes = await db.query(facQuery, [activeSemesters]);
 
-    // 2. Fetch actual scheduled timetable hours & courses per faculty (read-only)
+    // 2. Fetch actual scheduled timetable hours & courses per faculty for active term (read-only)
     const ttQuery = `
       SELECT 
         te.faculty_id,
@@ -123,8 +128,9 @@ async function getDepartmentWorkload() {
         COALESCE(s.course_type, 'Core') AS course_type
       FROM timetable_entries te
       JOIN subjects s ON te.subject_id = s.subject_id
+      WHERE te.semester = ANY($1::int[])
     `;
-    const ttRes = await db.query(ttQuery);
+    const ttRes = await db.query(ttQuery, [activeSemesters]);
 
     const ttFacultyMap = {};
     for (const row of (ttRes.rows || [])) {

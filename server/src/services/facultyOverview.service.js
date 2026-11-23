@@ -337,7 +337,10 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
   const finalAwaitingConcessions = concessionsAwaitingUpdate || [];
   const finalDocuments = myDocuments || [];
   const finalNotifications = latestNotifications || [];
-  const finalAllocations = allocatedSubjects || [];
+  const adminConfigService = require('./adminConfig.service');
+  const termInfo = await adminConfigService.getActiveSemesterTermInfo();
+  const activeTermSet = new Set(termInfo.semesters);
+  const finalAllocations = (allocatedSubjects || []).filter(sub => activeTermSet.has(Number(sub.semester)));
 
   // Organize allocations by semester
   const allocatedBySemester = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };

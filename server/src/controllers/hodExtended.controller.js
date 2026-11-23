@@ -230,9 +230,28 @@ const deleteMentorAllocation = async (req, res, next) => {
 // ==================== Faculty Workload ====================
 const getDepartmentFacultyWorkload = async (req, res, next) => {
   try {
+    const adminConfigService = require('../services/adminConfig.service');
+    const termInfo = await adminConfigService.getActiveSemesterTermInfo();
     const data = await facultyWorkloadService.getDepartmentWorkload();
     const norms = facultyWorkloadService.getNormsConfig();
-    return res.status(200).json({ success: true, count: data.length, data, norms });
+    return res.status(200).json({
+      success: true,
+      count: data.length,
+      active_term: termInfo.term,
+      active_semesters: termInfo.semesters,
+      data,
+      norms
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getActiveTerm = async (req, res, next) => {
+  try {
+    const adminConfigService = require('../services/adminConfig.service');
+    const termInfo = await adminConfigService.getActiveSemesterTermInfo();
+    return res.status(200).json({ success: true, data: termInfo });
   } catch (error) {
     next(error);
   }
@@ -699,6 +718,7 @@ module.exports = {
   deleteMentorAllocation,
   getDepartmentFacultyWorkload,
   updateFacultyWorkloadProfile,
+  getActiveTerm,
   getAcademicAttendance,
   getAcademicCie,
   getAcademicEligibility,

@@ -4,6 +4,7 @@
  */
 
 const db = require('../config/db');
+const adminConfigService = require('./adminConfig.service');
 
 // In-memory fallback allocations
 let fallbackAllocations = [];
@@ -42,6 +43,10 @@ async function getAllAllocations(options = {}) {
     if (semester) {
       params.push(parseInt(semester, 10));
       query += ` AND sa.semester = $${params.length}`;
+    } else {
+      const termInfo = await adminConfigService.getActiveSemesterTermInfo();
+      params.push(termInfo.semesters);
+      query += ` AND sa.semester = ANY($${params.length}::int[])`;
     }
     if (section) {
       params.push(section);

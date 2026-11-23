@@ -499,6 +499,23 @@ const deleteAllSubjects = async (adminIdentifier = 'admin', options = {}) => {
  */
 const getActiveConfigSync = () => ({ ...inMemoryConfig });
 
+const getActiveSemesterTermInfo = async () => {
+  try {
+    const res = await db.query(
+      `SELECT config_value FROM config_parameters WHERE config_key = 'semester_term' LIMIT 1`
+    );
+    if (res && res.rows && res.rows[0] && res.rows[0].config_value) {
+      inMemoryConfig.semester_term = res.rows[0].config_value;
+    }
+  } catch (e) {}
+  const raw = String(inMemoryConfig.semester_term || 'Odd').trim().toLowerCase();
+  const isEven = raw.startsWith('even');
+  return {
+    term: isEven ? 'Even' : 'Odd',
+    semesters: isEven ? [2, 4, 6, 8] : [1, 3, 5, 7]
+  };
+};
+
 const getInMemorySubjects = () => [...inMemorySubjects];
 
 module.exports = {
@@ -514,5 +531,6 @@ module.exports = {
   updateConfigParameters,
   updateConfig: updateConfigParameters,
   getActiveConfigSync,
+  getActiveSemesterTermInfo,
   getInMemorySubjects
 };

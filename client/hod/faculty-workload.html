@@ -24,7 +24,10 @@
             <h4 class="fw-bold mb-1 text-slate-800">Faculty Teaching Workload Analysis</h4>
             <div class="text-muted small">Institutional cadre norms, administrative role relaxations, and scheduled contact hours (read-only on timetable &amp; allocations).</div>
           </div>
-          <div class="d-flex gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2" id="activeTermBadge">
+              <i class="bi bi-calendar-range me-1"></i>Active Term: Loading...
+            </span>
             <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#normsReferenceModal">
               <i class="bi bi-table me-1"></i> Official Workload Norms
             </button>
@@ -282,6 +285,14 @@
 
         const list = res.data || [];
         workloadData = list;
+        if (res.active_term && res.active_semesters) {
+          const termBadge = document.getElementById('activeTermBadge');
+          if (termBadge) {
+            const isEven = res.active_term === 'Even';
+            termBadge.className = `badge ${isEven ? 'bg-info-subtle text-info-emphasis border border-info-subtle' : 'bg-primary-subtle text-primary border border-primary-subtle'} px-3 py-2`;
+            termBadge.innerHTML = `<i class="bi bi-calendar-range me-1"></i>Active Term: ${escapeHtml(res.active_term)} Semesters (${res.active_semesters.join(', ')})`;
+          }
+        }
         if (res.norms) {
           normsConfig = res.norms;
           renderNormsReferenceTables();
