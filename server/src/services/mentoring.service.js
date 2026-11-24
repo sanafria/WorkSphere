@@ -44,7 +44,7 @@ class MentoringService {
     }
 
     if (String(identifier).toUpperCase() === 'FAC-01' || String(userId) === '3') {
-      return 'ISDT24';
+      return 'FAC-01';
     }
 
     return facultyMockStore.resolveFacultyId(userId, identifier);

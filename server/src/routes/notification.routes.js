@@ -12,8 +12,19 @@ router.use(auth);
 
 // Notifications
 router.get('/my-notifications', notificationController.getMyNotifications);
+router.get('/', notificationController.getMyNotifications);
+
+// Mark single as read
 router.patch('/my-notifications/:id/read', notificationController.markAsRead);
+router.post('/my-notifications/:id/read', notificationController.markAsRead);
+router.patch('/:id/read', notificationController.markAsRead);
+router.post('/:id/read', notificationController.markAsRead);
+
+// Mark all as read
 router.post('/my-notifications/mark-all-read', notificationController.markAllAsRead);
+router.patch('/my-notifications/mark-all-read', notificationController.markAllAsRead);
+router.post('/mark-all-read', notificationController.markAllAsRead);
+router.patch('/mark-all-read', notificationController.markAllAsRead);
 
 // Announcements
 router.get('/announcements', notificationController.getAnnouncements);

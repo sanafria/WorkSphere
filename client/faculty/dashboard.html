@@ -391,7 +391,7 @@
                     <i class="bi bi-pie-chart-fill"></i>
                   </div>
                   <div>
-                    <div class="ws-stat-val" id="kpiAttendanceRate" style="color: #065F46;">92%</div>
+                    <div class="ws-stat-val" id="kpiAttendanceRate" style="color: #065F46;">--%</div>
                     <div class="ws-stat-label" style="color: #059669;">Attendance</div>
                   </div>
                 </div>
@@ -2200,6 +2200,12 @@
         const concessionsDescEl = document.getElementById('kpiConcessionsDesc');
         if (concessionsDescEl) {
           concessionsDescEl.textContent = concessionCount > 0 ? `${concessionCount} awaiting credit` : 'No actions pending';
+        }
+
+        const attRateVal = kpis.attendance_rate ?? kpis.avg_attendance;
+        const attRateEl = document.getElementById('kpiAttendanceRate');
+        if (attRateEl && attRateVal !== undefined && attRateVal !== null) {
+          attRateEl.textContent = `${attRateVal}%`;
         }
 
         // 3. Render CIE Donut & Performance Cards

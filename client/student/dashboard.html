@@ -666,7 +666,7 @@
                   <i class="bi bi-calendar2-check-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiAttendance" style="color: #065F46;">94.8%</div>
+                  <div class="ws-stat-val" id="kpiAttendance" style="color: #065F46;">--%</div>
                   <div class="ws-stat-label" style="color: #059669;">Attendance</div>
                 </div>
               </div>
@@ -1635,7 +1635,7 @@
      */
     function renderKpis(kpis, concessions) {
       // Overall Attendance
-      const overallAtt = parseFloat(kpis.overall_attendance_pct ?? 94.8);
+      const overallAtt = parseFloat(kpis.overall_attendance_pct ?? 0);
       const attEl = document.getElementById('kpiAttendance');
       if (attEl) attEl.textContent = `${overallAtt}%`;
 

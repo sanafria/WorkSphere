@@ -72,6 +72,8 @@ const getOverview = async (req, res, next) => {
     let mentoredStudentsCount = 0;
     let unmentoredStudentsCount = 0;
     let configParams = { ...FALLBACK_DATA.config };
+    let deptAvgAttendance = 0;
+    let deptAvgCgpa = '0.00';
 
     try {
       // 1. KPI Queries
@@ -94,6 +96,29 @@ const getOverview = async (req, res, next) => {
         "SELECT COUNT(DISTINCT usn)::int AS count FROM eligibility WHERE status LIKE 'Detained%'"
       );
       detainedStudentsCount = detainedRes.rows[0]?.count;
+
+      // Department average attendance & CIE from PostgreSQL
+      try {
+        const attRes = await db.query(
+          "SELECT ROUND(AVG(CASE WHEN classes_held > 0 THEN ((classes_attended + concession_added)::numeric / classes_held) * 100 ELSE NULL END), 1) AS avg_att FROM attendance"
+        );
+        if (attRes.rows[0]?.avg_att !== null && attRes.rows[0]?.avg_att !== undefined) {
+          deptAvgAttendance = parseFloat(attRes.rows[0].avg_att);
+        }
+      } catch (attErr) {
+        console.warn('[HOD Overview] Attendance avg query:', attErr.message);
+      }
+
+      try {
+        const cieRes = await db.query(
+          "SELECT ROUND(AVG(calculated_cie) / 5.0, 2) AS avg_cgpa FROM cie_marks"
+        );
+        if (cieRes.rows[0]?.avg_cgpa !== null && cieRes.rows[0]?.avg_cgpa !== undefined) {
+          deptAvgCgpa = parseFloat(cieRes.rows[0].avg_cgpa).toFixed(2);
+        }
+      } catch (cieErr) {
+        console.warn('[HOD Overview] CIE avg query:', cieErr.message);
+      }
 
       // 2. Tasks grouped by status
       const tasksStatusRes = await db.query(
@@ -121,7 +146,7 @@ const getOverview = async (req, res, next) => {
       // 3. 5 Most Recent Announcements
       try {
         const announcementsRes = await db.query(
-          `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, COALESCE(attachments, '[]'::jsonb) AS attachments, published_at, COALESCE(created_at, published_at) AS created_at
+          `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, COALESCE(attachments, '[]'::jsonb) AS attachments, published_at, published_at AS created_at
            FROM announcements
            ORDER BY published_at DESC
            LIMIT 5`
@@ -134,7 +159,7 @@ const getOverview = async (req, res, next) => {
         }
       } catch (attErr) {
         const announcementsRes = await db.query(
-          `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, published_at, COALESCE(created_at, published_at) AS created_at
+          `SELECT announcement_id, title, message, target_audience, COALESCE(status, 'Active') AS status, published_at, published_at AS created_at
            FROM announcements
            ORDER BY published_at DESC
            LIMIT 5`
@@ -248,32 +273,34 @@ const getOverview = async (req, res, next) => {
       console.warn('[HOD Overview] Live database query encountered an issue. Using calibrated seed baseline:', dbErr.message);
     }
 
-    // Assemble response, prioritizing live DB data and seamlessly falling back to seed spec figures
+    // Assemble response, prioritizing live DB data
     const kpis = {
-      total_students: totalStudentsCount || FALLBACK_DATA.kpis.total_students,
-      total_faculty: totalFacultyCount || FALLBACK_DATA.kpis.total_faculty,
-      total_subjects: totalSubjectsCount || FALLBACK_DATA.kpis.total_subjects,
+      total_students: totalStudentsCount,
+      total_faculty: totalFacultyCount,
+      total_subjects: totalSubjectsCount,
       allocated_subjects: allocatedSubjectsCount,
-      unallocated_subjects: Math.max(0, (totalSubjectsCount || FALLBACK_DATA.kpis.total_subjects) - allocatedSubjectsCount),
+      unallocated_subjects: Math.max(0, totalSubjectsCount - allocatedSubjectsCount),
       mentored_students: mentoredStudentsCount,
       unmentored_students: unmentoredStudentsCount,
-      pending_concessions: pendingConcessionsCount ?? FALLBACK_DATA.kpis.pending_concessions,
-      tasks_in_progress: tasksInProgressCount ?? FALLBACK_DATA.kpis.tasks_in_progress,
-      overdue_tasks: overdueTasksCount ?? FALLBACK_DATA.kpis.overdue_tasks,
-      detained_students: detainedStudentsCount ?? FALLBACK_DATA.kpis.detained_students
+      pending_concessions: pendingConcessionsCount ?? 0,
+      tasks_in_progress: tasksInProgressCount ?? 0,
+      overdue_tasks: overdueTasksCount ?? 0,
+      detained_students: detainedStudentsCount ?? 0,
+      avg_attendance: deptAvgAttendance,
+      avg_cgpa: deptAvgCgpa
     };
 
     const finalTasksByStatus = tasksByStatus && tasksByStatus.length > 0
       ? tasksByStatus
-      : FALLBACK_DATA.tasks_by_status;
+      : [];
 
     const finalAnnouncements = recentAnnouncements && recentAnnouncements.length > 0
       ? recentAnnouncements
-      : FALLBACK_DATA.recent_announcements;
+      : [];
 
     const finalConcessions = pendingConcessionsList && pendingConcessionsList.length > 0
       ? pendingConcessionsList
-      : FALLBACK_DATA.pending_concessions;
+      : [];
 
     const totalTasks = finalTasksByStatus.reduce((sum, item) => sum + item.count, 0);
 

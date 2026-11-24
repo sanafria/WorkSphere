@@ -767,10 +767,10 @@
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (!token) return;
         const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+          ? API_BASE_URL
+          : (typeof window !== 'undefined' && window.location && window.location.hostname
+            ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
+            : 'http://localhost:5000/api');
         const res = await fetch(`${apiBase}/notifications/my-notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
@@ -782,7 +782,7 @@
 
           const role = (user && user.role ? user.role : (localStorage.getItem('role') || '')).toLowerCase();
           const shouldPopup = sessionStorage.getItem('ws_just_signed_in') === '1' || sessionStorage.getItem('ws_notif_popup_shown') !== '1';
-          if ((role === 'faculty' || role === 'hod') && shouldPopup) {
+          if ((role === 'faculty' || role === 'hod') && shouldPopup && count > 0) {
             sessionStorage.setItem('ws_notif_popup_shown', '1');
             sessionStorage.removeItem('ws_just_signed_in');
             this.showFacultySignInNotifPopup(items, count, user, apiBase, token);
@@ -812,18 +812,23 @@
       const listHtml = count > 0
         ? `<div class="list-group list-group-flush border rounded" style="max-height: 300px; overflow-y: auto;">
             ${unreadItems.slice(0, 8).map(n => {
-              const dt = n.created_at ? new Date(n.created_at).toLocaleString('en-IN') : 'Recent';
-              const ev = String(n.event || 'ALERT').replace(/_/g, ' ');
-              return `
-                <div class="list-group-item py-2 px-3">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.7rem;">${ev}</span>
-                    <span class="text-muted" style="font-size: 0.72rem;">${dt}</span>
+          const dt = n.created_at ? new Date(n.created_at).toLocaleString('en-IN') : 'Recent';
+          const ev = String(n.event || 'ALERT').replace(/_/g, ' ');
+          return `
+                <div class="list-group-item py-2 px-3 d-flex justify-content-between align-items-center" id="wsNotifItem-${n.notification_id}">
+                  <div class="flex-grow-1 pe-2">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.7rem;">${ev}</span>
+                      <span class="text-muted" style="font-size: 0.72rem;">${dt}</span>
+                    </div>
+                    <div class="small text-dark">${n.message || ''}</div>
                   </div>
-                  <div class="small text-dark">${n.message || ''}</div>
+                  <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 ws-popup-mark-single-btn" data-notif-id="${n.notification_id}" title="Mark as read">
+                    <i class="bi bi-check2"></i>
+                  </button>
                 </div>
               `;
-            }).join('')}
+        }).join('')}
           </div>`
         : `<div class="text-center py-3">
             <i class="bi bi-envelope-open text-success fs-1 d-block mb-2"></i>
@@ -864,16 +869,51 @@
       if (markBtn) {
         markBtn.addEventListener('click', async () => {
           try {
-            await fetch(`${apiBase}/notifications/mark-all-read`, {
-              method: 'PATCH',
-              headers: { 'Authorization': `Bearer ${token}` }
+            const markRes = await fetch(`${apiBase}/notifications/my-notifications/mark-all-read`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              }
             });
+            if (!markRes.ok) {
+              await fetch(`${apiBase}/notifications/mark-all-read`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+            }
             this.populateNotifications(items.map(i => ({ ...i, is_read: true })), 0);
             modalInst.hide();
             if (typeof showToast === 'function') showToast('success', 'All notifications marked as read.');
-          } catch (e) {}
+          } catch (e) {
+            console.error('Failed to mark all notifications as read:', e);
+          }
         });
       }
+
+      modalEl.querySelectorAll('.ws-popup-mark-single-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const notifId = btn.getAttribute('data-notif-id');
+          try {
+            await fetch(`${apiBase}/notifications/my-notifications/${notifId}/read`, {
+              method: 'PATCH',
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const itemEl = document.getElementById(`wsNotifItem-${notifId}`);
+            if (itemEl) itemEl.remove();
+            const updatedItems = items.map(i => String(i.notification_id) === String(notifId) ? { ...i, is_read: true } : i);
+            const remainingCount = updatedItems.filter(i => !i.is_read).length;
+            this.populateNotifications(updatedItems, remainingCount);
+            if (remainingCount === 0) {
+              modalInst.hide();
+            }
+            if (typeof showToast === 'function') showToast('success', 'Notification marked as read.');
+          } catch (err) {
+            console.error('Failed to mark notification as read:', err);
+          }
+        });
+      });
 
       modalEl.addEventListener('hidden.bs.modal', () => modalEl.remove());
       modalInst.show();
@@ -1559,14 +1599,14 @@
           const res = await fetch(`${apiBase}/hod/faculty/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
           const resJson = await res.json();
           if (resJson && resJson.success && resJson.data) f = resJson.data;
-        } catch (e) {}
+        } catch (e) { }
       }
       if (!f) {
         try {
           const res = await fetch(`${apiBase}/admin/faculty/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
           const resJson = await res.json();
           if (resJson && resJson.success && resJson.data) f = resJson.data;
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // If an object with fields was passed directly from directory table
@@ -1596,7 +1636,7 @@
       document.getElementById('wsFacModalIdBadge').textContent = f.faculty_id || '-';
       document.getElementById('wsFacModalDept').textContent = f.department || 'Information Science & Engineering';
       document.getElementById('wsFacModalQual').textContent = f.qualification || 'M.Tech / Ph.D.';
-      
+
       document.getElementById('wsFacModalEmail').textContent = f.email || '-';
       document.getElementById('wsFacModalEmailLink').href = f.email ? `mailto:${f.email}` : '#';
       document.getElementById('wsFacModalPhone').textContent = f.phone || 'Not recorded';
@@ -1831,7 +1871,7 @@
      */
     viewStudentProfile: async function (target) {
       this.injectStudentProfileModal();
-      
+
       const backdrop = document.getElementById('wsStudentModalBackdrop');
       if (backdrop) backdrop.classList.add('show');
 
@@ -1860,14 +1900,14 @@
         const res = await fetch(`${apiBase}/student/me/overview`, { headers, credentials: 'include' });
         const resJson = await res.json();
         if (resJson && resJson.data && resJson.data.profile) s = resJson.data.profile;
-      } catch (err) {}
+      } catch (err) { }
 
       if (!s) {
         try {
           const res = await fetch(`${apiBase}/students/${encodeURIComponent(usn)}`, { headers, credentials: 'include' });
           const resJson = await res.json();
           if (resJson && resJson.success && resJson.data) s = resJson.data;
-        } catch (e) {}
+        } catch (e) { }
       }
 
       if (!s && typeof target === 'object' && target.name) {
@@ -1886,7 +1926,7 @@
       document.getElementById('wsStuModalEmail').textContent = s.email || '-';
       document.getElementById('wsStuModalPhone').textContent = s.phone || 'Not recorded';
       document.getElementById('wsStuModalDob').textContent = s.dob || 'Not recorded';
-      
+
       const mentorEl = document.getElementById('wsStuModalMentor');
       if (s.mentor_name && s.mentor_name !== 'Unassigned' && s.mentor_name !== 'None') {
         mentorEl.innerHTML = `${escapeHtml(s.mentor_name)} <span class="badge bg-light text-primary border ms-1" style="cursor: pointer;" onclick="WorkSphereShell.viewFacultyProfile('${escapeHtml(s.mentor_id || s.mentor_name)}')"><i class="bi bi-eye"></i> View Profile</span>`;
@@ -1996,10 +2036,10 @@
       // Dynamic background sync of user profile from /api/auth/profile
       try {
         const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+          ? API_BASE_URL
+          : (typeof window !== 'undefined' && window.location && window.location.hostname
+            ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
+            : 'http://localhost:5000/api');
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (token && token !== 'demo-token') {
           fetch(`${apiBase}/auth/profile`, {
@@ -2019,9 +2059,9 @@
               const menuPhone = document.getElementById('menuFacultyPhone');
               if (menuPhone && resData.data.phone) menuPhone.textContent = resData.data.phone;
             }
-          }).catch(() => {});
+          }).catch(() => { });
         }
-      } catch (_) {}
+      } catch (_) { }
 
       const userRole = (user && user.role) ? user.role.toLowerCase() : (allowedRoles[0] || 'student');
       applyPortalTheme(userRole);
@@ -2051,7 +2091,7 @@
     spotlightSelectedIndex: 0,
     filteredSpotlightItems: [],
 
-    getSpotlightItems: function(user) {
+    getSpotlightItems: function (user) {
       const role = (user && user.role) ? user.role.toLowerCase() : 'faculty';
       return [
         // Navigation Pages
@@ -2083,32 +2123,32 @@
         // Department People (Live records from PostgreSQL database)
         ...(this.cachedFacultyList && this.cachedFacultyList.length > 0
           ? this.cachedFacultyList.map(f => ({
-              title: f.name,
-              category: 'Department Faculty',
-              icon: 'bi-person-badge',
-              subtitle: `${f.designation || 'Faculty'} · ${f.faculty_id} · ${f.email || ''}`,
-              action: 'viewFaculty',
-              facultyId: f.faculty_id,
-              keywords: `${f.name} ${f.faculty_id} ${f.designation || ''} ${f.email || ''}`
-            }))
+            title: f.name,
+            category: 'Department Faculty',
+            icon: 'bi-person-badge',
+            subtitle: `${f.designation || 'Faculty'} · ${f.faculty_id} · ${f.email || ''}`,
+            action: 'viewFaculty',
+            facultyId: f.faculty_id,
+            keywords: `${f.name} ${f.faculty_id} ${f.designation || ''} ${f.email || ''}`
+          }))
           : [
-              { title: 'Dr. Jagadeesh D. Pujari', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Head of Department · ISDT15', action: 'viewFaculty', facultyId: 'ISDT15', keywords: 'pujari hod jagadeesh isdt15' },
-              { title: 'Tanveer Ahmed B', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Visiting Faculty · ISDT16', action: 'viewFaculty', facultyId: 'ISDT16', keywords: 'tanveer ahmed isdt16 placement' },
-              { title: 'Dr. Varsha Jadhav', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT24', action: 'viewFaculty', facultyId: 'ISDT24', keywords: 'varsha jadhav isdt24' },
-              { title: 'Dr. Sachidanand S. Joshi', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT33', action: 'viewFaculty', facultyId: 'ISDT33', keywords: 'sachidanand joshi isdt33 mentor' },
-              { title: 'Dr. Rajashekarappa', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT34 · Department MoU Incharge', action: 'viewFaculty', facultyId: 'ISDT34', keywords: 'rajashekarappa isdt34 mou coordinator' },
-              { title: 'Dr. Anita Dixit', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT31', action: 'viewFaculty', facultyId: 'ISDT31', keywords: 'anita dixit isdt31' },
-              { title: 'Dr. Deepa M Kalasad', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT28', action: 'viewFaculty', facultyId: 'ISDT28', keywords: 'deepa kalasad isdt28' },
-              { title: 'Dr. Pushpalatha S Nikkam', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT09', action: 'viewFaculty', facultyId: 'ISDT09', keywords: 'pushpalatha nikkam isdt09' },
-              { title: 'Ms. Arati S Nayak', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT32', action: 'viewFaculty', facultyId: 'ISDT32', keywords: 'arati nayak isdt32' },
-              { title: 'Dr. Sangappa R. Biradar', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Professor · ISDT37', action: 'viewFaculty', facultyId: 'ISDT37', keywords: 'sangappa biradar isdt37' },
-              { title: 'Ms. Pratibha Aravind Nadiger', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT42', action: 'viewFaculty', facultyId: 'ISDT42', keywords: 'pratibha nadiger isdt42' }
-            ]),
+            { title: 'Dr. Jagadeesh D. Pujari', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Head of Department · ISDT15', action: 'viewFaculty', facultyId: 'ISDT15', keywords: 'pujari hod jagadeesh isdt15' },
+            { title: 'Tanveer Ahmed B', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Visiting Faculty · ISDT16', action: 'viewFaculty', facultyId: 'ISDT16', keywords: 'tanveer ahmed isdt16 placement' },
+            { title: 'Dr. Varsha Jadhav', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT24', action: 'viewFaculty', facultyId: 'ISDT24', keywords: 'varsha jadhav isdt24' },
+            { title: 'Dr. Sachidanand S. Joshi', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT33', action: 'viewFaculty', facultyId: 'ISDT33', keywords: 'sachidanand joshi isdt33 mentor' },
+            { title: 'Dr. Rajashekarappa', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT34 · Department MoU Incharge', action: 'viewFaculty', facultyId: 'ISDT34', keywords: 'rajashekarappa isdt34 mou coordinator' },
+            { title: 'Dr. Anita Dixit', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT31', action: 'viewFaculty', facultyId: 'ISDT31', keywords: 'anita dixit isdt31' },
+            { title: 'Dr. Deepa M Kalasad', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT28', action: 'viewFaculty', facultyId: 'ISDT28', keywords: 'deepa kalasad isdt28' },
+            { title: 'Dr. Pushpalatha S Nikkam', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT09', action: 'viewFaculty', facultyId: 'ISDT09', keywords: 'pushpalatha nikkam isdt09' },
+            { title: 'Ms. Arati S Nayak', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT32', action: 'viewFaculty', facultyId: 'ISDT32', keywords: 'arati nayak isdt32' },
+            { title: 'Dr. Sangappa R. Biradar', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Professor · ISDT37', action: 'viewFaculty', facultyId: 'ISDT37', keywords: 'sangappa biradar isdt37' },
+            { title: 'Ms. Pratibha Aravind Nadiger', category: 'Department Faculty', icon: 'bi-person-badge', subtitle: 'Assistant Professor · ISDT42', action: 'viewFaculty', facultyId: 'ISDT42', keywords: 'pratibha nadiger isdt42' }
+          ]),
         { title: 'SHRIYA SANTOSH DADDIKAR', category: 'Department Student', icon: 'bi-mortarboard', subtitle: 'USN: 2SD24IS046 · Sem 5 Sec A (Mentor: Dr. Sachidanand S. Joshi)', action: 'viewStudent', studentUsn: '2SD24IS046', keywords: 'shriya student 2sd24is046 daddikar' }
       ];
     },
 
-    injectSpotlightPalette: function(user) {
+    injectSpotlightPalette: function (user) {
       if (document.getElementById('wsSpotlightBackdrop')) return;
 
       const styles = document.createElement('style');
@@ -2252,7 +2292,7 @@
       });
     },
 
-    openSpotlight: function() {
+    openSpotlight: function () {
       const backdrop = document.getElementById('wsSpotlightBackdrop');
       if (!backdrop) return;
       backdrop.style.display = 'flex';
@@ -2264,12 +2304,12 @@
       this.filterSpotlight('');
     },
 
-    closeSpotlight: function() {
+    closeSpotlight: function () {
       const backdrop = document.getElementById('wsSpotlightBackdrop');
       if (backdrop) backdrop.style.display = 'none';
     },
 
-    toggleSpotlight: function() {
+    toggleSpotlight: function () {
       const backdrop = document.getElementById('wsSpotlightBackdrop');
       if (!backdrop) return;
       if (backdrop.style.display === 'none' || !backdrop.style.display) {
@@ -2279,10 +2319,10 @@
       }
     },
 
-    filterSpotlight: function(query = '') {
+    filterSpotlight: function (query = '') {
       const q = (query || '').toLowerCase().trim();
       const allItems = this.getSpotlightItems(this.currentUser);
-      
+
       this.filteredSpotlightItems = allItems.filter(item => {
         if (!q) return true;
         const hay = `${item.title} ${item.category} ${item.keywords || ''} ${item.subtitle || ''}`.toLowerCase();
@@ -2293,7 +2333,7 @@
       this.renderSpotlightResults();
     },
 
-    renderSpotlightResults: function() {
+    renderSpotlightResults: function () {
       const container = document.getElementById('wsSpotlightResults');
       if (!container) return;
 
@@ -2329,7 +2369,7 @@
       }).join('');
     },
 
-    handleSpotlightKeydown: function(e) {
+    handleSpotlightKeydown: function (e) {
       const total = this.filteredSpotlightItems.length;
       if (total === 0) return;
 
@@ -2347,7 +2387,7 @@
       }
     },
 
-    updateSpotlightActiveItem: function() {
+    updateSpotlightActiveItem: function () {
       const items = document.querySelectorAll('.ws-spotlight-item');
       items.forEach((el, idx) => {
         if (idx === this.spotlightSelectedIndex) {
@@ -2359,7 +2399,7 @@
       });
     },
 
-    executeSpotlightItem: function(index) {
+    executeSpotlightItem: function (index) {
       const item = this.filteredSpotlightItems[index];
       if (!item) return;
 

@@ -8,7 +8,7 @@ let logAuditEvent;
 try {
   logAuditEvent = require('../middleware/auditLogger').logAuditEvent;
 } catch (e) {
-  logAuditEvent = async () => {};
+  logAuditEvent = async () => { };
 }
 
 let fallbackAnnouncements = [];
@@ -17,7 +17,7 @@ let fallbackAnnouncements = [];
 (async () => {
   try {
     await db.query("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS attachments JSONB DEFAULT '[]'::jsonb");
-  } catch (_) {}
+  } catch (_) { }
 })();
 
 async function getAllAnnouncements(target = '') {
@@ -31,7 +31,7 @@ async function getAllAnnouncements(target = '') {
         COALESCE(a.status, 'Active') AS status,
         COALESCE(a.attachments, '[]'::jsonb) AS attachments,
         a.published_at,
-        COALESCE(a.created_at, a.published_at) AS created_at,
+        a.published_at AS created_at,
         COALESCE(u.name, 'Department of ISE') AS published_by_name,
         u.email AS published_by_email
       FROM announcements a
@@ -69,7 +69,7 @@ async function getAllAnnouncements(target = '') {
           COALESCE(a.status, 'Active') AS status,
           '[]'::jsonb AS attachments,
           a.published_at,
-          COALESCE(a.created_at, a.published_at) AS created_at,
+          a.published_at AS created_at,
           COALESCE(u.name, 'Department of ISE') AS published_by_name,
           u.email AS published_by_email
         FROM announcements a
@@ -79,7 +79,7 @@ async function getAllAnnouncements(target = '') {
       `;
       const resFallback = await db.query(queryNoAtt);
       if (resFallback && resFallback.rows) return resFallback.rows;
-    } catch (_) {}
+    } catch (_) { }
     console.warn('[Announcement Service] Live query failed, falling back:', err.message);
   }
 
@@ -108,8 +108,8 @@ async function createAnnouncement(data, publisherUserId = null, userIdentifier =
   }
 
   const userId = publisherUserId || data.published_by || 2;
-  const parsedAttachments = Array.isArray(attachments) 
-    ? attachments 
+  const parsedAttachments = Array.isArray(attachments)
+    ? attachments
     : (typeof attachments === 'string' ? (JSON.parse(attachments || '[]')) : []);
 
   try {

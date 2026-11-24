@@ -45,7 +45,7 @@ const FALLBACK_FACULTY_DATA = {
  * @returns {Promise<object>}
  */
 const getFacultyOverview = async (userId, requestedFacultyId = null) => {
-  let facultyId = requestedFacultyId || 'ISDT24';
+  let facultyId = requestedFacultyId || 'FAC-01';
   let profile = { ...FALLBACK_FACULTY_DATA.profile };
   let assignedTasks = null;
   let mentees = null;
@@ -77,7 +77,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
          LEFT JOIN faculty f ON f.user_id = u.user_id
          WHERE (CAST(u.user_id AS VARCHAR) = $1 OR u.identifier = $1 OR f.faculty_id = $1)
          LIMIT 1`,
-        [String(userId || requestedFacultyId || 'ISDT24')]
+        [String(userId || requestedFacultyId || 'FAC-01')]
       );
     }
 
@@ -133,7 +133,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
             department: fac.department || profile.department
           };
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     // 2. Query assigned tasks
@@ -175,9 +175,14 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
          s.semester,
          s.section,
          s.email,
-         s.status
+         s.status,
+         ROUND(COALESCE(AVG(CASE WHEN a.classes_held > 0 THEN ((a.classes_attended + a.concession_added)::numeric / a.classes_held) * 100 ELSE NULL END), 0), 1) AS attendance_percentage,
+         ROUND(COALESCE(AVG(cm.calculated_cie), 0), 1) AS cie_score
        FROM students s
+       LEFT JOIN attendance a ON s.usn = a.usn
+       LEFT JOIN cie_marks cm ON s.usn = cm.usn
        WHERE s.mentor_id = $1
+       GROUP BY s.usn, s.roll_number, s.name, s.department, s.semester, s.section, s.email, s.status
        ORDER BY s.name ASC`,
       [facultyId]
     );
@@ -245,27 +250,22 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
          s.name,
          s.semester,
          sa.section,
-         COALESCE(s.course_type, 'Core') AS course_type,
+         'Core' AS course_type,
          COALESCE(s.credits, 4) AS credits,
          COALESCE(s.hours_per_week, s.credits, 4) AS hours_per_week,
          sa.academic_year,
-         CASE 
-           WHEN sa.faculty_id = $1 THEN COALESCE(sa.role, 'Course Incharge')
-           ELSE 'Co-Faculty / Simple Faculty'
-         END AS teaching_role,
-         CASE 
-           WHEN sa.faculty_id = $1 THEN f2.name
-           ELSE f1.name
-         END AS partner_faculty_name,
-         CASE 
-           WHEN sa.faculty_id = $1 THEN f2.faculty_id
-           ELSE f1.faculty_id
-         END AS partner_faculty_id
+         'Course Incharge' AS teaching_role,
+         NULL AS partner_faculty_name,
+         NULL AS partner_faculty_id,
+         ROUND(COALESCE(AVG(CASE WHEN a.classes_held > 0 THEN ((a.classes_attended + a.concession_added)::numeric / a.classes_held) * 100 ELSE NULL END), 0), 1) AS avg_attendance,
+         ROUND(COALESCE(AVG(cm.calculated_cie), 0), 1) AS avg_cie
        FROM subject_allocations sa
        JOIN subjects s ON sa.subject_id = s.subject_id
        JOIN faculty f1 ON sa.faculty_id = f1.faculty_id
-       LEFT JOIN faculty f2 ON sa.assistant_faculty_id = f2.faculty_id
-       WHERE sa.faculty_id = $1 OR sa.assistant_faculty_id = $1
+       LEFT JOIN attendance a ON s.subject_id = a.subject_id
+       LEFT JOIN cie_marks cm ON s.subject_id = cm.subject_id
+       WHERE sa.faculty_id = $1
+       GROUP BY sa.allocation_id, sa.subject_id, s.code, s.name, s.semester, sa.section, s.credits, s.hours_per_week, sa.academic_year
        ORDER BY s.semester ASC, sa.section ASC, s.code ASC`,
       [facultyId]
     );
@@ -278,15 +278,20 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
            s.name,
            s.semester,
            s.section,
-           COALESCE(s.course_type, 'Core') AS course_type,
+           'Core' AS course_type,
            COALESCE(s.credits, 4) AS credits,
            COALESCE(s.hours_per_week, s.credits, 4) AS hours_per_week,
            COALESCE(s.academic_year, '2026-2027') AS academic_year,
            'Course Incharge' AS teaching_role,
            NULL AS partner_faculty_name,
-           NULL AS partner_faculty_id
+           NULL AS partner_faculty_id,
+           ROUND(COALESCE(AVG(CASE WHEN a.classes_held > 0 THEN ((a.classes_attended + a.concession_added)::numeric / a.classes_held) * 100 ELSE NULL END), 0), 1) AS avg_attendance,
+           ROUND(COALESCE(AVG(cm.calculated_cie), 0), 1) AS avg_cie
          FROM subjects s
+         LEFT JOIN attendance a ON s.subject_id = a.subject_id
+         LEFT JOIN cie_marks cm ON s.subject_id = cm.subject_id
          WHERE s.assigned_faculty_id = $1
+         GROUP BY s.subject_id, s.code, s.name, s.semester, s.section, s.credits, s.hours_per_week, s.academic_year
          ORDER BY s.semester ASC, s.section ASC, s.code ASC`,
         [facultyId]
       );
@@ -327,7 +332,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
           department: fac.department || profile.department || 'Information Science & Engineering'
         };
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   // Use genuine data directly from live queries (no dummy data fallbacks)
@@ -359,6 +364,11 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
   const totalWeeklyHours = finalAllocations.reduce((sum, s) => sum + (Number(s.hours_per_week) || 0), 0);
   const unreadCount = finalNotifications.filter(n => !n.is_read).length;
 
+  const validAtt = finalAllocations.filter(s => s.avg_attendance !== undefined && Number(s.avg_attendance) > 0);
+  const facultyAttRate = validAtt.length > 0
+    ? parseFloat((validAtt.reduce((sum, s) => sum + Number(s.avg_attendance), 0) / validAtt.length).toFixed(1))
+    : 0;
+
   // 8. Query recent department announcements targeted to Faculty or All
   let recentAnnouncements = [];
   try {
@@ -372,7 +382,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
          COALESCE(a.status, 'Active') AS status,
          COALESCE(a.attachments, '[]'::jsonb) AS attachments,
          a.published_at,
-         COALESCE(a.created_at, a.published_at) AS created_at,
+         a.published_at AS created_at,
          COALESCE(u.name, 'Dr. Jagadeesh D. Pujari (HOD)') AS published_by_name,
          u.email AS published_by_email,
          (LOWER(a.target_audience) = 'faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%' OR a.title ILIKE '%Directive%') AS is_pinned
@@ -393,7 +403,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
            a.announcement_id, a.title, a.message, a.message AS body,
            COALESCE(a.target_audience, 'Faculty') AS target_audience,
            COALESCE(a.status, 'Active') AS status,
-           a.published_at, COALESCE(a.created_at, a.published_at) AS created_at,
+           a.published_at, a.published_at AS created_at,
            COALESCE(u.name, 'Dr. Jagadeesh D. Pujari (HOD)') AS published_by_name,
            u.email AS published_by_email,
            (LOWER(a.target_audience) = 'faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%' OR a.title ILIKE '%Directive%') AS is_pinned
@@ -407,7 +417,7 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
       if (annResFallback && annResFallback.rows && annResFallback.rows.length > 0) {
         recentAnnouncements = annResFallback.rows;
       }
-    } catch (_) {}
+    } catch (_) { }
     console.warn('[FacultyOverview] Announcements query fallback:', annErr.message);
   }
 
@@ -420,10 +430,13 @@ const getFacultyOverview = async (userId, requestedFacultyId = null) => {
       concessions_awaiting_update: finalAwaitingConcessions.length,
       unread_notifications: unreadCount,
       total_credits: totalTeachingCredits,
-      total_weekly_hours: totalWeeklyHours
+      total_weekly_hours: totalWeeklyHours,
+      attendance_rate: facultyAttRate,
+      avg_attendance: facultyAttRate
     },
     assigned_tasks: finalTasks,
     mentees: finalMentees,
+    assigned_mentees: finalMentees,
     approved_concessions: finalApprovedConcessions,
     concessions_awaiting_update: finalAwaitingConcessions,
     my_documents: finalDocuments,

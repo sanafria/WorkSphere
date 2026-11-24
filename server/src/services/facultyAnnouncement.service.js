@@ -46,7 +46,7 @@ class FacultyAnnouncementService {
           a.target_audience,
           COALESCE(a.status, 'Active') AS status,
           a.published_at,
-          COALESCE(a.created_at, a.published_at) AS created_at,
+          a.published_at AS created_at,
           COALESCE(u.name, 'Department of ISE') AS published_by_name,
           u.email AS published_by_email,
           (LOWER(a.target_audience) = 'faculty' OR a.title ILIKE '%Urgent%' OR a.title ILIKE '%Important%' OR a.title ILIKE '%Directive%') AS is_pinned

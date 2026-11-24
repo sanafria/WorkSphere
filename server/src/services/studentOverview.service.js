@@ -97,8 +97,8 @@ const getStudentOverview = async (userId) => {
          sub.subject_id,
          sub.code AS course_code,
          sub.name AS course_name,
-         COALESCE(a.classes_held, 45) AS held,
-         COALESCE(a.classes_attended, 36) AS attended,
+         COALESCE(a.classes_held, 0) AS held,
+         COALESCE(a.classes_attended, 0) AS attended,
          COALESCE(a.concession_added, 0) AS concession
        FROM subjects sub
        LEFT JOIN attendance a ON sub.subject_id = a.subject_id AND a.usn = $1
@@ -184,7 +184,7 @@ const getStudentOverview = async (userId) => {
            COALESCE(a.target_audience, 'All') AS target_audience,
            COALESCE(a.attachments, '[]'::jsonb) AS attachments,
            a.published_at,
-           COALESCE(a.created_at, a.published_at) AS created_at,
+           a.published_at AS created_at,
            COALESCE(u.name, 'Department of ISE') AS published_by_name
          FROM announcements a
          LEFT JOIN users u ON a.published_by = u.user_id
@@ -205,7 +205,7 @@ const getStudentOverview = async (userId) => {
            a.message AS body, 
            COALESCE(a.target_audience, 'All') AS target_audience,
            a.published_at,
-           COALESCE(a.created_at, a.published_at) AS created_at,
+           a.published_at AS created_at,
            COALESCE(u.name, 'Department of ISE') AS published_by_name
          FROM announcements a
          LEFT JOIN users u ON a.published_by = u.user_id
@@ -229,7 +229,7 @@ const getStudentOverview = async (userId) => {
       const annFallback = await db.query(
         `SELECT a.announcement_id, a.title, a.message, a.message AS body,
                 COALESCE(a.target_audience, 'All') AS target_audience,
-                a.published_at, COALESCE(a.created_at, a.published_at) AS created_at,
+                a.published_at, a.published_at AS created_at,
                 COALESCE(u.name, 'Department of ISE') AS published_by_name
          FROM announcements a
          LEFT JOIN users u ON a.published_by = u.user_id

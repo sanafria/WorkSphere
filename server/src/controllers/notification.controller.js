@@ -71,7 +71,8 @@ exports.createAnnouncement = async (req, res, next) => {
 // In-App Notifications
 exports.getMyNotifications = async (req, res, next) => {
   try {
-    const result = await notificationService.getUserNotifications(req.user.user_id);
+    const userId = req.user ? (req.user.user_id || req.user.userId || req.user.id) : null;
+    const result = await notificationService.getUserNotifications(userId);
     res.status(200).json({ success: true, data: result });
   } catch (err) {
     next(err);
@@ -80,8 +81,9 @@ exports.getMyNotifications = async (req, res, next) => {
 
 exports.markAsRead = async (req, res, next) => {
   try {
-    await notificationService.markAsRead(req.params.id, req.user.user_id);
-    res.status(200).json({ success: true });
+    const userId = req.user ? (req.user.user_id || req.user.userId || req.user.id) : null;
+    await notificationService.markAsRead(req.params.id, userId);
+    res.status(200).json({ success: true, message: 'Notification marked as read' });
   } catch (err) {
     next(err);
   }
@@ -89,7 +91,8 @@ exports.markAsRead = async (req, res, next) => {
 
 exports.markAllAsRead = async (req, res, next) => {
   try {
-    const result = await notificationService.markAllAsRead(req.user.user_id);
+    const userId = req.user ? (req.user.user_id || req.user.userId || req.user.id) : null;
+    const result = await notificationService.markAllAsRead(userId);
     res.status(200).json({ success: true, message: result.message });
   } catch (err) {
     next(err);

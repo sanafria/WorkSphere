@@ -14,12 +14,15 @@
   <link rel="stylesheet" href="../css/worksphere-modern.css?v=ws-palette-final">
   <style>
     @media print {
-      body, html {
+
+      body,
+      html {
         background: #FFFFFF !important;
         background-color: #FFFFFF !important;
         margin: 0 !important;
         padding: 0 !important;
       }
+
       .ws-main-wrapper {
         margin-left: 0 !important;
         width: 100% !important;
@@ -27,16 +30,28 @@
         min-width: 100% !important;
         padding: 0 !important;
       }
-      #headerSlot, #sidebarSlot, .ws-sidebar, .ws-header {
+
+      #headerSlot,
+      #sidebarSlot,
+      .ws-sidebar,
+      .ws-header {
         display: none !important;
       }
-      .no-print, .btn, button, select, .alert {
+
+      .no-print,
+      .btn,
+      button,
+      select,
+      .alert {
         display: none !important;
       }
+
       .ws-print-header {
         display: block !important;
       }
-      .ws-modern-card, .ws-card {
+
+      .ws-modern-card,
+      .ws-card {
         border: 1px solid #D1D5DB !important;
         box-shadow: none !important;
         break-inside: avoid !important;
@@ -44,12 +59,14 @@
         margin-bottom: 14px !important;
         padding: 12px 14px !important;
       }
-      #hodPlacementCard .tab-content > .tab-pane {
+
+      #hodPlacementCard .tab-content>.tab-pane {
         display: block !important;
         opacity: 1 !important;
         visibility: visible !important;
       }
-      #hodPlacementCard .tab-content > .tab-pane:not(:first-child) {
+
+      #hodPlacementCard .tab-content>.tab-pane:not(:first-child) {
         margin-top: 14px !important;
         border-top: 1px dashed #D1D5DB !important;
         padding-top: 10px !important;
@@ -72,11 +89,15 @@
       <main class="ws-content" style="background-color: #FAF8F5 !important;">
         <!-- Institutional Print Header (Visible ONLY when printing) -->
         <div class="ws-print-header" style="display: none;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1C1917; padding-bottom: 8px; margin-bottom: 14px;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1C1917; padding-bottom: 8px; margin-bottom: 14px;">
             <div>
-              <h2 style="font-size: 15pt; font-weight: 800; margin: 0; color: #1C1917;">SDM College of Engineering &amp; Technology, Dharwad</h2>
-              <h3 style="font-size: 11pt; font-weight: 700; margin: 3px 0 0; color: #4A1525;">Department of Information Science &amp; Engineering</h3>
-              <p style="font-size: 9pt; margin: 2px 0 0; color: #78716C;">HOD Executive Academic Dashboard &bull; WorkSphere Departmental Portal</p>
+              <h2 style="font-size: 15pt; font-weight: 800; margin: 0; color: #1C1917;">SDM College of Engineering &amp;
+                Technology, Dharwad</h2>
+              <h3 style="font-size: 11pt; font-weight: 700; margin: 3px 0 0; color: #4A1525;">Department of Information
+                Science &amp; Engineering</h3>
+              <p style="font-size: 9pt; margin: 2px 0 0; color: #78716C;">HOD Executive Academic Dashboard &bull;
+                WorkSphere Departmental Portal</p>
             </div>
             <div style="text-align: right; font-size: 8.5pt; color: #57534E;">
               <div><strong>HOD:</strong> Dr. Jagadeesh D. Pujari</div>
@@ -133,7 +154,7 @@
                   <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiTotalStudents" style="color: #4A1525;">482</div>
+                  <div class="ws-stat-val" id="kpiTotalStudents" style="color: #4A1525;">--</div>
                   <div class="ws-stat-label" style="color: #5E1D31;">Enrolled Students</div>
                 </div>
               </div>
@@ -147,7 +168,7 @@
                   <i class="bi bi-person-video3"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #92400E;">36</div>
+                  <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #92400E;">--</div>
                   <div class="ws-stat-label" style="color: #B45309;">Department Faculty</div>
                 </div>
               </div>
@@ -161,7 +182,7 @@
                   <i class="bi bi-award-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiAvgCgpa" style="color: #92400E;">8.72</div>
+                  <div class="ws-stat-val" id="kpiAvgCgpa" style="color: #92400E;">--</div>
                   <div class="ws-stat-label" style="color: #D97706;">Avg CGPA</div>
                 </div>
               </div>
@@ -175,7 +196,7 @@
                   <i class="bi bi-pie-chart-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiDeptAtt" style="color: #065F46;">91.8%</div>
+                  <div class="ws-stat-val" id="kpiDeptAtt" style="color: #065F46;">--%</div>
                   <div class="ws-stat-label" style="color: #059669;">Attendance</div>
                 </div>
               </div>
@@ -370,12 +391,15 @@
               </div>
               <div>
                 <h6 class="fw-bold mb-0 text-slate-900">Department Annual Budget &amp; Resource Allocation</h6>
-                <p class="text-muted small mb-0">AY 2026–2027 Sanctioned Grants, Capital Expenditure &amp; Operational Reserve</p>
+                <p class="text-muted small mb-0">AY 2026–2027 Sanctioned Grants, Capital Expenditure &amp; Operational
+                  Reserve</p>
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-              <span class="badge" style="background-color: #4A1525; color: #FFFFFF;" id="budgetUtilBadge">0.0% Utilized</span>
-              <button class="btn btn-sm btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#sanctionBudgetModal">
+              <span class="badge" style="background-color: #4A1525; color: #FFFFFF;" id="budgetUtilBadge">0.0%
+                Utilized</span>
+              <button class="btn btn-sm btn-outline-primary fw-semibold" data-bs-toggle="modal"
+                data-bs-target="#sanctionBudgetModal">
                 <i class="bi bi-plus-circle me-1"></i> Add / Update Sanction
               </button>
               <a href="budget.html" class="btn btn-sm btn-outline-dark fw-semibold">
@@ -388,23 +412,29 @@
           <div class="row g-3 mb-3">
             <div class="col-12 col-md-4">
               <div class="p-3 rounded-3" style="background-color: #FAF8F5; border: 1px solid #E7E2DA;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em;">Sanctioned Budget</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em;">Sanctioned Budget</div>
                 <div class="fw-extrabold fs-4 mt-1" style="color: #4A1525;" id="dashBudgetSanctioned">₹0</div>
                 <div class="text-muted small" id="dashBudgetHeadsCount">0 Designated Allocation Heads</div>
               </div>
             </div>
             <div class="col-12 col-md-4">
               <div class="p-3 rounded-3" style="background-color: #FEF3C7; border: 1px solid #FDE68A;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #92400E !important;">Disbursed &amp; Approved</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em; color: #92400E !important;">Disbursed &amp;
+                  Approved</div>
                 <div class="fw-extrabold fs-4 mt-1" style="color: #92400E;" id="dashBudgetUtilized">₹0</div>
-                <div class="small fw-semibold" style="color: #B45309;" id="dashBudgetTxnCount">0 Verified Expenditures</div>
+                <div class="small fw-semibold" style="color: #B45309;" id="dashBudgetTxnCount">0 Verified Expenditures
+                </div>
               </div>
             </div>
             <div class="col-12 col-md-4">
               <div class="p-3 rounded-3" style="background-color: #ECFDF5; border: 1px solid #A7F3D0;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #065F46 !important;">Available Balance</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em; color: #065F46 !important;">Available Balance</div>
                 <div class="fw-extrabold fs-4 mt-1" style="color: #065F46;" id="dashBudgetBalance">₹0</div>
-                <div class="small fw-semibold text-success"><i class="bi bi-shield-check me-1"></i>Department Reserve</div>
+                <div class="small fw-semibold text-success"><i class="bi bi-shield-check me-1"></i>Department Reserve
+                </div>
               </div>
             </div>
           </div>
@@ -416,17 +446,21 @@
               <span id="dashBudgetPctLabel">0% of ₹0</span>
             </div>
             <div class="progress" style="height: 9px; background-color: #E7E2DA;">
-              <div class="progress-bar" id="dashBudgetProgressBar" role="progressbar" style="width: 0%; background-color: #4A1525;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+              <div class="progress-bar" id="dashBudgetProgressBar" role="progressbar"
+                style="width: 0%; background-color: #4A1525;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              </div>
             </div>
           </div>
 
           <div class="row g-2 pt-2 text-xs" id="dashBudgetCategoryStrip">
-            <div class="col-12 text-muted">No budget allocated yet. Click <strong>"Add / Update Sanction"</strong> to set the sanctioned amount.</div>
+            <div class="col-12 text-muted">No budget allocated yet. Click <strong>"Add / Update Sanction"</strong> to
+              set the sanctioned amount.</div>
           </div>
         </div>
 
         <!-- Training & Placement Executive Intelligence Matrix (SDMCET ISE Placements Oversight) -->
-        <div class="ws-modern-card p-4 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;" id="hodPlacementCard">
+        <div class="ws-modern-card p-4 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;"
+          id="hodPlacementCard">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
             <div class="d-flex align-items-center gap-2.5">
               <div class="rounded-3 d-flex align-items-center justify-content-center"
@@ -436,15 +470,20 @@
               <div>
                 <div class="d-flex align-items-center gap-2">
                   <h6 class="fw-bold mb-0 text-slate-900">Training &amp; Placements Executive Intelligence</h6>
-                  <span class="badge" style="background-color: #4338CA; color: #FFFFFF;" id="hodPlacementYearBadge">AY 2025-26*</span>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-broadcast me-1"></i>Live Synced</span>
+                  <span class="badge" style="background-color: #4338CA; color: #FFFFFF;" id="hodPlacementYearBadge">AY
+                    2025-26*</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle"><i
+                      class="bi bi-broadcast me-1"></i>Live Synced</span>
                 </div>
-                <p class="text-muted small mb-0">Department of Information Science &amp; Engineering &bull; Incharge: <strong>Prof. Tanweer Ahmed</strong></p>
+                <p class="text-muted small mb-0">Department of Information Science &amp; Engineering &bull; Incharge:
+                  <strong>Prof. Tanweer Ahmed</strong></p>
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-              <span class="text-muted text-xs d-none d-md-inline" id="hodPlacementLastUpdatedText">Live Sync Active</span>
-              <button class="btn btn-sm btn-outline-secondary" onclick="loadHodPlacementStats()" title="Refresh Placement Data">
+              <span class="text-muted text-xs d-none d-md-inline" id="hodPlacementLastUpdatedText">Live Sync
+                Active</span>
+              <button class="btn btn-sm btn-outline-secondary" onclick="loadHodPlacementStats()"
+                title="Refresh Placement Data">
                 <i class="bi bi-arrow-clockwise"></i>
               </button>
               <a href="placements.html" class="btn btn-sm btn-outline-primary fw-semibold">
@@ -457,30 +496,39 @@
           <div class="row g-3 mb-3">
             <div class="col-6 col-md-3">
               <div class="p-3 rounded-3" style="background-color: #FAF8F5; border: 1px solid #E7E2DA;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em;">Companies Visited</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em;">Companies Visited</div>
                 <div class="fw-extrabold fs-4 mt-1" style="color: #1C1917;" id="dashPlcCompanies">76</div>
                 <div class="text-muted small">Campus Recruitment Drives</div>
               </div>
             </div>
             <div class="col-6 col-md-3">
               <div class="p-3 rounded-3" style="background-color: #EEF2FF; border: 1px solid #C7D2FE;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #3730A3 !important;">Total Offers (All Depts)</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em; color: #3730A3 !important;">Total Offers (All
+                  Depts)</div>
                 <div class="fw-extrabold fs-4 mt-1" style="color: #4338CA;" id="dashPlcOffers">532</div>
-                <div class="small fw-semibold" style="color: #4F46E5;"><span id="dashPlcIseOffersBadge" class="fw-bold">49</span> ISE Offers</div>
+                <div class="small fw-semibold" style="color: #4F46E5;"><span id="dashPlcIseOffersBadge"
+                    class="fw-bold">49</span> ISE Offers</div>
               </div>
             </div>
             <div class="col-6 col-md-3">
               <div class="p-3 rounded-3" style="background-color: #ECFDF5; border: 1px solid #A7F3D0;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #065F46 !important;">Total Placed Students</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em; color: #065F46 !important;">Total Placed Students
+                </div>
                 <div class="fw-extrabold fs-4 mt-1" style="color: #065F46;" id="dashPlcPlaced">413</div>
-                <div class="small fw-semibold text-success"><span id="dashPlcIsePlacedBadge" class="fw-bold">43</span> ISE Students Placed</div>
+                <div class="small fw-semibold text-success"><span id="dashPlcIsePlacedBadge" class="fw-bold">43</span>
+                  ISE Students Placed</div>
               </div>
             </div>
             <div class="col-6 col-md-3">
               <div class="p-3 rounded-3" style="background-color: #FEF3C7; border: 1px solid #FDE68A;">
-                <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.04em; color: #92400E !important;">Package Matrix</div>
+                <div class="text-muted small fw-semibold text-uppercase"
+                  style="font-size: 0.72rem; letter-spacing: 0.04em; color: #92400E !important;">Package Matrix</div>
                 <div class="fw-extrabold fs-5 mt-1" style="color: #92400E;">
-                  <span id="dashPlcHighest">₹32.02</span> <span class="text-xs fw-normal text-muted">Max</span> | <span id="dashPlcAvg">₹4.37</span> <span class="text-xs fw-normal text-muted">Avg LPA</span>
+                  <span id="dashPlcHighest">₹32.02</span> <span class="text-xs fw-normal text-muted">Max</span> | <span
+                    id="dashPlcAvg">₹4.37</span> <span class="text-xs fw-normal text-muted">Avg LPA</span>
                 </div>
                 <div class="small fw-semibold" style="color: #B45309;">All-Time Peak: ₹43.94 LPA</div>
               </div>
@@ -491,17 +539,20 @@
           <div class="border rounded-3 p-3 bg-light">
             <ul class="nav nav-pills nav-fill mb-3" id="dashPlcTabList" role="tablist">
               <li class="nav-item">
-                <button class="nav-link active py-1.5 text-xs fw-bold" id="dash-plc-overview-tab" data-bs-toggle="pill" data-bs-target="#dash-plc-overview">
+                <button class="nav-link active py-1.5 text-xs fw-bold" id="dash-plc-overview-tab" data-bs-toggle="pill"
+                  data-bs-target="#dash-plc-overview">
                   <i class="bi bi-graph-up-arrow me-1"></i> Year-wise Placement Statistics
                 </button>
               </li>
               <li class="nav-item">
-                <button class="nav-link py-1.5 text-xs fw-bold" id="dash-plc-offers-tab" data-bs-toggle="pill" data-bs-target="#dash-plc-offers">
+                <button class="nav-link py-1.5 text-xs fw-bold" id="dash-plc-offers-tab" data-bs-toggle="pill"
+                  data-bs-target="#dash-plc-offers">
                   <i class="bi bi-building me-1"></i> Department-wise Offers
                 </button>
               </li>
               <li class="nav-item">
-                <button class="nav-link py-1.5 text-xs fw-bold" id="dash-plc-placed-tab" data-bs-toggle="pill" data-bs-target="#dash-plc-placed">
+                <button class="nav-link py-1.5 text-xs fw-bold" id="dash-plc-placed-tab" data-bs-toggle="pill"
+                  data-bs-target="#dash-plc-placed">
                   <i class="bi bi-people-fill me-1"></i> Department-wise Placed
                 </button>
               </li>
@@ -510,7 +561,8 @@
             <div class="tab-content bg-white rounded-3 border p-0 overflow-hidden">
               <div class="tab-pane fade show active" id="dash-plc-overview">
                 <div class="table-responsive">
-                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0" style="font-size: 0.85rem;">
+                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0"
+                    style="font-size: 0.85rem;">
                     <thead class="table-light small">
                       <tr>
                         <th class="text-start">Placement Year</th>
@@ -522,14 +574,17 @@
                       </tr>
                     </thead>
                     <tbody id="dashPlcOverviewTbody">
-                      <tr><td colspan="6" class="text-center py-3 text-muted">Loading placement statistics...</td></tr>
+                      <tr>
+                        <td colspan="6" class="text-center py-3 text-muted">Loading placement statistics...</td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
               <div class="tab-pane fade" id="dash-plc-offers">
                 <div class="table-responsive">
-                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0" style="font-size: 0.82rem;">
+                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0"
+                    style="font-size: 0.82rem;">
                     <thead class="table-light small">
                       <tr>
                         <th class="text-start">Placement Year</th>
@@ -547,14 +602,17 @@
                       </tr>
                     </thead>
                     <tbody id="dashPlcOffersTbody">
-                      <tr><td colspan="12" class="text-center py-3 text-muted">Loading offer statistics...</td></tr>
+                      <tr>
+                        <td colspan="12" class="text-center py-3 text-muted">Loading offer statistics...</td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
               <div class="tab-pane fade" id="dash-plc-placed">
                 <div class="table-responsive">
-                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0" style="font-size: 0.82rem;">
+                  <table class="table table-sm table-hover table-bordered align-middle text-center mb-0"
+                    style="font-size: 0.82rem;">
                     <thead class="table-light small">
                       <tr>
                         <th class="text-start">Placement Year</th>
@@ -572,7 +630,9 @@
                       </tr>
                     </thead>
                     <tbody id="dashPlcPlacedTbody">
-                      <tr><td colspan="12" class="text-center py-3 text-muted">Loading placement counts...</td></tr>
+                      <tr>
+                        <td colspan="12" class="text-center py-3 text-muted">Loading placement counts...</td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -709,7 +769,8 @@
                   </div>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                  <button class="btn btn-sm btn-primary py-0.5 px-2.5 fw-semibold" onclick="openScheduleMeetingFromDash()">
+                  <button class="btn btn-sm btn-primary py-0.5 px-2.5 fw-semibold"
+                    onclick="openScheduleMeetingFromDash()">
                     <i class="bi bi-calendar-plus me-1"></i> Schedule Meeting
                   </button>
                   <a href="meetings.html" class="btn btn-sm btn-link p-0 text-decoration-none">Full Register &rarr;</a>
@@ -728,7 +789,8 @@
                     </thead>
                     <tbody id="dashMeetingsTableBody">
                       <tr>
-                        <td colspan="4" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading department meetings...</td>
+                        <td colspan="4" class="text-center py-3 text-muted"><span
+                            class="spinner-border spinner-border-sm me-2"></span>Loading department meetings...</td>
                       </tr>
                     </tbody>
                   </table>
@@ -748,7 +810,8 @@
                     <h6 class="ws-card-title mb-0">My Assigned Mentees (<span id="hodMenteesCountBadge">0</span>)</h6>
                   </div>
                 </div>
-                <a href="../faculty/mentees.html" class="btn btn-sm btn-outline-primary py-0 px-2">Manage &amp; Counsel &rarr;</a>
+                <a href="../faculty/mentees.html" class="btn btn-sm btn-outline-primary py-0 px-2">Manage &amp; Counsel
+                  &rarr;</a>
               </div>
               <div class="ws-card-body p-0">
                 <div class="table-responsive">
@@ -764,7 +827,8 @@
                     </thead>
                     <tbody id="hodMenteesTableBody">
                       <tr>
-                        <td colspan="5" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading your assigned mentees...</td>
+                        <td colspan="5" class="text-center py-3 text-muted"><span
+                            class="spinner-border spinner-border-sm me-2"></span>Loading your assigned mentees...</td>
                       </tr>
                     </tbody>
                   </table>
@@ -868,68 +932,87 @@
   </div>
 
   <!-- Sanction Budget Modal (Set / Update Department Sanctioned Amount) -->
-  <div class="modal fade" id="sanctionBudgetModal" tabindex="-1" aria-labelledby="sanctionBudgetModalLabel" aria-hidden="true">
+  <div class="modal fade" id="sanctionBudgetModal" tabindex="-1" aria-labelledby="sanctionBudgetModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
         <div class="modal-header bg-light border-bottom px-4 py-3">
           <div class="d-flex align-items-center gap-2">
             <span class="badge" style="background-color: #4A1525; color: #FFFFFF;"><i class="bi bi-bank2"></i></span>
-            <h5 class="modal-title fw-bold text-dark" id="sanctionBudgetModalLabel">Set Sanctioned Department Budget</h5>
+            <h5 class="modal-title fw-bold text-dark" id="sanctionBudgetModalLabel">Set Sanctioned Department Budget
+            </h5>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="sanctionBudgetForm" onsubmit="handleSanctionSubmit(event)">
           <div class="modal-body p-4">
             <div class="alert alert-info border-info-subtle py-2 px-3 small mb-3">
-              <i class="bi bi-info-circle me-1"></i> Specify the total annual sanctioned grant for AY 2026–2027 or customize allocations across departmental heads.
+              <i class="bi bi-info-circle me-1"></i> Specify the total annual sanctioned grant for AY 2026–2027 or
+              customize allocations across departmental heads.
             </div>
 
             <div class="mb-3">
-              <label class="form-label small fw-bold text-dark">Total Sanctioned Annual Budget (₹) <span class="text-danger">*</span></label>
+              <label class="form-label small fw-bold text-dark">Total Sanctioned Annual Budget (₹) <span
+                  class="text-danger">*</span></label>
               <div class="input-group input-group-sm mb-1">
                 <span class="input-group-text bg-white fw-bold">₹</span>
-                <input type="number" step="1000" min="0" class="form-control form-control-lg fw-bold text-dark" id="inputTotalSanction" placeholder="e.g. 2500000" oninput="autoDistributeSanction(this.value)">
-                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2500000)">Preset ₹25L</button>
-                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2000000)">Preset ₹20L</button>
+                <input type="number" step="1000" min="0" class="form-control form-control-lg fw-bold text-dark"
+                  id="inputTotalSanction" placeholder="e.g. 2500000" oninput="autoDistributeSanction(this.value)">
+                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2500000)">Preset
+                  ₹25L</button>
+                <button type="button" class="btn btn-outline-secondary" onclick="applyPresetSanction(2000000)">Preset
+                  ₹20L</button>
               </div>
-              <small class="text-muted">Entering a total automatically suggests standard distribution percentages below, which you can adjust freely.</small>
+              <small class="text-muted">Entering a total automatically suggests standard distribution percentages below,
+                which you can adjust freely.</small>
             </div>
 
-            <h6 class="fw-bold text-dark small text-uppercase mb-2 pt-2 border-top" style="letter-spacing: 0.04em;">Head-wise Sanction Allocations</h6>
+            <h6 class="fw-bold text-dark small text-uppercase mb-2 pt-2 border-top" style="letter-spacing: 0.04em;">
+              Head-wise Sanction Allocations</h6>
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label text-xs fw-semibold text-muted mb-0">1. Lab Infrastructure &amp; Hardware</label>
+                <label class="form-label text-xs fw-semibold text-muted mb-0">1. Lab Infrastructure &amp;
+                  Hardware</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text">₹</span>
-                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headLab" data-cat="Lab Infrastructure & Hardware" placeholder="0" oninput="recalcSanctionTotal()">
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headLab"
+                    data-cat="Lab Infrastructure & Hardware" placeholder="0" oninput="recalcSanctionTotal()">
                 </div>
               </div>
               <div class="col-md-6">
-                <label class="form-label text-xs fw-semibold text-muted mb-0">2. Software Licenses &amp; Cloud Tools</label>
+                <label class="form-label text-xs fw-semibold text-muted mb-0">2. Software Licenses &amp; Cloud
+                  Tools</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text">₹</span>
-                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headSoftware" data-cat="Software Licenses & Cloud Tools" placeholder="0" oninput="recalcSanctionTotal()">
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headSoftware"
+                    data-cat="Software Licenses & Cloud Tools" placeholder="0" oninput="recalcSanctionTotal()">
                 </div>
               </div>
               <div class="col-md-6">
-                <label class="form-label text-xs fw-semibold text-muted mb-0">3. Research &amp; Faculty Development</label>
+                <label class="form-label text-xs fw-semibold text-muted mb-0">3. Research &amp; Faculty
+                  Development</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text">₹</span>
-                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headResearch" data-cat="Research & Faculty Development" placeholder="0" oninput="recalcSanctionTotal()">
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headResearch"
+                    data-cat="Research & Faculty Development" placeholder="0" oninput="recalcSanctionTotal()">
                 </div>
               </div>
               <div class="col-md-6">
-                <label class="form-label text-xs fw-semibold text-muted mb-0">4. Student Workshops &amp; Hackathons</label>
+                <label class="form-label text-xs fw-semibold text-muted mb-0">4. Student Workshops &amp;
+                  Hackathons</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text">₹</span>
-                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headEvents" data-cat="Student Workshops & Hackathons" placeholder="0" oninput="recalcSanctionTotal()">
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headEvents"
+                    data-cat="Student Workshops & Hackathons" placeholder="0" oninput="recalcSanctionTotal()">
                 </div>
               </div>
               <div class="col-md-6">
-                <label class="form-label text-xs fw-semibold text-muted mb-0">5. Consumables &amp; Office Supplies</label>
+                <label class="form-label text-xs fw-semibold text-muted mb-0">5. Consumables &amp; Office
+                  Supplies</label>
                 <div class="input-group input-group-sm">
                   <span class="input-group-text">₹</span>
-                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headConsumables" data-cat="Consumables & Office Supplies" placeholder="0" oninput="recalcSanctionTotal()">
+                  <input type="number" step="500" min="0" class="form-control cat-sanction-input" id="headConsumables"
+                    data-cat="Consumables & Office Supplies" placeholder="0" oninput="recalcSanctionTotal()">
                 </div>
               </div>
               <div class="col-md-6 d-flex flex-column justify-content-end">
@@ -942,7 +1025,8 @@
           </div>
           <div class="modal-footer bg-light px-4 py-3 border-top">
             <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-sm text-white px-3 fw-bold" style="background-color: #4A1525;" id="btnSaveSanction">
+            <button type="submit" class="btn btn-sm text-white px-3 fw-bold" style="background-color: #4A1525;"
+              id="btnSaveSanction">
               <i class="bi bi-check2-circle me-1"></i> Save Sanctioned Budget
             </button>
           </div>
@@ -957,13 +1041,15 @@
       <div class="modal-content">
         <form id="dashScheduleMeetingForm" onsubmit="handleDashMeetingSubmit(event)">
           <div class="modal-header">
-            <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus me-2 text-primary"></i>Schedule Department Meeting</h5>
+            <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus me-2 text-primary"></i>Schedule Department
+              Meeting</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label small fw-semibold">Meeting Agenda / Title *</label>
-              <input type="text" name="title" id="dashMeetTitle" class="form-control" placeholder="e.g. Monthly Academic & NBA Compliance Review" required>
+              <input type="text" name="title" id="dashMeetTitle" class="form-control"
+                placeholder="e.g. Monthly Academic & NBA Compliance Review" required>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-6">
@@ -981,14 +1067,17 @@
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold">Venue *</label>
-              <input type="text" name="venue" id="dashMeetVenue" class="form-control" placeholder="e.g. Department Seminar Hall" required>
+              <input type="text" name="venue" id="dashMeetVenue" class="form-control"
+                placeholder="e.g. Department Seminar Hall" required>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-semibold d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-journal-text text-primary me-1"></i> Minutes of Meeting (MoM) &amp; Decisions</span>
+                <span><i class="bi bi-journal-text text-primary me-1"></i> Minutes of Meeting (MoM) &amp;
+                  Decisions</span>
                 <span class="badge bg-light text-muted border">Optional if meeting already held</span>
               </label>
-              <textarea name="minutes" id="dashMeetMinutes" class="form-control" rows="3" placeholder="Enter meeting proceedings, resolutions, or council decisions (or leave blank to record later)..."></textarea>
+              <textarea name="minutes" id="dashMeetMinutes" class="form-control" rows="3"
+                placeholder="Enter meeting proceedings, resolutions, or council decisions (or leave blank to record later)..."></textarea>
             </div>
           </div>
           <div class="modal-footer">
@@ -1005,7 +1094,8 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="bi bi-journal-richtext me-2 text-primary"></i>Minutes of Meeting (MoM) &amp; Action Items</h5>
+          <h5 class="modal-title fw-bold"><i class="bi bi-journal-richtext me-2 text-primary"></i>Minutes of Meeting
+            (MoM) &amp; Action Items</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
@@ -1015,19 +1105,23 @@
 
           <!-- MoM Record Section -->
           <div class="mb-4">
-            <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-text me-1"></i>Recorded Minutes &amp; Council Decisions</label>
-            <textarea id="dashMomTextInput" class="form-control" rows="4" placeholder="Record key deliberation points, resolutions, curriculum adjustments, and council decisions..."></textarea>
+            <label class="form-label small fw-semibold text-primary"><i class="bi bi-file-text me-1"></i>Recorded
+              Minutes &amp; Council Decisions</label>
+            <textarea id="dashMomTextInput" class="form-control" rows="4"
+              placeholder="Record key deliberation points, resolutions, curriculum adjustments, and council decisions..."></textarea>
             <button class="btn btn-primary btn-sm mt-2" id="btnSaveDashMinutes" onclick="saveDashMomMinutes()">
               <i class="bi bi-check-lg me-1"></i> Save Minutes &amp; Finalize MoM
             </button>
           </div>
 
           <!-- Action Items Section -->
-          <h6 class="fw-bold border-top pt-3 text-primary"><i class="bi bi-list-check me-2"></i>Action Items Assigned</h6>
+          <h6 class="fw-bold border-top pt-3 text-primary"><i class="bi bi-list-check me-2"></i>Action Items Assigned
+          </h6>
           <div class="p-3 border rounded bg-light mb-3">
             <div class="row g-2">
               <div class="col-md-6">
-                <input type="text" id="dashAiDescInput" class="form-control form-control-sm" placeholder="Action item description...">
+                <input type="text" id="dashAiDescInput" class="form-control form-control-sm"
+                  placeholder="Action item description...">
               </div>
               <div class="col-md-3">
                 <select id="dashAiAssigneeSelect" class="form-select form-select-sm">
@@ -1038,7 +1132,8 @@
                 <input type="date" id="dashAiDueDateInput" class="form-control form-control-sm">
               </div>
               <div class="col-md-1">
-                <button class="btn btn-success btn-sm w-100" onclick="addDashActionItem()" title="Add Item"><i class="bi bi-plus-lg"></i></button>
+                <button class="btn btn-success btn-sm w-100" onclick="addDashActionItem()" title="Add Item"><i
+                    class="bi bi-plus-lg"></i></button>
               </div>
             </div>
           </div>
@@ -1054,7 +1149,9 @@
                 </tr>
               </thead>
               <tbody id="dashActionItemsTbody">
-                <tr><td colspan="4" class="text-center py-2 text-muted">No action items recorded</td></tr>
+                <tr>
+                  <td colspan="4" class="text-center py-2 text-muted">No action items recorded</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1152,12 +1249,12 @@
         }
 
         // Primary KPIs matching Modern Design System
-        if (document.getElementById('kpiTotalStudents')) document.getElementById('kpiTotalStudents').textContent = kpis.total_students ?? 482;
-        if (document.getElementById('kpiTotalFaculty')) document.getElementById('kpiTotalFaculty').textContent = kpis.total_faculty ?? 36;
-        if (document.getElementById('kpiAvgCgpa')) document.getElementById('kpiAvgCgpa').textContent = kpis.avg_cgpa ?? '8.72';
-        if (document.getElementById('kpiDeptAtt')) document.getElementById('kpiDeptAtt').textContent = `${kpis.avg_attendance ?? 91.8}%`;
-        if (document.getElementById('kpiTotalSubjects')) document.getElementById('kpiTotalSubjects').textContent = kpis.total_subjects ?? 36;
-        if (document.getElementById('kpiAllocatedSubjects')) document.getElementById('kpiAllocatedSubjects').textContent = `${kpis.allocated_subjects || 0} / ${kpis.total_subjects || 36}`;
+        if (document.getElementById('kpiTotalStudents')) document.getElementById('kpiTotalStudents').textContent = kpis.total_students ?? 0;
+        if (document.getElementById('kpiTotalFaculty')) document.getElementById('kpiTotalFaculty').textContent = kpis.total_faculty ?? 0;
+        if (document.getElementById('kpiAvgCgpa')) document.getElementById('kpiAvgCgpa').textContent = kpis.avg_cgpa ?? '0.00';
+        if (document.getElementById('kpiDeptAtt')) document.getElementById('kpiDeptAtt').textContent = `${kpis.avg_attendance ?? 0}%`;
+        if (document.getElementById('kpiTotalSubjects')) document.getElementById('kpiTotalSubjects').textContent = kpis.total_subjects ?? 0;
+        if (document.getElementById('kpiAllocatedSubjects')) document.getElementById('kpiAllocatedSubjects').textContent = `${kpis.allocated_subjects || 0} / ${kpis.total_subjects || 0}`;
         if (document.getElementById('kpiAllocSubtitle')) {
           const unalloc = kpis.unallocated_subjects || 0;
           document.getElementById('kpiAllocSubtitle').innerHTML = unalloc > 0
@@ -1447,9 +1544,9 @@
                 <div class="text-muted small text-truncate" style="max-width: 140px;">${escapeHtml(m.venue)}</div>
               </td>
               <td class="text-center">
-                ${hasMom 
-                  ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2-circle me-1"></i>MoM Finalized</span>' 
-                  : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle"><i class="bi bi-clock-history me-1"></i>MoM Pending</span>'}
+                ${hasMom
+              ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check2-circle me-1"></i>MoM Finalized</span>'
+              : '<span class="badge bg-warning-subtle text-dark border border-warning-subtle"><i class="bi bi-clock-history me-1"></i>MoM Pending</span>'}
               </td>
               <td class="text-end">
                 <button class="btn ${hasMom ? 'btn-outline-secondary' : 'btn-primary fw-semibold shadow-xs'} btn-sm py-1 px-2.5" onclick="openDashMomModal('${m.meeting_id}')">
@@ -1640,7 +1737,7 @@
         const res = await apiRequest('/hod/faculty');
         const list = (res && res.data) ? res.data : [];
         if (list.length > 0) {
-          select.innerHTML = '<option value="">-- Choose Faculty --</option>' + 
+          select.innerHTML = '<option value="">-- Choose Faculty --</option>' +
             list.map(f => `<option value="${f.faculty_id}" data-name="${f.name}">${f.name} (${f.designation || 'Faculty'})</option>`).join('');
         }
       } catch (e) {
