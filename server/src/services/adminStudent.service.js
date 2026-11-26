@@ -60,6 +60,8 @@ const getStudents = async (filters = {}) => {
         s.phone,
         s.dob,
         s.mentor_id,
+        COALESCE(s.cgpa, 0.00) AS cgpa,
+        COALESCE(s.sgpa, 0.00) AS sgpa,
         f.name AS mentor_name,
         s.status,
         u.user_id,
@@ -183,6 +185,8 @@ const getStudentByUsn = async (usn) => {
         s.phone,
         s.dob,
         s.mentor_id,
+        COALESCE(s.cgpa, 0.00) AS cgpa,
+        COALESCE(s.sgpa, 0.00) AS sgpa,
         f.name AS mentor_name,
         f.email AS mentor_email,
         s.status,
@@ -667,6 +671,17 @@ const deleteAllStudents = async (adminIdentifier = 'admin') => {
   return { success: true, deletedCount: deletedCount || fallbackCount };
 };
 
+const updateStudentCgpaInMemory = (usn, cgpa, sgpa) => {
+  const cleanUsn = String(usn).toUpperCase();
+  const st = fallbackStudents.find(s => s.usn && s.usn.toUpperCase() === cleanUsn);
+  if (st) {
+    st.cgpa = cgpa;
+    st.sgpa = sgpa;
+    return st;
+  }
+  return null;
+};
+
 module.exports = {
   getStudents,
   getAllStudents: getStudents,
@@ -680,5 +695,6 @@ module.exports = {
   getYearFromSemester,
   getSemestersFromYear,
   addFallbackStudents,
+  updateStudentCgpaInMemory,
   fallbackStudents
 };

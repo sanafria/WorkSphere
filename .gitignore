@@ -18,3 +18,4 @@ uploads/
 temp/
 reports/*.pdf
 *.zip
+dist/

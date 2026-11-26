@@ -286,6 +286,7 @@
 
   <script>
     let currentAppraisals = [];
+    const getApi = () => (typeof getApiBase === 'function' ? getApiBase() : (typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '/api'));
 
     document.addEventListener('DOMContentLoaded', async () => {
       const user = await WorkSphereShell.init({
@@ -312,7 +313,7 @@
         };
 
         try {
-          const res = await fetch(`/api/governance/pbsa/appraisals/${id}/review`, {
+          const res = await fetch(`${getApi()}/governance/pbsa/appraisals/${id}/review`, {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/json',
@@ -335,7 +336,7 @@
     async function loadAppraisals() {
       try {
         const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
-        const res = await fetch('/api/governance/pbsa/appraisals', {
+        const res = await fetch(`${getApi()}/governance/pbsa/appraisals`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();

@@ -2988,16 +2988,16 @@
 
             return `
               <div class="ws-schedule-item ${isFirst ? 'border-l-4 border-l-blue-600' : ''}">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
                   <span class="ws-time-badge ${isLab ? 'style="color: #059669; background: #ECFDF5; border-color: #D1FAE5;"' : ''}">
                     <i class="bi bi-clock"></i> ${escapeHtml(e.start_time || 'Period')}
                   </span>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-800">${escapeHtml(e.subject_code || '')} • ${escapeHtml(e.subject_name || 'Class')}</h5>
+                  <div class="min-w-0">
+                    <h5 class="text-xs font-bold text-slate-800 text-truncate">${escapeHtml(e.subject_code || '')} • ${escapeHtml(e.subject_name || 'Class')}</h5>
                     <p class="text-[11px] text-slate-500">Room: ${escapeHtml(e.room_number || 'Hall 32')} • Sem ${e.semester ?? 5} (${escapeHtml(e.section || 'A')})</p>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 flex-shrink-0">
                   ${isLab ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Lab Session</span>` : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>`}
                   ${isFirst ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">NOW</span>` : ''}
                 </div>

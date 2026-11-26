@@ -591,6 +591,47 @@
       max-width: 320px;
       margin: 0 auto 1rem auto;
     }
+
+    @media (max-width: 576px) {
+      .att-row,
+      .cie-row {
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+      }
+      .att-info {
+        min-width: 100% !important;
+      }
+      .att-name {
+        max-width: 100% !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+      }
+      .att-bar-wrap {
+        max-width: 100% !important;
+        flex: 1 1 60% !important;
+      }
+      .sch-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.5rem !important;
+      }
+      .sch-details {
+        width: 100% !important;
+      }
+      .kpi-mini-card {
+        padding: 0.85rem !important;
+      }
+      .kpi-mini-val {
+        font-size: 1.35rem !important;
+      }
+      .cal-grid {
+        gap: 2px !important;
+      }
+      .cal-day-cell {
+        min-height: 30px !important;
+        font-size: 0.72rem !important;
+      }
+    }
   </style>
 </head>
 
@@ -652,7 +693,7 @@
                   <i class="bi bi-mortarboard-fill"></i>
                 </div>
                 <div>
-                  <div class="ws-stat-val" id="kpiCgpa" style="color: #1B4332;">9.93</div>
+                  <div class="ws-stat-val" id="kpiCgpa" style="color: #1B4332;">0.00</div>
                   <div class="ws-stat-label" style="color: #2D6A4F;">CGPA</div>
                 </div>
               </div>
@@ -713,8 +754,8 @@
                   <p class="text-muted small mb-0">SGPA Trend Across Completed Semesters</p>
                 </div>
                 <span class="badge border px-2 py-1"
-                  style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;">
-                  Peak: 9.93 SGPA
+                  style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;" id="kpiPeakBadge">
+                  CGPA: <span id="kpiPeakCgpa">0.00</span>
                 </span>
               </div>
 
@@ -752,9 +793,9 @@
                 </svg>
 
                 <!-- Peak Tag Overlay -->
-                <div
+                <div id="splinePeakTag"
                   style="position: absolute; right: 18px; top: 0px; background: #1B4332; color: #FFFFFF; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; box-shadow: 0 4px 10px rgba(27,67,50,0.25);">
-                  9.93
+                  0.00
                 </div>
               </div>
 
@@ -1210,8 +1251,12 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body p-3">
+          <div class="d-md-none text-muted small py-1 px-2 mb-2 bg-light rounded border d-flex align-items-center gap-1.5">
+            <i class="bi bi-arrows-expand-vertical-slash text-primary"></i>
+            <span>Swipe horizontally to view all periods</span>
+          </div>
           <div class="table-responsive">
-            <table class="table table-bordered text-center align-middle mb-0" style="font-size: 0.8rem;">
+            <table class="table table-bordered text-center align-middle mb-0" style="font-size: 0.8rem; min-width: 950px;">
               <thead style="background-color: var(--student-soft-surf);">
                 <tr>
                   <th style="width: 70px;">Day</th>
@@ -1640,10 +1685,12 @@
       if (attEl) attEl.textContent = `${overallAtt}%`;
 
       // CGPA, Credits, Rank from Mockup Design System
-      const cgpa = kpis.cgpa || '9.93';
-      const credits = kpis.credits_earned || kpis.total_credits || '120';
-      const rank = kpis.batch_rank || 'Rank #1';
+      const cgpa = (kpis.cgpa !== undefined && kpis.cgpa !== null) ? parseFloat(kpis.cgpa).toFixed(2) : '0.00';
+      const credits = kpis.credits_earned || kpis.total_credits || '0';
+      const rank = kpis.batch_rank || 'N/A';
       if (document.getElementById('kpiCgpa')) document.getElementById('kpiCgpa').textContent = cgpa;
+      if (document.getElementById('kpiPeakCgpa')) document.getElementById('kpiPeakCgpa').textContent = cgpa;
+      if (document.getElementById('splinePeakTag')) document.getElementById('splinePeakTag').textContent = cgpa;
       if (document.getElementById('kpiCredits')) document.getElementById('kpiCredits').textContent = credits;
       if (document.getElementById('kpiRank')) document.getElementById('kpiRank').textContent = rank;
 

@@ -31,6 +31,8 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
       s.section,
       s.status,
       s.mentor_id,
+      COALESCE(s.cgpa, 0.00) AS cgpa,
+      COALESCE(s.sgpa, 0.00) AS sgpa,
       f.name AS mentor_name,
       COALESCE(
         ROUND((
@@ -93,6 +95,8 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
         average_cie: cie,
         status: eligStatus,
         academic_status: eligStatus,
+        cgpa: parseFloat(row.cgpa || 0).toFixed(2),
+        sgpa: parseFloat(row.sgpa || 0).toFixed(2),
         is_at_risk: att < 75 || cie < 20 || String(eligStatus).startsWith('Detained')
       };
     });

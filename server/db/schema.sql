@@ -82,6 +82,8 @@ CREATE TABLE students (
     phone VARCHAR(50),
     dob VARCHAR(50),
     mentor_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
+    cgpa NUMERIC(4,2) DEFAULT 0.00,
+    sgpa NUMERIC(4,2) DEFAULT 0.00,
     status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Detained', 'Inactive'))
 );
 

@@ -6,12 +6,34 @@
 
 const express = require('express');
 const router = express.Router();
+const multer = require('multer');
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
 const hodController = require('../controllers/hod.controller');
 const hodExt = require('../controllers/hodExtended.controller');
 const hodBudget = require('../controllers/hodBudget.controller');
+const adminStudentController = require('../controllers/adminStudent.controller');
+
+const uploadResultPdf = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (/\.(pdf|xlsx|xls|csv)$/i.test(file.originalname)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF (.pdf) and Excel/CSV (.xlsx, .xls, .csv) result files are supported.'));
+    }
+  }
+});
+
+const handleResultsUpload = (req, res, next) => {
+  uploadResultPdf.any()(req, res, (err) => {
+    if (err) return res.status(400).json({ success: false, message: err.message });
+    if (req.files && req.files.length > 0) req.file = req.files[0];
+    next();
+  });
+};
 
 // Enforce authentication and allow 'hod' and 'admin' roles across /api/hod routes
 router.use(auth, roleCheck('hod', 'admin'));
@@ -31,6 +53,7 @@ router.post('/budget/sanction', hodBudget.setSanctionedBudget);
 // --- Student Management ---
 router.get('/students/at-risk', hodExt.getAtRiskStudents);
 router.get('/students', hodExt.getDepartmentStudents);
+router.post('/students/upload-results-pdf', handleResultsUpload, adminStudentController.uploadResultsPdf);
 router.get('/students/:usn/attendance', hodExt.getStudentAttendance);
 router.get('/students/:usn/cie', hodExt.getStudentCie);
 router.get('/students/:usn/eligibility', hodExt.getStudentEligibility);

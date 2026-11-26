@@ -89,6 +89,40 @@
       text-align: center;
       padding-top: 1.5rem;
     }
+    .faculty-day-pill {
+      border: 1px solid #E7E2DA;
+      background: #FFFFFF;
+      color: #1C1917;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .faculty-day-pill:hover {
+      background: #F7F5F0;
+      border-color: #D3CCC0;
+    }
+    .faculty-day-pill.active {
+      background: #3C4A32 !important;
+      color: #FFFFFF !important;
+      border-color: #3C4A32 !important;
+      box-shadow: 0 2px 6px rgba(60, 74, 50, 0.25);
+    }
+    @media (max-width: 991.98px) {
+      .timetable-grid {
+        min-width: 980px !important;
+      }
+      .timetable-grid th:first-child,
+      .timetable-grid td:first-child {
+        position: sticky !important;
+        left: 0 !important;
+        z-index: 5 !important;
+        background: #f1f5f9 !important;
+        box-shadow: 2px 0 6px rgba(0, 0, 0, 0.08) !important;
+      }
+    }
     @media print {
       .app-shell, #sidebarSlot, #headerSlot, .no-print {
         display: none !important;
@@ -181,6 +215,10 @@
 
         <!-- VIEW 1: Weekly Matrix Grid -->
         <div id="viewGridContainer" class="ws-card">
+          <div class="d-md-none text-muted small py-1 px-3 bg-light border-bottom d-flex align-items-center gap-1.5">
+            <i class="bi bi-arrows-expand-vertical-slash text-primary"></i>
+            <span>Swipe horizontally to view all periods. Day column is pinned.</span>
+          </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
               <table class="table timetable-grid align-middle mb-0">
@@ -213,7 +251,18 @@
 
         <!-- VIEW 2: Daily Agenda Cards -->
         <div id="viewAgendaContainer" class="d-none">
-          <div class="row g-4" id="agendaRow">
+          <!-- Day Filter Pills for Easy Touch Navigation -->
+          <div class="d-flex align-items-center gap-1.5 overflow-x-auto pb-2 mb-3" style="scrollbar-width: thin;" id="facultyDayPills">
+            <button class="faculty-day-pill active" onclick="filterFacultyAgenda('All', this)">All Days</button>
+            <button class="faculty-day-pill" onclick="filterFacultyAgenda('Monday', this)">Mon</button>
+            <button class="faculty-day-pill" onclick="filterFacultyAgenda('Tuesday', this)">Tue</button>
+            <button class="faculty-day-pill" onclick="filterFacultyAgenda('Wednesday', this)">Wed</button>
+            <button class="faculty-day-pill" onclick="filterFacultyAgenda('Thursday', this)">Thu</button>
+            <button class="faculty-day-pill" onclick="filterFacultyAgenda('Friday', this)">Fri</button>
+            <button class="faculty-day-pill" onclick="filterFacultyAgenda('Saturday', this)">Sat</button>
+          </div>
+
+          <div class="row g-3" id="agendaRow">
             <!-- Populated via JavaScript -->
           </div>
         </div>
@@ -230,6 +279,7 @@
 
   <script>
     let timetableEntries = [];
+    let currentAgendaDayFilter = 'All';
     const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const timeSlots = [
       { id: 'p1', period: 'Period 1', label: '08:00 - 09:00', start: '08:00', end: '09:00' },
@@ -250,6 +300,11 @@
         activeMenu: 'timetable',
         allowedRoles: ['faculty', 'hod', 'admin']
       });
+
+      // Default to Daily Agenda on mobile screens (< 992px)
+      if (window.innerWidth < 992) {
+        switchView('agenda');
+      }
 
       loadFacultyTimetable();
     });
@@ -437,12 +492,26 @@
     }
 
     /**
+     * Filter Daily Agenda by Day
+     */
+    function filterFacultyAgenda(dayName, btnEl) {
+      currentAgendaDayFilter = dayName;
+      document.querySelectorAll('.faculty-day-pill').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderAgenda();
+    }
+
+    /**
      * Render Daily Agenda Cards
      */
     function renderAgenda() {
       const container = document.getElementById('agendaRow');
 
-      container.innerHTML = daysOfWeek.map(day => {
+      const targetDays = currentAgendaDayFilter === 'All'
+        ? daysOfWeek
+        : daysOfWeek.filter(d => d.toLowerCase() === currentAgendaDayFilter.toLowerCase());
+
+      container.innerHTML = targetDays.map(day => {
         const dayEntries = timetableEntries
           .filter(t => t.day_of_week.toLowerCase() === day.toLowerCase())
           .sort((a, b) => (a.start_time || a.time_slot || '').localeCompare(b.start_time || b.time_slot || ''));
@@ -452,9 +521,9 @@
           itemsHtml = '<div class="text-center py-4 text-muted small fst-italic">No classes scheduled.</div>';
         } else {
           itemsHtml = dayEntries.map(e => `
-            <div class="p-2 border rounded-2 mb-2 bg-white d-flex justify-content-between align-items-center">
-              <div>
-                <div class="fw-bold text-dark small">
+            <div class="p-2.5 border rounded-2 mb-2 bg-white d-flex justify-content-between align-items-center shadow-xs">
+              <div class="min-w-0 me-2">
+                <div class="fw-bold text-dark small text-truncate">
                   ${escapeHtml(e.subject_code)} &bull; ${escapeHtml(e.subject_name)}
                   ${e.batch && e.batch !== 'All' ? `<span class="badge bg-primary-subtle text-primary ms-1">${escapeHtml(e.batch)}</span>` : ''}
                 </div>
@@ -464,19 +533,21 @@
                   ${e.assistant_name ? `<span class="badge bg-secondary-subtle text-secondary ms-1">Asst: ${escapeHtml(e.assistant_name)}</span>` : ''}
                 </div>
               </div>
-              <div>
+              <div class="flex-shrink-0">
                 <span class="room-badge">${escapeHtml(e.room_number || 'TBA')}</span>
               </div>
             </div>
           `).join('');
         }
 
+        const colClass = currentAgendaDayFilter === 'All' ? 'col-lg-4 col-md-6 col-12' : 'col-12';
+
         return `
-          <div class="col-lg-4 col-md-6">
-            <div class="ws-card h-100">
+          <div class="${colClass}">
+            <div class="ws-card h-100 shadow-sm">
               <div class="ws-card-header bg-light py-2 d-flex justify-content-between align-items-center">
                 <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-calendar-day me-1 text-primary"></i> ${day}</h6>
-                <span class="badge bg-primary rounded-pill">${dayEntries.length}</span>
+                <span class="badge bg-primary rounded-pill">${dayEntries.length} class(es)</span>
               </div>
               <div class="ws-card-body p-3">
                 ${itemsHtml}

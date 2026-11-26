@@ -1,0 +1,324 @@
+/**
+ * Result Parser & Academic CGPA Extraction Service
+ * Parses university results PDFs (VTU / Autonomous / SDMCET) and Excel/CSV result sheets.
+ * Extracts student USN, SGPA, CGPA, and updates the database.
+ */
+
+const XLSX = require('xlsx');
+const db = require('../config/db');
+
+/**
+ * Universal PDF Text Extractor supporting both v1 and v2 pdf-parse
+ */
+const extractTextFromPdf = async (buffer) => {
+  const pdfPkg = require('pdf-parse');
+  if (typeof pdfPkg === 'function') {
+    const res = await pdfPkg(buffer);
+    return { text: res.text, numpages: res.numpages || 1 };
+  } else if (pdfPkg.PDFParse) {
+    const parser = new pdfPkg.PDFParse({ data: buffer });
+    try {
+      const res = await parser.getText();
+      const numpages = res.total || (res.pages && res.pages.length) || 1;
+      return { text: res.text, numpages };
+    } finally {
+      try { await parser.destroy(); } catch (_) {}
+    }
+  }
+  throw new Error('No compatible PDF parser found');
+};
+
+// Universal USN Pattern (e.g. 2SD24IS046, 2SD22CS010, 1VT21EC001, etc.)
+const USN_REGEX = /\b(2SD\d{2}[A-Z]{2}\d{3}|\d[A-Z]{2}\d{2}[A-Z]{2}\d{3})\b/gi;
+
+/**
+ * Clean & normalize decimal string to number
+ */
+const parseGradeNumber = (val) => {
+  if (val == null) return null;
+  const num = parseFloat(String(val).replace(/[^0-9.]/g, ''));
+  if (isNaN(num) || num < 0 || num > 10.0) return null;
+  return parseFloat(num.toFixed(2));
+};
+
+/**
+ * Parse text extracted from PDF
+ * Handles block format, key-value format, and ledger tables
+ * @param {string} fullText
+ * @returns {Array<{ usn: string, name?: string, cgpa: number, sgpa: number, rawSnippet?: string }>}
+ */
+const parseResultText = (fullText) => {
+  if (!fullText || typeof fullText !== 'string') return [];
+
+  const resultsMap = new Map();
+
+  // Strategy 1: Find all USN occurrences and examine surrounding context (block format)
+  const matches = [];
+  let match;
+  const re = new RegExp(USN_REGEX.source, 'gi');
+  while ((match = re.exec(fullText)) !== null) {
+    matches.push({ usn: match[1].toUpperCase(), index: match.index });
+  }
+
+  for (let i = 0; i < matches.length; i++) {
+    const cur = matches[i];
+    const nextIndex = i + 1 < matches.length ? matches[i + 1].index : Math.min(cur.index + 2000, fullText.length);
+    const block = fullText.slice(cur.index, nextIndex);
+
+    let cgpa = null;
+    let sgpa = null;
+    let studentName = null;
+
+    // Look for explicit CGPA label
+    const cgpaMatch = block.match(/(?:CGPA|C\.G\.P\.A\.?|Cumulative\s*Grade\s*Point\s*Average)\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+    if (cgpaMatch) cgpa = parseGradeNumber(cgpaMatch[1]);
+
+    // Look for explicit SGPA label
+    const sgpaMatch = block.match(/(?:SGPA|S\.G\.P\.A\.?|Semester\s*Grade\s*Point\s*Average)\s*[:=\-]?\s*([0-9]+(?:\.[0-9]+)?)/i);
+    if (sgpaMatch) sgpa = parseGradeNumber(sgpaMatch[1]);
+
+    // Look for Student Name if labeled
+    const nameMatch = block.match(/(?:Name|Student\s*Name|Candidate\s*Name)\s*[:=\-]?\s*([A-Za-z\s\.\,\-]+?)(?:\r?\n|Course|Sub|Sem|Father|Mother|College|$)/i);
+    if (nameMatch) {
+      const candidateName = nameMatch[1].trim();
+      if (candidateName.length > 2 && candidateName.length < 60) {
+        studentName = candidateName;
+      }
+    }
+
+    // If explicit labels weren't found or only one was found, check for tabular decimal patterns
+    if (cgpa === null || sgpa === null) {
+      // Look for decimals like "8.50" or "9.20" in the block
+      const decimalMatches = block.match(/\b([0-9]\.[0-9]{1,2}|10(?:\.00?)?)\b/g);
+      if (decimalMatches && decimalMatches.length > 0) {
+        const validDecimals = decimalMatches.map(Number).filter(n => n >= 3.0 && n <= 10.0);
+        if (validDecimals.length >= 2) {
+          if (sgpa === null) sgpa = parseFloat(validDecimals[validDecimals.length - 2].toFixed(2));
+          if (cgpa === null) cgpa = parseFloat(validDecimals[validDecimals.length - 1].toFixed(2));
+        } else if (validDecimals.length === 1) {
+          if (cgpa === null) cgpa = parseFloat(validDecimals[0].toFixed(2));
+        }
+      }
+    }
+
+    if (cgpa !== null || sgpa !== null) {
+      const finalCgpa = cgpa ?? sgpa ?? 0.00;
+      const finalSgpa = sgpa ?? cgpa ?? 0.00;
+
+      // Keep the most complete entry for this USN
+      if (!resultsMap.has(cur.usn) || (resultsMap.get(cur.usn).cgpa === 0 && finalCgpa > 0)) {
+        resultsMap.set(cur.usn, {
+          usn: cur.usn,
+          name: studentName || null,
+          cgpa: finalCgpa,
+          sgpa: finalSgpa,
+          rawSnippet: block.slice(0, 120).replace(/\s+/g, ' ').trim()
+        });
+      }
+    }
+  }
+
+  // Strategy 2: Line-by-line tabular parsing for ledger formats (e.g. "1 2SD22IS001 John Doe 8.5 8.9")
+  const lines = fullText.split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const usnLineMatch = trimmed.match(USN_REGEX);
+    if (usnLineMatch) {
+      const usn = usnLineMatch[0].toUpperCase();
+      const decimals = trimmed.match(/\b([0-9]\.[0-9]{1,2}|10(?:\.00?)?)\b/g);
+      if (decimals && decimals.length >= 2) {
+        const lastTwo = decimals.slice(-2).map(Number).filter(n => n >= 2.0 && n <= 10.0);
+        if (lastTwo.length === 2 && (!resultsMap.has(usn) || resultsMap.get(usn).cgpa === 0)) {
+          resultsMap.set(usn, {
+            usn,
+            name: null,
+            sgpa: parseFloat(lastTwo[0].toFixed(2)),
+            cgpa: parseFloat(lastTwo[1].toFixed(2)),
+            rawSnippet: trimmed
+          });
+        }
+      }
+    }
+  }
+
+  return Array.from(resultsMap.values());
+};
+
+/**
+ * Parse an Excel or CSV buffer
+ * @param {Buffer} buffer
+ * @returns {Array<{ usn: string, name?: string, cgpa: number, sgpa: number }>}
+ */
+const parseResultExcel = (buffer) => {
+  const workbook = XLSX.read(buffer, { type: 'buffer' });
+  const firstSheetName = workbook.SheetNames[0];
+  const sheet = workbook.Sheets[firstSheetName];
+  const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+  const results = [];
+  for (const r of rows) {
+    // Find keys matching USN, CGPA, SGPA, Name
+    const keys = Object.keys(r);
+    const usnKey = keys.find(k => /usn|roll|reg|student\s*id/i.test(k));
+    const cgpaKey = keys.find(k => /cgpa|cumulative/i.test(k));
+    const sgpaKey = keys.find(k => /sgpa|sem/i.test(k));
+    const nameKey = keys.find(k => /name|student\s*name/i.test(k));
+
+    if (usnKey && r[usnKey]) {
+      const usnRaw = String(r[usnKey]).trim().toUpperCase();
+      const usnMatch = usnRaw.match(USN_REGEX);
+      const usn = usnMatch ? usnMatch[0] : usnRaw;
+
+      const cgpa = parseGradeNumber(cgpaKey ? r[cgpaKey] : null);
+      const sgpa = parseGradeNumber(sgpaKey ? r[sgpaKey] : null);
+      const name = nameKey ? String(r[nameKey]).trim() : null;
+
+      if (usn && (cgpa !== null || sgpa !== null)) {
+        results.push({
+          usn,
+          name,
+          cgpa: cgpa ?? sgpa ?? 0.00,
+          sgpa: sgpa ?? cgpa ?? 0.00
+        });
+      }
+    }
+  }
+  return results;
+};
+
+/**
+ * Main Service Handler: Process results file, extract USN & CGPA, update DB
+ * @param {Buffer} fileBuffer - File binary data
+ * @param {string} filename - Uploaded file name
+ * @param {string} userIdentifier - Admin or HOD identifier
+ * @param {object} options - { dryRun: boolean }
+ */
+const processResultsFile = async (fileBuffer, filename = 'results.pdf', userIdentifier = 'admin', options = {}) => {
+  const isPdf = filename.toLowerCase().endsWith('.pdf') ||
+    (fileBuffer.length > 4 && fileBuffer.slice(0, 4).toString() === '%PDF');
+
+  let parsedRecords = [];
+  let pdfInfo = { numpages: 1 };
+
+  if (isPdf) {
+    const pdfData = await extractTextFromPdf(fileBuffer);
+    pdfInfo.numpages = pdfData.numpages || 1;
+    parsedRecords = parseResultText(pdfData.text);
+  } else {
+    // Attempt Excel / CSV parse
+    parsedRecords = parseResultExcel(fileBuffer);
+  }
+
+  if (parsedRecords.length === 0) {
+    throw new Error('No valid USN and CGPA / SGPA records could be detected in the uploaded file. Please ensure the document contains student USNs and their corresponding CGPA / SGPA marks.');
+  }
+
+  // Cross-reference with existing students in DB and apply updates
+  const processedRecords = [];
+  let updatedCount = 0;
+  let unmatchedCount = 0;
+
+  for (const rec of parsedRecords) {
+    const cleanUsn = rec.usn.toUpperCase().trim();
+    const cgpa = parseFloat((rec.cgpa || 0).toFixed(2));
+    const sgpa = parseFloat((rec.sgpa || 0).toFixed(2));
+
+    let matchedStudent = null;
+
+    try {
+      // Check if student exists in DB
+      const findRes = await db.query(
+        `SELECT usn, name, semester, section, department, cgpa FROM students WHERE UPPER(usn) = $1 LIMIT 1`,
+        [cleanUsn]
+      );
+
+      if (findRes.rows.length > 0) {
+        matchedStudent = findRes.rows[0];
+
+        if (!options.dryRun) {
+          // Update CGPA and SGPA in database
+          await db.query(
+            `UPDATE students 
+             SET cgpa = $1, sgpa = $2 
+             WHERE UPPER(usn) = $3`,
+            [cgpa, sgpa, cleanUsn]
+          );
+        }
+        updatedCount++;
+      } else {
+        // Check in-memory fallback students if DB does not have this record
+        try {
+          const adminStudentService = require('./adminStudent.service');
+          const fbStudent = options.dryRun
+            ? adminStudentService.fallbackStudents.find(s => s.usn && s.usn.toUpperCase() === cleanUsn)
+            : adminStudentService.updateStudentCgpaInMemory(cleanUsn, cgpa, sgpa);
+          if (fbStudent) {
+            matchedStudent = fbStudent;
+            updatedCount++;
+          } else {
+            unmatchedCount++;
+          }
+        } catch (_) {
+          unmatchedCount++;
+        }
+      }
+    } catch (dbErr) {
+      // Fallback in-memory update when DB is unreachable
+      try {
+        const adminStudentService = require('./adminStudent.service');
+        const fbStudent = options.dryRun
+          ? adminStudentService.fallbackStudents.find(s => s.usn && s.usn.toUpperCase() === cleanUsn)
+          : adminStudentService.updateStudentCgpaInMemory(cleanUsn, cgpa, sgpa);
+        if (fbStudent) {
+          matchedStudent = fbStudent;
+          updatedCount++;
+        } else {
+          unmatchedCount++;
+        }
+      } catch (_) {
+        unmatchedCount++;
+      }
+    }
+
+    processedRecords.push({
+      usn: cleanUsn,
+      name: (matchedStudent && matchedStudent.name) || rec.name || 'Student',
+      semester: (matchedStudent && matchedStudent.semester) || null,
+      section: (matchedStudent && matchedStudent.section) || null,
+      department: (matchedStudent && matchedStudent.department) || null,
+      previous_cgpa: matchedStudent ? parseFloat(matchedStudent.cgpa || 0).toFixed(2) : '0.00',
+      cgpa: cgpa.toFixed(2),
+      sgpa: sgpa.toFixed(2),
+      matched: !!matchedStudent
+    });
+  }
+
+  // Record action in audit log if committed
+  if (!options.dryRun && updatedCount > 0) {
+    try {
+      await db.query(
+        `INSERT INTO audit_log (user_identifier, action, affected_record)
+         VALUES ($1, 'RESULTS_PDF_UPLOADED', $2)`,
+        [userIdentifier, `File: ${filename} | Updated CGPA for ${updatedCount} students (${unmatchedCount} unmatched)`]
+      );
+    } catch (_) {}
+  }
+
+  return {
+    success: true,
+    filename,
+    is_pdf: isPdf,
+    total_pages: pdfInfo.numpages,
+    total_detected: parsedRecords.length,
+    updated_count: updatedCount,
+    unmatched_count: unmatchedCount,
+    dry_run: !!options.dryRun,
+    records: processedRecords
+  };
+};
+
+module.exports = {
+  parseResultText,
+  parseResultExcel,
+  processResultsFile
+};

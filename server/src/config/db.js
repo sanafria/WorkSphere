@@ -100,6 +100,10 @@ const ensureSchemaColumns = async () => {
         ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
         ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
         ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';
+        ALTER TABLE students ADD COLUMN IF NOT EXISTS cgpa NUMERIC(4,2) DEFAULT 0.00;
+        ALTER TABLE students ADD COLUMN IF NOT EXISTS sgpa NUMERIC(4,2) DEFAULT 0.00;
+        UPDATE students SET cgpa = 0.00 WHERE cgpa IS NULL OR cgpa = 9.93;
+        UPDATE students SET sgpa = 0.00 WHERE sgpa IS NULL OR sgpa = 9.93 OR sgpa = 10.00;
         ALTER TABLE faculty ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
         ALTER TABLE faculty ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
         ALTER TABLE faculty ADD COLUMN IF NOT EXISTS joining_date VARCHAR(50);

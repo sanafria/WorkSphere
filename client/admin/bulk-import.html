@@ -97,6 +97,11 @@
             </button>
           </li>
           <li class="nav-item">
+            <button class="nav-link" id="results-tab" data-bs-toggle="pill" data-bs-target="#results-pane">
+              <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i>Results PDF &amp; CGPA Sync
+            </button>
+          </li>
+          <li class="nav-item">
             <button class="nav-link" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane">
               <i class="bi bi-clock-history me-2"></i>Import Audit History
             </button>
@@ -365,6 +370,100 @@
 
                 <!-- Result Summary Alert -->
                 <div id="subjectResultArea" class="mt-4 d-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results PDF & CGPA Sync Tab -->
+          <div class="tab-pane fade" id="results-pane">
+            <div class="ws-card mb-4">
+              <div class="ws-card-body p-4">
+                <div class="p-3 bg-light rounded border mb-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                      <strong class="text-dark small d-block mb-1">
+                        <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>University Results Extraction &amp; CGPA Auto-Sync:
+                      </strong>
+                      <span class="text-muted small">
+                        Upload official VTU / SDMCET Results PDF or Excel ledger sheets. The system automatically reads USNs and matches their SGPA &amp; CGPA.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dropzone for Results -->
+                <div class="upload-zone" id="resultsDropzone" onclick="document.getElementById('resultsFileInput').click()">
+                  <div class="d-flex justify-content-center gap-3 mb-2">
+                    <i class="bi bi-file-earmark-pdf-fill text-danger fs-1"></i>
+                    <i class="bi bi-cloud-arrow-up text-primary fs-1"></i>
+                    <i class="bi bi-file-earmark-excel text-success fs-1"></i>
+                  </div>
+                  <h6 class="fw-bold text-dark mb-1">Click to browse or drop Results PDF (.pdf) or Excel (.xlsx, .xls, .csv) here</h6>
+                  <p class="text-muted small mb-2">
+                    Accepts: <code>.pdf</code>, <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>. Auto-detects student USNs and computes their CGPA &amp; SGPA.
+                  </p>
+                  <div class="badge bg-light text-secondary border px-3 py-1.5" id="resultsFileLoadedBadge">
+                    <i class="bi bi-paperclip me-1"></i> No file chosen yet
+                  </div>
+                  <input type="file" id="resultsFileInput" accept=".pdf, .xlsx, .xls, .csv" style="display: none;" onchange="handleBulkResultsFileSelected(this.files)">
+                </div>
+
+                <!-- Options Bar -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center p-2.5 bg-light rounded border mt-3 mb-3">
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="bulkResultsDryRunToggle">
+                    <label class="form-check-label small fw-semibold" for="bulkResultsDryRunToggle">
+                      Preview Only Mode (Inspect extracted USNs &amp; CGPA without saving to database)
+                    </label>
+                  </div>
+                  <button class="btn btn-primary btn-sm px-3" id="btnBulkProcessResultsPdf" onclick="submitBulkResultsPdf()" disabled>
+                    <i class="bi bi-cpu me-1"></i> Extract USNs &amp; Commit CGPA
+                  </button>
+                </div>
+
+                <!-- Alert Placeholder -->
+                <div id="bulkResultsAlertBox"></div>
+
+                <!-- Results Summary & Table -->
+                <div id="bulkResultsPreviewArea" class="d-none mt-4">
+                  <div class="row g-2 mb-3 text-center">
+                    <div class="col-4">
+                      <div class="p-2 border rounded bg-white">
+                        <div class="text-muted small text-uppercase" style="font-size: 0.7rem;">Detected Records</div>
+                        <div class="fw-bold fs-5 text-dark" id="bulkStatDetectedCount">0</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="p-2 border rounded bg-white">
+                        <div class="text-muted small text-uppercase" style="font-size: 0.7rem;">Matched in Database</div>
+                        <div class="fw-bold fs-5 text-success" id="bulkStatMatchedCount">0</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="p-2 border rounded bg-white">
+                        <div class="text-muted small text-uppercase" style="font-size: 0.7rem;">Unmatched</div>
+                        <div class="fw-bold fs-5 text-secondary" id="bulkStatUnmatchedCount">0</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive border rounded" style="max-height: 380px; overflow-y: auto;">
+                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.84rem;">
+                      <thead class="table-light sticky-top">
+                        <tr>
+                          <th>USN</th>
+                          <th>Student Name</th>
+                          <th class="text-center">Prev CGPA</th>
+                          <th class="text-center">Extracted CGPA</th>
+                          <th class="text-center">SGPA</th>
+                          <th class="text-center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="bulkResultsTableBody">
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1256,6 +1355,97 @@
 <script>
     function openStudentManagementForDelete() {
       window.location.href = 'students.html';
+    }
+
+    let selectedBulkResultsFile = null;
+
+    function handleBulkResultsFileSelected(files) {
+      if (!files || files.length === 0) return;
+      selectedBulkResultsFile = files[0];
+      const badge = document.getElementById('resultsFileLoadedBadge');
+      if (badge) {
+        badge.innerHTML = `<i class="bi bi-file-earmark-check-fill text-success me-1"></i> ${escapeHtml(selectedBulkResultsFile.name)} (${(selectedBulkResultsFile.size / 1024).toFixed(1)} KB)`;
+        badge.className = 'badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5';
+      }
+      const btn = document.getElementById('btnBulkProcessResultsPdf');
+      if (btn) btn.disabled = false;
+    }
+
+    async function submitBulkResultsPdf() {
+      if (!selectedBulkResultsFile) return;
+
+      const btn = document.getElementById('btnBulkProcessResultsPdf');
+      const alertBox = document.getElementById('bulkResultsAlertBox');
+      const previewArea = document.getElementById('bulkResultsPreviewArea');
+      const isDryRun = document.getElementById('bulkResultsDryRunToggle')?.checked || false;
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Processing...`;
+      alertBox.innerHTML = `<div class="alert alert-info py-2 small mb-3"><i class="bi bi-hourglass-split me-1"></i> Extracting USNs and CGPAs...</div>`;
+
+      const formData = new FormData();
+      formData.append('results_pdf', selectedBulkResultsFile);
+      formData.append('dry_run', isDryRun);
+
+      try {
+        const uploadEndpoint = (typeof API_BASE_URL !== 'undefined')
+          ? `${API_BASE_URL.replace(/\/+$/, '')}/admin/students/upload-results-pdf`
+          : '/api/admin/students/upload-results-pdf';
+        const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('token_admin'));
+        const response = await fetch(uploadEndpoint, {
+          method: 'POST',
+          headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+          body: formData
+        });
+
+        const resJson = await response.json();
+        if (!response.ok || !resJson.success) {
+          throw new Error(resJson.message || 'Failed to process results file.');
+        }
+
+        const data = resJson.data;
+        alertBox.innerHTML = `
+          <div class="alert ${isDryRun ? 'alert-warning' : 'alert-success'} py-2 small mb-3">
+            <i class="bi ${isDryRun ? 'bi-eye' : 'bi-check-circle-fill'} me-1"></i>
+            <strong>${isDryRun ? 'Preview Mode Completed:' : 'Success!'}</strong> ${escapeHtml(resJson.message)}
+          </div>
+        `;
+
+        previewArea.classList.remove('d-none');
+        document.getElementById('bulkStatDetectedCount').textContent = data.total_detected;
+        document.getElementById('bulkStatMatchedCount').textContent = data.updated_count;
+        document.getElementById('bulkStatUnmatchedCount').textContent = data.unmatched_count;
+
+        const tbody = document.getElementById('bulkResultsTableBody');
+        tbody.innerHTML = (data.records || []).map(r => `
+          <tr>
+            <td><span class="badge bg-light text-primary font-monospace fw-bold border">${escapeHtml(r.usn)}</span></td>
+            <td class="fw-semibold">${escapeHtml(r.name)}</td>
+            <td class="text-center text-muted">${r.previous_cgpa || '0.00'}</td>
+            <td class="text-center fw-bold text-success">${r.cgpa}</td>
+            <td class="text-center fw-bold text-info">${r.sgpa}</td>
+            <td class="text-center">
+              <span class="badge ${r.matched ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+                ${r.matched ? (isDryRun ? 'Matched' : 'Updated') : 'Unmatched'}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+
+        if (!isDryRun && typeof loadImportHistory === 'function') {
+          loadImportHistory();
+        }
+      } catch (err) {
+        alertBox.innerHTML = `
+          <div class="alert alert-danger py-2 small mb-3">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <strong>Error:</strong> ${escapeHtml(err.message)}
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-cpu me-1"></i> Extract USNs &amp; Commit CGPA`;
+      }
     }
     </script>
 </body>

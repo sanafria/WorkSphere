@@ -9,6 +9,7 @@
  */
 
 const adminStudentService = require('../services/adminStudent.service');
+const resultParserService = require('../services/resultParser.service');
 
 const getAllStudents = async (req, res, next) => {
   try {
@@ -118,6 +119,51 @@ const deleteAllStudents = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/admin/students/upload-results-pdf
+ * and POST /api/hod/students/upload-results-pdf
+ * Upload university results PDF or Excel, parse USNs & CGPA/SGPA, and update students
+ */
+const uploadResultsPdf = async (req, res, next) => {
+  try {
+    let fileBuffer = null;
+    let filename = 'results.pdf';
+
+    if (req.file && req.file.buffer) {
+      fileBuffer = req.file.buffer;
+      filename = req.file.originalname || 'results.pdf';
+    } else if (req.body && req.body.file_base64) {
+      fileBuffer = Buffer.from(req.body.file_base64, 'base64');
+      filename = req.body.filename || 'results.pdf';
+    }
+
+    if (!fileBuffer) {
+      return res.status(400).json({
+        success: false,
+        message: 'No file uploaded. Please attach a results PDF or Excel file using form-data field "results_pdf" or "file".'
+      });
+    }
+
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const dryRun = req.body.dry_run === 'true' || req.body.dry_run === true;
+
+    const result = await resultParserService.processResultsFile(
+      fileBuffer,
+      filename,
+      adminUser,
+      { dryRun }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `Processed ${result.total_detected} student records from ${filename}. Successfully matched and updated CGPA for ${result.updated_count} students.`,
+      data: result
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getAllStudents,
   getStudentByUsn,
@@ -126,5 +172,6 @@ module.exports = {
   updateStudentStatus,
   deleteStudent,
   bulkDeleteStudents,
-  deleteAllStudents
+  deleteAllStudents,
+  uploadResultsPdf
 };

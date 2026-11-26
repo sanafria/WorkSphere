@@ -207,18 +207,18 @@
               </div>
             </div>
 
-            <!-- Right: 3 Metric Stat Pills (CGPA 9.93, SGPA 10.0, Credits 100) -->
+            <!-- Right: 3 Metric Stat Pills (CGPA 0.00, SGPA 0.00, Credits 0) -->
             <div class="d-flex flex-wrap gap-2.5 w-100 w-md-auto justify-content-start justify-content-md-end">
               <div class="stat-metric-pill">
-                <div class="stat-val text-primary" id="metricCgpa">9.93</div>
+                <div class="stat-val text-primary" id="metricCgpa">0.00</div>
                 <div class="stat-lbl">CGPA</div>
               </div>
               <div class="stat-metric-pill">
-                <div class="stat-val text-indigo" id="metricSgpa" style="color: #6366f1;">10.0</div>
+                <div class="stat-val text-indigo" id="metricSgpa" style="color: #6366f1;">0.00</div>
                 <div class="stat-lbl">SGPA</div>
               </div>
               <div class="stat-metric-pill">
-                <div class="stat-val text-emerald-600" id="metricCredits" style="color: #059669;">100</div>
+                <div class="stat-val text-emerald-600" id="metricCredits" style="color: #059669;">0</div>
                 <div class="stat-lbl">Credits</div>
               </div>
             </div>
@@ -615,10 +615,11 @@
       try {
         const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('token_student'));
         if (token && token !== 'demo-token') {
+          const apiBase = (typeof getApiBase === 'function') ? getApiBase() : (typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '/api');
           const headers = { 'Authorization': `Bearer ${token}` };
 
           // Fetch student overview
-          const overviewRes = await fetch('/api/student/me/overview', { headers });
+          const overviewRes = await fetch(`${apiBase}/student/me/overview`, { headers });
           if (overviewRes.ok) {
             const overviewJson = await overviewRes.json();
             const data = overviewJson.data || overviewJson;
@@ -659,9 +660,13 @@
               if (phoneEl) phoneEl.textContent = profile.phone;
             }
 
-            if (kpis.cgpa) {
+            if (kpis.cgpa !== undefined && kpis.cgpa !== null) {
               const cgpaEl = document.getElementById('metricCgpa');
-              if (cgpaEl) cgpaEl.textContent = kpis.cgpa;
+              if (cgpaEl) cgpaEl.textContent = parseFloat(kpis.cgpa).toFixed(2);
+            }
+            if (kpis.sgpa !== undefined && kpis.sgpa !== null) {
+              const sgpaEl = document.getElementById('metricSgpa');
+              if (sgpaEl) sgpaEl.textContent = parseFloat(kpis.sgpa).toFixed(2);
             }
             if (kpis.credits) {
               const creditsEl = document.getElementById('metricCredits');
@@ -670,7 +675,7 @@
           }
 
           // Fetch user profile photo if available
-          const meRes = await fetch('/api/auth/me', { headers });
+          const meRes = await fetch(`${apiBase}/auth/me`, { headers });
           if (meRes.ok) {
             const meJson = await meRes.json();
             const u = meJson.user || meJson;

@@ -13,10 +13,13 @@ const app = express();
 // Core Middleware
 // ==========================================
 
-// Enable Cross-Origin Resource Sharing
+// Enable Cross-Origin Resource Sharing (Supports Web, Capacitor Android https://localhost, and iOS capacitor://localhost)
+const allowedOrigins = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : true;
 app.use(cors({
-  origin: process.env.CLIENT_URL || '*',
-  credentials: true
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin']
 }));
 
 // Parse JSON request bodies (increased limit to allow profile photo uploads)

@@ -113,6 +113,26 @@
       .print-only { display: block !important; }
     }
     .print-only { display: none; }
+
+    /* Mobile Responsive Optimizations */
+    @media (max-width: 575.98px) {
+      .file-icon-grid {
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)) !important;
+        gap: 8px !important;
+        padding: 8px 0 !important;
+      }
+      .file-icon-card {
+        padding: 8px 4px 6px !important;
+        min-height: 125px !important;
+      }
+      .pdf-preview-box {
+        width: 44px !important;
+        height: 52px !important;
+      }
+      .file-name-label {
+        font-size: 0.7rem !important;
+      }
+    }
   </style>
 </head>
 
@@ -123,7 +143,7 @@
   <div class="ws-main-wrapper">
     <div id="headerSlot"></div>
 
-    <main class="ws-page-content p-4">
+    <main class="ws-page-content p-3 p-md-4">
       <!-- Institutional Print Letterhead -->
       <div class="print-only mb-4 pb-3 border-bottom text-center">
         <h4 class="mb-0 fw-bold">SDM COLLEGE OF ENGINEERING AND TECHNOLOGY, DHARWAD</h4>
@@ -132,7 +152,7 @@
       </div>
 
       <!-- Header -->
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 no-print">
+      <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4 gap-3 no-print">
         <div>
           <h2 class="h4 mb-1 fw-bold text-dark d-flex align-items-center gap-2">
             <i class="bi bi-award text-primary"></i>
@@ -140,8 +160,8 @@
           </h2>
           <p class="text-muted small mb-0">AICTE & UGC PBAS Self-Appraisal System for Academic Year 2025-26.</p>
         </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+        <div class="d-flex gap-2 w-100 w-sm-auto">
+          <button class="btn btn-outline-secondary btn-sm w-100 w-sm-auto" onclick="window.print()">
             <i class="bi bi-printer"></i> Print My Appraisal
           </button>
         </div>
@@ -150,14 +170,14 @@
       <!-- Appraisal Status & Score Summary Card -->
       <div class="row g-3 mb-4">
         <div class="col-md-8">
-          <div class="card border-0 shadow-sm p-4 h-100">
-            <div class="d-flex justify-content-between align-items-center">
+          <div class="card border-0 shadow-sm p-3 p-md-4 h-100">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
               <div>
                 <span class="badge bg-primary-subtle text-primary fw-semibold mb-1">Academic Year 2025-26</span>
                 <h4 class="fw-bold text-dark mb-0" id="facultyNameDisplay">Loading Profile...</h4>
                 <div class="text-muted small" id="facultyMetaDisplay">Information Science &amp; Engineering</div>
               </div>
-              <div class="text-end">
+              <div class="text-start text-sm-end">
                 <span class="badge bg-secondary fs-6" id="appraisalStatusBadge">Checking Status...</span>
                 <div class="text-muted small mt-1" id="reviewDateDisplay">--</div>
               </div>
@@ -166,7 +186,7 @@
         </div>
 
         <div class="col-md-4">
-          <div class="card border-0 shadow-sm p-4 h-100 bg-light">
+          <div class="card border-0 shadow-sm p-3 p-md-4 h-100 bg-light">
             <h6 class="fw-bold text-dark mb-2"><i class="bi bi-star-fill text-warning me-1"></i> HOD Recommendations</h6>
             <p class="small text-muted mb-3" id="hodRemarksText">
               "Loading appraisal status..."
@@ -180,8 +200,8 @@
       </div>
 
       <!-- Research Papers & Supporting Documents Sub-Feature -->
-      <div class="card border-0 shadow-sm p-4 mb-4" id="researchSection">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div class="card border-0 shadow-sm p-3 p-md-4 mb-4" id="researchSection">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
           <div>
             <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
               <i class="bi bi-journal-richtext text-primary"></i>
@@ -189,24 +209,24 @@
             </h5>
             <p class="text-muted small mb-0">Attach publications, journal articles, patents, FDP certificates, and appointment orders to support your Category II &amp; III claims.</p>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addPaperModal">
+          <div class="d-flex flex-wrap gap-2 w-100 w-md-auto">
+            <button class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 flex-fill flex-md-grow-0" data-bs-toggle="modal" data-bs-target="#addPaperModal">
               <i class="bi bi-plus-circle"></i> Add Research Paper
             </button>
-            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#uploadDocModal">
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1 flex-fill flex-md-grow-0" data-bs-toggle="modal" data-bs-target="#uploadDocModal">
               <i class="bi bi-cloud-arrow-up"></i> Upload Document Proof
             </button>
           </div>
         </div>
 
         <!-- Sub-feature Tabs -->
-        <ul class="nav nav-tabs mb-3" id="evidenceTabs" role="tablist">
-          <li class="nav-item">
+        <ul class="nav nav-tabs mb-3 flex-nowrap overflow-x-auto" id="evidenceTabs" role="tablist" style="scrollbar-width: thin;">
+          <li class="nav-item text-nowrap">
             <button class="nav-link active fw-semibold" id="papers-tab" data-bs-toggle="tab" data-bs-target="#papers-panel" type="button">
               <i class="bi bi-book me-1"></i> Research Papers (<span id="papersCount">0</span>)
             </button>
           </li>
-          <li class="nav-item">
+          <li class="nav-item text-nowrap">
             <button class="nav-link fw-semibold" id="docs-tab" data-bs-toggle="tab" data-bs-target="#docs-panel" type="button">
               <i class="bi bi-folder2-open me-1"></i> Supporting Documents &amp; Proofs (<span id="docsCount">0</span>)
             </button>
@@ -285,7 +305,7 @@
       </div>
 
       <!-- PBSA Self-Appraisal Submission Form -->
-      <div class="card border-0 shadow-sm p-4 mb-4">
+      <div class="card border-0 shadow-sm p-3 p-md-4 mb-4">
         <h5 class="fw-bold text-dark mb-3 d-flex align-items-center gap-2">
           <i class="bi bi-pencil-square text-primary"></i>
           Submit / Update Annual Self-Appraisal Data
@@ -296,19 +316,19 @@
           <div class="p-3 bg-light rounded-3 mb-4">
             <h6 class="fw-bold text-primary mb-3">Category I: Teaching, Learning & Evaluation Activities</h6>
             <div class="row g-3">
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Lectures & Practical Hours</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c1_lectures" value="48" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Innovative ICT / Pedagogy</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c1_ict" value="19" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Exam & CIE Duties</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c1_exam" value="19" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Student Feedback Index</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c1_feedback" value="9.6" required>
               </div>
@@ -319,19 +339,19 @@
           <div class="p-3 bg-light rounded-3 mb-4">
             <h6 class="fw-bold text-success mb-3">Category II: Research, Publications & Intellectual Output</h6>
             <div class="row g-3">
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Journal Publications</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c2_journals" value="32" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Conferences & Patents</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c2_conferences" value="20" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">R&D Projects / Grants</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c2_grants" value="15" required>
               </div>
-              <div class="col-md-3">
+              <div class="col-12 col-sm-6 col-md-3">
                 <label class="form-label small fw-bold">Guidance & FDPs</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c2_guidance" value="14" required>
               </div>
@@ -342,11 +362,11 @@
           <div class="p-3 bg-light rounded-3 mb-4">
             <h6 class="fw-bold text-warning-emphasis mb-3">Category III: Departmental & Institutional Responsibilities</h6>
             <div class="row g-3">
-              <div class="col-md-6">
+              <div class="col-12 col-md-6">
                 <label class="form-label small fw-bold">Department Roles (Placement, Mentoring, Timetable, Labs)</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c3_dept" value="30" required>
               </div>
-              <div class="col-md-6">
+              <div class="col-12 col-md-6">
                 <label class="form-label small fw-bold">College-Level Committees (NAAC, NIRF, Admissions)</label>
                 <input type="number" step="0.1" class="form-control form-control-sm" id="c3_college" value="18" required>
               </div>
@@ -354,7 +374,7 @@
           </div>
 
           <div class="d-flex justify-content-end align-items-center">
-            <button type="submit" class="btn btn-primary btn-sm px-4">
+            <button type="submit" class="btn btn-primary btn-sm px-4 w-100 w-sm-auto">
               <i class="bi bi-send-check me-1"></i> Submit Appraisal to HOD
             </button>
           </div>
@@ -479,6 +499,7 @@
   <script>
     let activeAppraisal = null;
     let currentUser = null;
+    const getApi = () => (typeof getApiBase === 'function' ? getApiBase() : (typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '/api'));
 
     document.addEventListener('DOMContentLoaded', async () => {
       currentUser = await WorkSphereShell.init({
@@ -524,7 +545,7 @@
         };
 
         try {
-          const res = await fetch('/api/governance/pbsa/appraisals', {
+          const res = await fetch(`${getApi()}/governance/pbsa/appraisals`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -555,7 +576,7 @@
 
         try {
           const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
-          const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/research-papers`, {
+          const res = await fetch(`${getApi()}/governance/pbsa/appraisals/${targetId}/research-papers`, {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}`
@@ -589,7 +610,7 @@
 
         try {
           const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
-          const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/documents`, {
+          const res = await fetch(`${getApi()}/governance/pbsa/appraisals/${targetId}/documents`, {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}`
@@ -626,7 +647,7 @@
         document.getElementById('facultyMetaDisplay').textContent = `${facId ? facId + ' • ' : ''}${facDesig} • Information Science & Engineering`;
 
         const token = localStorage.getItem('token') || localStorage.getItem('uaas_auth_token');
-        const res = await fetch(`/api/governance/pbsa/appraisals?faculty_id=${encodeURIComponent(facId || facName)}`, {
+        const res = await fetch(`${getApi()}/governance/pbsa/appraisals?faculty_id=${encodeURIComponent(facId || facName)}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const json = await res.json();
@@ -886,7 +907,7 @@
       if (!confirm('Remove this research paper from your PBSA profile?')) return;
       try {
         const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
-        const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/research-papers/${paperId}`, {
+        const res = await fetch(`${getApi()}/governance/pbsa/appraisals/${targetId}/research-papers/${paperId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}` }
         });
@@ -903,7 +924,7 @@
       if (!confirm('Remove this supporting document proof?')) return;
       try {
         const targetId = activeAppraisal.id || currentUser.identifier || currentUser.faculty_id;
-        const res = await fetch(`/api/governance/pbsa/appraisals/${targetId}/documents/${docId}`, {
+        const res = await fetch(`${getApi()}/governance/pbsa/appraisals/${targetId}/documents/${docId}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || localStorage.getItem('uaas_auth_token')}` }
         });

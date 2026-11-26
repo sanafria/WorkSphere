@@ -42,6 +42,80 @@
     document.addEventListener('DOMContentLoaded', () => applyPortalTheme());
   }
 
+  // Universal API Base resolver for Web, Android, and iOS
+  function getApiBase() {
+    if (typeof window !== 'undefined' && window.getApiBaseUrl) {
+      return window.getApiBaseUrl();
+    }
+    if (typeof API_BASE_URL !== 'undefined') {
+      return API_BASE_URL;
+    }
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const custom = localStorage.getItem('worksphere_api_url') || localStorage.getItem('API_BASE_URL');
+      if (custom) return custom.replace(/\/+$/, '');
+    }
+    const isNative = (typeof window !== 'undefined' && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    if (isNative) {
+      const stored = localStorage.getItem('worksphere_api_url');
+      if (stored) return stored.replace(/\/+$/, '');
+      return 'http://10.238.47.25:5000/api';
+    }
+    if (typeof window !== 'undefined' && window.location && window.location.hostname) {
+      const isLocalSeparate = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000';
+      if (isLocalSeparate) return `${window.location.protocol}//${window.location.hostname}:5000/api`;
+      return '/api';
+    }
+    return 'http://localhost:5000/api';
+  }
+  global.getApiBase = getApiBase;
+
+  // Safe JSON parser to completely prevent "Unexpected token < in JSON at position 0"
+  async function safeJson(res) {
+    if (!res) return null;
+    const ct = (res.headers && res.headers.get('content-type')) || '';
+    if (!ct.includes('application/json')) return null;
+    try {
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  }
+  global.safeJson = safeJson;
+
+  // Mobile Native Back Button Handling (Capacitor Android & iOS)
+  if (typeof window !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', function (status) {
+          // 1. Close any open offcanvas sidebar
+          const openOffcanvas = document.querySelector('.offcanvas.show');
+          if (openOffcanvas && window.bootstrap && window.bootstrap.Offcanvas) {
+            const inst = window.bootstrap.Offcanvas.getInstance(openOffcanvas);
+            if (inst) { inst.hide(); return; }
+          }
+          // 2. Close any open modal dialog
+          const openModal = document.querySelector('.modal.show');
+          if (openModal && window.bootstrap && window.bootstrap.Modal) {
+            const inst = window.bootstrap.Modal.getInstance(openModal);
+            if (inst) { inst.hide(); return; }
+          }
+          // 3. Navigate back in history if not at root screens
+          const path = (window.location.pathname || '').toLowerCase();
+          const isAtRoot = path.endsWith('/login.html') || path.endsWith('/index.html') || path.endsWith('/dashboard.html') || path === '/' || path === '';
+          if (!isAtRoot && window.history.length > 1) {
+            window.history.back();
+          } else {
+            if (window.Capacitor.Plugins.App.minimizeApp) {
+              window.Capacitor.Plugins.App.minimizeApp();
+            } else if (window.Capacitor.Plugins.App.exitApp) {
+              window.Capacitor.Plugins.App.exitApp();
+            }
+          }
+        });
+      }
+    });
+  }
+
   // Back-Forward Cache (bfcache) Protection:
   // If a user logs out and then presses the browser back arrow, browsers may try to
   // restore a cached snapshot of the dashboard. This listener intercepts the 'pageshow' event,
@@ -227,11 +301,7 @@
       }
 
       // Verify with backend /api/auth/me
-      const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+      const apiBase = getApiBase();
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -255,8 +325,16 @@
           return fallbackUser;
         }
 
-        const data = await res.json();
-        const verifiedUser = data.user || cachedUser;
+        let data = null;
+        const contentType = res.headers ? (res.headers.get('content-type') || '') : '';
+        if (contentType.includes('application/json')) {
+          try {
+            data = await res.json();
+          } catch (e) {
+            data = null;
+          }
+        }
+        const verifiedUser = (data && data.user) ? data.user : cachedUser;
         this.currentUser = verifiedUser;
 
         // Role authorization check
@@ -530,8 +608,8 @@
       return `
         <div class="ws-sidebar-backdrop" id="wsSidebarBackdrop" onclick="WorkSphereShell.toggleMobileSidebar()"></div>
         <aside class="ws-sidebar" id="wsSidebar">
-          <div class="ws-sidebar-brand">
-            <a href="${dashUrl}" class="ws-sidebar-brand-link">
+          <div class="ws-sidebar-brand d-flex align-items-center justify-content-between">
+            <a href="${dashUrl}" class="ws-sidebar-brand-link flex-grow-1">
               <div class="ws-brand-icon" style="${brandIconInlineStyle}">
                 <i class="bi ${brandIconClass}"></i>
               </div>
@@ -540,6 +618,9 @@
                 <span class="ws-brand-portal">${roleDisplayName}</span>
               </div>
             </a>
+            <button class="btn btn-sm text-white-50 d-lg-none p-1 border-0" onclick="WorkSphereShell.toggleMobileSidebar()" title="Close navigation" style="background: transparent;">
+              <i class="bi bi-x-lg fs-5"></i>
+            </button>
           </div>
 
           <ul class="ws-nav ws-sidebar-menu">
@@ -766,16 +847,14 @@
       try {
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (!token) return;
-        const apiBase = (typeof API_BASE_URL !== 'undefined')
-          ? API_BASE_URL
-          : (typeof window !== 'undefined' && window.location && window.location.hostname
-            ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-            : 'http://localhost:5000/api');
+        const apiBase = (typeof getApiBase === 'function') ? getApiBase() : ((typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api');
         const res = await fetch(`${apiBase}/notifications/my-notifications`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          const data = await res.json();
+          const ct = res.headers ? (res.headers.get('content-type') || '') : '';
+          if (!ct.includes('application/json')) return;
+          const data = (await safeJson(res)) || {};
           const items = data.data ? (data.data.notifications || []) : [];
           const count = data.data ? (data.data.unread_count ?? items.filter(n => !n.is_read).length) : 0;
           this.populateNotifications(items, count);
@@ -933,11 +1012,7 @@
      * Handle user logout
      */
     handleLogout: async function () {
-      const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+      const apiBase = getApiBase();
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
 
       try {
@@ -1204,11 +1279,7 @@
       if (backdrop) backdrop.classList.add('show');
 
       // Fetch freshest profile data from /api/auth/profile
-      const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+      const apiBase = getApiBase();
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
       if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
@@ -1217,8 +1288,8 @@
       try {
         const res = await fetch(`${apiBase}/auth/profile`, { headers, credentials: 'include' });
         if (res.ok) {
-          const resData = await res.json();
-          if (resData.data) {
+          const resData = await safeJson(res);
+          if (resData && resData.data) {
             profile = resData.data;
           }
         }
@@ -1430,11 +1501,7 @@
         cleanPhone = normalized;
       }
 
-      const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+      const apiBase = getApiBase();
       const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
       const headers = { 'Content-Type': 'application/json' };
       if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
@@ -1452,7 +1519,7 @@
           body: JSON.stringify({ phone: cleanPhone, dob, profile_photo })
         });
 
-        const data = await res.json();
+        const data = (await safeJson(res)) || {};
         if (!res.ok) {
           throw new Error(data.message || 'Failed to update profile');
         }
@@ -1515,17 +1582,13 @@
     loadFacultyListFromDb: async function () {
       if (this.cachedFacultyList && this.cachedFacultyList.length > 0) return this.cachedFacultyList;
       try {
-        const apiBase = (typeof API_BASE_URL !== 'undefined')
-          ? API_BASE_URL
-          : (typeof window !== 'undefined' && window.location && window.location.hostname
-            ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-            : 'http://localhost:5000/api');
+        const apiBase = getApiBase();
         const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
         const headers = { 'Content-Type': 'application/json' };
         if (token && token !== 'demo-token') headers['Authorization'] = `Bearer ${token}`;
 
         const res = await fetch(`${apiBase}/faculty/list`, { headers, credentials: 'include' });
-        const json = await res.json();
+        const json = await safeJson(res);
         if (json && json.success && Array.isArray(json.data)) {
           this.cachedFacultyList = json.data;
           return this.cachedFacultyList;
@@ -1572,11 +1635,7 @@
 
       if (!facultyId) return;
 
-      const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+      const apiBase = getApiBase();
 
       const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
       const headers = { 'Content-Type': 'application/json' };
@@ -1585,7 +1644,7 @@
       let f = null;
       try {
         const res = await fetch(`${apiBase}/faculty/profile/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
-        const resJson = await res.json();
+        const resJson = await safeJson(res);
         if (resJson && resJson.success && resJson.data) {
           f = resJson.data;
         }
@@ -1597,14 +1656,14 @@
       if (!f) {
         try {
           const res = await fetch(`${apiBase}/hod/faculty/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
-          const resJson = await res.json();
+          const resJson = await safeJson(res);
           if (resJson && resJson.success && resJson.data) f = resJson.data;
         } catch (e) { }
       }
       if (!f) {
         try {
           const res = await fetch(`${apiBase}/admin/faculty/${encodeURIComponent(facultyId)}`, { headers, credentials: 'include' });
-          const resJson = await res.json();
+          const resJson = await safeJson(res);
           if (resJson && resJson.success && resJson.data) f = resJson.data;
         } catch (e) { }
       }
@@ -1885,11 +1944,7 @@
 
       let usn = (typeof target === 'string') ? target.trim() : (target && target.usn ? target.usn : '2SD24IS046');
 
-      const apiBase = (typeof API_BASE_URL !== 'undefined')
-        ? API_BASE_URL
-        : (typeof window !== 'undefined' && window.location && window.location.hostname
-          ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-          : 'http://localhost:5000/api');
+      const apiBase = getApiBase();
 
       const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('uaas_auth_token'));
       const headers = { 'Content-Type': 'application/json' };
@@ -1898,14 +1953,14 @@
       let s = null;
       try {
         const res = await fetch(`${apiBase}/student/me/overview`, { headers, credentials: 'include' });
-        const resJson = await res.json();
+        const resJson = await safeJson(res);
         if (resJson && resJson.data && resJson.data.profile) s = resJson.data.profile;
       } catch (err) { }
 
       if (!s) {
         try {
           const res = await fetch(`${apiBase}/students/${encodeURIComponent(usn)}`, { headers, credentials: 'include' });
-          const resJson = await res.json();
+          const resJson = await safeJson(res);
           if (resJson && resJson.success && resJson.data) s = resJson.data;
         } catch (e) { }
       }
@@ -2035,17 +2090,16 @@
 
       // Dynamic background sync of user profile from /api/auth/profile
       try {
-        const apiBase = (typeof API_BASE_URL !== 'undefined')
-          ? API_BASE_URL
-          : (typeof window !== 'undefined' && window.location && window.location.hostname
-            ? ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000' ? `${window.location.protocol}//${window.location.hostname}:5000/api` : '/api')
-            : 'http://localhost:5000/api');
+        const apiBase = (typeof getApiBase === 'function') ? getApiBase() : ((typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api');
         const token = (typeof getToken === 'function') ? getToken() : localStorage.getItem('token');
         if (token && token !== 'demo-token') {
           fetch(`${apiBase}/auth/profile`, {
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             credentials: 'include'
-          }).then(r => r.json()).then(resData => {
+          }).then(r => {
+            const ct = (r.headers && r.headers.get('content-type')) || '';
+            return ct.includes('application/json') ? r.json() : null;
+          }).then(resData => {
             if (resData && resData.data) {
               WorkSphereShell.currentUser = { ...WorkSphereShell.currentUser, ...resData.data };
               localStorage.setItem('user', JSON.stringify(WorkSphereShell.currentUser));

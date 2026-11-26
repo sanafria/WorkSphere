@@ -26,7 +26,9 @@ const FALLBACK_STUDENT_DATA = {
     overall_attendance_pct: 0.0,
     average_cie: 0.0,
     eligibility_status: 'N/A',
-    pending_concession_count: 0
+    pending_concession_count: 0,
+    cgpa: '0.00',
+    sgpa: '0.00'
   },
   subject_table: [],
   marks_by_course: [],
@@ -59,6 +61,8 @@ const getStudentOverview = async (userId) => {
          s.department,
          s.semester,
          s.section,
+         COALESCE(s.cgpa, 0.00) AS cgpa,
+         COALESCE(s.sgpa, 0.00) AS sgpa,
          u.user_id,
          u.name,
          u.email,
@@ -86,6 +90,8 @@ const getStudentOverview = async (userId) => {
         department: p.department || 'Information Science & Engineering',
         semester: p.semester,
         section: p.section,
+        cgpa: p.cgpa != null ? parseFloat(p.cgpa).toFixed(2) : '0.00',
+        sgpa: p.sgpa != null ? parseFloat(p.sgpa).toFixed(2) : '0.00',
         mentor_name: p.mentor_name || 'None',
         mentor_email: p.mentor_name ? (p.mentor_email || '') : ''
       };
@@ -279,7 +285,9 @@ const getStudentOverview = async (userId) => {
       overall_attendance_pct: overallAttendancePct,
       average_cie: averageCie,
       eligibility_status: eligibilityStatus,
-      pending_concession_count: pendingCount
+      pending_concession_count: pendingCount,
+      cgpa: studentProfile.cgpa || '0.00',
+      sgpa: studentProfile.sgpa || '0.00'
     },
     subject_table: finalSubjects,
     marks_by_course: finalMarks,
