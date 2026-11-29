@@ -18,6 +18,7 @@ uploads/
 temp/
 reports/*.pdf
 *.zip
+*.apk
 dist/
 .neon
 server/db/actual_production_dump.sql
