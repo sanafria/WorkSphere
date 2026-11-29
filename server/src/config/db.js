@@ -9,21 +9,17 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env.local') });
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
 
+const NEON_PRODUCTION_URL = "postgresql://neondb_owner:npg_wvqdKp5JB7UT@ep-delicate-base-bedrespv-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require";
+const activeDatabaseUrl = process.env.DATABASE_URL || NEON_PRODUCTION_URL;
+
 // Ensure password is always a proper string (never undefined/null) if using separate DB params
 const dbPassword = process.env.DB_PASSWORD;
-if (!process.env.DATABASE_URL && !dbPassword) {
-  console.warn(
-    '[DB] WARNING: DB_PASSWORD is not set in server/.env — ' +
-    'PostgreSQL SCRAM-SHA-256 authentication will fail. ' +
-    'Create server/.env from server/.env.example and set your PostgreSQL password.'
-  );
-}
 
 // Create a connection pool using environment variables or cloud DATABASE_URL
-const poolConfig = process.env.DATABASE_URL
+const poolConfig = activeDatabaseUrl
   ? {
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
+      connectionString: activeDatabaseUrl,
+      ssl: { rejectUnauthorized: false },
       max: 20,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000
