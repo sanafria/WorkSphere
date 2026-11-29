@@ -566,17 +566,48 @@ function getOfflineMockResponse(endpoint, method = 'GET', body = null) {
 
   // 5. HOD Overview & Dashboard
   if (cleanEndpoint.includes('/hod/overview') || cleanEndpoint.includes('/admin/stats') || cleanEndpoint.includes('/overview')) {
+    const kpisData = {
+      total_students: 258,
+      total_faculty: 11,
+      total_subjects: 75,
+      allocated_subjects: 42,
+      unallocated_subjects: 33,
+      mentored_students: 185,
+      unmentored_students: 73,
+      pending_concessions: 0,
+      tasks_in_progress: 0,
+      overdue_tasks: 0,
+      detained_students: 63,
+      avg_attendance: 87.4,
+      avg_cgpa: '8.72'
+    };
     return {
       success: true,
       data: {
-        total_students: 240,
-        total_faculty: 18,
-        average_attendance: 87.4,
-        eligible_students: 228,
-        detained_students: 12,
-        active_mous: 6,
-        ongoing_projects: 14,
-        department_budget: 'â‚¹ 45,00,000'
+        kpis: kpisData,
+        ...kpisData,
+        config: {
+          academic_year: '2026-2027',
+          semester_term: 'Odd Semester (1, 3, 5, 7)',
+          minimum_attendance: 75,
+          minimum_cie: 20
+        },
+        students_by_semester: [
+          { semester: 1, year: '1st Year Freshmen', count: 48, percentage: 19 },
+          { semester: 3, year: '2nd Year Sophomore', count: 3, percentage: 1 },
+          { semester: 5, year: '3rd Year Junior', count: 144, percentage: 56 },
+          { semester: 7, year: '4th Year Senior', count: 63, percentage: 24 }
+        ],
+        subjects_by_semester: [
+          { semester: 1, count: 9 },
+          { semester: 2, count: 9 },
+          { semester: 3, count: 11 },
+          { semester: 4, count: 12 },
+          { semester: 5, count: 12 },
+          { semester: 6, count: 13 },
+          { semester: 7, count: 6 },
+          { semester: 8, count: 3 }
+        ]
       }
     };
   }
