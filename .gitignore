@@ -19,3 +19,8 @@ temp/
 reports/*.pdf
 *.zip
 dist/
+.neon
+server/db/actual_production_dump.sql
+client/js/actualData.js
+client/js/actualData.json
+server/patch_api.js

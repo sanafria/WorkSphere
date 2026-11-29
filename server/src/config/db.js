@@ -4,12 +4,14 @@
  */
 
 const { Pool } = require('pg');
-require('dotenv').config({ path: require('path').join(__dirname, '..', '..', '.env') });
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env.local') });
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
 
-// Ensure password is always a proper string (never undefined/null)
-// SCRAM-SHA-256 auth requires a non-empty string password
+// Ensure password is always a proper string (never undefined/null) if using separate DB params
 const dbPassword = process.env.DB_PASSWORD;
-if (!dbPassword) {
+if (!process.env.DATABASE_URL && !dbPassword) {
   console.warn(
     '[DB] WARNING: DB_PASSWORD is not set in server/.env — ' +
     'PostgreSQL SCRAM-SHA-256 authentication will fail. ' +
