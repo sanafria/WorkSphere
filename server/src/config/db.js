@@ -22,7 +22,7 @@ const poolConfig = activeDatabaseUrl
       ssl: { rejectUnauthorized: false },
       max: 20,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000
+      connectionTimeoutMillis: 15000
     }
   : {
       user: process.env.DB_USER || 'postgres',
@@ -32,7 +32,7 @@ const poolConfig = activeDatabaseUrl
       database: process.env.DB_NAME || 'academic_automation_db',
       max: 20,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000
+      connectionTimeoutMillis: 15000
     };
 
 const pool = new Pool(poolConfig);

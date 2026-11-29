@@ -100,7 +100,7 @@ if (typeof window !== 'undefined' && window.fetch) {
         const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         let tid = null;
         if (ctrl && !options.signal) {
-          tid = setTimeout(() => ctrl.abort(), 2000);
+          tid = setTimeout(() => ctrl.abort(), 15000);
         }
         const optWithSig = ctrl && !options.signal ? { ...options, signal: ctrl.signal } : options;
         const resp = await _origFetch.call(this, resource, optWithSig);
@@ -341,7 +341,7 @@ async function apiFetch(endpoint, options = {}, maybeBody = null, maybeExtra = {
   let timeoutId = null;
   if (controller && !config.signal) {
     config.signal = controller.signal;
-    timeoutId = setTimeout(() => controller.abort(), 2500);
+    timeoutId = setTimeout(() => controller.abort(), 15000);
   }
 
   try {
