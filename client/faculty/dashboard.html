@@ -318,128 +318,127 @@
           </div>
         </div>
 
-        <!-- Top Row: Modern Faculty Hero Card (Nordic Olive Sage & Travertine Stone) -->
-        <section class="ws-modern-card p-4 sm:p-5 relative overflow-hidden bg-white"
-          style="border: 1px solid #E7E2DA !important;" data-purpose="welcome-hero-banner">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <!-- Greeting & Description -->
-            <div class="flex-1">
-              <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"
-                  style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">
-                  <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: #3C4A32;"></span>
-                  Academic Session 2026-27 Active • SDMCET ISE
-                </div>
-                <button type="button" onclick="window.print()" class="no-print inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-brand-sage/30 bg-white hover:bg-brand-bg text-brand-pine font-bold text-xs shadow-2xs cursor-pointer transition-colors" title="Print Faculty Portfolio & Dashboard">
-                  <i class="bi bi-printer text-brand-teal"></i>
-                  <span>Print Dashboard</span>
-                </button>
-              </div>
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight" style="color: #1C1917;">
-                <span id="heroGreetingTime">Good Morning</span>, <span id="heroFacultyName">Dr. Varsha Jadhav</span> 👋
-              </h2>
-              <p class="text-xs sm:text-sm mt-1" style="color: #78716C;" id="heroSummary">
-                Here's what's happening today • <span id="heroClassesScheduled" class="font-bold"
-                  style="color: #1C1917;">0 classes scheduled today</span>.
-              </p>
-
-              <!-- Faculty Personal Info & DOB Badge -->
-              <div class="inline-flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs mt-2 border"
-                style="background-color: #F8FAF6; border-color: #E2E8DC;">
-                <span class="text-stone-700"><i class="bi bi-person-badge me-1 text-brand-teal"></i><strong>ID:</strong> <span id="heroFacultyId" class="font-mono font-bold text-brand-pine">FAC-01</span></span>
-                <span class="text-stone-300">•</span>
-                <span class="text-stone-700"><i class="bi bi-calendar-event me-1 text-brand-teal"></i><strong>DOB:</strong> <span id="heroFacultyDob" class="font-bold text-brand-pine">12-05-1980</span></span>
-                <span class="text-stone-300">•</span>
-                <span class="text-stone-700"><i class="bi bi-telephone me-1 text-brand-teal"></i><strong>Phone:</strong> <span id="heroFacultyPhone" class="font-mono font-semibold text-brand-pine">9876543210</span></span>
-                <span class="text-stone-300">•</span>
-                <span class="text-stone-700"><i class="bi bi-briefcase me-1 text-brand-teal"></i><span id="heroFacultyDesignation" class="font-semibold text-brand-emerald">Associate Professor</span></span>
-              </div>
-
-              <!-- 3 Modern Pastel Stat Pills (Nordic Olive Sage, Caramel, Emerald Safe) -->
-              <div class="flex flex-wrap items-center gap-3 mt-4">
-                <!-- Pill 1: Today's Classes (Nordic Olive Sage Accent) -->
-                <div class="ws-stat-pill"
-                  style="background-color: #F3EFE6 !important; border: 1px solid #EBE4D8 !important;">
-                  <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base flex-shrink-0"
-                    style="background-color: #E2E8DC; color: #3C4A32;">
-                    <i class="bi bi-calendar4-week"></i>
-                  </div>
-                  <div>
-                    <div class="ws-stat-val" id="kpiClasses" style="color: #3C4A32;">0</div>
-                    <div class="ws-stat-label" style="color: #4E5E41;">Today's Classes</div>
-                  </div>
-                </div>
-
-                <!-- Pill 2: Pending Tests / Tasks (Burnt Caramel / Amber) -->
-                <div class="ws-stat-pill pill-amber"
-                  style="background-color: #FFFBEB !important; border: 1px solid #FDE68A !important;">
-                  <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base flex-shrink-0"
-                    style="background-color: #FEF3C7; color: #F59E0B;">
-                    <i class="bi bi-clipboard2-check"></i>
-                  </div>
-                  <div>
-                    <div class="ws-stat-val" id="kpiTasks" style="color: #92400E;">0</div>
-                    <div class="ws-stat-label" style="color: #B45309;">Pending Tests</div>
-                  </div>
-                </div>
-
-                <!-- Pill 3: Attendance Rate (Emerald Green Safe State >= 85%) -->
-                <div class="ws-stat-pill pill-green"
-                  style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
-                  <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base flex-shrink-0"
-                    style="background-color: #D1FAE5; color: #10B981;">
-                    <i class="bi bi-pie-chart-fill"></i>
-                  </div>
-                  <div>
-                    <div class="ws-stat-val" id="kpiAttendanceRate" style="color: #065F46;">--%</div>
-                    <div class="ws-stat-label" style="color: #059669;">Attendance</div>
-                  </div>
-                </div>
-              </div>
+        <!-- Clean Faculty Welcome Header (Nordic Olive Sage & Travertine Stone) -->
+        <header class="ws-dash-hero" data-purpose="welcome-hero-banner">
+          <div class="flex-1 min-w-0">
+            <div class="ws-dash-eyebrow flex-wrap">
+              <span class="ws-dash-eyebrow-pill">Faculty Desk</span>
+              <span>&bull;</span>
+              <span>Academic Session 2026-27 Active &middot; SDMCET ISE</span>
             </div>
-
-            <!-- Right 3D Visual Illustration / Avatar Badge -->
-            <div class="hidden lg:flex items-center justify-center p-3">
-              <div class="relative w-36 h-36 rounded-2xl border p-2 flex flex-col items-center justify-center shadow-xs"
-                style="background: linear-gradient(135deg, #EEF2EA 0%, #FAF8F5 50%, #F3EFE6 100%); border-color: #E7E2DA;">
-                <div
-                  class="w-16 h-16 rounded-full text-white flex items-center justify-center text-2xl font-bold shadow-md mb-2"
-                  style="background: linear-gradient(135deg, #3C4A32, #242F20); box-shadow: 0 4px 12px rgba(60, 74, 50, 0.25);">
-                  <i class="bi bi-person-workspace"></i>
-                </div>
-                <span class="text-[11px] font-bold" style="color: #1C1917;">Faculty Desk</span>
-                <span class="text-[9px] font-semibold px-2 py-0.5 rounded-full border mt-1"
-                  style="color: #065F46; background: #ECFDF5; border-color: #A7F3D0;">Verified &amp; Online</span>
-              </div>
+            <h1 class="ws-dash-title">
+              <span id="heroGreetingTime">Good Morning</span>, <span class="ws-dash-title-accent" id="heroFacultyName">Dr. Varsha Jadhav</span>
+            </h1>
+            <p class="ws-dash-subtitle" id="heroSummary">
+              Here's what's happening today &bull; <span id="heroClassesScheduled" class="font-bold" style="color: #1C1917;">0 classes scheduled today</span>.
+            </p>
+            <div class="inline-flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs mt-2.5 border"
+              style="background-color: #FFFFFF; border-color: #E7E2DA;">
+              <span class="text-stone-700"><i class="bi bi-person-badge me-1 text-brand-teal"></i><strong>ID:</strong> <span id="heroFacultyId" class="font-mono font-bold text-brand-pine">FAC-01</span></span>
+              <span class="text-stone-300">&bull;</span>
+              <span class="text-stone-700"><i class="bi bi-calendar-event me-1 text-brand-teal"></i><strong>DOB:</strong> <span id="heroFacultyDob" class="font-bold text-brand-pine">12-05-1980</span></span>
+              <span class="text-stone-300">&bull;</span>
+              <span class="text-stone-700"><i class="bi bi-telephone me-1 text-brand-teal"></i><strong>Phone:</strong> <span id="heroFacultyPhone" class="font-mono font-semibold text-brand-pine">9876543210</span></span>
+              <span class="text-stone-300">&bull;</span>
+              <span class="text-stone-700"><i class="bi bi-briefcase me-1 text-brand-teal"></i><span id="heroFacultyDesignation" class="font-semibold" style="color: #3C4A32;">Associate Professor</span></span>
             </div>
           </div>
 
-          <!-- Hidden elements preserved for JS data bindings -->
-          <span id="kpiClassesDesc" class="hidden"></span>
-          <span id="kpiAllocatedSubjects" class="hidden">0</span>
-          <span id="kpiAllocatedDesc" class="hidden"></span>
-          <span id="kpiMentees" class="hidden">0</span>
-          <span id="kpiMenteesDesc" class="hidden"></span>
-          <span id="kpiTasksDesc" class="hidden"></span>
-          <span id="kpiConcessions" class="hidden">0</span>
-          <span id="kpiConcessionsDesc" class="hidden"></span>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <a href="attendance-cie.html" class="btn btn-sm btn-primary">
+              <i class="bi bi-calendar2-check me-1"></i> Mark Attendance
+            </a>
+            <a href="marks-entry.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pencil-square me-1"></i> Enter CIE
+            </a>
+            <button type="button" onclick="window.print()"
+              class="btn btn-sm btn-outline-secondary"
+              title="Print Faculty Portfolio & Dashboard">
+              <i class="bi bi-printer me-1"></i> Print
+            </button>
+          </div>
+        </header>
+
+        <!-- Clean 4-Card KPI Grid (Normal Crisp Borders, No Glow) -->
+        <section class="ws-kpi-grid" aria-label="Faculty Key Metrics">
+          <!-- KPI 1: Today's Classes -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Today's Classes</span>
+              <span class="ws-kpi-icon"><i class="bi bi-calendar4-week"></i></span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiClasses" style="color: #3C4A32;">0</span>
+              <span class="ws-kpi-badge">Scheduled</span>
+            </div>
+            <div class="ws-kpi-sub" id="kpiClassesDesc">Active teaching slots today</div>
+          </div>
+
+          <!-- KPI 2: Allocated Subjects -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Allocated Subjects</span>
+              <span class="ws-kpi-icon" style="background-color: #F3EFE6; color: #3C4A32; border-color: #DFD1BE;">
+                <i class="bi bi-journal-bookmark-fill"></i>
+              </span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiAllocatedSubjects">0</span>
+              <span class="ws-kpi-badge" style="background-color: #F3EFE6; color: #3C4A32; border-color: #DFD1BE;">Odd Term</span>
+            </div>
+            <div class="ws-kpi-sub" id="kpiAllocatedDesc">Theory &amp; lab assignments</div>
+          </div>
+
+          <!-- KPI 3: Pending Tests -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Pending Tests</span>
+              <span class="ws-kpi-icon" style="background-color: #FFFBEB; color: #92400E; border-color: #FDE68A;">
+                <i class="bi bi-clipboard2-check"></i>
+              </span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiTasks" style="color: #92400E;">0</span>
+              <span class="ws-kpi-badge" style="background-color: #FFFBEB; color: #92400E; border-color: #FDE68A;">Queue</span>
+            </div>
+            <div class="ws-kpi-sub" id="kpiTasksDesc">CIE &amp; evaluation tasks</div>
+          </div>
+
+          <!-- KPI 4: Attendance Rate -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Attendance Rate</span>
+              <span class="ws-kpi-icon" style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">
+                <i class="bi bi-pie-chart-fill"></i>
+              </span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiAttendanceRate" style="color: #065F46;">--%</span>
+              <span class="ws-kpi-badge" style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">Cohort</span>
+            </div>
+            <div class="ws-kpi-sub">Average across your classes</div>
+          </div>
         </section>
+
+        <!-- Hidden elements preserved for JS data bindings -->
+        <div class="hidden">
+          <span id="kpiMentees">0</span>
+          <span id="kpiMenteesDesc"></span>
+          <span id="kpiConcessions">0</span>
+          <span id="kpiConcessionsDesc"></span>
+        </div>
 
         <!-- Row 2: Two-Card Row (Today's Schedule + Quick Actions 2x2 Grid) -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" data-purpose="schedule-and-actions-row">
-          <!-- Left Card: Today's Schedule (7 cols) -->
-          <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between"
-            style="border: 1px solid #E7E2DA !important; background-color: #ffffff !important;">
+          <!-- Left Card: Today's Schedule (6 cols) -->
+          <div class="lg:col-span-6 ws-panel flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between pb-3 mb-3" style="border-bottom: 1px solid #EFECE6;">
-                <div class="flex items-center gap-2">
-                  <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold"
-                    style="background-color: #EEF2EA; color: #3C4A32;">
-                    <i class="bi bi-calendar3"></i>
-                  </div>
+              <div class="ws-panel-header">
+                <div class="ws-panel-title-wrap">
+                  <div class="ws-panel-icon"><i class="bi bi-calendar3"></i></div>
                   <div>
-                    <h3 class="text-sm font-bold" style="color: #1C1917;">Today's Schedule</h3>
-                    <p id="scheduleDateSubtitle" class="text-[11px] text-muted">15 November 2026</p>
+                    <h3 class="ws-panel-title">Today's Schedule</h3>
+                    <p id="scheduleDateSubtitle" class="ws-panel-subtitle">15 November 2026</p>
                   </div>
                 </div>
                 <a href="timetable.html" class="inline-flex items-center gap-1 text-xs font-bold transition-colors"
@@ -450,7 +449,7 @@
               </div>
 
               <!-- Schedule Items Container -->
-              <div id="scheduleTimeline" class="space-y-2">
+              <div id="scheduleTimeline" class="ws-panel-body space-y-2">
                 <div class="ws-schedule-item">
                   <div class="flex items-center gap-3">
                     <span class="ws-time-badge"><i class="bi bi-clock"></i> 09:00 AM</span>
@@ -486,9 +485,10 @@
                     style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">Lab Session</span>
                 </div>
               </div>
+              </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 mt-2 flex items-center justify-between text-xs text-slate-500">
+            <div class="px-5 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 Live from HOD Timetable Engine</span>
               <a href="timetable.html" class="font-semibold hover:underline" style="color: #3C4A32;">Full Time Table
@@ -496,25 +496,22 @@
             </div>
           </div>
 
-          <!-- Right Card: Quick Actions 2x2 Grid (5 cols) -->
-          <div class="lg:col-span-6 ws-modern-card p-4 sm:p-5 flex flex-col justify-between"
-            style="border: 1px solid #E7E2DA !important; background-color: #ffffff !important;">
+          <!-- Right Card: Quick Actions 2x2 Grid (6 cols) -->
+          <div class="lg:col-span-6 ws-panel flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between pb-3 mb-3" style="border-bottom: 1px solid #EFECE6;">
-                <div class="flex items-center gap-2">
-                  <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold"
-                    style="background-color: #EEF2EA; color: #3C4A32;">
-                    <i class="bi bi-grid-fill"></i>
-                  </div>
+              <div class="ws-panel-header">
+                <div class="ws-panel-title-wrap">
+                  <div class="ws-panel-icon"><i class="bi bi-grid-fill"></i></div>
                   <div>
-                    <h3 class="text-sm font-bold" style="color: #1C1917;">Quick Actions</h3>
-                    <p class="text-[11px] text-muted">Fast academic workflow operations</p>
+                    <h3 class="ws-panel-title">Quick Actions</h3>
+                    <p class="ws-panel-subtitle">Fast academic workflow operations</p>
                   </div>
                 </div>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-muted">Shortcuts</span>
+                <span class="ws-kpi-badge">Shortcuts</span>
               </div>
 
               <!-- 2x2 Action Tiles -->
+              <div class="ws-panel-body">
               <div class="ws-action-grid">
                 <a href="attendance-cie.html" class="ws-action-tile" style="border: 1px solid #E7E2DA !important;">
                   <div class="ws-action-icon" style="background-color: #EEF2EA; color: #3C4A32;">
@@ -556,9 +553,10 @@
                   </div>
                 </a>
               </div>
+              </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100 mt-2 flex items-center justify-between text-xs text-slate-500">
+            <div class="px-5 pb-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span class="text-[11px] text-muted">Instant one-click shortcuts</span>
               <a href="tasks.html" class="font-semibold hover:underline" style="color: #3C4A32;">View All Tasks
                 &rarr;</a>

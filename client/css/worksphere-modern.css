@@ -27,10 +27,10 @@
   --ws-border-hover: #D3CCC0;
   
   --ws-card-bg: #FFFFFF;
-  --ws-card-border: #E7E2DA;
-  --ws-card-radius: 14px;
-  --ws-card-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 6px 18px rgba(28, 25, 23, 0.02);
-  --ws-card-shadow-hover: 0 4px 20px rgba(28, 25, 23, 0.07);
+  --ws-card-border: #EFECE6;
+  --ws-card-radius: 18px;
+  --ws-card-shadow: 0 2px 12px rgba(28, 25, 23, 0.03), 0 1px 3px rgba(28, 25, 23, 0.02);
+  --ws-card-shadow-hover: 0 6px 22px rgba(28, 25, 23, 0.06);
 
   /* Typography: Modern, Crisp & Spacious Inter UI System */
   --ws-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -161,12 +161,12 @@ table th,
 .detail-card,
 .sd-card {
   background: var(--ws-surface) !important;
-  border: 1px solid var(--ws-border) !important;
+  border: 1px solid var(--ws-card-border) !important;
   border-radius: var(--ws-card-radius) !important;
   box-shadow: var(--ws-card-shadow) !important;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
   overflow: hidden;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
 }
 
 .ws-modern-card:hover,
@@ -184,11 +184,12 @@ table th,
 .kpi-mini-card {
   display: flex;
   align-items: center;
-  gap: 1.15rem;
-  padding: 1.25rem 1.45rem !important;
-  border-radius: 14px !important;
-  border: 1px solid var(--ws-border) !important;
+  gap: 1.05rem;
+  padding: 1.15rem 1.35rem !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(28, 25, 23, 0.06) !important;
   background: var(--ws-surface);
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.025);
   transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.15s ease;
 }
 
@@ -585,10 +586,6 @@ table th,
   font-size: 0.88rem;
   padding: 0.62rem 0.95rem;
   line-height: 1.5;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-  font-size: 0.85rem;
-  padding: 0.52rem 0.85rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1111,4 +1108,353 @@ body.portal-admin .btn-terracotta:hover,
 [data-portal-role="admin"] .btn-terracotta:hover {
   background-color: #9A3412 !important;
   border-color: #9A3412 !important;
+}
+
+/* ==============================================================================
+   CLEAN ARCHITECTURAL DASHBOARD GRID & TYPOGRAPHY SYSTEM (NO GLOW)
+   ============================================================================== */
+
+/* Portal-specific soft tint & border tokens */
+body.portal-student,
+[data-portal-role="student"] {
+  --ws-accent-tint: #E8F5E9;
+  --ws-accent-border: #C8E6C9;
+  --ws-accent-text: #1B4332;
+  --ws-accent-muted: #2D6A4F;
+}
+
+body.portal-faculty,
+[data-portal-role="faculty"] {
+  --ws-accent-tint: #EEF2EA;
+  --ws-accent-border: #C5CCC0;
+  --ws-accent-text: #3C4A32;
+  --ws-accent-muted: #4E5E41;
+}
+
+body.portal-hod,
+[data-portal-role="hod"] {
+  --ws-accent-tint: #F8EFF3;
+  --ws-accent-border: #E2C8D1;
+  --ws-accent-text: #4A1525;
+  --ws-accent-muted: #5E1D31;
+}
+
+body.portal-admin,
+[data-portal-role="admin"] {
+  --ws-accent-tint: #F5F2EB;
+  --ws-accent-border: #D3CCC0;
+  --ws-accent-text: #292524;
+  --ws-accent-muted: #C2410C;
+}
+
+/* 1. Clean Hero / Welcome Header (Sits cleanly on canvas or subtle card, no glow) */
+.ws-dash-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.ws-dash-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ws-text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.ws-dash-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background-color: var(--ws-accent-tint);
+  color: var(--ws-accent-text);
+  border: 1px solid var(--ws-accent-border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.ws-dash-title {
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ws-text-primary);
+  margin: 0 0 0.35rem 0;
+}
+
+.ws-dash-title-accent {
+  color: var(--ws-primary);
+}
+
+.ws-dash-subtitle {
+  font-size: 0.875rem;
+  color: var(--ws-text-secondary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* 2. Clean KPI Metric Grid (Normal crisp 1px borders, ZERO glow) */
+.ws-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.ws-kpi-card {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.ws-kpi-card:hover {
+  border-color: var(--ws-border-hover);
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.05);
+  transform: translateY(-1px);
+}
+
+.ws-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ws-kpi-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ws-text-muted);
+  line-height: 1.3;
+}
+
+.ws-kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  background-color: var(--ws-accent-tint);
+  color: var(--ws-accent-text);
+  border: 1px solid var(--ws-accent-border);
+  flex-shrink: 0;
+}
+
+.ws-kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ws-kpi-value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ws-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background-color: var(--ws-accent-tint);
+  color: var(--ws-accent-text);
+  border: 1px solid var(--ws-accent-border);
+}
+
+.ws-kpi-sub {
+  font-size: 0.76rem;
+  color: var(--ws-text-muted);
+  line-height: 1.35;
+}
+
+.ws-kpi-bar {
+  height: 4px;
+  width: 100%;
+  border-radius: 9999px;
+  background-color: var(--ws-surface-subtle);
+  overflow: hidden;
+  margin-top: 0.15rem;
+}
+
+.ws-kpi-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--ws-primary);
+  transition: width 0.5s ease;
+}
+
+/* 3. Clean Bento Panel Cards & Typography */
+.ws-panel {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ws-panel:hover {
+  border-color: var(--ws-border-hover);
+  box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
+}
+
+.ws-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.15rem 1.35rem 0.95rem 1.35rem;
+  border-bottom: 1px solid var(--ws-border-hairline);
+}
+
+.ws-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.ws-panel-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  background-color: var(--ws-accent-tint);
+  color: var(--ws-accent-text);
+  border: 1px solid var(--ws-accent-border);
+  flex-shrink: 0;
+}
+
+.ws-panel-title,
+.ws-card-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ws-text-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.ws-panel-subtitle {
+  font-size: 0.78rem;
+  color: var(--ws-text-muted);
+  margin: 0.15rem 0 0 0;
+  line-height: 1.35;
+}
+
+.ws-panel-body {
+  padding: 1.25rem 1.35rem;
+}
+
+/* 4. Clean Nested Sub-Tiles (for 2x2 or 4-up metrics inside panels) */
+.ws-subtile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .ws-subtile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ws-subtile {
+  background-color: var(--ws-canvas);
+  border: 1px solid var(--ws-border);
+  border-radius: 11px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.ws-subtile:hover {
+  border-color: var(--ws-border-hover);
+  background-color: var(--ws-surface-subtle);
+}
+
+.ws-subtile-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ws-text-muted);
+}
+
+.ws-subtile-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ws-text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.ws-subtile-meta {
+  font-size: 0.74rem;
+  color: var(--ws-text-secondary);
+}
+
+/* 5. Clean Segmented Pill Toggle (like Bars | Stacked | Spline) */
+.ws-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background-color: var(--ws-surface-subtle);
+  border: 1px solid var(--ws-border);
+  gap: 2px;
+}
+
+.ws-segmented-btn {
+  border: none;
+  background: transparent;
+  color: var(--ws-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ws-segmented-btn.active {
+  background-color: var(--ws-primary);
+  color: #FFFFFF;
 }

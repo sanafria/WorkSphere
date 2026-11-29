@@ -24,34 +24,44 @@
 
       <!-- Dashboard Content Body -->
       <main class="ws-content" style="background-color: #FAF8F5 !important;">
-        <!-- Admin Command Center Hero Banner (Warm Basalt Charcoal & Terracotta) -->
-        <div class="ws-modern-card mb-4 p-4 p-md-5 bg-white" style="border: 1px solid #E7E2DA !important;">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div>
-              <div class="d-flex align-items-center gap-2 mb-1.5 flex-wrap">
-                <span class="badge" style="background-color: #292524; color: #FFFFFF; font-weight: 700;">Admin Control Center</span>
-                <span class="badge text-dark border" style="background-color: #F7F5F0; border-color: #E7E2DA !important;"><i class="bi bi-shield-lock me-1"></i>Office &amp; Records</span>
-                <span class="badge border" style="background-color: #F5F2EB; color: #292524; border-color: #D3CCC0 !important;">AY: 2026-2027</span>
-              </div>
-              <h3 class="fw-bold mb-1" style="color: #1C1917;">WorkSphere Control Center</h3>
-              <p class="mb-0 text-muted small">Manage, Monitor, Grow • Dept. of Information Science &amp; Engineering • SDMCET Dharwad</p>
-            </div>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-              <a href="bulk-import.html" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk CSV / Excel
-              </a>
-              <a href="students.html" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-person-plus me-1"></i> Add Student
-              </a>
-              <a href="faculty.html" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-person-badge me-1"></i> Faculty
-              </a>
-              <a href="subjects-config.html" class="btn btn-sm btn-primary">
-                <i class="bi bi-sliders me-1"></i> Academic Policy
-              </a>
-            </div>
+        <!-- Mobile Quick Search Pill (clean app-style search trigger on < md) -->
+        <div class="d-md-none mb-3">
+          <div class="position-relative" onclick="WorkSphereShell.openSpotlight()" style="cursor: pointer;">
+            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size: 0.9rem;"></i>
+            <input type="text" class="form-control bg-white border-0 shadow-sm ps-5" placeholder="Search students, faculty, or records..." readonly style="border-radius: 14px; height: 44px; font-size: 0.88rem; cursor: pointer;">
           </div>
         </div>
+
+        <!-- Clean Admin Welcome Header (Warm Basalt Charcoal & Terracotta) -->
+        <header class="ws-dash-hero">
+          <div>
+            <div class="ws-dash-eyebrow flex-wrap">
+              <span class="ws-dash-eyebrow-pill">Admin Control Center</span>
+              <span>&bull;</span>
+              <span><i class="bi bi-shield-lock me-1"></i>Office &amp; Records</span>
+              <span>&bull;</span>
+              <span>AY 2026-27</span>
+            </div>
+            <h1 class="ws-dash-title">
+              WorkSphere <span class="ws-dash-title-accent" style="color: #C2410C;">Control Center</span>
+            </h1>
+            <p class="ws-dash-subtitle">Manage, Monitor, Grow &bull; Dept. of Information Science &amp; Engineering &bull; SDMCET Dharwad</p>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="bulk-import.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-file-earmark-spreadsheet me-1"></i> Bulk CSV / Excel
+            </a>
+            <a href="students.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-person-plus me-1"></i> Add Student
+            </a>
+            <a href="faculty.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-person-badge me-1"></i> Faculty
+            </a>
+            <a href="subjects-config.html" class="btn btn-sm btn-primary">
+              <i class="bi bi-sliders me-1"></i> Academic Policy
+            </a>
+          </div>
+        </header>
 
         <!-- Active Institutional Academic Configuration Strip -->
         <div class="ws-card mb-4 border-0 shadow-sm" style="background-color: #ffffff; border: 1px solid #E7E2DA !important;">
@@ -91,67 +101,72 @@
           </div>
         </div>
 
-        <!-- 4 Top KPI Stat Cards (Warm Basalt & Terracotta Matrix) -->
-        <div class="row g-3 mb-4">
-          <!-- Total Students (Basalt Espresso) -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill h-100" style="background-color: #F5F2EB !important; border: 1px solid #D3CCC0 !important;">
-              <div class="ws-action-icon" style="background-color: #E7E2DA; color: #292524;">
-                <i class="bi bi-mortarboard-fill"></i>
-              </div>
-              <div>
-                <div class="ws-stat-val" id="kpiTotalStudents" style="color: #292524;">2,480</div>
-                <div class="ws-stat-label" style="color: #57534E;">Enrolled Students</div>
-              </div>
+        <!-- Clean 4-Card KPI Grid (Normal Crisp Borders, No Glow) -->
+        <section class="ws-kpi-grid" aria-label="Administrative Key Metrics">
+          <!-- KPI 1: Enrolled Students -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Enrolled Students</span>
+              <span class="ws-kpi-icon"><i class="bi bi-mortarboard-fill"></i></span>
             </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiTotalStudents" style="color: #292524;">2,480</span>
+              <span class="ws-kpi-badge">Active</span>
+            </div>
+            <div class="ws-kpi-sub">Department student directory</div>
           </div>
 
-          <!-- Total Faculty (Nordic Sage) -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill pill-cyan h-100" style="background-color: #EEF2EA !important; border: 1px solid #C5CCC0 !important;">
-              <div class="ws-action-icon" style="background-color: #DCE6D5; color: #3C4A32;">
+          <!-- KPI 2: Department Faculty -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Department Faculty</span>
+              <span class="ws-kpi-icon" style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">
                 <i class="bi bi-person-badge-fill"></i>
-              </div>
-              <div>
-                <div class="ws-stat-val" id="kpiTotalFaculty" style="color: #2D3826;">164</div>
-                <div class="ws-stat-label" style="color: #3C4A32;">Department Faculty</div>
-              </div>
+              </span>
             </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiTotalFaculty" style="color: #2D3826;">164</span>
+              <span class="ws-kpi-badge" style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">Roster</span>
+            </div>
+            <div class="ws-kpi-sub">Teaching &amp; staff profiles</div>
           </div>
 
-          <!-- Departments / Subjects (Burnished Terracotta) -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill h-100" style="background-color: #FFF7ED !important; border: 1px solid #FFEDD5 !important;">
-              <div class="ws-action-icon" style="background-color: #FFEDD5; color: #C2410C;">
+          <!-- KPI 3: Departments / Subjects -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Departments</span>
+              <span class="ws-kpi-icon" style="background-color: #FFF7ED; color: #C2410C; border-color: #FFEDD5;">
                 <i class="bi bi-building"></i>
-              </div>
-              <div>
-                <div class="ws-stat-val" id="kpiTotalSubjects" style="color: #C2410C;">8</div>
-                <div class="ws-stat-label" style="color: #9A3412;">Departments</div>
-              </div>
+              </span>
             </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiTotalSubjects" style="color: #C2410C;">8</span>
+              <span class="ws-kpi-badge" style="background-color: #FFF7ED; color: #C2410C; border-color: #FFEDD5;">ISE</span>
+            </div>
+            <div class="ws-kpi-sub">Active academic units</div>
           </div>
 
-          <!-- System Status (Emerald Green Safe State >= 85%) -->
-          <div class="col-sm-6 col-xl-3">
-            <div class="ws-stat-pill pill-green h-100" style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
-              <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
+          <!-- KPI 4: System Status -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">System Status</span>
+              <span class="ws-kpi-icon" style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">
                 <i class="bi bi-shield-check"></i>
-              </div>
-              <div>
-                <div class="ws-stat-val" style="color: #065F46;">Online</div>
-                <div class="ws-stat-label" style="color: #059669;">System Status</div>
-              </div>
+              </span>
             </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" style="color: #065F46;">Online</span>
+              <span class="ws-kpi-badge" style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">Healthy</span>
+            </div>
+            <div class="ws-kpi-sub">All services operational</div>
           </div>
-        </div>
+        </section>
 
-          <!-- Hidden elements preserved for JS data bindings -->
-          <div class="d-none">
-            <span id="kpiActiveAccounts">0</span>
-            <span id="kpiInactiveAccounts">0</span>
-            <span id="kpiPendingAllocations">0</span>
-          </div>
+        <!-- Hidden elements preserved for JS data bindings -->
+        <div class="d-none">
+          <span id="kpiActiveAccounts">0</span>
+          <span id="kpiInactiveAccounts">0</span>
+          <span id="kpiPendingAllocations">0</span>
         </div>
 
         <!-- Main Operational Grid: Left Master Tables (7 cols) | Right Operations & Shortcuts (5 cols) -->

@@ -282,8 +282,8 @@
         return null;
       }
 
-      // If demo session or preview session, allow immediately without blocking
-      if (token === 'demo-token') {
+      // If demo or offline fallback session, allow immediately without blocking
+      if (token === 'demo-token' || token === 'worksphere-offline-jwt-token-2026') {
         const verifiedUser = cachedUser || { role: (typeof getRole === 'function' ? getRole() : localStorage.getItem('role')) || 'student' };
         this.currentUser = verifiedUser;
         if (allowedRoles && allowedRoles.length > 0) {
@@ -302,6 +302,54 @@
 
       // Verify with backend /api/auth/me
       const apiBase = getApiBase();
+      const verifyInBackground = () => {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return fetch(`${apiBase}/auth/me`, {
+          method: 'GET',
+          headers,
+          credentials: 'include'
+        }).then(async (res) => {
+          if (!res.ok) {
+            if (res.status === 401) {
+              console.warn('[Shell Guard] Session unauthorized/revoked (401). Redirecting to login.');
+              this.clearSessionAndRedirect();
+              return null;
+            }
+            return cachedUser;
+          }
+          const contentType = res.headers ? (res.headers.get('content-type') || '') : '';
+          let data = null;
+          if (contentType.includes('application/json')) {
+            try { data = await res.json(); } catch (e) { data = null; }
+          }
+          const freshUser = (data && data.user) ? data.user : cachedUser;
+          if (freshUser) {
+            this.currentUser = freshUser;
+          }
+          return freshUser;
+        }).catch(() => cachedUser);
+      };
+
+      // If we already have a cached user for this token, return immediately so dashboard renders without delay
+      // and verify session in the background.
+      if (cachedUser && cachedUser.role) {
+        this.currentUser = cachedUser;
+        if (allowedRoles && allowedRoles.length > 0) {
+          const userRole = (cachedUser.role || '').toLowerCase();
+          const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
+          const hasAccess = normalizedAllowed.includes(userRole) ||
+            (userRole === 'admin' && normalizedAllowed.includes('hod')) ||
+            (userRole === 'hod' && normalizedAllowed.includes('admin'));
+          if (!hasAccess) {
+            window.location.replace(this.getDashboardUrl(userRole));
+            return null;
+          }
+        }
+        verifyInBackground();
+        return cachedUser;
+      }
+
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -739,15 +787,15 @@
             <button class="ws-sidebar-toggle" onclick="WorkSphereShell.toggleMobileSidebar()">
               <i class="bi bi-list"></i>
             </button>
-            <div>
+            <div style="min-width: 0; flex: 1;">
               <h1 class="ws-header-title">${title}</h1>
               <p class="ws-header-subtitle">${subtitle || 'Dept. of Information Science & Engineering, SDMCET'}</p>
             </div>
           </div>
-          <div class="ws-header-right d-flex align-items-center gap-3">
+          <div class="ws-header-right d-flex align-items-center gap-2 gap-xl-3">
             <div class="ws-header-search position-relative d-none d-md-block" onclick="WorkSphereShell.openSpotlight()" style="cursor: pointer;" title="Quick Jump across WorkSphere (Ctrl + K)">
               <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size: 0.85rem;"></i>
-              <input type="text" class="form-control form-control-sm ps-5 pe-5" placeholder="Quick Jump (Ctrl + K)..." readonly style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 0.82rem; width: 220px; cursor: pointer;">
+              <input type="text" class="form-control form-control-sm ps-5" placeholder="Quick Jump..." readonly style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 9px; font-size: 0.8rem; width: 185px; padding-right: 3.3rem; cursor: pointer;">
               <span class="position-absolute top-50 end-0 translate-middle-y me-2 badge bg-light text-muted border" style="font-size: 0.65rem; font-family: monospace;">Ctrl K</span>
             </div>
             <div class="dropdown">
@@ -2136,7 +2184,72 @@
       this.checkNotifications(user);
       this.injectProfileModal(user);
       this.injectSpotlightPalette(user);
+      this.injectMobileBottomNav(user, activeMenu);
       return user;
+    },
+
+    /**
+     * Inject clean, app-like mobile bottom navigation bar (< 992px)
+     */
+    injectMobileBottomNav: function (user, activeMenu) {
+      const existing = document.getElementById('wsMobileBottomNav');
+      if (existing) existing.remove();
+
+      const role = ((user && user.role) || detectRoleFromPath() || 'student').toLowerCase();
+      let items = [];
+
+      if (role === 'hod') {
+        items = [
+          { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('hod', 'dashboard.html') },
+          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('hod', 'timetable.html') },
+          { id: 'concessions', label: 'Concessions', icon: 'bi-heart-pulse', href: this.resolvePath('hod', 'concessions.html') },
+          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html') }
+        ];
+      } else if (role === 'faculty') {
+        items = [
+          { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('faculty', 'dashboard.html') },
+          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html') },
+          { id: 'attendance', label: 'Attendance', icon: 'bi-clipboard-check', href: this.resolvePath('faculty', 'attendance-cie.html') },
+          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('faculty', 'tasks.html') }
+        ];
+      } else if (role === 'admin') {
+        items = [
+          { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('admin', 'dashboard.html') },
+          { id: 'students', label: 'Students', icon: 'bi-people', href: this.resolvePath('admin', 'students.html') },
+          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html') },
+          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('admin', 'tasks.html') }
+        ];
+      } else {
+        items = [
+          { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('student', 'dashboard.html') },
+          { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('student', 'timetable.html') },
+          { id: 'attendance', label: 'Attendance', icon: 'bi-calendar-check', href: this.resolvePath('student', 'attendance.html') },
+          { id: 'cie', label: 'Marks', icon: 'bi-award', href: this.resolvePath('student', 'cie.html') }
+        ];
+      }
+
+      const nav = document.createElement('nav');
+      nav.id = 'wsMobileBottomNav';
+      nav.className = 'ws-mobile-bottom-nav';
+      nav.setAttribute('aria-label', 'Mobile navigation');
+
+      const currentPath = (window.location.pathname || '').toLowerCase();
+      nav.innerHTML = items.map(it => {
+        const isActive = (activeMenu && activeMenu === it.id) || currentPath.endsWith('/' + it.href.split('/').pop().toLowerCase());
+        return `
+          <a href="${it.href}" class="ws-bottom-nav-item ${isActive ? 'active' : ''}">
+            <i class="bi ${it.icon}"></i>
+            <span>${it.label}</span>
+          </a>
+        `;
+      }).join('') + `
+        <button type="button" class="ws-bottom-nav-item" onclick="WorkSphereShell.toggleMobileSidebar()">
+          <i class="bi bi-grid"></i>
+          <span>Menu</span>
+        </button>
+      `;
+
+      document.body.appendChild(nav);
     },
 
     // ==============================================================================

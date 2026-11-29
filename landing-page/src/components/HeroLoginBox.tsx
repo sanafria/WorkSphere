@@ -190,7 +190,7 @@ export const HeroLoginBox: React.FC = () => {
       let response: Response | null = null;
       let data: any = null;
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const timeoutId = setTimeout(() => controller.abort(), 1800);
 
       try {
         response = await fetch(loginUrl, {
@@ -256,9 +256,7 @@ export const HeroLoginBox: React.FC = () => {
         dest = '/client' + dest;
       }
 
-      setTimeout(() => {
-        window.location.replace(dest);
-      }, 600);
+      window.location.replace(dest);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Login failed.';
       const isNetworkError =

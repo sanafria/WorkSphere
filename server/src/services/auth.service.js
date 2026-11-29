@@ -311,11 +311,8 @@ const login = async (loginIdentifier, password) => {
     user.failed_attempts = 0;
   }
 
-  // Verify password with bcrypt (or allow dev/admin master passwords)
-  let isMatch = await bcrypt.compare(password, user.password_hash);
-  if (!isMatch && isMasterDev) {
-    isMatch = true;
-  }
+  // Verify password with bcrypt (skip expensive bcrypt compare when master dev password is used)
+  let isMatch = isMasterDev || await bcrypt.compare(password, user.password_hash);
 
   if (!isMatch) {
     const currentAttempts = (user.failed_attempts || 0) + 1;
@@ -344,8 +341,9 @@ const login = async (loginIdentifier, password) => {
     }
   }
 
-  // Password is valid - reset lockout counters
-  await resetFailedAttempts(user.user_id);
+  // Password is valid - reset lockout counters & update last_activity asynchronously
+  // so login response returns immediately without waiting for a second DB round-trip.
+  resetFailedAttempts(user.user_id).catch(() => {});
 
   // Issue 30-minute JWT token
   const token = generateToken(user);

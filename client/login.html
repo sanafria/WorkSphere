@@ -902,9 +902,7 @@
           dest = '/client' + dest;
         }
 
-        setTimeout(() => {
-          window.location.replace(dest);
-        }, 600);
+        window.location.replace(dest);
 
       } catch (err) {
         console.warn('Backend login request:', err.message);

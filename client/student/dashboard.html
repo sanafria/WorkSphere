@@ -44,50 +44,52 @@
       font-feature-settings: "tnum" 1;
     }
 
-    /* Architectural Rounded Cards & Panels */
+    /* Architectural Rounded Cards & Panels (Clean, No Glow) */
     .sd-card {
       background: var(--student-white);
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--student-border);
-      box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 6px 18px rgba(28, 25, 23, 0.02);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
       overflow: hidden;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
     }
 
     .sd-card:hover {
       border-color: #D3CCC0;
-      box-shadow: 0 4px 20px rgba(28, 25, 23, 0.07);
+      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.05);
     }
 
     .sd-card-header {
-      padding: 1.25rem 1.65rem 0.95rem 1.65rem;
+      padding: 1.15rem 1.35rem 0.95rem 1.35rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(171, 197, 201, 0.2);
+      border-bottom: 1px solid #EFECE6;
     }
 
     .sd-card-title {
-      font-size: 1.05rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
       line-height: 1.35;
       color: var(--student-slate);
       margin: 0;
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.55rem;
     }
 
     .sd-card-subtitle {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: var(--student-muted-text);
-      margin: 0.25rem 0 0 0;
-      line-height: 1.45;
+      margin: 0.2rem 0 0 0;
+      line-height: 1.4;
     }
 
     .sd-card-body {
-      padding: 1.5rem 1.65rem;
+      padding: 1.25rem 1.35rem;
       line-height: 1.6;
     }
 
@@ -216,6 +218,7 @@
       margin-bottom: 0.3rem;
       display: -webkit-box;
       -webkit-line-clamp: 2;
+      line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
@@ -648,218 +651,232 @@
       <!-- Dashboard Content Body -->
       <main class="ws-content">
 
-        <!-- Modern Student Identity & Overview Hero Banner (Botanical Emerald & Warm Honey) -->
-        <div class="ws-modern-card p-4 sm:p-5 mb-4 bg-white" style="border: 1px solid #E7E2DA !important;">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <!-- Clean Student Welcome Header (Botanical Forest & Warm Honey) -->
+        <header class="ws-dash-hero">
+          <div>
+            <div class="ws-dash-eyebrow flex-wrap">
+              <span class="ws-dash-eyebrow-pill">Student Portal</span>
+              <span>&bull;</span>
+              <span id="headerStudentUsnBadge">USN: 2SD24IS046</span>
+              <span>&bull;</span>
+              <span id="headerSemesterTermBadge">AY: 2026-2027 &middot; Odd Semester</span>
+            </div>
+            <h1 class="ws-dash-title">
+              <span id="heroGreetingTime">Good afternoon</span>, <span class="ws-dash-title-accent" id="headerStudentName">Shriya</span>
+            </h1>
+            <p class="ws-dash-subtitle" id="headerSemDept">
+              Here's your academic overview &bull; Semester 5 &middot; Dept. of ISE &middot; SDMCET Dharwad
+            </p>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a href="concession-apply.html" class="btn btn-sm btn-primary">
+              <i class="bi bi-hospital me-1"></i> Medical Concession
+            </a>
+            <a href="attendance.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-pie-chart me-1"></i> Attendance
+            </a>
+            <a href="cie.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-award me-1"></i> CIE Marks
+            </a>
+            <a href="timetable.html" class="btn btn-sm btn-outline-secondary">
+              <i class="bi bi-calendar3 me-1"></i> Timetable
+            </a>
+          </div>
+        </header>
+
+        <!-- Clean 4-Card KPI Grid (Normal Crisp Borders, No Glow) -->
+        <section class="ws-kpi-grid" aria-label="Academic Key Metrics">
+          <!-- KPI 1: CGPA -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Current CGPA</span>
+              <span class="ws-kpi-icon"><i class="bi bi-mortarboard-fill"></i></span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiCgpa" style="color: #1B4332;">0.00</span>
+              <span class="ws-kpi-badge" id="kpiRank">VTU Scale</span>
+            </div>
+            <div class="ws-kpi-sub">Cumulative Grade Point Average</div>
+          </div>
+
+          <!-- KPI 2: Attendance -->
+          <div class="ws-kpi-card" id="kpiAttendanceCard">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Overall Attendance</span>
+              <span class="ws-kpi-icon" style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">
+                <i class="bi bi-calendar2-check-fill"></i>
+              </span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiAttendance" style="color: #065F46;">--%</span>
+              <span class="ws-kpi-badge" id="kpiAttendanceStatus" style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">Safe</span>
+            </div>
             <div>
-              <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                <span class="badge" style="background-color: #1B4332; color: #FFFFFF; font-weight: 700;">Student
-                  Academic Portal</span>
-                <span class="badge" style="background-color: #F7F5F0; color: #57534E; border: 1px solid #E7E2DA;"
-                  id="headerStudentUsnBadge">USN: 2SD24IS046</span>
-                <span class="badge border"
-                  style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9 !important;"
-                  id="headerSemesterTermBadge">AY: 2026-2027 · Odd Semester</span>
-              </div>
-              <h3 class="fw-bold mb-0" style="color: #1C1917;">
-                <span id="heroGreetingTime">Good afternoon</span>, <span id="headerStudentName">Shriya</span> 👋
-              </h3>
-              <p class="mb-0 text-muted small" id="headerSemDept">Here's your academic overview • Semester 5 · Dept. of
-                ISE · SDMCET Dharwad</p>
-            </div>
-            <div class="d-flex gap-2 align-items-center flex-wrap">
-              <a href="concession-apply.html" class="btn btn-sm btn-primary">
-                <i class="bi bi-hospital me-1"></i> Medical Concession
-              </a>
-              <a href="attendance.html" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-pie-chart me-1"></i> Attendance
-              </a>
-              <a href="cie.html" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-award me-1"></i> CIE Marks
-              </a>
-              <a href="timetable.html" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-calendar3 me-1"></i> Timetable
-              </a>
+              <div class="ws-kpi-bar"><div class="ws-kpi-bar-fill" id="kpiAttendanceBar" style="width: 0%; background-color: #10B981;"></div></div>
+              <div class="ws-kpi-sub mt-1">Min required: 75%</div>
             </div>
           </div>
 
-          <!-- 3 Non-Blue Academic Metric Pills -->
-          <div class="row g-3">
-            <!-- Pill 1: CGPA (Soft Botanical Mint Surface) -->
-            <div class="col-12 col-md-4">
-              <div class="ws-stat-pill h-100"
-                style="background-color: #E8F5E9 !important; border: 1px solid #C8E6C9 !important;">
-                <div class="ws-action-icon" style="background-color: #C8E6C9; color: #1B4332;">
-                  <i class="bi bi-mortarboard-fill"></i>
-                </div>
-                <div>
-                  <div class="ws-stat-val" id="kpiCgpa" style="color: #1B4332;">0.00</div>
-                  <div class="ws-stat-label" style="color: #2D6A4F;">CGPA</div>
-                </div>
-              </div>
+          <!-- KPI 3: CIE Average -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">CIE Average</span>
+              <span class="ws-kpi-icon" style="background-color: #FFFBEB; color: #92400E; border-color: #FDE68A;">
+                <i class="bi bi-bar-chart-line-fill"></i>
+              </span>
             </div>
-
-            <!-- Pill 2: Attendance (Emerald Green Safe State >= 85%) -->
-            <div class="col-12 col-md-4">
-              <div class="ws-stat-pill pill-green h-100" id="kpiAttendanceCard"
-                style="background-color: #ECFDF5 !important; border: 1px solid #A7F3D0 !important;">
-                <div class="ws-action-icon" style="background-color: #D1FAE5; color: #10B981;">
-                  <i class="bi bi-calendar2-check-fill"></i>
-                </div>
-                <div>
-                  <div class="ws-stat-val" id="kpiAttendance" style="color: #065F46;">--%</div>
-                  <div class="ws-stat-label" style="color: #059669;">Attendance</div>
-                </div>
-              </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiCie" style="color: #92400E;">--</span>
+              <span class="ws-kpi-badge" id="kpiCieImprovement" style="background-color: #FFFBEB; color: #92400E; border-color: #FDE68A;">Good</span>
             </div>
-
-            <!-- Pill 3: Credits (Warm Honey Highlight) -->
-            <div class="col-12 col-md-4">
-              <div class="ws-stat-pill pill-amber h-100"
-                style="background-color: #FFFBEB !important; border: 1px solid #FDE68A !important;">
-                <div class="ws-action-icon" style="background-color: #FEF3C7; color: #F59E0B;">
-                  <i class="bi bi-journal-check"></i>
-                </div>
-                <div>
-                  <div class="ws-stat-val" id="kpiCredits" style="color: #92400E;">120</div>
-                  <div class="ws-stat-label" style="color: #D97706;">Credits</div>
-                </div>
-              </div>
+            <div>
+              <div class="ws-kpi-bar"><div class="ws-kpi-bar-fill" id="kpiCieBar" style="width: 0%; background-color: #D97706;"></div></div>
+              <div class="ws-kpi-sub mt-1">Internal Assessment Score</div>
             </div>
           </div>
 
-          <!-- Hidden elements preserved for JS data bindings -->
-          <div class="d-none">
-            <span id="kpiRank"></span>
-            <span id="kpiCie">--</span>
-            <div id="kpiAttendanceBar"></div>
-            <div id="kpiCieBar"></div>
-            <span id="kpiAttendanceStatus">Safe</span>
-            <span id="kpiCieImprovement">Good</span>
-            <span id="kpiEligibility">Eligible</span>
-            <span id="kpiEligibilitySub">Passed</span>
-            <span id="kpiConcessions">0</span>
-            <span id="kpiConcessionsSub">None</span>
+          <!-- KPI 4: Credits & Eligibility -->
+          <div class="ws-kpi-card">
+            <div class="ws-kpi-head">
+              <span class="ws-kpi-label">Credits &amp; Status</span>
+              <span class="ws-kpi-icon"><i class="bi bi-journal-check"></i></span>
+            </div>
+            <div class="ws-kpi-value-row">
+              <span class="ws-kpi-value" id="kpiCredits">120</span>
+              <span class="ws-kpi-badge" id="kpiEligibility">Eligible</span>
+            </div>
+            <div class="ws-kpi-sub" id="kpiEligibilitySub">Passed &middot; VTU Odd Term</div>
           </div>
+        </section>
+
+        <!-- Hidden elements preserved for JS data bindings -->
+        <div class="d-none">
+          <span id="kpiConcessions">0</span>
+          <span id="kpiConcessionsSub">None</span>
         </div>
 
-        <!-- Academic Performance Spline Chart + Upcoming Events (2-Column Row) -->
+        <!-- Academic Performance Spline Chart + Upcoming Events (2-Column Clean Grid) -->
         <div class="row g-3 mb-4">
           <!-- Left: Academic Performance Spline Chart (8 cols) -->
           <div class="col-lg-8">
-            <div class="ws-modern-card p-4 h-100 d-flex flex-column justify-content-between">
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <div>
-                  <h6 class="fw-bold mb-0" style="color: #1C1917;">Academic Performance</h6>
-                  <p class="text-muted small mb-0">SGPA Trend Across Completed Semesters</p>
+            <div class="ws-panel h-100 d-flex flex-column justify-content-between">
+              <div class="ws-panel-header">
+                <div class="ws-panel-title-wrap">
+                  <div class="ws-panel-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                  <div>
+                    <h6 class="ws-panel-title">Academic Performance</h6>
+                    <p class="ws-panel-subtitle">SGPA Trend Across Completed Semesters</p>
+                  </div>
                 </div>
-                <span class="badge border px-2 py-1"
-                  style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;" id="kpiPeakBadge">
-                  CGPA: <span id="kpiPeakCgpa">0.00</span>
+                <span class="ws-kpi-badge" id="kpiPeakBadge">
+                  CGPA: <span id="kpiPeakCgpa" class="ms-1">0.00</span>
                 </span>
               </div>
 
-              <!-- SVG Spline Curved Line Chart -->
-              <div class="ws-spline-container my-3 position-relative" style="height: 190px;">
-                <svg class="ws-spline-svg" viewBox="0 0 500 170" preserveAspectRatio="none"
-                  style="width: 100%; height: 100%;">
-                  <defs>
-                    <linearGradient id="splineGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#1B4332" stop-opacity="0.22" />
-                      <stop offset="100%" stop-color="#1B4332" stop-opacity="0.0" />
-                    </linearGradient>
-                  </defs>
+              <div class="ws-panel-body d-flex flex-column justify-content-between flex-grow-1">
+                <!-- SVG Spline Curved Line Chart -->
+                <div class="ws-spline-container my-2 position-relative" style="height: 190px;">
+                  <svg class="ws-spline-svg" viewBox="0 0 500 170" preserveAspectRatio="none"
+                    style="width: 100%; height: 100%;">
+                    <defs>
+                      <linearGradient id="splineGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#1B4332" stop-opacity="0.18" />
+                        <stop offset="100%" stop-color="#1B4332" stop-opacity="0.0" />
+                      </linearGradient>
+                    </defs>
 
-                  <!-- Horizontal Grid Lines -->
-                  <line x1="20" y1="30" x2="480" y2="30" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <line x1="20" y1="75" x2="480" y2="75" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <line x1="20" y1="120" x2="480" y2="120" stroke="#E7E2DA" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <!-- Horizontal Grid Lines -->
+                    <line x1="20" y1="30" x2="480" y2="30" stroke="#E7E2DA" stroke-width="1.2" stroke-dasharray="4 4" />
+                    <line x1="20" y1="75" x2="480" y2="75" stroke="#E7E2DA" stroke-width="1.2" stroke-dasharray="4 4" />
+                    <line x1="20" y1="120" x2="480" y2="120" stroke="#E7E2DA" stroke-width="1.2" stroke-dasharray="4 4" />
 
-                  <!-- Shaded Area Under Spline Curve -->
-                  <path
-                    d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22 L 460,150 L 40,150 Z"
-                    fill="url(#splineGrad)" />
+                    <!-- Shaded Area Under Spline Curve -->
+                    <path
+                      d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22 L 460,150 L 40,150 Z"
+                      fill="url(#splineGrad)" />
 
-                  <!-- Smooth Spline Curve -->
-                  <path d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22" fill="none"
-                    stroke="#1B4332" stroke-width="3.5" stroke-linecap="round" />
+                    <!-- Smooth Spline Curve -->
+                    <path d="M 40,110 C 110,85 150,95 210,65 C 270,35 330,70 390,40 C 420,25 450,22 460,22" fill="none"
+                      stroke="#1B4332" stroke-width="3" stroke-linecap="round" />
 
-                  <!-- Data Point Dots -->
-                  <circle cx="40" cy="110" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
-                  <circle cx="210" cy="65" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
-                  <circle cx="330" cy="70" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
-                  <circle cx="390" cy="40" r="4.5" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
-                  <circle cx="460" cy="22" r="6" fill="#1B4332" stroke="#FFFFFF" stroke-width="2" />
-                </svg>
+                    <!-- Data Point Dots -->
+                    <circle cx="40" cy="110" r="4" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
+                    <circle cx="210" cy="65" r="4" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
+                    <circle cx="330" cy="70" r="4" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
+                    <circle cx="390" cy="40" r="4" fill="#FFFFFF" stroke="#1B4332" stroke-width="2.5" />
+                    <circle cx="460" cy="22" r="5.5" fill="#1B4332" stroke="#FFFFFF" stroke-width="2" />
+                  </svg>
 
-                <!-- Peak Tag Overlay -->
-                <div id="splinePeakTag"
-                  style="position: absolute; right: 18px; top: 0px; background: #1B4332; color: #FFFFFF; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; box-shadow: 0 4px 10px rgba(27,67,50,0.25);">
-                  0.00
+                  <!-- Peak Tag Overlay (Clean, No Glow) -->
+                  <div id="splinePeakTag"
+                    style="position: absolute; right: 18px; top: 0px; background: #1B4332; color: #FFFFFF; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;">
+                    0.00
+                  </div>
                 </div>
-              </div>
 
-              <!-- Chart X-Axis Labels -->
-              <div class="d-flex justify-content-between px-3 text-muted small fw-bold">
-                <span>S1</span>
-                <span>S2</span>
-                <span>S3</span>
-                <span>S4</span>
-                <span class="text-success fw-bold">S5 (Current)</span>
+                <!-- Chart X-Axis Labels -->
+                <div class="d-flex justify-content-between px-3 text-muted small fw-bold pt-2 border-top">
+                  <span>S1</span>
+                  <span>S2</span>
+                  <span>S3</span>
+                  <span>S4</span>
+                  <span style="color: #1B4332;">S5 (Current)</span>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Right: Upcoming Events Card (4 cols) -->
           <div class="col-lg-4">
-            <div class="ws-modern-card p-4 h-100 d-flex flex-column justify-content-between">
-              <div>
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                  <div class="d-flex align-items-center gap-2">
-                    <div class="ws-action-icon"
-                      style="width: 32px; height: 32px; background: #E8F5E9; color: #1B4332; font-size: 0.9rem;">
-                      <i class="bi bi-bell-fill"></i>
-                    </div>
-                    <h6 class="fw-bold mb-0" style="color: #1C1917;">Upcoming</h6>
+            <div class="ws-panel h-100 d-flex flex-column justify-content-between">
+              <div class="ws-panel-header">
+                <div class="ws-panel-title-wrap">
+                  <div class="ws-panel-icon"><i class="bi bi-bell-fill"></i></div>
+                  <div>
+                    <h6 class="ws-panel-title">Upcoming</h6>
+                    <p class="ws-panel-subtitle">Assessments &amp; Lab Dates</p>
                   </div>
-                  <a href="#scheduleSection" class="small fw-bold text-decoration-none" style="color: #1B4332;">View All
-                    &rarr;</a>
                 </div>
-
-                <!-- Upcoming Event Items -->
-                <div class="ws-upcoming-item">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="text-center rounded p-1" style="background: #E8F5E9; min-width: 44px;">
-                      <div class="fw-bold small" style="color: #1B4332;">NOV</div>
-                      <div class="fw-extrabold text-dark" style="font-size: 1.1rem; line-height: 1;">18</div>
-                    </div>
-                    <div>
-                      <div class="fw-bold text-dark small">DBMS IA - 2</div>
-                      <div class="text-muted" style="font-size: 0.75rem;">10:00 AM • Hall No: 32</div>
-                    </div>
-                  </div>
-                  <span class="badge border"
-                    style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;">Exam</span>
-                </div>
-
-                <div class="ws-upcoming-item">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="text-center rounded p-1" style="background: #ECFDF5; min-width: 44px;">
-                      <div class="fw-bold small text-success">NOV</div>
-                      <div class="fw-extrabold text-dark" style="font-size: 1.1rem; line-height: 1;">20</div>
-                    </div>
-                    <div>
-                      <div class="fw-bold text-dark small">ADS Lab Evaluation</div>
-                      <div class="text-muted" style="font-size: 0.75rem;">02:00 PM • Lab 2 (Batch B1)</div>
-                    </div>
-                  </div>
-                  <span class="badge bg-success-subtle text-success">Lab</span>
-                </div>
+                <a href="#scheduleSection" class="small fw-bold text-decoration-none" style="color: #1B4332;">View All &rarr;</a>
               </div>
 
-              <div class="pt-3 border-top mt-2 text-muted small d-flex justify-content-between align-items-center">
-                <span>Internal Continuous Assessment</span>
-                <span class="badge bg-secondary-subtle text-secondary">VTU Odd Term</span>
+              <div class="ws-panel-body d-flex flex-column justify-content-between flex-grow-1">
+                <div>
+                  <!-- Upcoming Event Items -->
+                  <div class="ws-upcoming-item">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="text-center rounded p-1" style="background: #E8F5E9; min-width: 44px;">
+                        <div class="fw-bold small" style="color: #1B4332;">NOV</div>
+                        <div class="fw-extrabold text-dark" style="font-size: 1.1rem; line-height: 1;">18</div>
+                      </div>
+                      <div>
+                        <div class="fw-bold text-dark small">DBMS IA - 2</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">10:00 AM &bull; Hall No: 32</div>
+                      </div>
+                    </div>
+                    <span class="badge border"
+                      style="background-color: #E8F5E9; color: #1B4332; border-color: #C8E6C9;">Exam</span>
+                  </div>
+
+                  <div class="ws-upcoming-item mb-0">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="text-center rounded p-1" style="background: #ECFDF5; min-width: 44px;">
+                        <div class="fw-bold small text-success">NOV</div>
+                        <div class="fw-extrabold text-dark" style="font-size: 1.1rem; line-height: 1;">20</div>
+                      </div>
+                      <div>
+                        <div class="fw-bold text-dark small">ADS Lab Evaluation</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">02:00 PM &bull; Lab 2 (Batch B1)</div>
+                      </div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success">Lab</span>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-top mt-3 text-muted small d-flex justify-content-between align-items-center">
+                  <span>Internal Continuous Assessment</span>
+                  <span class="badge bg-secondary-subtle text-secondary">VTU Odd Term</span>
+                </div>
               </div>
             </div>
           </div>
