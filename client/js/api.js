@@ -26,7 +26,7 @@ const API_BASE_URL = window.API_BASE_URL || (function () {
       // Prefer custom configured URL if set; otherwise use the local PC network IP
       const stored = localStorage.getItem('worksphere_api_url');
       if (stored) return stored.replace(/\/+$/, '');
-      return 'http://192.168.29.230:5000/api';
+      return 'http://172.23.159.25:5000/api';
     }
 
     // In desktop browser or web environment
