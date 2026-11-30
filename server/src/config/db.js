@@ -82,6 +82,8 @@ const query = async (text, params) => {
 };
 
 
+const { autoBootstrapDatabase } = require('../../db/auto_bootstrap');
+
 // Ensure required extension columns exist idempotently on startup
 let schemaEnsured = false;
 let schemaPromise = null;
@@ -91,6 +93,7 @@ const ensureSchemaColumns = async () => {
 
   schemaPromise = (async () => {
     try {
+      await autoBootstrapDatabase(pool);
       await pool.query(`
         ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_photo TEXT;
         ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(50);

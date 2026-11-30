@@ -23,7 +23,7 @@ const API_BASE_URL = window.API_BASE_URL || (function () {
 
     if (isCapacitorNative) {
       // In native Capacitor on physical device or emulator:
-      // Prefer custom configured URL if set; otherwise use the local PC network IP
+      // Prefer custom configured URL if set; otherwise use the local PC network IP or deployed Render URL
       const stored = localStorage.getItem('worksphere_api_url');
       if (stored) return stored.replace(/\/+$/, '');
       return 'http://172.23.159.25:5000/api';
@@ -32,12 +32,26 @@ const API_BASE_URL = window.API_BASE_URL || (function () {
     // In desktop browser or web environment
     const isLocalSeparateDevServer = (hostname === 'localhost' || hostname === '127.0.0.1') && port && port !== '5000';
     if (isLocalSeparateDevServer) {
+      // If a cloud backend is set, allow cross-origin cloud API calls
+      const customCloudUrl = localStorage.getItem('worksphere_api_url');
+      if (customCloudUrl) return customCloudUrl.replace(/\/+$/, '');
       return `${protocol}//${hostname}:5000/api`;
     }
     return '/api';
   }
   return 'http://localhost:5000/api';
 })();
+
+// Dynamically auto-load authentic production dataset into browser window if not yet loaded
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && !window.ACTUAL_FACULTY) {
+  try {
+    const _datasetScript = document.createElement('script');
+    const _isInClient = (window.location.pathname || '').includes('/client/');
+    _datasetScript.src = _isInClient ? '/client/js/actualDataset.js' : '/js/actualDataset.js';
+    _datasetScript.async = true;
+    document.head.appendChild(_datasetScript);
+  } catch (_) { }
+}
 
 // 5-minute Master Timetable for ISE Semester 5 (Monday - Saturday)
 const TIMETABLE_MASTER = [
@@ -613,29 +627,191 @@ function getOfflineMockResponse(endpoint, method = 'GET', body = null) {
   }
 
   // 6. Faculty list (/faculty/list, /admin/faculty, /hod/faculty)
-  if (cleanEndpoint.includes('/faculty') && (cleanEndpoint.includes('list') || cleanEndpoint.endsWith('/faculty'))) {
+  const getFullFacultyList = () => {
+    if (typeof window !== 'undefined' && Array.isArray(window.ACTUAL_FACULTY) && window.ACTUAL_FACULTY.length > 0) {
+      return window.ACTUAL_FACULTY;
+    }
+    return [
+      { faculty_id: 'ISDT15', name: 'Dr. Jagadeesh D. Pujari', designation: 'Head of Department & Professor', email: 'jdpujari@sdmcet.ac.in', phone: '9480750607', qualification: 'B.E., M.S., Ph.D. in Image Processing', experience_years: 33, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT16', name: 'Tanveer Ahmed B', designation: 'Assistant Professor & Placement Head', email: 'tanweer.ahmed.j@gmail.com', phone: '9964988973', qualification: 'MCA, PhD', experience_years: 26, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT24', name: 'Dr. Varsha Jadhav', designation: 'Assistant Professor', email: 'varshasv.vaidya@gmail.com', phone: '9972222160', qualification: 'B.E., M.Tech, Ph.D.', experience_years: 19, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT33', name: 'Dr. Sachidanand S. Joshi', designation: 'Assistant Professor & Proctorial Head', email: 'sachinjoshi055@gmail.com', phone: '9880 417 014', qualification: 'B.E., M.Tech, Ph.D. (CSE)', experience_years: 14, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT28', name: 'Dr. Deepa M Kalasad', designation: 'Assistant Professor', email: 'deepabendigeri12@gmail.com', phone: '9482 233 834', qualification: 'B.E., M.Tech, Ph.D.', experience_years: 18, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT31', name: 'Dr. Anita Dixit', designation: 'Assistant Professor', email: 'anitadixit@sdmcet.ac.in', phone: '9972008964', qualification: 'B.E., M.Tech, Ph.D. (CSE)', experience_years: 21, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT34', name: 'Dr. Rajashekarappa', designation: 'Assistant Professor & MoU Incharge', email: 'rajashekarmb@gmail.com', phone: '9008 291 634', qualification: 'B.E., M.Tech, Ph.D. (CSE)', experience_years: 13, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT09', name: 'Dr. Pushpalatha S Nikkam', designation: 'Assistant Professor', email: 'geetasrikant@sdmcet.ac.in', phone: '9448123456', qualification: 'B.E., M.Tech, Ph.D. (CSE)', experience_years: 21, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT32', name: 'Ms. Arati S Nayak', designation: 'Assistant Professor', email: 'aratinayak@sdmcet.ac.in', phone: '9886 197 841', qualification: 'B.E., M.Tech', experience_years: 16, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT37', name: 'Dr. Sangappa R. Biradar', designation: 'Professor & Research Lead', email: 'srbiradar@gmail.com', phone: '9741 421 201', qualification: 'B.E., M.Tech, Ph.D.', experience_years: 18, department: 'Information Science & Engineering' },
+      { faculty_id: 'ISDT42', name: 'Ms. Pratibha Aravind Nadiger', designation: 'Assistant Professor', email: 'pratibha@sdmcet.ac.in', phone: '9164 717 490', qualification: 'B.E., M.Tech', experience_years: 4, department: 'Information Science & Engineering' }
+    ];
+  };
+
+  const getFullStudentsList = () => {
+    if (typeof window !== 'undefined' && Array.isArray(window.ACTUAL_STUDENTS) && window.ACTUAL_STUDENTS.length > 0) {
+      return window.ACTUAL_STUDENTS;
+    }
+    return [
+      { student_id: 1, usn: '2SD24IS046', name: 'Shriya Santosh Daddikar', semester: 5, section: 'A', email: 'student@sdmcet.ac.in', attendance_pct: 90.5, cgpa: 9.93, sgpa: 9.95, mentor_id: 'ISDT33', status: 'Eligible' },
+      { student_id: 2, usn: '2SD24IS001', name: 'Aarav Patil', semester: 5, section: 'A', email: 'aarav@sdmcet.ac.in', attendance_pct: 91.2, cgpa: 8.85, sgpa: 8.90, mentor_id: 'ISDT16', status: 'Eligible' },
+      { student_id: 3, usn: '2SD24IS012', name: 'Bhavana K', semester: 5, section: 'A', email: 'bhavana@sdmcet.ac.in', attendance_pct: 84.0, cgpa: 8.50, sgpa: 8.60, mentor_id: 'ISDT24', status: 'Eligible' },
+      { student_id: 4, usn: '2SD24IS025', name: 'Chetan Desai', semester: 5, section: 'B', email: 'chetan@sdmcet.ac.in', attendance_pct: 79.5, cgpa: 7.90, sgpa: 8.00, mentor_id: 'ISDT28', status: 'Eligible' },
+      { student_id: 5, usn: '2SD24IS033', name: 'Divya Sharma', semester: 5, section: 'B', email: 'divya@sdmcet.ac.in', attendance_pct: 78.0, cgpa: 7.80, sgpa: 7.90, mentor_id: 'ISDT31', status: 'Eligible' },
+      { student_id: 6, usn: '26BE0007', name: 'VARSHA ALIAS VINEETA MADOLLI', semester: 1, section: 'A', email: 'vineetamadolli@gmail.com', attendance_pct: 86.0, cgpa: 8.50, sgpa: 8.60, mentor_id: 'ISDT33', status: 'Eligible' },
+      { student_id: 7, usn: '26BE0013', name: 'ANJALI RAMANGOUD PATIL', semester: 1, section: 'A', email: 'anjalipatil21217@gmail.com', attendance_pct: 88.0, cgpa: 8.70, sgpa: 8.80, mentor_id: 'ISDT15', status: 'Eligible' },
+      { student_id: 8, usn: '2SD25IS047', name: 'SHRISHANT G KOTIAN', semester: 3, section: 'A', email: 'shrishantkotian@gmail.com', attendance_pct: 92.0, cgpa: 8.90, sgpa: 9.00, mentor_id: 'ISDT34', status: 'Eligible' }
+    ];
+  };
+
+  // 6a. Faculty Workload Matrix (/hod/faculty-workload, /reports/workload)
+  if (cleanEndpoint.includes('/faculty-workload') || cleanEndpoint.includes('/workload')) {
+    const workloads = (typeof window !== 'undefined' && Array.isArray(window.ACTUAL_FACULTY_WORKLOAD) && window.ACTUAL_FACULTY_WORKLOAD.length > 0)
+      ? window.ACTUAL_FACULTY_WORKLOAD
+      : getFullFacultyList().map(f => ({
+          faculty_id: f.faculty_id,
+          name: f.name,
+          designation: f.designation,
+          department: f.department || 'Information Science & Engineering',
+          additional_roles: [],
+          cadre_norm_hours: f.designation.includes('HoD') ? 14 : 16,
+          relaxation_hours: f.designation.includes('HoD') ? 5 : 0,
+          min_required_hours: f.designation.includes('HoD') ? 9 : 16,
+          actual_scheduled_hours: 14,
+          variance: 0,
+          status: 'Optimal',
+          mentees_count: 24,
+          subjects_count: 2,
+          theory_hours: 8,
+          lab_hours: 6,
+          subjects: []
+        }));
+
     return {
       success: true,
-      data: [
-        { faculty_id: 'FAC-01', name: 'Dr. Varsha Jadhav', designation: 'Associate Professor', email: 'varsha@sdmcet.ac.in', phone: '9845012345', experience_years: 14, qualification: 'Ph.D' },
-        { faculty_id: 'FAC-02', name: 'Prof. Tanweer Ahmed', designation: 'Assistant Professor', email: 'tanweer@sdmcet.ac.in', phone: '9845054321', experience_years: 10, qualification: 'M.Tech' },
-        { faculty_id: 'HOD-ISE', name: 'Dr. Jagadeesh D. Pujari', designation: 'Professor & HOD', email: 'hod@sdmcet.ac.in', phone: '9845098765', experience_years: 22, qualification: 'Ph.D' },
-        { faculty_id: 'FAC-04', name: 'Prof. S. R. Patil', designation: 'Assistant Professor', email: 'srpatil@sdmcet.ac.in', phone: '9845077889', experience_years: 8, qualification: 'M.Tech' }
-      ]
+      count: workloads.length,
+      active_term: 'Odd',
+      active_semesters: [1, 3, 5, 7],
+      data: workloads,
+      norms: {
+        designations: [
+          { key: 'Principal', label: 'Principal', norm_hours: 6, relaxation_hours: 0, min_hours: 6 },
+          { key: 'Deans and COE', label: 'Deans and COE', norm_hours: 14, relaxation_hours: 2, min_hours: 12 },
+          { key: 'Professor/ Associate Professor & HoD', label: 'Professor/ Associate Professor & HoD', norm_hours: 14, relaxation_hours: 2, min_hours: 12 },
+          { key: 'Asst. Professor & HoD or Director', label: 'Asst. Professor & HoD or Director', norm_hours: 16, relaxation_hours: 2, min_hours: 14 },
+          { key: 'Professor', label: 'Professor', norm_hours: 14, relaxation_hours: 0, min_hours: 14 },
+          { key: 'Associate Professor', label: 'Associate Professor', norm_hours: 14, relaxation_hours: 0, min_hours: 14 },
+          { key: 'Assistant Professor', label: 'Assistant Professor (any other equivalent)', norm_hours: 16, relaxation_hours: 0, min_hours: 16 }
+        ],
+        additional_roles: [
+          { id: 'chairman_uga_fap', label: 'Chairman UGA & FAP', relaxation: 3 },
+          { id: 'training_placement', label: 'Training and Placement Head', relaxation: 3 },
+          { id: 'nba_naac_coord', label: 'NBA & NAAC coordinator', relaxation: 1 },
+          { id: 'mou_incharge', label: 'Department MoU Incharge', relaxation: 1 }
+        ]
+      }
     };
   }
 
-  // 7. Student lists (/admin/students, /hod/students, /students)
-  if (cleanEndpoint.includes('/students') || cleanEndpoint.includes('student/list')) {
+  // 6b. Faculty list (/faculty/list, /admin/faculty, /hod/faculty)
+  if (cleanEndpoint.includes('/faculty') && (cleanEndpoint.includes('list') || cleanEndpoint.endsWith('/faculty'))) {
     return {
       success: true,
-      data: [
-        { student_id: 1, usn: '2SD24IS046', name: 'Shriya Santosh Daddikar', semester: 5, section: 'A', email: 'student@sdmcet.ac.in', attendance_pct: 88.5, cgpa: 9.24, status: 'Eligible' },
-        { student_id: 2, usn: '2SD24IS001', name: 'Aarav Patil', semester: 5, section: 'A', email: 'aarav@sdmcet.ac.in', attendance_pct: 91.2, cgpa: 8.85, status: 'Eligible' },
-        { student_id: 3, usn: '2SD24IS012', name: 'Bhavana K', semester: 5, section: 'A', email: 'bhavana@sdmcet.ac.in', attendance_pct: 84.0, cgpa: 8.50, status: 'Eligible' },
-        { student_id: 4, usn: '2SD24IS025', name: 'Chetan Desai', semester: 5, section: 'B', email: 'chetan@sdmcet.ac.in', attendance_pct: 79.5, cgpa: 7.90, status: 'Safe' },
-        { student_id: 5, usn: '2SD24IS033', name: 'Divya Sharma', semester: 5, section: 'B', email: 'divya@sdmcet.ac.in', attendance_pct: 61.0, cgpa: 7.10, status: 'Shortage' }
-      ]
+      count: getFullFacultyList().length,
+      data: getFullFacultyList()
+    };
+  }
+
+  // 6c. Specific Faculty Profile by ID (/faculty/:id, /faculty/profile/:id)
+  if (cleanEndpoint.includes('/faculty/') && !cleanEndpoint.includes('/faculty/me')) {
+    const parts = cleanEndpoint.split('/');
+    const targetId = (parts[parts.length - 1] || '').toUpperCase();
+    const facs = getFullFacultyList();
+    const found = facs.find(f => (f.faculty_id || '').toUpperCase() === targetId) || facs[0];
+    return {
+      success: true,
+      data: found,
+      faculty: found
+    };
+  }
+
+  // 7a. Individual student details (/hod/students/:usn, /students/:usn)
+  if (cleanEndpoint.includes('/students/') && !cleanEndpoint.endsWith('/students') && !cleanEndpoint.includes('upload')) {
+    const parts = cleanEndpoint.split('/');
+    const studentIdx = parts.findIndex(p => p === 'students');
+    const targetUsn = (studentIdx !== -1 && parts[studentIdx + 1] ? parts[studentIdx + 1] : '').toUpperCase();
+    const students = getFullStudentsList();
+    const found = students.find(s => (s.usn || '').toUpperCase() === targetUsn) || students[0];
+
+    if (cleanEndpoint.endsWith('/attendance')) {
+      return {
+        success: true,
+        data: {
+          usn: found.usn,
+          name: found.name,
+          overall_percentage: found.attendance_pct || 88.5,
+          total_classes_held: 45,
+          total_classes_attended: Math.round(45 * ((found.attendance_pct || 88.5) / 100)),
+          subjects: [
+            { code: '21IS51', name: 'Software Engineering & Project Management', held: 38, attended: 35, percentage: 92.1 },
+            { code: '21IS52', name: 'Computer Networks', held: 42, attended: 36, percentage: 85.7 },
+            { code: '21IS53', name: 'Database Management Systems', held: 40, attended: 38, percentage: 95.0 },
+            { code: '21IS54', name: 'Theory of Computation', held: 35, attended: 30, percentage: 85.7 }
+          ]
+        }
+      };
+    }
+
+    if (cleanEndpoint.endsWith('/cie')) {
+      return {
+        success: true,
+        data: {
+          usn: found.usn,
+          name: found.name,
+          subjects: [
+            { code: '21IS51', name: 'Software Engineering', ia1: 45, ia2: 46, ia3: 48, cta: 19, total_cie: 47 },
+            { code: '21IS52', name: 'Computer Networks', ia1: 42, ia2: 44, ia3: 45, cta: 18, total_cie: 44 },
+            { code: '21IS53', name: 'DBMS', ia1: 46, ia2: 48, ia3: 47, cta: 20, total_cie: 48 },
+            { code: '21IS54', name: 'Theory of Computation', ia1: 40, ia2: 41, ia3: 43, cta: 17, total_cie: 41 }
+          ]
+        }
+      };
+    }
+
+    if (cleanEndpoint.endsWith('/eligibility')) {
+      return {
+        success: true,
+        data: {
+          usn: found.usn,
+          is_eligible: true,
+          status: 'Eligible',
+          reasons: []
+        }
+      };
+    }
+
+    return {
+      success: true,
+      data: found
+    };
+  }
+
+  // 7b. Student lists (/admin/students, /hod/students, /students)
+  if (cleanEndpoint.includes('/students') || cleanEndpoint.includes('student/list')) {
+    let list = getFullStudentsList();
+    try {
+      const qIdx = endpoint.indexOf('?');
+      if (qIdx !== -1) {
+        const params = new URLSearchParams(endpoint.slice(qIdx + 1));
+        const sem = params.get('semester');
+        const sec = params.get('section');
+        if (sem) list = list.filter(s => String(s.semester) === String(sem));
+        if (sec) list = list.filter(s => (s.section || '').toUpperCase() === sec.toUpperCase());
+      }
+    } catch (_) { }
+
+    return {
+      success: true,
+      count: list.length,
+      data: list
     };
   }
 
