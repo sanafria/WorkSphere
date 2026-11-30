@@ -4,7 +4,9 @@
  * Enables 100% full-featured offline and cloud-resilient operation.
  */
 
-window.ACTUAL_FACULTY = [
+const _globalScope = (typeof window !== 'undefined') ? window : (typeof global !== 'undefined' ? global : this);
+
+_globalScope.ACTUAL_FACULTY = [
   {
     "faculty_id": "ISDT09",
     "name": "Dr. Pushpalatha S Nikkam",
@@ -150,7 +152,7 @@ window.ACTUAL_FACULTY = [
   }
 ];
 
-window.ACTUAL_STUDENTS = [
+_globalScope.ACTUAL_STUDENTS = [
   {
     "student_id": 1,
     "usn": "26BE0007",
@@ -4539,7 +4541,7 @@ window.ACTUAL_STUDENTS = [
   }
 ];
 
-window.ACTUAL_FACULTY_WORKLOAD = [
+_globalScope.ACTUAL_FACULTY_WORKLOAD = [
   {
     "faculty_id": "ISDT15",
     "name": "Dr. Jagadeesh D. Pujari",
