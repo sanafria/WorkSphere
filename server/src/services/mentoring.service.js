@@ -172,12 +172,25 @@ class MentoringService {
       if (studentRes && studentRes.rows && studentRes.rows.length > 0) {
         const student = studentRes.rows[0];
 
-        // Academic breakdown
+        // Fetch student's chosen electives so unchosen electives (e.g. HCI for ADS students) are excluded
+        let chosenElectiveIds = [];
+        let chosenElectiveTypes = [];
+        try {
+          const elRes = await db.query(
+            `SELECT subject_id, elective_type FROM student_electives WHERE UPPER(usn) = UPPER($1) AND semester = $2`,
+            [usn, student.semester]
+          );
+          chosenElectiveIds = elRes.rows.map(r => Number(r.subject_id));
+          chosenElectiveTypes = [...new Set(elRes.rows.map(r => r.elective_type).filter(Boolean))];
+        } catch (_) {}
+
+        // Academic breakdown (filtered by chosen electives)
         const breakdownRes = await db.query(
           `SELECT 
              s.subject_id,
              s.code AS course_code,
              s.name AS course_name,
+             COALESCE(s.course_type, 'Core') AS course_type,
              f.name AS faculty_name,
              COALESCE(att.classes_held, 0) AS classes_held,
              COALESCE(att.classes_attended, 0) AS classes_attended,
@@ -191,20 +204,31 @@ class MentoringService {
              COALESCE(el.status, 'Eligible') AS eligibility_status
            FROM subjects s
            LEFT JOIN faculty f ON s.assigned_faculty_id = f.faculty_id
-           LEFT JOIN attendance att ON s.subject_id = att.subject_id AND att.usn = $1
-           LEFT JOIN cie_marks cm ON s.subject_id = cm.subject_id AND cm.usn = $1
-           LEFT JOIN eligibility el ON s.subject_id = el.subject_id AND el.usn = $1
-           WHERE s.semester = $2 AND s.section = $3
+           LEFT JOIN attendance att ON s.subject_id = att.subject_id AND UPPER(att.usn) = UPPER($1)
+           LEFT JOIN cie_marks cm ON s.subject_id = cm.subject_id AND UPPER(cm.usn) = UPPER($1)
+           LEFT JOIN eligibility el ON s.subject_id = el.subject_id AND UPPER(el.usn) = UPPER($1)
+           WHERE s.semester = $2 AND (s.section = $3 OR s.section IS NULL OR s.section = '')
            ORDER BY s.code ASC`,
           [usn, student.semester, student.section]
         );
+
+        const filteredBreakdown = (breakdownRes.rows || []).filter(row => {
+          const ctype = row.course_type || '';
+          const isElective = ctype === 'Program Elective' || ctype === 'Open Elective';
+          if (!isElective || !chosenElectiveIds.length) return true;
+          if (chosenElectiveTypes.includes(ctype)) {
+            return chosenElectiveIds.includes(Number(row.subject_id));
+          }
+          return true;
+        });
 
         // Mentoring history
         const history = await this.getMenteeHistory(facultyId, usn, role);
 
         return {
           student,
-          academic_breakdown: breakdownRes.rows || [],
+          academic_breakdown: filteredBreakdown,
+          chosen_elective_ids: chosenElectiveIds,
           history
         };
       }
