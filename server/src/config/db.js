@@ -9,8 +9,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env.local') });
 require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
 
-const NEON_PRODUCTION_URL = "postgresql://neondb_owner:npg_wvqdKp5JB7UT@ep-delicate-base-bedrespv-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require";
-const activeDatabaseUrl = process.env.DATABASE_URL || NEON_PRODUCTION_URL;
+const activeDatabaseUrl = process.env.DATABASE_URL || '';
 
 // Ensure password is always a proper string (never undefined/null) if using separate DB params
 const dbPassword = process.env.DB_PASSWORD;

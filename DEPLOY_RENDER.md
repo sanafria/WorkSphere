@@ -46,8 +46,8 @@ Scroll down to the **Environment Variables** section and add:
 | :--- | :--- |
 | `NODE_ENV` | `production` |
 | `PORT` | `10000` |
-| `DATABASE_URL` | `postgresql://neondb_owner:npg_wvqdKp5JB7UT@ep-delicate-base-bedrespv-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require` |
-| `JWT_SECRET` | `worksphere_jwt_secret_dev_key_2026_sdmcet` |
+| `DATABASE_URL` | `postgresql://<user>:<password>@<your-neon-host>/neondb?sslmode=require` *(copy from Neon Console)* |
+| `JWT_SECRET` | `<generate-a-strong-random-secret>` |
 | `JWT_EXPIRES_IN` | `1d` |
 
 *(Note: Render also supports the included `render.yaml` Blueprint which pre-fills these automatically).*
