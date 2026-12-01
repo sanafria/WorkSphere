@@ -3,6 +3,7 @@ import { commonMore, MoreScreen } from '@/src/components/MoreScreen';
 export default function AdminMore() {
   return (
     <MoreScreen items={[
+      { icon: 'document-text-outline', title: 'Reports', subtitle: 'Export PDFs', href: '/reports' },
       { icon: 'school-outline', title: 'Students', subtitle: 'All enrolled students', href: '/admin-students' },
       { icon: 'person-outline', title: 'Faculty', href: '/faculty-list' },
       { icon: 'book-outline', title: 'Subjects', subtitle: 'Course configuration', href: '/subjects' },

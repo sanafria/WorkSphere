@@ -23,6 +23,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         <Animated.View
           entering={FadeInUp}
           exiting={FadeOutUp}
+          pointerEvents="none"
           style={[styles.toast, { top: insets.top + spacing.sm, backgroundColor: toast.kind === 'error' ? colors.error : colors.surfaceInverse }]}
           testID="app-toast"
         >

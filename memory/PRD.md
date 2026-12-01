@@ -23,6 +23,11 @@ User choices: use existing LIVE API (https://worksphere-wy8n.onrender.com/api), 
 - Admin students, faculty, subjects, concession review, tasks, MoM, graduated, import history, audit trail, config
 - Generic ListScreen (search, filter chips, show-more)
 
+## Iteration 3 (Dec 2026)
+- File uploads: concession medical certificate (camera photo auto-converted to PDF via expo-print, or PDF file); faculty documents upload/download/share/delete
+- PDF reports (faculty/HOD/admin): attendance shortage, CIE summary, eligibility register, mentor directory — preview + download & share
+- HOD allocation editing: subject allocations (add/change faculty/remove), mentor allocation (multi-select assign, remove)
+
 ## Backlog
 - P1: Date pickers instead of typed dates; PDF report download/share; medical certificate upload for concessions
 - P1: Bulk student import, subject/mentor allocation, timetable editing (HOD/Admin)

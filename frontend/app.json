@@ -8,11 +8,16 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.sdmcet.worksphere"
+      "bundleIdentifier": "com.sdmcet.worksphere",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Photograph certificates and documents to upload",
+        "NSPhotoLibraryUsageDescription": "Attach photos of documents from your gallery"
+      }
     },
     "android": {
       "package": "com.sdmcet.worksphere",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "permissions": ["android.permission.CAMERA"]
     },
     "web": {
       "bundler": "metro",
@@ -28,7 +33,15 @@
           "backgroundColor": "#fbf8f2"
         }
       ],
-      "@react-native-vector-icons/ionicons"
+      "@react-native-vector-icons/ionicons",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Photograph certificates and documents to upload",
+          "photosPermission": "Attach photos of documents from your gallery"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

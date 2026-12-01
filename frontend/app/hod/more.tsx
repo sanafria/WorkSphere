@@ -3,6 +3,7 @@ import { commonMore, MoreScreen } from '@/src/components/MoreScreen';
 export default function HodMore() {
   return (
     <MoreScreen items={[
+      { icon: 'document-text-outline', title: 'Reports', subtitle: 'Attendance, CIE & eligibility PDFs', href: '/reports' },
       { icon: 'analytics-outline', title: 'Academic monitoring', subtitle: 'Eligibility, attendance, CIE, risk', href: '/academic' },
       { icon: 'person-outline', title: 'Faculty', subtitle: 'Profiles, subjects & workload', href: '/faculty-list' },
       { icon: 'git-branch-outline', title: 'Subject allocation', href: '/subject-allocations' },

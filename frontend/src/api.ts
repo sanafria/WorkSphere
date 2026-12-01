@@ -6,6 +6,8 @@ let token: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 
 export const setToken = (t: string | null) => { token = t; };
+export const getToken = () => token;
+export const API_BASE = BASE as string;
 export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn; };
 
 export class ApiError extends Error {

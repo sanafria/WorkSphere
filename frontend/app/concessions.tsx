@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, useApi } from '@/src/api';
+import { useApi } from '@/src/api';
+import { uploadForm, PickedFile } from '@/src/utils/upload';
+import { FilePick } from '@/src/components/FilePick';
 import { useStudentOverview } from '@/src/hooks';
 import { Badge, Body, Button, Card, Field, fmtDate, H, IconButton, Muted, Screen, StateView, styles as ui } from '@/src/components/ui';
 import { Sheet } from '@/src/components/Sheet';
@@ -21,16 +23,19 @@ export default function Concessions() {
   const [to, setTo] = useState('');
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const [cert, setCert] = useState<PickedFile | null>(null);
   const subjects: any[] = o.data?.subject_table || [];
   const items = q.data || [];
 
   const submit = async () => {
     if (!subject || !isDate(from) || !isDate(to) || !reason.trim()) { toast('Choose a subject, enter dates as YYYY-MM-DD and a reason', 'error'); return; }
+    if (from > to) { toast('From date must be on or before To date', 'error'); return; }
+    if (!cert) { toast('Attach your medical certificate', 'error'); return; }
     setSaving(true);
     try {
-      await api('/concessions/apply', { method: 'POST', body: { subject_id: subject, from_date: from, to_date: to, reason: reason.trim() } });
+      await uploadForm('/concessions/apply', 'certificate', cert, { subject_id: subject, from_date: from, to_date: to, reason: reason.trim() });
       qc.invalidateQueries({ queryKey: ['/concessions/my-requests'] });
-      setOpen(false); setReason(''); setFrom(''); setTo(''); setSubject(null);
+      setOpen(false); setReason(''); setFrom(''); setTo(''); setSubject(null); setCert(null);
       toast('Concession request submitted to HOD');
     } catch (e: any) { toast(e.message, 'error'); } finally { setSaving(false); }
   };
@@ -64,6 +69,7 @@ export default function Concessions() {
           <View style={{ flex: 1 }}><Field label="To (YYYY-MM-DD)" value={to} onChangeText={setTo} placeholder="2026-12-03" testID="concession-to-input" /></View>
         </View>
         <Field label="Reason" value={reason} onChangeText={setReason} multiline placeholder="Medical reason" testID="concession-reason-input" />
+        <FilePick pdfOnly label="Medical certificate (required)" value={cert} onChange={setCert} testID="concession-certificate" />
         <Button title="Submit request" onPress={submit} loading={saving} testID="concession-submit-button" />
       </Sheet>
     </Screen>

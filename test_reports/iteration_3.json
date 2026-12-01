@@ -1,0 +1,40 @@
+{
+  "summary": "Frontend-only READ-ONLY E2E test (Expo web, 390x844) against the LIVE WorkSphere API. No write was sent: the only non-GET requests in every run were /auth/login and /auth/logout. PASS: (1) Student 2SD24IS041 Concessions: + opens concession-sheet with 12 subjects, the 'Medical certificate (required)' picker and only the Files button on web (camera/gallery hidden). Submitting with subject, dates and reason but no file shows the toast 'Attach your medical certificate'. The file chooser opens with accept=application/pdf; a selected file shows concession-certificate-selected and Remove resets it. Not submitted. (2) Faculty ISDT09 My documents: 0 docs (empty state OK), 5 filter chips, upload sheet with title, 4 category chips and Files (accept */*). The 'Add a title and choose a file' validation toast works; the sheet closes with Escape; nothing uploaded. (3) Reports (Faculty and HOD): all 4 report-type chips and the sem chips refresh the preview. Row counts: ATTENDANCE_SHORTAGE 1, CIE_SUMMARY 0, FULL_DETENTION_REGISTER 63, MENTOR_DIRECTORY 258 (sem5 69, sem3 63). The PDF downloads on web with no error toast: faculty attendance_shortage_sem3 (2063 B); HOD full_detention_register_sem3 (5223 B) and mentor_directory_sem3 (5408 B), all valid %PDF with content-type application/pdf. The export button is disabled (opacity 0.5) when there are no rows. (4) HOD Subject allocation: 30 allocations; sem chips (9 for Sem 3, 11 for Sem 5) and search ('java' gives 2) work. The Change faculty sheet shows 11 faculty with the current one (ISDT16) highlighted, and Save with an unchanged faculty gives the validation toast. The Remove confirm sheet's Cancel works. The + sheet lists 45 unallocated subjects, and its search and validation toast work; it closes without saving. (5) HOD Mentor allocation: '185 mapped · 73 unassigned' (258 total). The Unassigned chip gives 73 after show-more, Sem chips and mentor-name search work, and tapping cards selects them (footer 'Assign mentor (2)' then '(1)'). The assign sheet's faculty picker shows mentee counts and 'Choose a mentor' validation, then closes. Clear works; 'Remove mentor' opens the confirm sheet, Cancel works and the inner button does not toggle selection; Profile goes to student-detail. Unassigned cards show 'No mentor assigned' and no Remove button. (6) Regression: login, all 4 tabs and logout pass for HOD, Admin, Student and Faculty. No page errors. Found 2 minor UI bugs plus 1 high-risk native-only upload concern (untestable on web). No deprecated Expo packages detected (no expo-av/expo-barcode-scanner/expo-background-fetch). No SafeAreaView issues detected. Camera/photo permissions are configured in app.json.",
+  "backend_issues": {"critical": [], "minor": [{"endpoint": "GET /reports/data?reportType=CIE_SUMMARY", "issue": "Returns 0 rows for every semester for both Faculty and HOD (live data; consistent with empty CIE data in iteration 2). Not an app bug, but the CIE PDF can't be exported."}]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Toast overlay (src/components/Toast.tsx:26,39)", "issue": "The toast is absolutely positioned over the screen header (zIndex 100, no pointerEvents='none'/'box-none'), so for 3s after any toast it swallows taps on the header back and + buttons. Reproduced: after the 'Choose a subject and a faculty member' toast, tapping add-allocation-button did nothing.", "testID": "add-allocation-button", "priority": "MEDIUM"},
+      {"component": "Subject allocation add sheet (app/subject-allocations.tsx:91)", "issue": "When the subject search matches nothing, it shows 'Every subject is already allocated.' This is misleading; it should say 'No subjects match' when subTerm is set.", "testID": "allocation-subject-list", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Native file upload (src/utils/upload.ts:19-21)", "issue": "On native, the code reads the local file:// URI with expoFetch(file.uri).blob(). expo/fetch does not document support for local file URIs, so certificate/document uploads may fail on device with the generic 'Upload failed' message. The documented SDK 54+ approach is form.append(field, new File(file.uri)) using File from expo-file-system, which implements Blob. Not testable on web; verify on Expo Go.", "affected_testIDs": ["concession-submit-button", "document-upload-submit"]}
+    ],
+    "design_issues": [
+      {"screen": "Reports / chip rows", "issues": ["When a chip is selected, the horizontal chip row scrolls so that chip sits flush at x=0 (e.g. 'CIE summary' at the left screen edge, Sem 3 at x=6), losing the 16px side padding."]},
+      {"screen": "FilePick on web", "issues": ["The hint 'PDF up to 10 MB. Photos are converted to PDF.' shows on web even though the Camera/Photos buttons are hidden there."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "HIGH: In src/utils/upload.ts native branch, replace expoFetch(file.uri).blob() with `import { File } from 'expo-file-system'; form.append(field, new File(file.uri) as any, file.name)`, then verify concession and document upload on a device (camera, gallery and files).",
+    "MEDIUM: Make the Toast not block header taps: add pointerEvents='none' to the toast container, or move it below the header.",
+    "LOW: subject-allocations add sheet: show 'No subjects match' when subTerm is non-empty and unallocated is empty.",
+    "LOW: subject-allocations: subjectId selection uses only subject_id while rows are keyed by subject_id-section. If the same subject exists in 2 sections, both rows highlight, testIDs collide and saveNew picks the first. Select by a composite key instead.",
+    "LOW: Chips auto-scroll should keep the 16px left inset; on web, hide the 'Photos are converted to PDF' hint.",
+    "LOW: concessions: validate that from_date <= to_date before submit."
+  ],
+  "critical_code_review_comments": [
+    "upload.ts: on native, expo/fetch reading a file:// URI is unsupported or undocumented; use the expo-file-system File (Blob) instead.",
+    "subject-allocations.tsx:93 uses a duplicate-prone selection key (subject_id only).",
+    "Toast.tsx overlay intercepts touches over the header.",
+    "download.ts: the web path correctly sends the Bearer header and handles JSON errors. The native path uses File.downloadFileAsync with headers and Sharing (not testable on web)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "97% (all requested flows pass; 2 minor UI bugs; native upload untested)"},
+  "seed_data_creation": "None. No writes were performed. /tmp/test.pdf was only attached in the browser and removed; it was never submitted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Live production API; keep tests read-only (only auth POSTs allowed). More item testIDs are more-item-<route> (e.g. more-item-reports, more-item-subject-allocations, more-item-mentor-allocations, more-item-documents, more-item-concessions). Toasts block header taps for 3s, so wait about 3.5s after a validation toast before tapping the header +/back. Reports PDF download works on web via page.expect_download. Mentor list renders 60 at a time (show-more button). CIE_SUMMARY has no data. ISDT09's profile shows name 'Dr. Pushpalatha S Nikkam' with email geetasrikant@sdmcet.ac.in (live-data mismatch, not an app bug).",
+  "rca_of_issue": "Toast blocking: the Toast container View is absolute at top: insets.top+8 with zIndex 100 and no pointerEvents, so the hit-test lands on the toast instead of the header IconButton. Repro: Subject allocation, tap +, tap Allocate (validation toast), press Escape, tap + within 3s: the sheet does not open. Fix: pointerEvents='none' on the toast wrapper."
+}
