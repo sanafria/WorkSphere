@@ -97,12 +97,43 @@ const getStudentOverview = async (userId) => {
       };
     }
 
+    // 1b. Fetch student's chosen electives (so unchosen electives like HCI for ADS students are hidden)
+    let chosenElectiveIds = [];
+    let chosenElectiveTypes = [];
+    let selectedElectives = [];
+    try {
+      const elRes = await db.query(
+        `SELECT se.subject_id, se.elective_type, s.code AS subject_code, s.name AS subject_name
+         FROM student_electives se
+         JOIN subjects s ON se.subject_id = s.subject_id
+         WHERE se.usn = $1 AND se.semester = $2`,
+        [usn, semester]
+      );
+      selectedElectives = elRes.rows;
+      chosenElectiveIds = elRes.rows.map(r => Number(r.subject_id));
+      chosenElectiveTypes = [...new Set(elRes.rows.map(r => r.elective_type).filter(Boolean))];
+    } catch (_) {}
+
+    const filterByChosenElectives = (rows) => {
+      if (!chosenElectiveIds.length) return rows;
+      return rows.filter(row => {
+        const ctype = row.course_type || '';
+        const isElective = ctype === 'Program Elective' || ctype === 'Open Elective';
+        if (!isElective) return true;
+        if (chosenElectiveTypes.includes(ctype)) {
+          return chosenElectiveIds.includes(Number(row.subject_id));
+        }
+        return true;
+      });
+    };
+
     // 2. Query attendance per subject
     const attRes = await db.query(
       `SELECT
          sub.subject_id,
          sub.code AS course_code,
          sub.name AS course_name,
+         COALESCE(sub.course_type, 'Core') AS course_type,
          COALESCE(a.classes_held, 0) AS held,
          COALESCE(a.classes_attended, 0) AS attended,
          COALESCE(a.concession_added, 0) AS concession
@@ -113,7 +144,7 @@ const getStudentOverview = async (userId) => {
       [usn, semester]
     );
 
-    subjectTable = attRes.rows.map(row => {
+    subjectTable = filterByChosenElectives(attRes.rows).map(row => {
       const { percentage, attended, concession, held } = computeAttendance(
         row.attended, row.concession, row.held
       );
@@ -121,6 +152,7 @@ const getStudentOverview = async (userId) => {
         course_id: row.subject_id,
         course_code: row.course_code,
         course_name: row.course_name,
+        course_type: row.course_type,
         held,
         attended,
         concession,
@@ -132,8 +164,10 @@ const getStudentOverview = async (userId) => {
     // 3. Query CIE marks
     const marksRes = await db.query(
       `SELECT
+         sub.subject_id,
          sub.code AS course_code,
          sub.name AS course_name,
+         COALESCE(sub.course_type, 'Core') AS course_type,
          cm.ia1,
          cm.ia2,
          cm.ia3,
@@ -146,9 +180,11 @@ const getStudentOverview = async (userId) => {
       [usn, semester]
     );
 
-    marksByCourse = marksRes.rows.map(r => ({
+    marksByCourse = filterByChosenElectives(marksRes.rows).map(r => ({
+      course_id: r.subject_id,
       course_code: r.course_code,
       course_name: r.course_name,
+      course_type: r.course_type,
       assessments: [
         { type: 'IA-1', score: parseFloat(r.ia1 || 0), max_score: 50 },
         { type: 'IA-2', score: parseFloat(r.ia2 || 0), max_score: 50 },
