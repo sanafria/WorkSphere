@@ -1,0 +1,41 @@
+import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, fonts, radius, spacing } from '../theme';
+
+type Kind = 'success' | 'error';
+const Ctx = createContext<(msg: string, kind?: Kind) => void>(() => {});
+
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const [toast, setToast] = useState<{ msg: string; kind: Kind } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const insets = useSafeAreaInsets();
+  const show = useCallback((msg: string, kind: Kind = 'success') => {
+    if (timer.current) clearTimeout(timer.current);
+    setToast({ msg, kind });
+    timer.current = setTimeout(() => setToast(null), 3000);
+  }, []);
+  return (
+    <Ctx.Provider value={show}>
+      {children}
+      {toast && (
+        <Animated.View
+          entering={FadeInUp}
+          exiting={FadeOutUp}
+          style={[styles.toast, { top: insets.top + spacing.sm, backgroundColor: toast.kind === 'error' ? colors.error : colors.surfaceInverse }]}
+          testID="app-toast"
+        >
+          <Text style={styles.text}>{toast.msg}</Text>
+        </Animated.View>
+      )}
+    </Ctx.Provider>
+  );
+}
+
+export const useToast = () => useContext(Ctx);
+
+const styles = StyleSheet.create({
+  toast: { position: 'absolute', left: spacing.lg, right: spacing.lg, padding: spacing.lg, borderRadius: radius.md, zIndex: 100 },
+  text: { color: colors.onSurfaceInverse, fontFamily: fonts.text, fontSize: 14, fontWeight: '600' },
+});

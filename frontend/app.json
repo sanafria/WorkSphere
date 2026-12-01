@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "WorkSphere",
+    "slug": "worksphere",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "worksphere",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sdmcet.worksphere"
+    },
+    "android": {
+      "package": "com.sdmcet.worksphere",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#fbf8f2"
+        }
+      ],
+      "@react-native-vector-icons/ionicons"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

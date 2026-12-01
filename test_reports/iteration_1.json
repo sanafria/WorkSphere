@@ -1,0 +1,46 @@
+{
+  "summary": "Frontend-only E2E test of WorkSphere Expo app (web preview, 390x844) against the LIVE external API. All 4 roles logged in and redirected correctly (student/faculty/hod/admin); all requested screens, tabs, chips, sheets, back buttons and logout were exercised READ-ONLY (no submissions/mutations; one wrong-password attempt on admin only). Found and FIXED 4 bugs: (1) Notifications screen always empty ('0 unread / You're all caught up') although API returns items - react-query queryKey collision between useUnread (select->number) and notifications screen; (2) Session lost on browser reload/deep link - RoleTabs rendered screens before auth restore, unauthenticated requests got 401 and the 401-handler then logged the user out and wiped storage; (3) Meeting deliberations rendered as raw JSON ({\"sl_no\":1,\"matter\":...}); (4) Header back on a deep-linked screen threw 'GO_BACK was not handled'. All 4 fixes re-verified in browser. Remaining issues reported below (concession sheet subject list overlaps form fields, lists silently capped at 150, UTC date default, sheets not scrollable). No deprecated Expo packages detected (no expo-av / expo-barcode-scanner / expo-background-fetch); no SafeAreaView-from-react-native usage.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "GET /api/faculty/me/overview", "issue": "Live API returns allocated_subjects_count=1 for ISDT09 while /faculty/me/subjects returns 3 (labs not counted). App displays API value faithfully - backend data issue, FYI only."},
+    {"endpoint": "GET /api/admin/departments", "issue": "student_count/faculty_count are 0 for all departments incl. ISE (258 students exist). API data issue - Depts tab shows '0 students · 0 faculty'."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Concession apply sheet subject list", "issue": "Subject list is inside <View style={{maxHeight:180}}> without ScrollView/overflow hidden -> 9+ subjects overflow and visually overlap From/To/Reason fields and the Submit button; subjects beyond ~4 are hard to tap. Reference: /app/frontend/app/concessions.tsx:54", "testID": "concession-sheet", "priority": "HIGH"},
+      {"component": "Admin Users / HOD Students lists", "issue": "items.slice(0,150) silently truncates (Admin shows '270 of 270 accounts' but only 150 rows; HOD 258 students). Remaining records only reachable via search. Use FlatList (virtualized) or show 'showing 150 of N - refine search'. Reference: /app/frontend/app/admin/users.tsx:46, /app/frontend/app/hod/students.tsx:31", "testID": "admin-users-screen", "priority": "MEDIUM"},
+      {"component": "Mark attendance default date / mentee meeting_date", "issue": "todayStr uses new Date().toISOString().slice(0,10) (UTC). In IST between 00:00-05:30 the default date is yesterday -> attendance could be recorded for wrong date. Use local date formatting. Reference: /app/frontend/app/mark-attendance/[id].tsx:15, /app/frontend/app/mentee/[usn].tsx:25", "testID": "attendance-date-input", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sheet component", "issues": ["Sheet children are not scrollable; HOD task sheet already occupies 786/844px (backdrop only 58px) - with more faculty or keyboard open on device, Assign button/fields will be pushed off-screen. Wrap children in ScrollView with maxHeight. Reference: /app/frontend/src/components/Sheet.tsx:13"]},
+      {"screen": "Task sheet / Announcement sheet", "issues": ["Priority (Low/Medium/High) and audience (All/Students/Faculty) Chips are indented ~16px relative to other form fields (Chips has built-in horizontal padding)"]},
+      {"screen": "Chips (filters)", "issues": ["Chip height ~36px, below 44px touch-target guideline"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/tests/e2e_readonly_smoke.py"],
+  "action_items": [
+    "Fix concession sheet subject list overflow: replace View maxHeight wrapper with <ScrollView style={{maxHeight:180}} nestedScrollEnabled> (concessions.tsx:54)",
+    "Make Sheet content scrollable (ScrollView + maxHeight ~85%) so long forms (task sheet) never overflow",
+    "Replace slice(0,150) in admin/users.tsx and hod/students.tsx with FlatList or show truncation hint",
+    "Use local date (not toISOString UTC) for default attendance date and mentee meeting_date",
+    "Optional: align Chips inside sheets with form fields; raise chip min height to 44"
+  ],
+  "critical_code_review_comments": [
+    "useApi previously transformed data inside queryFn -> any two hooks sharing a path with different `select` corrupted each other's cache. Fixed by caching raw envelope and using react-query `select`.",
+    "RoleTabs only redirected when ready, but rendered child screens while !ready -> unauthenticated fetches. Fixed by gating AuthProvider children on `ready` and making the 401 handler only fire when the failing request was sent with the current token.",
+    "TypeScript check (tsc --noEmit) passes; no runtime page errors seen during the run."
+  ],
+  "updated_files": [
+    "/app/frontend/src/api.ts (useApi uses react-query select; 401 handler uses token captured at request time)",
+    "/app/frontend/src/auth.tsx (render children only after session restore: {ready ? children : null})",
+    "/app/frontend/app/meetings.tsx (deliberation text uses d.matter)",
+    "/app/frontend/src/components/ui.tsx (header back: router.canGoBack() ? back() : replace('/'))"
+  ],
+  "success_rate": {"backend": "N/A (external live API, not tested)", "frontend": "~90% of requested flows pass; 4 bugs fixed & verified, 3 UI bugs + design items open"},
+  "seed_data_creation": "None. No writes performed on live data (only typed into announcement title then dismissed; status sheet cancelled).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Live prod API - read-only testing only. /app/memory/test_credentials.md is MISSING (creds taken from review request: admin@uni.com/admin123, ISDT15/dev123, ISDT09/dev123, 2SD24IS041/Student@123). One wrong-password attempt already used on admin in iteration 1. Tapping a notification marks it read (write) - avoid. Admin users list is limited to 150 rendered rows.",
+  "rca_of_issue": "Notifications empty: same queryKey ['/notifications/my-notifications'] used by useUnread (returns number) and Notifications screen (expects object); cached number -> q.data.notifications undefined. Session loss on reload: tabs mounted before AsyncStorage/localStorage restore -> requests without Bearer -> 401 -> onUnauthorized saw restored token -> logout() wiped storage."
+}

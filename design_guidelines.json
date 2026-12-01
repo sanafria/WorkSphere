@@ -1,0 +1,139 @@
+{
+  "app_name": "WorkSphere",
+  "personality": "1 iOS-Native Clean structure with 3 Editorial Mobile warmth and typography",
+  "personality_one_liner": "An elegant, highly legible academic portal that blends strict institutional utility with warm editorial aesthetics.",
+  "color": {
+    "surface": "#fbf8f2",
+    "onSurface": "#252726",
+    "surfaceSecondary": "#ffffff",
+    "onSurfaceSecondary": "#252726",
+    "surfaceTertiary": "#f3ede2",
+    "onSurfaceTertiary": "#252726",
+    "surfaceInverse": "#252726",
+    "onSurfaceInverse": "#fbf8f2",
+    "brand": "#73000A",
+    "brandPrimary": "#73000A",
+    "onBrandPrimary": "#ffffff",
+    "brandSecondary": "#a5b496",
+    "onBrandSecondary": "#252726",
+    "brandTertiary": "#d1d7c9",
+    "onBrandTertiary": "#252726",
+    "success": "#a5b496",
+    "onSuccess": "#252726",
+    "warning": "#d98324",
+    "onWarning": "#ffffff",
+    "error": "#b22222",
+    "onError": "#ffffff",
+    "border": "#e2ded4",
+    "borderStrong": "#c3d0b8",
+    "divider": "#e2ded4",
+    "muted": "#646662",
+    "onBrand": "#ffffff"
+  },
+  "typography": {
+    "displayFontFamily": "Lora-Regular",
+    "textFontFamily": "Satoshi-Regular",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Maintain iOS-native vertical rhythm. Cards never flush to screen edges, use consistent gaps. Maximize use of negative space for a calming experience.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Ionicons",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use glassmorphism on the bottom tab bar",
+      "Use frosted glass on sticky headers over scrolling content",
+      "Apply frosted overlays on 'Featured' or prominent campus announcement cards"
+    ],
+    "dont's": [
+      "Never apply glass to input fields, buttons, or standard list rows",
+      "Avoid stacking multiple blur layers"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Login",
+      "purpose": "Role-based authentication entry point for Admin, HOD, Faculty, and Students.",
+      "states": {
+        "loading": "Centered brand-colored spinner with subtle text 'Authenticating...'",
+        "empty": "N/A",
+        "error": "Inline text below inputs or a full-width bottom sheet overlay for connection/credential errors."
+      },
+      "layout": "Use a segmented control for role selection (Student/Faculty/HOD/Admin). Large, touch-friendly inputs. The background can use a blurred/abstract campus architectural view with a gradient scrim ensuring total legibility of the inputs and maroon crest."
+    },
+    {
+      "name": "Student Dashboard",
+      "purpose": "A glanceable read-only dashboard prioritizing KPIs like attendance %, CIE marks, and upcoming events.",
+      "states": {
+        "loading": "Skeleton loading state mimicking the KPI cards and upcoming list.",
+        "empty": "Illustration of a calendar/books with text 'No active semester data found.'",
+        "error": "Card displaying 'Unable to fetch dashboard data' with a 'Retry' button."
+      },
+      "layout": "Lead with top-level KPI summary cards (Attendance %, CGPA) arranged in a 2-col grid. Followed by a list of color-coded upcoming tasks (assignments/CIE) sorted by urgency. Finish with recent announcements in a single column."
+    },
+    {
+      "name": "Faculty Attendance Marking",
+      "purpose": "High-speed, friction-free daily attendance marking for teachers.",
+      "states": {
+        "loading": "Spinner indicating 'Loading student roster...'",
+        "empty": "Message stating 'No classes scheduled for today.'",
+        "error": "Message stating 'Failed to load roster. Check connectivity.' with a Retry CTA."
+      },
+      "layout": "Default all students to 'Present'. Display a 'Mark All' utility at the top for bulk actions. List students with their roll numbers, utilizing a 5-status toggling UI (Present, Absent, etc.). Provide a live summary counter at the bottom of the screen (e.g., '42 present, 3 absent') pinned as a sticky footer along with a 'Submit' CTA."
+    }
+  ],
+  "images": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1731349219592-60ca16964631?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwYnVpbGRpbmclMjBzdW5ueXxlbnwwfHx8fDE3OTYxMTU4NDZ8MA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1731349219592-60ca16964631?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwxfHx1bml2ZXJzaXR5JTIwY2FtcHVzJTIwYnVpbGRpbmclMjBzdW5ueXxlbnwwfHx8fDE3OTYxMTU4NDZ8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "University campus building architecture"
+    },
+    "header_texture": {
+      "url": "https://images.unsplash.com/photo-1659007747376-3811b34e458f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGNyZWFtJTIwdGV4dHVyZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzk2MTE1ODQ2fDA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1659007747376-3811b34e458f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGNyZWFtJTIwdGV4dHVyZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzk2MTE1ODQ2fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Abstract cream texture background"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Load custom fonts (Lora and Satoshi) purely via expo-font from local assets as requested, DO NOT use @expo-google-fonts.",
+    "Strictly use @react-native-vector-icons/ionicons.",
+    "Implement tab navigation capping at 4 tabs max per role.",
+    "For Faculty Attendance, use an 'all default to Present' design strategy, minimizing interaction time, with a sticky counter and save button at the bottom.",
+    "Ensure the institution's color palette (cream #fbf8f2, ink #252726, sage #a5b496, maroon #73000A) drives the entire UI to keep the academic/editorial feel.",
+    "Student dashboards must lead with actionable, color-coded urgency lists and KPIs pulled exclusively from real REST APIs (no dummy/mock data)."
+  ]
+}
