@@ -4,6 +4,7 @@
   "webDir": "client",
   "bundledWebRuntime": false,
   "server": {
+    "url": "https://worksphere-wy8n.onrender.com",
     "androidScheme": "https",
     "iosScheme": "https",
     "cleartext": true,

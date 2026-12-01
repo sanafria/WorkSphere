@@ -54,11 +54,16 @@
       const custom = localStorage.getItem('worksphere_api_url') || localStorage.getItem('API_BASE_URL');
       if (custom) return custom.replace(/\/+$/, '');
     }
-    const isNative = (typeof window !== 'undefined' && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    const isNative = (typeof window !== 'undefined') && (
+      (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+      (window.location && (window.location.protocol === 'capacitor:' || window.location.protocol === 'file:' || (window.location.hostname === 'localhost' && !window.location.port)))
+    );
     if (isNative) {
       const stored = localStorage.getItem('worksphere_api_url');
-      if (stored) return stored.replace(/\/+$/, '');
-      return 'http://10.238.47.25:5000/api';
+      if (stored && !/^https?:\/\/(172\.23\.159\.25|10\.238\.47\.25)(:\d+)?/i.test(stored.trim())) {
+        return stored.replace(/\/+$/, '');
+      }
+      return 'https://worksphere-wy8n.onrender.com/api';
     }
     if (typeof window !== 'undefined' && window.location && window.location.hostname) {
       const isLocalSeparate = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '5000';

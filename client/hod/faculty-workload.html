@@ -73,8 +73,8 @@
           </div>
           <div class="ws-card-body p-0">
             <div class="table-responsive">
-              <table class="table table-hover align-middle mb-0">
-                <thead class="table-light small">
+              <table class="table table-hover align-middle mb-0" style="min-width: 820px;">
+                <thead class="table-light small text-nowrap">
                   <tr>
                     <th>Faculty Member</th>
                     <th>Designation &amp; Administrative Roles</th>
@@ -331,18 +331,18 @@
                 <span class="badge bg-light text-secondary border">${escapeHtml(f.designation)}</span>
                 <div class="d-flex flex-wrap">${rolesHtml}</div>
               </td>
-              <td class="text-center small">
-                <div><strong>${f.norm_hours}h</strong> norm</div>
-                ${f.total_relaxation > 0 ? `<div class="text-success">&minus;${f.total_relaxation}h relax</div>` : '<div class="text-muted">No relax</div>'}
+              <td class="text-center small text-nowrap">
+                <div><strong>${f.norm_hours ?? f.cadre_norm_hours ?? 16}h</strong> norm</div>
+                ${(f.total_relaxation ?? f.relaxation_hours ?? 0) > 0 ? `<div class="text-success">&minus;${f.total_relaxation ?? f.relaxation_hours}h relax</div>` : '<div class="text-muted">No relax</div>'}
               </td>
-              <td class="text-center fw-bold text-dark">${f.min_required_hours} hrs</td>
-              <td class="text-center">${f.weekly_hours} hrs</td>
-              <td class="text-center">${f.lab_hours} hrs</td>
-              <td class="text-center">
-                <span class="fw-bold text-primary fs-6">${f.total_contact_hours} hrs</span>
-                <div class="small ${f.variance < 0 ? 'text-warning-emphasis' : 'text-muted'}" style="font-size:0.72rem;">(${diffText} vs min)</div>
+              <td class="text-center fw-bold text-dark text-nowrap">${f.min_required_hours ?? 16} hrs</td>
+              <td class="text-center text-nowrap">${f.weekly_hours ?? f.theory_hours ?? 0} hrs</td>
+              <td class="text-center text-nowrap">${f.lab_hours ?? 0} hrs</td>
+              <td class="text-center text-nowrap">
+                <span class="fw-bold text-primary fs-6">${f.total_contact_hours ?? f.actual_scheduled_hours ?? 0} hrs</span>
+                <div class="small ${(f.variance ?? 0) < 0 ? 'text-warning-emphasis' : 'text-muted'}" style="font-size:0.72rem;">(${diffText} vs min)</div>
               </td>
-              <td class="text-center fw-semibold text-success">${f.mentees_count}</td>
+              <td class="text-center fw-semibold text-success text-nowrap">${f.mentees_count ?? 0}</td>
               <td class="text-center">
                 <span class="badge ${statusBadge}">${escapeHtml(f.status)}</span>
               </td>

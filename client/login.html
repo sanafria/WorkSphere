@@ -779,7 +779,10 @@
         let res = null;
         let data = null;
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        const wakeHintId = setTimeout(() => {
+          btnText.innerHTML = 'Waking up server...';
+        }, 4000);
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
 
         try {
           res = await fetch(loginUrl, {
@@ -790,8 +793,9 @@
             body: JSON.stringify({ identifier, password, email: identifier })
           });
           clearTimeout(timeoutId);
+          clearTimeout(wakeHintId);
 
-          if (res && res.ok) {
+          if (res) {
             const contentType = (res.headers && res.headers.get('content-type')) || '';
             if (contentType.includes('application/json')) {
               try {
@@ -801,9 +805,15 @@
           }
         } catch (_) {
           clearTimeout(timeoutId);
+          clearTimeout(wakeHintId);
         }
 
-        // Offline standalone fallback: if backend is offline or unreachable, authenticate locally!
+        // If the real server responded with an explicit auth error (e.g., wrong password), show it instead of logging into mock mode!
+        if (res && data && data.success === false) {
+          throw new Error(data.message || data.error || 'Invalid credentials. Please check your User ID and password.');
+        }
+
+        // Offline standalone fallback: ONLY if backend is genuinely offline/unreachable
         if (!data || !data.success) {
           const rawId = (identifier || '').trim();
           const norm = rawId.toLowerCase();
@@ -968,6 +978,15 @@
         btnText.innerHTML = 'Sign In <i class="bi bi-arrow-right ms-1"></i>';
       }
     });
+
+    // Pre-warm the Render backend as soon as login page opens so Sign In is instant
+    (function prewarmBackend() {
+      try {
+        const apiBase = (typeof getApiBase === 'function') ? getApiBase() : ((typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api');
+        const healthUrl = apiBase.replace(/\/+$/, '') + '/health';
+        fetch(healthUrl, { method: 'GET', mode: 'cors' }).catch(() => {});
+      } catch (_) {}
+    })();
   </script>
 </body>
 

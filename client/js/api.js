@@ -4,17 +4,27 @@
  * API requests, and role-based redirect/guard helpers.
  */
 
+const RENDER_PROD_API_URL = 'https://worksphere-wy8n.onrender.com/api';
+
 const API_BASE_URL = window.API_BASE_URL || (function () {
-  // 1. Allow explicit override via localStorage (useful on physical mobile devices or custom test servers)
+  const isCapacitorNative = (typeof window !== 'undefined') && (
+    (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+    (window.location && (window.location.protocol === 'capacitor:' || window.location.protocol === 'file:' || (window.location.hostname === 'localhost' && !window.location.port)))
+  );
+
+  // 1. Allow explicit override via localStorage, but clear stale private LAN IPs from older APK installs
   if (typeof window !== 'undefined' && window.localStorage) {
     const customUrl = localStorage.getItem('worksphere_api_url') || localStorage.getItem('API_BASE_URL');
     if (customUrl) {
-      return customUrl.replace(/\/+$/, '');
+      const isStaleLan = /^https?:\/\/(172\.23\.159\.25|10\.238\.47\.25)(:\d+)?/i.test(customUrl.trim());
+      if (isCapacitorNative && isStaleLan) {
+        localStorage.removeItem('worksphere_api_url');
+        localStorage.removeItem('API_BASE_URL');
+      } else {
+        return customUrl.replace(/\/+$/, '');
+      }
     }
   }
-
-  // 2. Detect native mobile runtime (Capacitor on Android or iOS)
-  const isCapacitorNative = (typeof window !== 'undefined' && window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 
   if (typeof window !== 'undefined' && window.location) {
     const hostname = window.location.hostname || '';
@@ -22,17 +32,12 @@ const API_BASE_URL = window.API_BASE_URL || (function () {
     const protocol = window.location.protocol || 'http:';
 
     if (isCapacitorNative) {
-      // In native Capacitor on physical device or emulator:
-      // Prefer custom configured URL if set; otherwise use the local PC network IP or deployed Render URL
-      const stored = localStorage.getItem('worksphere_api_url');
-      if (stored) return stored.replace(/\/+$/, '');
-      return 'http://172.23.159.25:5000/api';
+      return RENDER_PROD_API_URL;
     }
 
     // In desktop browser or web environment
     const isLocalSeparateDevServer = (hostname === 'localhost' || hostname === '127.0.0.1') && port && port !== '5000';
     if (isLocalSeparateDevServer) {
-      // If a cloud backend is set, allow cross-origin cloud API calls
       const customCloudUrl = localStorage.getItem('worksphere_api_url');
       if (customCloudUrl) return customCloudUrl.replace(/\/+$/, '');
       return `${protocol}//${hostname}:5000/api`;
@@ -110,23 +115,30 @@ if (typeof window !== 'undefined' && window.fetch) {
     const isApiCall = urlStr.includes('/api') || urlStr.includes('/student/') || urlStr.includes('/faculty/') || urlStr.includes('/hod/') || urlStr.includes('/admin/') || urlStr.includes('/auth/') || urlStr.includes('/timetable') || urlStr.includes('/notifications') || urlStr.includes('/placements');
 
     if (isApiCall) {
+      // Rewrite relative /api/... paths to the configured absolute backend URL (essential for Capacitor Android/iOS)
+      let targetResource = resource;
+      if (typeof resource === 'string' && resource.startsWith('/api') && /^https?:\/\//i.test(API_BASE_URL)) {
+        targetResource = API_BASE_URL.replace(/\/+$/, '') + resource.slice(4);
+      }
+
       try {
         const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         let tid = null;
         if (ctrl && !options.signal) {
-          tid = setTimeout(() => ctrl.abort(), 15000);
+          // 60s timeout to allow Render free-tier cold starts without falsely falling back to mock data
+          tid = setTimeout(() => ctrl.abort(), 60000);
         }
         const optWithSig = ctrl && !options.signal ? { ...options, signal: ctrl.signal } : options;
-        const resp = await _origFetch.call(this, resource, optWithSig);
+        const resp = await _origFetch.call(this, targetResource, optWithSig);
         if (tid) clearTimeout(tid);
 
         const ct = (resp.headers && resp.headers.get('content-type')) || '';
-        if (resp.ok && ct.includes('application/json')) {
+        if (ct.includes('application/json')) {
           return resp;
         }
       } catch (_) { }
 
-      // Server unreachable, offline, timed out, or returned HTML -> serve offline mock response!
+      // Server genuinely unreachable or offline -> serve offline mock response
       const mockResult = getOfflineMockResponse(urlStr, (options.method || 'GET'), options.body);
       return new Response(JSON.stringify(mockResult), {
         status: 200,
@@ -355,7 +367,7 @@ async function apiFetch(endpoint, options = {}, maybeBody = null, maybeExtra = {
   let timeoutId = null;
   if (controller && !config.signal) {
     config.signal = controller.signal;
-    timeoutId = setTimeout(() => controller.abort(), 15000);
+    timeoutId = setTimeout(() => controller.abort(), 60000);
   }
 
   try {
