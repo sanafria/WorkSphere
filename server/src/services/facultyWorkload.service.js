@@ -81,7 +81,8 @@ function getNormsConfig() {
 async function getDepartmentWorkload() {
   try {
     const termInfo = await adminConfigService.getActiveSemesterTermInfo();
-    const activeSemesters = termInfo.semesters; // [1,3,5,7] or [2,4,6,8]
+    // Always include 1st-year semesters (1 & 2) alongside the active term so 1st-year subjects always reflect in workload
+    const activeSemesters = [...new Set([...(termInfo.semesters || [1, 3, 5, 7]), 1, 2])];
 
     // 1. Fetch faculty base details + subject_allocations (filtered to active term) + mentee counts
     const facQuery = `
