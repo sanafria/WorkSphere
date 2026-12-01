@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { usePathname } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, useApi } from '@/src/api';
 import { list } from '@/src/hooks';
@@ -11,6 +12,7 @@ type F = 'Pending' | 'Approved' | 'Rejected' | 'all';
 
 export default function Approvals() {
   const q = useApi<any[]>('/hod/concessions');
+  const review = usePathname() === '/concession-review';
   const qc = useQueryClient();
   const toast = useToast();
   const [f, setF] = useState<F>('Pending');
@@ -36,7 +38,7 @@ export default function Approvals() {
   };
 
   return (
-    <Screen title="Approvals" subtitle="Medical attendance concessions" tab refreshing={q.isRefetching} onRefresh={q.refetch} testID="hod-approvals-screen"
+    <Screen title={review ? 'Concession review' : 'Approvals'} back={review} tab={!review} refreshing={q.isRefetching} onRefresh={q.refetch} testID="hod-approvals-screen"
       stickyBelowHeader={<Chips value={f} onChange={setF} testIDPrefix="approval-filter" options={[{ key: 'Pending', label: 'Pending' }, { key: 'Approved', label: 'Approved' }, { key: 'Rejected', label: 'Rejected' }, { key: 'all', label: 'All' }]} />}>
       <StateView loading={q.isLoading} error={q.error} onRetry={q.refetch} empty={!q.isLoading && !q.error && !items.length} emptyText={`No ${f === 'all' ? '' : f.toLowerCase() + ' '}concession requests.`} emptyIcon="medkit-outline" />
       {items.map((c, i) => {

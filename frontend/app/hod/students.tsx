@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { router } from 'expo-router';
 import { useApi } from '@/src/api';
 import { list } from '@/src/hooks';
 import { Badge, Button, Card, Chips, Field, H, Muted, pct, Screen, StateView } from '@/src/components/ui';
@@ -30,7 +31,7 @@ export default function HodStudents() {
       }>
       <StateView loading={q.isLoading} error={q.error} onRetry={q.refetch} empty={!q.isLoading && !q.error && !items.length} emptyText="No students match." emptyIcon="search-outline" />
       {items.slice(0, limit).map((s, i) => (
-        <Card key={s.usn} index={i} testID={`hod-student-${s.usn}`}>
+        <Card key={s.usn} index={i} testID={`hod-student-${s.usn}`} onPress={() => router.push(`/student-detail/${s.usn}`)}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
             <View style={{ flex: 1 }}><H style={{ fontSize: 15 }}>{s.name}</H><Muted>{s.usn} · Sem {s.semester} {s.section}</Muted></View>
             <Badge label={s.eligibility_status || s.academic_status || '—'} />

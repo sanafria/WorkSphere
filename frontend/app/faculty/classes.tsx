@@ -21,6 +21,7 @@ export default function Classes() {
             <Button title="Attendance" icon="checkmark-done" style={{ flex: 1 }} onPress={() => router.push(`/mark-attendance/${s.subject_id}`)} testID={`class-attendance-button-${s.subject_id}`} />
             <Button title="CIE" icon="create-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push(`/cie/${s.subject_id}`)} testID={`class-cie-button-${s.subject_id}`} />
           </View>
+          <Button title="Eligibility list" icon="shield-checkmark-outline" variant="secondary" onPress={() => router.push(`/eligibility/${s.subject_id}`)} testID={`class-eligibility-button-${s.subject_id}`} />
         </Card>
       ))}
     </Screen>

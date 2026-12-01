@@ -8,6 +8,9 @@ export default function FacultyMore() {
       { icon: 'medkit-outline', title: 'Concession updates', subtitle: 'Apply approved concessions', href: '/concession-updates' },
       { icon: 'checkbox-outline', title: 'Tasks', href: '/tasks' },
       { icon: 'chatbubbles-outline', title: 'Meetings', href: '/meetings' },
+      { icon: 'folder-outline', title: 'My documents', href: '/documents' },
+      { icon: 'library-outline', title: 'Governance', subtitle: 'BOS · BOE · PBSA', href: '/governance' },
+      { icon: 'document-attach-outline', title: 'MoUs', subtitle: 'Industry partnerships', href: '/mous' },
       ...commonMore,
     ]} />
   );

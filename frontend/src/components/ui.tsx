@@ -200,7 +200,7 @@ export function Chips<T extends string>({ options, value, onChange, testIDPrefix
       {options.map((o) => {
         const active = o.key === value;
         return (
-          <Pressable key={o.key} onPress={() => onChange(o.key)} testID={`${testIDPrefix}-${o.key}`}
+          <Pressable key={o.key} onPress={() => onChange(o.key)} testID={`${testIDPrefix}-${o.key}`} hitSlop={{ top: 4, bottom: 4 }}
             style={[styles.chip, active && { backgroundColor: colors.surfaceInverse, borderColor: colors.surfaceInverse }]}>
             <Text style={[styles.chipText, active && { color: colors.onSurfaceInverse }]}>{o.label}</Text>
           </Pressable>

@@ -1,0 +1,54 @@
+{
+  "summary": "Frontend-only READ-ONLY E2E test (Expo web, 390x844) against the LIVE WorkSphere API, all 4 roles. PASS: login screen shows the ISE entrance photo (login-background-image, 390x844, loaded, naturalWidth 1200) and the title/card are readable; login works for all roles. Student: More -> My profile renders. Faculty: Classes -> Eligibility list -> /eligibility/21 with working search and All/Eligible/Detained chips plus show-more; My documents (empty, which is expected), Governance BOS/BOE/PBSA chips and expandable cards, and MoUs that expand when tapped. HOD: Academic monitoring (4 tab chips), Faculty list -> faculty-detail, Subject allocation, Mentor allocation -> student-detail, Department timetable sem chips, Budget KPIs, categories and expenses. The add-expense sheet opened and closed with Escape and was never saved. Governance and MoUs work; tapping a Students tab row opens student-detail and back works. Admin: all 13 More items open and load data with no errors (Students, Faculty, Subjects, Eligibility & monitoring, Concession review, Mentor allocation, Timetable, Tasks, Minutes of meetings, Graduated students, Import history, Audit trail, Academic config). Regression: the home dashboard, the 4 tabs per role, notifications (unread counts shown) and logout all work for every role. No page errors. No deprecated Expo packages detected (no expo-av/expo-barcode-scanner/expo-background-fetch) and no SafeAreaView issues detected. Found 1 functional bug (faculty-detail contact hours always shows '—') and several minor UX/data issues, listed below. No code was modified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /hod/students/{usn}/attendance and /cie (external API)", "issue": "Returns all 75 department subjects for every student (a Sem 1 student gets Sem 3/5/7 subjects) and the rows have no semester field."},
+      {"endpoint": "GET /admin/graduated-students/stats (external API)", "issue": "Returns average_cgpa 8.25 for 2026 while the list and total are 0, so the KPIs contradict each other."},
+      {"endpoint": "GET /mous, /hod/mous (external API)", "issue": "The MoU that expired on Nov 25, 2026 still has status 'Active' (today is Dec 1, 2026)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "faculty-detail/[id].tsx Contact hours KPI", "issue": "Always shows '—'. The code reads w.total_contact_hours ?? w.total_hours, but /hod/faculty/{id}/workload returns weekly_teaching_hours (e.g. 5 for ISDT31). Reference: /app/frontend/app/faculty-detail/[id].tsx:27", "testID": "faculty-detail-hours", "priority": "MEDIUM"},
+      {"component": "ListScreen empty state when a filter has no matches", "issue": "When a filter or search returns 0 rows, the screen shows the generic emptyText (e.g. 'No students enrolled.' on the Eligibility 'Eligible' chip even though there are 63 students). It should say something like 'No matches for this filter'. Reference: /app/frontend/src/components/ListScreen.tsx:49", "testID": "subject-eligibility-screen-filter-eligible", "priority": "LOW"},
+      {"component": "student-detail/[usn].tsx", "issue": "Renders all 75 attendance cards and all 75 CIE cards with no pagination, filtering or limit. The page is very long and shows subjects from other semesters. Suggest filtering rows by classes_held>0 or by the semester digit in subject_code, or collapsing them. Reference: /app/frontend/app/student-detail/[usn].tsx:34,44", "testID": "student-detail-screen", "priority": "LOW"},
+      {"component": "mous.tsx status badge", "issue": "Shows the API status 'Active' for a MoU that has already expired. Suggest showing 'Expired' on the client when the expiry date is earlier than today. Reference: /app/frontend/app/mous.tsx:21", "testID": "mou-1", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Academic monitoring (/academic)", "issues": ["The primary tab chips (Eligibility/Attendance/CIE/At risk) sit below the search box and the All/High risk/Eligible filter chips. The hierarchy is inverted: the view switcher should be on top. The header prop is rendered after the search/filters in ListScreen."]},
+      {"screen": "Audit trail (/audit)", "issues": ["Details are shown as raw JSON ({\"minimum_cie\":20,...}). Format them as key: value pairs, as was done for meeting deliberations in iteration 1."]},
+      {"screen": "Concession review (admin)", "issues": ["The More item is called 'Concession review' but the screen title says 'Approvals'."]},
+      {"screen": "Subject eligibility (/eligibility/[id])", "issues": ["The header is a generic 'Eligibility' and does not name the subject, although the API returns data.subject (code and name)."]},
+      {"screen": "Touch targets", "issues": ["The login 'Show' password toggle is 35x18px (Text onPress); add hitSlop or padding to reach 44px.", "Chips (filters and tabs) are 36px tall, below the 44px minimum; add hitSlop."]},
+      {"screen": "Login", "issues": ["The background photo is loaded from a remote customer-assets URL. Bundle it locally (assets/images + require) so it shows offline and on first paint on native, and set a fallback background colour."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_2.json"],
+  "action_items": [
+    "faculty-detail/[id].tsx:27 - use w.weekly_teaching_hours ?? w.total_contact_hours ?? w.total_hours for the Contact hours KPI",
+    "ListScreen: show a 'No matches' empty message when the unfiltered list is not empty but the filter or search result is empty",
+    "student-detail: limit, filter (classes_held>0 or the student's semester) or paginate the attendance and CIE rows",
+    "Academic monitoring: render the tab chips (header) above the search and filters",
+    "Audit trail: pretty-print the JSON in the details field",
+    "Rename the admin concession-review screen title, or the More item, so they match",
+    "Eligibility screen: show the subject name and code from data.subject in the header subtitle",
+    "MoUs: derive 'Expired' when the expiry date has passed",
+    "Add hitSlop to the login password toggle and to the chips",
+    "Bundle the login background image as a local asset"
+  ],
+  "critical_code_review_comments": [
+    "No deprecated Expo packages and no react-native SafeAreaView usage were found.",
+    "All files are under 300 lines; the ListScreen abstraction is reused well.",
+    "The login background uses expo-image with a remote URI (works in the test, but depends on the network)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (external live API, not tested)", "frontend": "95% - every requested flow works; 1 functional display bug (contact hours) plus minor UX issues"},
+  "seed_data_creation": "None. No write actions were performed. The expense sheet was opened, the title field was typed into and the sheet was dismissed without saving. No notifications were tapped.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Live production API: test read-only. Credentials are in /app/memory/test_credentials.md. The tabs keep earlier screens in the DOM, so check page.url rather than body text after switching tabs. HOD Students row testIDs are hod-student-<USN>; filter chips use hod-student-filter-*. Admin More testIDs are more-item-<href without slashes> (e.g. more-item-admin-students). HOD academic attendance/cie, documents, graduated and tasks are legitimately empty. The API's academic eligibility data covers only Sem 3 (63 students).",
+  "rca_of_issue": "Contact hours '—': the field names in faculty-detail do not match the /hod/faculty/{id}/workload response, which returns weekly_teaching_hours, total_subjects, total_credits and mentees_count."
+}

@@ -16,6 +16,13 @@ User choices: use existing LIVE API (https://worksphere-wy8n.onrender.com/api), 
 - HOD: department KPIs, student search/filter, concession approve/reject, workload, task assignment, meetings, announcement publishing
 - Admin: overview, users search + activate/deactivate, departments
 
+## Iteration 2 (Dec 2026)
+- Login background = ISE department entrance photo (user upload, public asset URL)
+- Student profile; Faculty subject eligibility, documents, governance (BOS/BOE/PBSA), MoUs
+- HOD academic monitoring, faculty list/detail, student detail, subject & mentor allocation, dept timetable, budget (+add expense)
+- Admin students, faculty, subjects, concession review, tasks, MoM, graduated, import history, audit trail, config
+- Generic ListScreen (search, filter chips, show-more)
+
 ## Backlog
 - P1: Date pickers instead of typed dates; PDF report download/share; medical certificate upload for concessions
 - P1: Bulk student import, subject/mentor allocation, timetable editing (HOD/Admin)
