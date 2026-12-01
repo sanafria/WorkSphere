@@ -167,10 +167,13 @@ async function getFolders() {
   const res = await db.query(`
     SELECT
       f.*,
-      COUNT(fl.file_id)::int AS file_count
+      COALESCE(fl.file_count, 0)::int AS file_count
     FROM incharge_folders f
-    LEFT JOIN incharge_files fl ON f.folder_id = fl.folder_id
-    GROUP BY f.folder_id
+    LEFT JOIN (
+      SELECT folder_id, COUNT(*)::int AS file_count
+      FROM incharge_files
+      GROUP BY folder_id
+    ) fl ON f.folder_id = fl.folder_id
     ORDER BY f.created_at DESC, f.folder_id DESC
   `);
   return res.rows;
