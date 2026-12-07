@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3C4A32" />
+  <title>WorkSphere Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+  <!-- Splash / Boot Loader -->
+  <div id="bootScreen" class="screen screen-center">
+    <div class="boot-brand">
+      <div class="brand-mark"><i class="bi bi-mortarboard-fill"></i></div>
+      <h1>WorkSphere</h1>
+      <p>SDMCET &middot; Dept. of ISE</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="screen hidden">
+    <div class="login-wrap">
+      <div class="login-header">
+        <div class="brand-mark lg"><i class="bi bi-mortarboard-fill"></i></div>
+        <h1>WorkSphere</h1>
+        <p>SDMCET Information Science &amp; Engineering</p>
+      </div>
+
+      <form id="loginForm" class="login-card" autocomplete="on">
+        <div class="field">
+          <label for="loginId">User ID / USN / Email</label>
+          <div class="input-wrap">
+            <i class="bi bi-person"></i>
+            <input id="loginId" type="text" placeholder="e.g. ISDT24, 2SD24IS046, hod, admin" required autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <i class="bi bi-lock"></i>
+            <input id="loginPassword" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" id="togglePwdBtn" class="icon-btn-inline" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="alert-box hidden"></div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-primary-full">
+          <span id="loginBtnLabel">Sign In</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+
+        <p class="login-footnote">
+          <span class="live-dot"></span> Connected to live SDMCET cloud server
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Mobile App Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Top App Bar -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button id="backBtn" class="top-icon-btn hidden" aria-label="Go back">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <div class="top-brand-dot" id="topRoleIcon"><i class="bi bi-mortarboard-fill"></i></div>
+        <div class="top-title-wrap">
+          <span id="topBarTitle" class="top-title">Home</span>
+          <span id="topBarSub" class="top-sub">WorkSphere ISE</span>
+        </div>
+      </div>
+      <div class="top-bar-right" style="display:flex; align-items:center; gap:8px;">
+        <button id="refreshBtn" class="top-icon-btn" aria-label="Refresh">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button id="topSignOutBtn" class="top-icon-btn" aria-label="Sign Out" title="Sign Out" style="color:var(--danger-ink); border-color:var(--danger-border); background:var(--danger-bg);">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Content Area -->
+    <main id="appMain" class="app-main"></main>
+
+    <!-- Bottom Navigation Bar (Always 4 clean tabs) -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="Main Navigation"></nav>
+  </div>
+
+  <!-- Native-style Bottom Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop hidden">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="sheetTitle">Details</h3>
+        <button id="sheetCloseBtn" class="sheet-close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/views-student.js"></script>
+  <script src="js/views-faculty.js"></script>
+  <script src="js/views-hod-admin.js"></script>
+  <script>window.WSApp.boot();</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /**
  * CIE & Academic Eligibility Mathematical Calculation Engine (Person 2 - Phase 3)
- * Implements strict SRS formulas:
- * 1. CIE = ((Best 2 of 3 IA) / 2) * (30 / 50) + CTA = (IA_best1 + IA_best2) * 0.3 + CTA (0 to 50 scale)
+ * Implements strict departmental formulas:
+ * 1. CIE = Best 2 of 3 IA (20 marks each) + CTA (10 marks) = IA_best1 + IA_best2 + CTA (0 to 50 scale)
  * 2. Effective Attendance % = ((Attended + Concession) / Held) * 100
  * 3. 4-State Eligibility Classifier:
  *    - 'Eligible'
@@ -13,26 +13,25 @@
 
 /**
  * Calculate CIE from IA1, IA2, IA3, and CTA
- * @param {number} ia1 - Internal Assessment 1 (0-50)
- * @param {number} ia2 - Internal Assessment 2 (0-50)
- * @param {number} ia3 - Internal Assessment 3 (0-50)
- * @param {number} cta - Continuous Teacher Assessment (0-20)
+ * @param {number} ia1 - Internal Assessment 1 (0-20)
+ * @param {number} ia2 - Internal Assessment 2 (0-20)
+ * @param {number} ia3 - Internal Assessment 3 (0-20)
+ * @param {number} cta - Continuous Teacher Assessment (0-10)
  * @returns {number} Final CIE marks rounded to 2 decimal places (0-50)
  */
 function calculateCie(ia1 = 0, ia2 = 0, ia3 = 0, cta = 0) {
-  const v1 = Math.max(0, Math.min(50, Number(ia1) || 0));
-  const v2 = Math.max(0, Math.min(50, Number(ia2) || 0));
-  const v3 = Math.max(0, Math.min(50, Number(ia3) || 0));
-  const c = Math.max(0, Math.min(20, Number(cta) || 0));
+  const v1 = Math.max(0, Math.min(20, Number(ia1) || 0));
+  const v2 = Math.max(0, Math.min(20, Number(ia2) || 0));
+  const v3 = Math.max(0, Math.min(20, Number(ia3) || 0));
+  const c = Math.max(0, Math.min(10, Number(cta) || 0));
 
-  // Sort descending to find the top 2 marks
+  // Sort descending to find the top 2 IA marks (max 20 each = 40)
   const sorted = [v1, v2, v3].sort((a, b) => b - a);
   const best1 = sorted[0];
   const best2 = sorted[1];
 
-  // Best 2 average scaled to 30: ((best1 + best2) / 2) * (30 / 50) = (best1 + best2) * 0.3
-  const iaComponent = (best1 + best2) * 0.3;
-  const total = iaComponent + c;
+  // Best 2 of 3 IAs (max 40) + CTA (max 10) = 50 total CIE
+  const total = best1 + best2 + c;
 
   return Math.min(50, Math.max(0, Math.round(total * 100) / 100));
 }

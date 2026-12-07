@@ -1,14 +1,13 @@
 {
   "appId": "com.sdmcet.worksphere",
   "appName": "WorkSphere",
-  "webDir": "client",
+  "webDir": "mobile-app",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://worksphere-wy8n.onrender.com",
     "androidScheme": "https",
     "iosScheme": "https",
     "cleartext": true,
-    "allowNavigation": ["*"]
+    "allowNavigation": ["worksphere-wy8n.onrender.com"]
   },
   "android": {
     "allowMixedContent": true,

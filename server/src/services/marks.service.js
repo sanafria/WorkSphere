@@ -102,10 +102,10 @@ class MarksService {
         const usn = item.usn.trim();
         const classesHeld = Math.max(0, parseInt(item.classes_held, 10) || 0);
         const classesAttended = Math.max(0, parseInt(item.classes_attended, 10) || 0);
-        const ia1 = Math.max(0, Math.min(50, parseFloat(item.ia1) || 0));
-        const ia2 = Math.max(0, Math.min(50, parseFloat(item.ia2) || 0));
-        const ia3 = Math.max(0, Math.min(50, parseFloat(item.ia3) || 0));
-        const cta = Math.max(0, Math.min(20, parseFloat(item.cta) || 0));
+        const ia1 = Math.max(0, Math.min(20, parseFloat(item.ia1) || 0));
+        const ia2 = Math.max(0, Math.min(20, parseFloat(item.ia2) || 0));
+        const ia3 = Math.max(0, Math.min(20, parseFloat(item.ia3) || 0));
+        const cta = Math.max(0, Math.min(10, parseFloat(item.cta) || 0));
 
         // Get concession_added if existing
         const curAtt = await client.query(

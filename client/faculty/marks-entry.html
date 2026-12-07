@@ -122,7 +122,7 @@
           <div class="ws-card-header d-flex justify-content-between align-items-center">
             <div>
               <h5 class="ws-card-title mb-0" id="gridTitle">Course Marks & Attendance Sheet</h5>
-              <div class="text-muted small">CIE = (Best 2 IA / 2) * (30/50) + CTA (0-50). Auto-evaluated with live eligibility tags.</div>
+              <div class="text-muted small">CIE = Best 2 of 3 IA (20 each) + CTA (10) = 50 marks. Auto-evaluated with live eligibility tags.</div>
             </div>
             <div class="d-flex gap-2">
               <button class="btn btn-sm btn-outline-secondary" onclick="exportTableToCsv()">
@@ -141,10 +141,10 @@
                   <th style="width: 75px;">Attended</th>
                   <th style="width: 65px;" title="Medical concession added">Conc</th>
                   <th style="width: 85px;">Att %</th>
-                  <th style="width: 75px;">IA 1 (50)</th>
-                  <th style="width: 75px;">IA 2 (50)</th>
-                  <th style="width: 75px;">IA 3 (50)</th>
-                  <th style="width: 75px;">CTA (20)</th>
+                  <th style="width: 75px;">IA 1 (20)</th>
+                  <th style="width: 75px;">IA 2 (20)</th>
+                  <th style="width: 75px;">IA 3 (20)</th>
+                  <th style="width: 75px;">CTA (10)</th>
                   <th style="width: 85px;">CIE (50)</th>
                   <th style="width: 140px;">Status</th>
                 </tr>
@@ -284,16 +284,16 @@
               </span>
             </td>
             <td>
-              <input type="number" min="0" max="50" step="0.5" class="form-control marks-input" value="${st.ia1}" oninput="onRowChange(${idx}, 'ia1', this.value)">
+              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.ia1}" oninput="onRowChange(${idx}, 'ia1', this.value)">
             </td>
             <td>
-              <input type="number" min="0" max="50" step="0.5" class="form-control marks-input" value="${st.ia2}" oninput="onRowChange(${idx}, 'ia2', this.value)">
+              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.ia2}" oninput="onRowChange(${idx}, 'ia2', this.value)">
             </td>
             <td>
-              <input type="number" min="0" max="50" step="0.5" class="form-control marks-input" value="${st.ia3}" oninput="onRowChange(${idx}, 'ia3', this.value)">
+              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.ia3}" oninput="onRowChange(${idx}, 'ia3', this.value)">
             </td>
             <td>
-              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.cta}" oninput="onRowChange(${idx}, 'cta', this.value)">
+              <input type="number" min="0" max="10" step="0.5" class="form-control marks-input" value="${st.cta}" oninput="onRowChange(${idx}, 'cta', this.value)">
             </td>
             <td>
               <span class="badge ${calculatedCie >= 20 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} fw-bold font-monospace" id="cieBadge_${idx}">
@@ -311,14 +311,14 @@
     }
 
     function computeCie(ia1, ia2, ia3, cta) {
-      const v1 = Math.max(0, Math.min(50, parseFloat(ia1) || 0));
-      const v2 = Math.max(0, Math.min(50, parseFloat(ia2) || 0));
-      const v3 = Math.max(0, Math.min(50, parseFloat(ia3) || 0));
-      const c = Math.max(0, Math.min(20, parseFloat(cta) || 0));
+      const v1 = Math.max(0, Math.min(20, parseFloat(ia1) || 0));
+      const v2 = Math.max(0, Math.min(20, parseFloat(ia2) || 0));
+      const v3 = Math.max(0, Math.min(20, parseFloat(ia3) || 0));
+      const c = Math.max(0, Math.min(10, parseFloat(cta) || 0));
 
       const sorted = [v1, v2, v3].sort((a, b) => b - a);
-      const cie = (sorted[0] + sorted[1]) * 0.3 + c;
-      return Math.round(cie * 100) / 100;
+      const cie = sorted[0] + sorted[1] + c;
+      return Math.min(50, Math.round(cie * 100) / 100);
     }
 
     function computeAttPct(held, attended, conc) {

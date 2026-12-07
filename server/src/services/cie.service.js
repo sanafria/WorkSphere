@@ -3,7 +3,7 @@
  * Handles:
  * 1. Fetching CIE marks roster for an assigned subject
  * 2. Continuous Internal Evaluation calculation:
- *    Formula: ((Best 2 of 3 IA) / 2) * (30 / 50) + CTA = (best1 + best2) * 0.3 + CTA (0 to 50 scale)
+ *    Formula: Best 2 of 3 IA (20 each) + CTA (10) = best1 + best2 + CTA (0 to 50 scale)
  * 3. Batch CIE marks entry & saving
  * 4. Single student CIE marks update
  * 5. Automatic eligibility re-evaluation upon CIE save
@@ -208,13 +208,13 @@ class CieService {
       const ia3 = parseFloat(rec.ia3) || 0;
       const cta = parseFloat(rec.cta) || 0;
 
-      if (ia1 < 0 || ia1 > 50 || ia2 < 0 || ia2 > 50 || ia3 < 0 || ia3 > 50) {
-        const err = new Error(`Validation failed for ${rec.usn}: IA marks must be between 0 and 50.`);
+      if (ia1 < 0 || ia1 > 20 || ia2 < 0 || ia2 > 20 || ia3 < 0 || ia3 > 20) {
+        const err = new Error(`Validation failed for ${rec.usn}: IA marks must be between 0 and 20.`);
         err.status = 400;
         throw err;
       }
-      if (cta < 0 || cta > 20) {
-        const err = new Error(`Validation failed for ${rec.usn}: CTA marks must be between 0 and 20.`);
+      if (cta < 0 || cta > 10) {
+        const err = new Error(`Validation failed for ${rec.usn}: CTA marks must be between 0 and 10.`);
         err.status = 400;
         throw err;
       }
@@ -299,13 +299,13 @@ class CieService {
     const ia3 = parseFloat(marksData.ia3) || 0;
     const cta = parseFloat(marksData.cta) || 0;
 
-    if (ia1 < 0 || ia1 > 50 || ia2 < 0 || ia2 > 50 || ia3 < 0 || ia3 > 50) {
-      const err = new Error('IA marks must be between 0 and 50');
+    if (ia1 < 0 || ia1 > 20 || ia2 < 0 || ia2 > 20 || ia3 < 0 || ia3 > 20) {
+      const err = new Error('IA marks must be between 0 and 20');
       err.status = 400;
       throw err;
     }
-    if (cta < 0 || cta > 20) {
-      const err = new Error('CTA marks must be between 0 and 20');
+    if (cta < 0 || cta > 10) {
+      const err = new Error('CTA marks must be between 0 and 10');
       err.status = 400;
       throw err;
     }

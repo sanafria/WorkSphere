@@ -5,7 +5,6 @@ import {
   Eye,
   EyeOff,
   Info,
-  Key,
   Lock,
 } from 'lucide-react';
 import { DEPARTMENT_INFO } from '../data/departmentData';
@@ -17,105 +16,6 @@ const USER_ROLES: UserRole[] = ['Student', 'Faculty', 'Administrator'];
 interface LoginFormErrors {
   identifier?: string;
   password?: string;
-}
-
-interface DemoAccount {
-  role: UserRole;
-  label: string;
-  id: string;
-  pass: string;
-  sub: string;
-}
-
-const DEMO_ACCOUNTS: DemoAccount[] = [
-  { role: 'Student', label: 'Student', id: '2SD24IS046', pass: 'dev123', sub: 'Shriya Daddikar' },
-  { role: 'Faculty', label: 'Faculty', id: 'FAC-01', pass: 'dev123', sub: 'Instructor' },
-  { role: 'Administrator', label: 'HOD', id: 'HOD-ISE', pass: 'dev123', sub: 'Head of Dept' },
-  { role: 'Administrator', label: 'Admin', id: 'admin', pass: 'admin123', sub: 'System Admin' },
-];
-
-const KNOWN_STUDENTS: Record<string, { name: string; email?: string; cgpa: string; attendance: number }> = {
-  '2sd24is046': { name: 'Shriya Santosh Daddikar', email: 'student@sdmcet.ac.in', cgpa: '9.24', attendance: 88.5 },
-  '2sd24is001': { name: 'Aarav Patil', email: '2sd24is001@sdmcet.ac.in', cgpa: '8.85', attendance: 91.2 },
-  '2sd24is012': { name: 'Bhavana Kulkarni', email: '2sd24is012@sdmcet.ac.in', cgpa: '8.50', attendance: 84.0 },
-  '2sd24is018': { name: 'Deepika Rao', email: '2sd24is018@sdmcet.ac.in', cgpa: '9.10', attendance: 89.0 },
-  '2sd24is022': { name: 'Harsha Vardhan', email: '2sd24is022@sdmcet.ac.in', cgpa: '8.20', attendance: 82.5 },
-  '2sd24is025': { name: 'Chetan Desai', email: '2sd24is025@sdmcet.ac.in', cgpa: '7.90', attendance: 79.5 },
-  '2sd24is033': { name: 'Divya Sharma', email: '2sd24is033@sdmcet.ac.in', cgpa: '8.65', attendance: 86.0 },
-  '2sd24is038': { name: 'Keerthi M', email: '2sd24is038@sdmcet.ac.in', cgpa: '9.05', attendance: 92.0 },
-  '2sd24is042': { name: 'Pooja Hegde', email: '2sd24is042@sdmcet.ac.in', cgpa: '8.75', attendance: 87.5 },
-  '2sd24is045': { name: 'Rahul Joshi', email: '2sd24is045@sdmcet.ac.in', cgpa: '8.35', attendance: 81.0 },
-  '2sd24is050': { name: 'Sahana Bhat', email: '2sd24is050@sdmcet.ac.in', cgpa: '9.15', attendance: 90.0 },
-  '2sd24is055': { name: 'Sneha Hiremath', email: '2sd24is055@sdmcet.ac.in', cgpa: '8.90', attendance: 88.0 },
-  '2sd24is060': { name: 'Varun K', email: '2sd24is060@sdmcet.ac.in', cgpa: '8.40', attendance: 83.0 }
-};
-
-function formatDisplayName(raw: string): string {
-  const cleaned = raw.replace(/@.*$/, '').replace(/[._-]/g, ' ').trim();
-  if (!cleaned) return 'Student';
-  return cleaned
-    .split(' ')
-    .filter(Boolean)
-    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(' ');
-}
-
-function getOfflineLoginData(id: string, selectedRole: UserRole) {
-  const rawTrimmed = (id || '').trim();
-  const normId = rawTrimmed.toLowerCase();
-  let userRole = 'student';
-  let name = '';
-  let identifier = rawTrimmed || '2SD24IS046';
-  let redirectTarget = '/student/dashboard.html';
-
-  if (normId === 'admin' || normId.includes('admin')) {
-    userRole = 'admin';
-    name = 'System Administrator';
-    redirectTarget = '/admin/dashboard.html';
-  } else if (normId === 'hod-ise' || normId.includes('hod') || (selectedRole === 'Administrator' && normId.includes('hod'))) {
-    userRole = 'hod';
-    name = 'Dr. Jagadeesh D. Pujari';
-    redirectTarget = '/hod/dashboard.html';
-  } else if (selectedRole === 'Administrator') {
-    userRole = 'admin';
-    name = 'Administrator';
-    redirectTarget = '/admin/dashboard.html';
-  } else if (selectedRole === 'Faculty' || normId.startsWith('fac') || normId.startsWith('isdt')) {
-    userRole = 'faculty';
-    name = (normId.includes('16') || normId.includes('tanweer')) ? 'Prof. Tanweer Ahmed' : 'Dr. Varsha Jadhav';
-    redirectTarget = '/faculty/dashboard.html';
-  } else {
-    // Student Login: dynamically match friend's details or registry
-    userRole = 'student';
-    redirectTarget = '/student/dashboard.html';
-    identifier = rawTrimmed.toUpperCase();
-
-    if (KNOWN_STUDENTS[normId]) {
-      name = KNOWN_STUDENTS[normId].name;
-    } else if (normId.startsWith('2sd')) {
-      name = `Student ${identifier}`;
-    } else {
-      name = formatDisplayName(rawTrimmed);
-    }
-  }
-
-  const userEmail = normId.includes('@') ? normId : `${(identifier || 'user').toLowerCase()}@sdmcet.ac.in`;
-
-  return {
-    success: true,
-    token: 'worksphere-offline-jwt-token-2026',
-    role: userRole,
-    name: name,
-    redirectTarget: redirectTarget,
-    user: {
-      user_id: userRole === 'admin' ? 1 : (userRole === 'hod' ? 2 : (userRole === 'faculty' ? 448 : 4)),
-      identifier: identifier,
-      name: name,
-      email: userEmail,
-      role: userRole,
-      redirectTarget: redirectTarget
-    }
-  };
 }
 
 function getHeroApiBase(): string {
@@ -148,15 +48,6 @@ export const HeroLoginBox: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const handleAutofill = (accRole: UserRole, id: string, pass: string) => {
-    setRole(accRole);
-    setIdentifier(id);
-    setPassword(pass);
-    setErrors({});
-    setErrorMsg(null);
-    setSuccessMsg(null);
-  };
-
   const validate = (): LoginFormErrors => {
     const nextErrors: LoginFormErrors = {};
     if (!identifier.trim()) {
@@ -187,43 +78,25 @@ export const HeroLoginBox: React.FC = () => {
       const apiBase = getHeroApiBase().replace(/\/+$/, '');
       const loginUrl = apiBase.endsWith('/api') ? `${apiBase}/auth/login` : `${apiBase}/api/auth/login`;
 
-      let response: Response | null = null;
-      let data: any = null;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1800);
+      const response = await fetch(loginUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          identifier: trimmedId,
+          email: trimmedId,
+          password,
+        }),
+      });
 
-      try {
-        response = await fetch(loginUrl, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-          credentials: 'include',
-          signal: controller.signal,
-          body: JSON.stringify({
-            identifier: trimmedId,
-            email: trimmedId,
-            password,
-          }),
-        });
-        clearTimeout(timeoutId);
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json() : null;
 
-        if (response && response.ok) {
-          const contentType = response.headers.get('content-type') || '';
-          if (contentType.includes('application/json')) {
-            try {
-              data = await response.json();
-            } catch (_) { }
-          }
-        }
-      } catch (_) {
-        clearTimeout(timeoutId);
-      }
-
-      // If backend was offline, unreachable, timed out, or returned non-JSON, authenticate in offline standalone mode!
-      if (!data || !data.success) {
-        data = getOfflineLoginData(trimmedId, role);
+      if (!response.ok || !data || !data.success) {
+        throw new Error((data && data.message) || 'Invalid credentials. Please check your User ID and password.');
       }
 
       const userRole = data.role || (data.user && data.user.role) || (role === 'Administrator' ? 'admin' : role.toLowerCase());
@@ -258,55 +131,8 @@ export const HeroLoginBox: React.FC = () => {
 
       window.location.replace(dest);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Login failed.';
-      const isNetworkError =
-        message.includes('fetch') ||
-        message.includes('Failed to fetch') ||
-        message.includes('network') ||
-        message.includes('Network') ||
-        message.includes('NetworkError') ||
-        message.includes('HTML') ||
-        message.includes('JSON') ||
-        message.includes('<!doctype') ||
-        message.includes('Unexpected token') ||
-        message.includes('timed out') ||
-        message.includes('timeout') ||
-        message.includes('AbortError');
-
-      if (isNetworkError) {
-        // Fallback demo redirect for UI testing when backend server is offline
-        const r = role.toLowerCase();
-        let demoDest = '/student/dashboard.html';
-        let demoUser: any = { role: 'student', name: 'Shriya Daddikar', identifier: '2SD24IS046' };
-        let demoRole = 'student';
-
-        const normId = (identifier || '').toLowerCase();
-        if (normId.includes('hod') || r.includes('admin')) {
-          demoRole = normId.includes('admin') ? 'admin' : 'hod';
-          demoDest = normId.includes('admin') ? '/admin/dashboard.html' : '/hod/dashboard.html';
-          demoUser = { role: demoRole, name: demoRole === 'hod' ? 'Dr. Jagadeesh D. Pujari' : 'System Administrator', identifier: normId.includes('admin') ? 'admin' : 'HOD-ISE' };
-        } else if (normId.includes('fac') || r.includes('faculty')) {
-          demoRole = 'faculty';
-          demoDest = '/faculty/dashboard.html';
-          demoUser = { role: 'faculty', name: 'Dr. Varsha S. Jadhav', identifier: 'FAC-01' };
-        }
-
-        localStorage.setItem('token', 'demo-token');
-        localStorage.setItem('role', demoRole);
-        localStorage.setItem('user', JSON.stringify(demoUser));
-
-        const inClient = window.location.pathname.includes('/client/');
-        if (inClient && !demoDest.startsWith('/client/')) {
-          demoDest = '/client' + demoDest;
-        }
-
-        setSuccessMsg(`Offline preview mode. Connecting as ${demoRole.toUpperCase()}...`);
-        setTimeout(() => {
-          window.location.replace(demoDest);
-        }, 600);
-      } else {
-        setErrorMsg(message);
-      }
+      const message = err instanceof Error ? err.message : 'Unable to connect to authentication service.';
+      setErrorMsg(message);
     } finally {
       setIsLoading(false);
     }
@@ -533,41 +359,6 @@ export const HeroLoginBox: React.FC = () => {
             )}
           </button>
         </form>
-      </div>
-
-      {/* Login Credentials Box Below the Login Box */}
-      <div className="mt-3.5 w-full rounded-[var(--radius-xl)] border border-[var(--color-border-hairline)] bg-white/95 p-4 shadow-[0_8px_24px_rgba(45,56,38,0.08)] backdrop-blur-sm">
-        <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border-hairline)]">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-ocean-900)]">
-            <Key className="h-3.5 w-3.5 text-[var(--color-ocean-700)]" aria-hidden="true" />
-            <span>Login Credentials</span>
-          </div>
-          <span className="text-[10px] text-[var(--color-text-muted)] font-medium">Click to fill</span>
-        </div>
-
-        <div className="mt-2.5 grid grid-cols-2 gap-2">
-          {DEMO_ACCOUNTS.map((acc) => (
-            <button
-              key={acc.id}
-              type="button"
-              onClick={() => handleAutofill(acc.role, acc.id, acc.pass)}
-              className="flex flex-col items-start rounded-[var(--radius-md)] border border-[var(--color-border-hairline)] bg-[var(--color-ivory-50)] p-2 text-left transition-all hover:border-[var(--color-ocean-700)] hover:bg-[var(--color-ocean-50)] cursor-pointer group"
-            >
-              <div className="flex w-full items-center justify-between">
-                <span className="font-bold text-[11px] text-[var(--color-ocean-800)]">{acc.label}</span>
-                <span className="text-[9px] text-[var(--color-ocean-700)] opacity-0 group-hover:opacity-100 transition-opacity">Fill ↗</span>
-              </div>
-              <div className="mt-0.5 font-mono text-[11px] text-[var(--color-text-primary)] truncate w-full">
-                <span className="text-[var(--color-text-muted)] font-sans text-[10px]">ID: </span>
-                <span className="font-semibold">{acc.id}</span>
-              </div>
-              <div className="font-mono text-[11px] text-[var(--color-text-primary)] truncate w-full">
-                <span className="text-[var(--color-text-muted)] font-sans text-[10px]">Pass: </span>
-                <span className="font-semibold">{acc.pass}</span>
-              </div>
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );

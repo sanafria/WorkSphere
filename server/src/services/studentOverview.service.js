@@ -186,10 +186,10 @@ const getStudentOverview = async (userId) => {
       course_name: r.course_name,
       course_type: r.course_type,
       assessments: [
-        { type: 'IA-1', score: parseFloat(r.ia1 || 0), max_score: 50 },
-        { type: 'IA-2', score: parseFloat(r.ia2 || 0), max_score: 50 },
-        { type: 'IA-3', score: parseFloat(r.ia3 || 0), max_score: 50 },
-        { type: 'CTA', score: parseFloat(r.cta || 0), max_score: 20 },
+        { type: 'IA-1', score: parseFloat(r.ia1 || 0), max_score: 20 },
+        { type: 'IA-2', score: parseFloat(r.ia2 || 0), max_score: 20 },
+        { type: 'IA-3', score: parseFloat(r.ia3 || 0), max_score: 20 },
+        { type: 'CTA', score: parseFloat(r.cta || 0), max_score: 10 },
         { type: 'Total CIE', score: parseFloat(r.calculated_cie || 0), max_score: 50 }
       ]
     }));
