@@ -287,22 +287,11 @@
         return null;
       }
 
-      // If demo or offline fallback session, allow immediately without blocking
+      // Reject any legacy demo or offline fallback tokens and force real login
       if (token === 'demo-token' || token === 'worksphere-offline-jwt-token-2026') {
-        const verifiedUser = cachedUser || { role: (typeof getRole === 'function' ? getRole() : localStorage.getItem('role')) || 'student' };
-        this.currentUser = verifiedUser;
-        if (allowedRoles && allowedRoles.length > 0) {
-          const userRole = (verifiedUser.role || '').toLowerCase();
-          const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
-          const hasAccess = normalizedAllowed.includes(userRole) ||
-            (userRole === 'admin' && normalizedAllowed.includes('hod')) ||
-            (userRole === 'hod' && normalizedAllowed.includes('admin'));
-          if (!hasAccess) {
-            window.location.replace(this.getDashboardUrl(userRole));
-            return null;
-          }
-        }
-        return verifiedUser;
+        console.warn('[Shell Guard] Stale demo/offline token detected. Redirecting to login...');
+        this.clearSessionAndRedirect();
+        return null;
       }
 
       // Verify with backend /api/auth/me
