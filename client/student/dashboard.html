@@ -1956,14 +1956,44 @@
           return;
         }
 
-        // Render schedule items
-        container.innerHTML = schedule.map((slot, idx) => {
+        // Helper to parse slot time like "08:00 - 09:00" or "02:30 PM" into minutes from midnight
+        const parseTimeMins = (tStr) => {
+          if (!tStr) return null;
+          const m = String(tStr).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
+          if (!m) return null;
+          let h = parseInt(m[1], 10);
+          const min = parseInt(m[2], 10);
+          const mer = (m[3] || '').toUpperCase();
+          if (mer === 'PM' && h < 12) h += 12;
+          else if (mer === 'AM' && h === 12) h = 0;
+          else if (!mer && h >= 1 && h <= 6) h += 12; // Afternoon college slots (01:00–06:59)
+          return h * 60 + min;
+        };
+
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+
+        // Render schedule items with real-time Completed / Ongoing / Upcoming status
+        container.innerHTML = schedule.map((slot) => {
+          const slotTime = slot.time_slot || (slot.start_time && slot.end_time ? `${String(slot.start_time).slice(0, 5)} - ${String(slot.end_time).slice(0, 5)}` : (slot.start_time || '09:00 - 10:00'));
+          let startMins = parseTimeMins(slot.start_time);
+          let endMins = parseTimeMins(slot.end_time);
+          if (startMins === null || endMins === null) {
+            const parts = String(slotTime).split(/\s*[-–to]+\s*/i);
+            if (startMins === null && parts[0]) startMins = parseTimeMins(parts[0]);
+            if (endMins === null && parts[1]) endMins = parseTimeMins(parts[1]);
+          }
+          if (startMins !== null && endMins === null) endMins = startMins + 60;
+
           let statusPill = `<span class="sch-status-pill sch-status-upcoming"><i class="bi bi-clock"></i> Upcoming</span>`;
-          if (idx === 0) {
-            statusPill = `<span class="sch-status-pill sch-status-ongoing"><i class="bi bi-record-fill text-danger"></i> Ongoing</span>`;
+          if (startMins !== null && endMins !== null) {
+            if (nowMins >= endMins) {
+              statusPill = `<span class="sch-status-pill" style="background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0;"><i class="bi bi-check-circle-fill text-success"></i> Completed</span>`;
+            } else if (nowMins >= startMins && nowMins < endMins) {
+              statusPill = `<span class="sch-status-pill sch-status-ongoing"><i class="bi bi-record-fill text-danger"></i> Ongoing</span>`;
+            }
           }
 
-          const slotTime = slot.time_slot || slot.start_time || '09:00 - 10:00';
           const room = slot.room_number ? `Room ${slot.room_number}` : 'Room 204';
           const faculty = slot.faculty_name || 'Dept. Faculty';
           const isLab = (slot.subject_name || '').toLowerCase().includes('lab');
