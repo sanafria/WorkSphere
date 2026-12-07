@@ -634,7 +634,7 @@
                   <div class="fd-icon-badge"><i class="bi bi-calendar3"></i></div>
                   <div class="min-w-0">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-stone-900">Today's Schedule</h3>
-                    <p id="scheduleDateSubtitle" class="text-xs text-stone-500 mt-0.5">15 November 2026</p>
+                    <p id="scheduleDateSubtitle" class="text-xs text-stone-500 mt-0.5">Today</p>
                   </div>
                 </div>
                 <a href="timetable.html" class="inline-flex items-center gap-1 text-xs font-bold hover:underline flex-shrink-0" style="color: #3C4A32;">
@@ -645,42 +645,8 @@
 
               <!-- Schedule Items Container -->
               <div id="scheduleTimeline" class="fd-card-body space-y-2.5">
-                <div class="ws-schedule-item">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="ws-time-badge"><i class="bi bi-clock"></i> 09:00 AM</span>
-                    <div class="min-w-0">
-                      <h5 class="text-xs font-bold text-stone-900 truncate">Database Management System (DBMS)</h5>
-                      <p class="text-[11px] text-stone-500">Hall No: 32 &bull; Sem V (Sec A)</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-md border flex-shrink-0"
-                    style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">Lecture</span>
-                </div>
-
-                <div class="ws-schedule-item">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="ws-time-badge"><i class="bi bi-clock"></i> 11:30 AM</span>
-                    <div class="min-w-0">
-                      <h5 class="text-xs font-bold text-stone-900 truncate">Programming with Java</h5>
-                      <p class="text-[11px] text-stone-500">Hall No: 32 &bull; Sem V (Sec A)</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-md border flex-shrink-0"
-                    style="background-color: #EEF2EA; color: #3C4A32; border-color: #C5CCC0;">Lecture</span>
-                </div>
-
-                <div class="ws-schedule-item">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="ws-time-badge" style="color: #065F46; background: #ECFDF5; border-color: #A7F3D0;">
-                      <i class="bi bi-clock"></i> 02:00 PM
-                    </span>
-                    <div class="min-w-0">
-                      <h5 class="text-xs font-bold text-stone-900 truncate">Advanced Data Structures (ADS Lab)</h5>
-                      <p class="text-[11px] text-stone-500">Lab 2 &bull; Batch B1 &bull; 2 Hours</p>
-                    </div>
-                  </div>
-                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-md border flex-shrink-0"
-                    style="background-color: #ECFDF5; color: #065F46; border-color: #A7F3D0;">Lab Session</span>
+                <div class="text-center py-6 text-xs text-stone-500">
+                  Loading today's live timetable...
                 </div>
               </div>
             </div>
@@ -2757,35 +2723,9 @@
         if (todayEntries.length === 0) {
           if (scheduleTimeline) {
             scheduleTimeline.innerHTML = `
-              <div class="ws-schedule-item">
-                <div class="flex items-center gap-3">
-                  <span class="ws-time-badge"><i class="bi bi-clock"></i> 09:00 AM</span>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-800">Database Management System (DBMS)</h5>
-                    <p class="text-[11px] text-slate-500">Hall No: 32 • Sem V (Sec A)</p>
-                  </div>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>
-              </div>
-              <div class="ws-schedule-item">
-                <div class="flex items-center gap-3">
-                  <span class="ws-time-badge"><i class="bi bi-clock"></i> 11:30 AM</span>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-800">Programming with Java</h5>
-                    <p class="text-[11px] text-slate-500">Hall No: 32 • Sem V (Sec A)</p>
-                  </div>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700">Lecture</span>
-              </div>
-              <div class="ws-schedule-item">
-                <div class="flex items-center gap-3">
-                  <span class="ws-time-badge" style="color: #059669; background: #ECFDF5; border-color: #D1FAE5;"><i class="bi bi-clock"></i> 02:00 PM</span>
-                  <div>
-                    <h5 class="text-xs font-bold text-slate-800">Advanced Data Structures (ADS Lab)</h5>
-                    <p class="text-[11px] text-slate-500">Lab 2 • Batch B1 • 2 Hours</p>
-                  </div>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Lab Session</span>
+              <div class="text-center py-6 text-xs text-slate-500">
+                <i class="bi bi-calendar-check text-lg d-block mb-1 opacity-50"></i>
+                No classes scheduled for today.
               </div>
             `;
           }
