@@ -361,10 +361,20 @@
           riskBadge = '<span class="badge badge-at-risk"><span class="risk-indicator warning"></span>At-Risk (Warning)</span>';
         }
 
+        const effAtt = st.effective_attended || st.classes_attended || 0;
+        const heldCls = st.classes_held || 0;
         let bufferAdvice = '<span class="text-success"><i class="bi bi-check2-circle me-1"></i>Cleared for exam</span>';
-        if (st.risk_flag === 'Detained' || pct < 75) {
-          const needed = st.classes_needed || Math.ceil((75 * (st.classes_held || 45) - 100 * (st.effective_attended || st.classes_attended || 0)) / 25);
-          bufferAdvice = `<span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i>Shortfall: Need ${Math.max(1, needed)} more classes</span>`;
+        if (heldCls === 0 || effAtt === 0) {
+          bufferAdvice = '<span class="text-muted"><i class="bi bi-dash-circle me-1"></i>Attendance not marked</span>';
+        } else if (pct < 75) {
+          const needed = st.classes_needed || Math.ceil((75 * heldCls - 100 * effAtt) / 25);
+          if (needed > 30) {
+            bufferAdvice = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i>Critical shortage (&lt;75%)</span>';
+          } else {
+            bufferAdvice = `<span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i>Shortfall: Need ${Math.max(1, needed)} more class(es)</span>`;
+          }
+        } else if (st.risk_flag === 'Detained') {
+          bufferAdvice = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-octagon me-1"></i>CIE below 20 / 50</span>';
         } else if (pct < 80) {
           bufferAdvice = `<span class="text-warning-emphasis fw-semibold"><i class="bi bi-exclamation-triangle me-1"></i>Borderline: Cannot miss classes</span>`;
         } else if (st.can_miss !== undefined && st.can_miss > 0) {
@@ -373,7 +383,7 @@
 
         return `
           <tr>
-            <td><code class="fw-bold">${escapeHtml(st.usn)}</code></td>
+            <td class="text-nowrap"><code class="fw-bold">${escapeHtml(st.usn)}</code></td>
             <td>
               <div class="fw-semibold text-dark">${escapeHtml(st.student_name || st.name)}</div>
               <div class="text-muted small">${escapeHtml(st.email || '')}</div>

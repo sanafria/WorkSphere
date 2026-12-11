@@ -1145,17 +1145,23 @@
         }
 
         let advice = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Good standing</span>';
-        if (pct < 75 && held > 0) {
+        if (held === 0 || eff === 0) {
+          advice = '<span class="text-muted"><i class="bi bi-dash-circle me-1"></i>Attendance not marked</span>';
+        } else if (pct < 75) {
           const needed = Math.ceil((75 * held - 100 * eff) / 25);
-          advice = `<span class="text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Must attend next ${Math.max(1, needed)} classes</span>`;
-        } else if (pct >= 75 && held > 0) {
+          if (needed > 30) {
+            advice = '<span class="text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Critical shortage (&lt;75%)</span>';
+          } else {
+            advice = `<span class="text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Must attend next ${Math.max(1, needed)} class(es)</span>`;
+          }
+        } else if (pct >= 75) {
           const canMiss = Math.floor((eff * 100) / 75) - held;
           advice = `<span class="text-muted"><i class="bi bi-shield-check me-1"></i>Can miss ${Math.max(0, canMiss)} class(es) safely</span>`;
         }
 
         return `
           <tr>
-            <td><code>${escapeHtml(st.usn)}</code></td>
+            <td class="text-nowrap"><code>${escapeHtml(st.usn)}</code></td>
             <td class="fw-semibold">${escapeHtml(st.student_name || st.name)}</td>
             <td class="text-center fw-bold">${pct.toFixed(1)}% <span class="text-muted small">(${eff}/${held})</span></td>
             <td class="text-center fw-bold">${cie.toFixed(2)} / 50</td>
