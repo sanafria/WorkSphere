@@ -55,16 +55,47 @@ function calculateAttendancePercentage(held = 0, attended = 0, concession = 0) {
   return Math.min(100, Math.max(0, Math.round(pct * 100) / 100));
 }
 
+const IA_ATTENDANCE_THRESHOLDS = { ia1: 65, ia2: 75, ia3: 85 };
+
+/**
+ * Detect whether a subject is a Minor Project or Major Project (exempt from attendance thresholds)
+ */
+function isProjectSubject(subject) {
+  if (!subject) return false;
+  const name = String(subject.name || subject.subject_name || subject.course_name || '').toLowerCase();
+  const code = String(subject.code || subject.subject_code || subject.course_code || '').toUpperCase();
+  if (/minor\s*project|major\s*project/.test(name)) return true;
+  if (/22UISL505|22UISL702|22UISL801/.test(code)) return true;
+  return false;
+}
+
+/**
+ * Evaluate progressive IA attendance eligibility:
+ * IA-1 >= 65%, IA-2 >= 75%, IA-3 >= 85% (Exempt for Minor & Major Projects)
+ */
+function evaluateIaAttendance(attendancePct = 0, subject = null) {
+  const exempt = isProjectSubject(subject);
+  const pct = Number(attendancePct) || 0;
+  return {
+    exempt,
+    ia1_eligible: exempt || pct >= IA_ATTENDANCE_THRESHOLDS.ia1,
+    ia2_eligible: exempt || pct >= IA_ATTENDANCE_THRESHOLDS.ia2,
+    ia3_eligible: exempt || pct >= IA_ATTENDANCE_THRESHOLDS.ia3,
+    thresholds: IA_ATTENDANCE_THRESHOLDS
+  };
+}
+
 /**
  * Classify student eligibility based on attendance and CIE marks
  * @param {number} attendancePct - Attendance percentage (0-100)
  * @param {number} cieMarks - Calculated CIE marks (0-50)
- * @param {number} minAttendance - Minimum required attendance threshold (default 75.0)
+ * @param {number} minAttendance - Minimum required final attendance threshold (default 85.0 for IA-3)
  * @param {number} minCie - Minimum required CIE threshold (default 20.0)
+ * @param {object|null} subject - Optional subject object to check Minor/Major project exemption
  * @returns {'Eligible'|'Detained (CIE)'|'Detained (Attendance)'|'Detained (Both)'}
  */
-function classifyEligibility(attendancePct, cieMarks, minAttendance = 75.0, minCie = 20.0) {
-  const attOk = attendancePct >= minAttendance;
+function classifyEligibility(attendancePct, cieMarks, minAttendance = 85.0, minCie = 20.0, subject = null) {
+  const attOk = isProjectSubject(subject) ? true : (attendancePct >= minAttendance);
   const cieOk = cieMarks >= minCie;
 
   if (attOk && cieOk) {
@@ -79,13 +110,10 @@ function classifyEligibility(attendancePct, cieMarks, minAttendance = 75.0, minC
 }
 
 /**
- * Determine classes needed to reach 75% or classes student can miss
- * @param {number} held
- * @param {number} attended
- * @param {number} concession
- * @param {number} targetPct (default 75.0)
+ * Determine classes needed to reach target attendance % or classes student can miss
  */
-function calculateAttendanceBuffer(held = 0, attended = 0, concession = 0, targetPct = 75.0) {
+function calculateAttendanceBuffer(held = 0, attended = 0, concession = 0, targetPct = 85.0, subject = null) {
+  if (isProjectSubject(subject)) return { classesNeeded: 0, canMiss: 0, exempt: true };
   const h = Math.max(0, parseInt(held, 10) || 0);
   const a = Math.max(0, parseInt(attended, 10) || 0);
   const c = Math.max(0, parseInt(concession, 10) || 0);
@@ -96,11 +124,9 @@ function calculateAttendanceBuffer(held = 0, attended = 0, concession = 0, targe
   const currentPct = (eff / h) * 100;
 
   if (currentPct >= targetPct) {
-    // Can miss: eff / (h + x) >= targetPct / 100 => eff >= (targetPct/100)*(h + x) => x <= (eff * 100 / targetPct) - h
     const canMiss = Math.floor((eff * 100) / targetPct) - h;
     return { classesNeeded: 0, canMiss: Math.max(0, canMiss) };
   } else {
-    // Need: (eff + x) / (h + x) >= targetPct / 100 => (100 * eff + 100x) >= 75h + 75x => 25x >= 75h - 100eff => x >= (targetPct*h - 100*eff) / (100 - targetPct)
     const factor = 100 - targetPct;
     if (factor <= 0) return { classesNeeded: 0, canMiss: 0 };
     const needed = Math.ceil((targetPct * h - 100 * eff) / factor);
@@ -112,6 +138,9 @@ module.exports = {
   calculateCie,
   calculateAttendancePercentage,
   classifyEligibility,
-  calculateAttendanceBuffer
+  calculateAttendanceBuffer,
+  isProjectSubject,
+  evaluateIaAttendance,
+  IA_ATTENDANCE_THRESHOLDS
 };
 

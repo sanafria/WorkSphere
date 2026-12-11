@@ -161,18 +161,29 @@
               const pct = Number(s.attendance_pct ?? s.attendance_percentage ?? s.percentage ?? 0);
               const att = s.attended ?? s.classes_attended ?? 0;
               const held = s.held ?? s.total_classes ?? 0;
-              const cls = pct >= 85 ? 'safe' : pct >= 75 ? 'warn' : 'danger';
-              const pCls = pct >= 85 ? 'pill-safe' : pct >= 75 ? 'pill-warn' : 'pill-danger';
+              const sName = String(s.course_name || s.subject_name || '');
+              const sCode = String(s.course_code || s.subject_code || '').toUpperCase();
+              const isProj = s.is_project_exempt || /minor\s*project|major\s*project/i.test(sName) || /22UISL505|22UISL702|22UISL801/.test(sCode);
+              const cls = isProj || pct >= 85 ? 'safe' : pct >= 65 ? 'warn' : 'danger';
+              const pCls = isProj || pct >= 85 ? 'pill-safe' : pct >= 65 ? 'pill-warn' : 'pill-danger';
+              const iaStrip = isProj
+                ? `<div style="margin-top:8px;"><span class="pill pill-accent">Project &middot; Attendance Exempt</span></div>`
+                : `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                     <span class="pill ${pct >= 65 ? 'pill-safe' : 'pill-danger'}">IA1 (65%) ${pct >= 65 ? '✓' : '✗'}</span>
+                     <span class="pill ${pct >= 75 ? 'pill-safe' : 'pill-danger'}">IA2 (75%) ${pct >= 75 ? '✓' : '✗'}</span>
+                     <span class="pill ${pct >= 85 ? 'pill-safe' : 'pill-danger'}">IA3 (85%) ${pct >= 85 ? '✓' : '✗'}</span>
+                   </div>`;
               return `
                 <div class="m-card">
                   <div class="row-between">
                     <div>
-                      <h4 class="card-title">${esc(s.course_name || s.subject_name || s.course_code || s.subject_code)}</h4>
-                      <p class="card-meta">${esc(s.course_code || s.subject_code || '')} &middot; Attended: ${att} / ${held}</p>
+                      <h4 class="card-title">${esc(sName || sCode)}</h4>
+                      <p class="card-meta">${esc(sCode)} &middot; Attended: ${att} / ${held}</p>
                     </div>
-                    <span class="pill ${pCls}">${pct.toFixed(1)}%</span>
+                    <span class="pill ${pCls}">${isProj ? 'Exempt' : pct.toFixed(1) + '%'}</span>
                   </div>
-                  <div class="progress-track"><div class="progress-fill ${cls}" style="width:${Math.min(100, pct)}%"></div></div>
+                  ${isProj ? '' : `<div class="progress-track"><div class="progress-fill ${cls}" style="width:${Math.min(100, pct)}%"></div></div>`}
+                  ${iaStrip}
                 </div>
               `;
             }).join('');

@@ -10,7 +10,7 @@
  */
 
 const db = require('../config/db');
-const { calculateAttendancePercentage, classifyEligibility, calculateCie, calculateAttendanceBuffer } = require('./cieEngine');
+const { calculateAttendancePercentage, classifyEligibility, calculateCie, calculateAttendanceBuffer, isProjectSubject, evaluateIaAttendance } = require('./cieEngine');
 const { filterRosterByElective, detectElectiveType } = require('../utils/electiveFilter');
 const facultyMockStore = require('./facultyMockStore');
 
@@ -270,14 +270,16 @@ class AttendanceService {
             const attended = parseInt(r.classes_attended, 10) || 0;
             const concession = parseInt(r.concession_added, 10) || 0;
             const pct = calculateAttendancePercentage(held, attended, concession);
-            const buffer = calculateAttendanceBuffer(held, attended, concession);
+            const buffer = calculateAttendanceBuffer(held, attended, concession, 85.0, subject);
             const cie = parseFloat(r.calculated_cie) || 0;
-            const elStatus = classifyEligibility(pct, cie);
+            const elStatus = classifyEligibility(pct, cie, 85.0, 20.0, subject);
+            const iaEligibility = evaluateIaAttendance(pct, subject);
+            const isProject = isProjectSubject(subject);
 
             let riskFlag = 'Eligible';
             if (elStatus !== 'Eligible') {
               riskFlag = 'Detained';
-            } else if (pct < 80 || cie < 25) {
+            } else if (!isProject && (pct < 85 || cie < 25)) {
               riskFlag = 'At-Risk';
             }
 
@@ -296,7 +298,9 @@ class AttendanceService {
               can_miss: buffer.canMiss,
               calculated_cie: cie,
               eligibility_status: elStatus,
-              risk_flag: riskFlag
+              risk_flag: riskFlag,
+              is_project_exempt: isProject,
+              ia_eligibility: iaEligibility
             };
           });
 

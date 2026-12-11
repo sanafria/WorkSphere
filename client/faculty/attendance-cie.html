@@ -1116,6 +1116,13 @@
         return;
       }
 
+      const activeSubObj = (typeof subjectsList !== 'undefined' && Array.isArray(subjectsList))
+        ? subjectsList.find(s => String(s.subject_id) === String(currentSubjectId))
+        : null;
+      const subName = String((activeSubObj && (activeSubObj.name || activeSubObj.subject_name)) || '').toLowerCase();
+      const subCode = String((activeSubObj && (activeSubObj.code || activeSubObj.subject_code)) || '').toUpperCase();
+      const isProjectSub = /minor\s*project|major\s*project/.test(subName) || /22UISL505|22UISL702|22UISL801/.test(subCode);
+
       tbody.innerHTML = studentsRoster.map(st => {
         const held = parseInt(st.classes_held, 10) || 0;
         const attended = parseInt(st.classes_attended, 10) || 0;
@@ -1124,7 +1131,7 @@
         const pct = held > 0 ? Math.min(100, Math.round((eff / held) * 10000) / 100) : 0;
         const cie = calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta);
 
-        const isAttOk = pct >= 75;
+        const isAttOk = isProjectSub ? true : (pct >= 85);
         const isCieOk = cie >= 20;
 
         let elStatus = 'Eligible';
@@ -1134,29 +1141,29 @@
           elStatus = 'Detained (Both)';
           badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
         } else if (!isAttOk) {
-          elStatus = 'Detained (Attendance)';
-          badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+          elStatus = pct >= 75 ? 'IA1 & IA2 OK (Need 85% IA3)' : (pct >= 65 ? 'IA1 OK (Need 75% IA2)' : 'Detained (<65%)');
+          badgeClass = pct >= 65 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle';
         } else if (!isCieOk) {
           elStatus = 'Detained (CIE)';
           badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
-        } else if (pct < 80 || cie < 25) {
+        } else if (isProjectSub) {
+          elStatus = 'Eligible (Project Exempt)';
+          badgeClass = 'bg-success-subtle text-success border border-success-subtle';
+        } else if (cie < 25) {
           elStatus = 'At-Risk (Monitor)';
           badgeClass = 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
         }
 
-        let advice = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Good standing</span>';
-        if (held === 0 || eff === 0) {
+        let advice = '';
+        if (isProjectSub) {
+          advice = '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Exempt (Minor/Major Project)</span>';
+        } else if (held === 0 || eff === 0) {
           advice = '<span class="text-muted"><i class="bi bi-dash-circle me-1"></i>Attendance not marked</span>';
-        } else if (pct < 75) {
-          const needed = Math.ceil((75 * held - 100 * eff) / 25);
-          if (needed > 30) {
-            advice = '<span class="text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Critical shortage (&lt;75%)</span>';
-          } else {
-            advice = `<span class="text-danger"><i class="bi bi-exclamation-octagon me-1"></i>Must attend next ${Math.max(1, needed)} class(es)</span>`;
-          }
-        } else if (pct >= 75) {
-          const canMiss = Math.floor((eff * 100) / 75) - held;
-          advice = `<span class="text-muted"><i class="bi bi-shield-check me-1"></i>Can miss ${Math.max(0, canMiss)} class(es) safely</span>`;
+        } else {
+          const ia1Tag = `<span class="badge ${pct >= 65 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} me-1">IA1(65%) ${pct >= 65 ? '✓' : '✗'}</span>`;
+          const ia2Tag = `<span class="badge ${pct >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} me-1">IA2(75%) ${pct >= 75 ? '✓' : '✗'}</span>`;
+          const ia3Tag = `<span class="badge ${pct >= 85 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">IA3(85%) ${pct >= 85 ? '✓' : '✗'}</span>`;
+          advice = `${ia1Tag}${ia2Tag}${ia3Tag}`;
         }
 
         return `

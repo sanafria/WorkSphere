@@ -7,6 +7,7 @@
 
 const db = require('../config/db');
 const { computeAttendance, computeEligibility, subjectAttendanceStatus } = require('../utils/eligibility');
+const { evaluateIaAttendance, isProjectSubject } = require('./cieEngine');
 
 // Fallback seed data matching Fig 8.4 (Student Shriya Daddikar 2SD24IS046)
 const FALLBACK_STUDENT_DATA = {
@@ -148,6 +149,8 @@ const getStudentOverview = async (userId) => {
       const { percentage, attended, concession, held } = computeAttendance(
         row.attended, row.concession, row.held
       );
+      const isProject = isProjectSubject(row);
+      const iaElig = evaluateIaAttendance(percentage, row);
       return {
         course_id: row.subject_id,
         course_code: row.course_code,
@@ -157,7 +160,9 @@ const getStudentOverview = async (userId) => {
         attended,
         concession,
         attendance_pct: percentage,
-        status: subjectAttendanceStatus(percentage)
+        is_project_exempt: isProject,
+        ia_eligibility: iaElig,
+        status: isProject ? 'Exempt (Project)' : subjectAttendanceStatus(percentage)
       };
     });
 

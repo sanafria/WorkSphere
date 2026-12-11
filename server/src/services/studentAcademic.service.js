@@ -7,6 +7,7 @@
 const db = require('../config/db');
 const { computeAttendance, subjectAttendanceStatus } = require('../utils/eligibility');
 const { filterStudentSubjectsByElective } = require('../utils/electiveFilter');
+const { isProjectSubject, evaluateIaAttendance } = require('./cieEngine');
 
 /**
  * Fetch authenticated student profile
@@ -95,7 +96,11 @@ const getMyAttendance = async (userId) => {
     const effectiveAttended = attended + concession;
 
     const { percentage } = computeAttendance(attended, concession, held);
-    const status = held === 0 ? 'Pending' : (percentage >= minAttendancePct ? 'Safe' : 'Detained (<75%)');
+    const isProject = isProjectSubject(row);
+    const iaEligibility = evaluateIaAttendance(percentage, row);
+    const status = isProject
+      ? 'Exempt (Project)'
+      : (held === 0 ? 'Pending' : (percentage >= 85 ? 'IA3 Eligible (≥85%)' : (percentage >= 75 ? 'IA2 Eligible (≥75%)' : (percentage >= 65 ? 'IA1 Eligible (≥65%)' : 'Shortage (<65%)'))));
 
     totalHeld += held;
     totalAttended += effectiveAttended;
@@ -137,6 +142,8 @@ const getMyAttendance = async (userId) => {
       concession_added: concession,
       total_attended: effectiveAttended,
       attendance_percentage: percentage,
+      is_project_exempt: isProject,
+      ia_eligibility: iaEligibility,
       status,
       classes_needed: classesNeeded,
       classes_can_miss: classesCanMiss
