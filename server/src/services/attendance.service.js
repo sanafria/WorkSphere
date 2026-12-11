@@ -500,7 +500,7 @@ class AttendanceService {
     const facultyId = await this.resolveFacultyId(userId, identifier);
     await this.verifySubjectOwnership(subjectId, facultyId, role);
 
-    const slot = periodSlot || 'Period 1 (08:00 - 09:00)';
+    const slot = periodSlot || 'Regular Class';
     const targetDate = dateStr || new Date().toISOString().split('T')[0];
 
     try {
@@ -601,7 +601,7 @@ class AttendanceService {
       err.status = 400;
       throw err;
     }
-    const slot = period_slot || 'Period 1 (08:00 - 09:00)';
+    const slot = period_slot || 'Regular Class';
     if (!records || !Array.isArray(records) || records.length === 0) {
       const err = new Error('Attendance records list cannot be empty');
       err.status = 400;

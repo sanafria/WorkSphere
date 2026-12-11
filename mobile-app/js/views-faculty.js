@@ -488,6 +488,7 @@
 
     let selectedId = subjects[0].subject_id || subjects[0].id;
     let selectedDate = new Date().toISOString().slice(0, 10);
+    let selectedClassType = 'Regular Class';
     let roster = [];
     const statusMap = {};
 
@@ -534,9 +535,18 @@
               ${subjects.map(s => `<option value="${esc(s.subject_id || s.id)}" ${String(s.subject_id || s.id) === String(selectedId) ? 'selected' : ''}>${esc(s.code || s.subject_code || '')} — ${esc(s.name || s.subject_name)}</option>`).join('')}
             </select>
           </div>
-          <div>
-            <label class="m-label">Class Date</label>
-            <input id="attDateInp" class="m-input" type="date" value="${selectedDate}" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label class="m-label">Class Date</label>
+              <input id="attDateInp" class="m-input" type="date" value="${selectedDate}" />
+            </div>
+            <div>
+              <label class="m-label">Class Type</label>
+              <select id="attTypeSel" class="m-select">
+                <option value="Regular Class" ${selectedClassType === 'Regular Class' ? 'selected' : ''}>Regular Class</option>
+                <option value="Extra Class" ${selectedClassType === 'Extra Class' ? 'selected' : ''}>Extra Class</option>
+              </select>
+            </div>
           </div>
           <div class="row-between" style="align-items:center;">
             <span class="pill pill-safe">${presentCount} Present</span>
@@ -571,6 +581,7 @@
 
       document.getElementById('attSubSel').onchange = (e) => { selectedId = e.target.value; loadRoster(); };
       document.getElementById('attDateInp').onchange = (e) => { selectedDate = e.target.value; };
+      document.getElementById('attTypeSel').onchange = (e) => { selectedClassType = e.target.value; };
       el.main.querySelectorAll('.att-toggle').forEach(btn => {
         btn.onclick = () => {
           const k = btn.getAttribute('data-k');
@@ -590,9 +601,9 @@
             });
             await api(`/faculty/subjects/${selectedId}/daily-attendance`, {
               method: 'POST',
-              body: { date: selectedDate, records, attendance: records }
+              body: { date: selectedDate, period_slot: selectedClassType, records, attendance: records }
             });
-            showToast('Daily attendance saved!');
+            showToast(`${selectedClassType} attendance saved!`);
           } catch (err) {
             showToast(err.message);
           } finally {

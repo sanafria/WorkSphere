@@ -199,16 +199,11 @@
                     </div>
                     <div class="col-lg-4 col-md-5">
                       <label class="form-label small fw-bold text-muted mb-1">
-                        <i class="bi bi-clock-history me-1 text-primary"></i> Timetable Period Slot:
+                        <i class="bi bi-easel2 me-1 text-primary"></i> Class Type:
                       </label>
                       <select id="dailyPeriodSelect" class="form-select form-select-sm fw-semibold" onchange="onDailyDateOrPeriodChange()">
-                        <option value="Period 1 (08:00 - 09:00)">Period 1 (08:00 - 09:00)</option>
-                        <option value="Period 2 (09:00 - 10:00)">Period 2 (09:00 - 10:00)</option>
-                        <option value="Period 3 (10:30 - 11:30)">Period 3 (10:30 - 11:30)</option>
-                        <option value="Period 4 (11:30 - 12:30)">Period 4 (11:30 - 12:30)</option>
-                        <option value="Period 5 (12:30 - 13:30)">Period 5 (12:30 - 13:30)</option>
-                        <option value="Period 6 (14:30 - 15:30)">Period 6 (14:30 - 15:30)</option>
-                        <option value="Period 7 (15:30 - 16:30)">Period 7 (15:30 - 16:30)</option>
+                        <option value="Regular Class">Regular Class</option>
+                        <option value="Extra Class">Extra Class</option>
                       </select>
                     </div>
                     <div class="col-lg-5 col-md-12 text-md-end d-flex justify-content-md-end align-items-end gap-2 pt-2 pt-md-0">
@@ -566,7 +561,7 @@
       const dateInput = document.getElementById('dailyDateInput');
       const periodSelect = document.getElementById('dailyPeriodSelect');
       const date = dateInput ? dateInput.value : getLocalDateString();
-      const period = periodSelect ? periodSelect.value : 'Period 1 (08:00 - 09:00)';
+      const period = periodSelect ? periodSelect.value : 'Regular Class';
 
       const tbody = document.getElementById('dailyAttendanceTableBody');
       tbody.innerHTML = `
@@ -768,7 +763,7 @@
       const dateInput = document.getElementById('dailyDateInput');
       const periodSelect = document.getElementById('dailyPeriodSelect');
       const date = dateInput ? dateInput.value : getLocalDateString();
-      const period = periodSelect ? periodSelect.value : 'Period 1 (08:00 - 09:00)';
+      const period = periodSelect ? periodSelect.value : 'Regular Class';
 
       const payload = {
         date,
