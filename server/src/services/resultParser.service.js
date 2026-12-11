@@ -4,28 +4,93 @@
  * Extracts student USN, SGPA, CGPA, and updates the database.
  */
 
+const path = require('path');
+const zlib = require('zlib');
 const XLSX = require('xlsx');
 const db = require('../config/db');
 
 /**
- * Universal PDF Text Extractor supporting both v1 and v2 pdf-parse
+ * Pure Node.js fallback PDF text extractor (zero external deps, uses built-in zlib)
+ */
+const extractTextFallback = (buffer) => {
+  const raw = buffer.toString('latin1');
+  const chunks = [];
+
+  // Extract uncompressed text blocks
+  const collectTextOps = (content) => {
+    const btRe = /BT([\s\S]*?)ET/g;
+    let m;
+    while ((m = btRe.exec(content)) !== null) {
+      const block = m[1];
+      const strRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
+      let sm;
+      const lineParts = [];
+      while ((sm = strRe.exec(block)) !== null) {
+        lineParts.push(
+          sm[1]
+            .replace(/\\n/g, '\n')
+            .replace(/\\r/g, '\r')
+            .replace(/\\t/g, '\t')
+            .replace(/\\\(/g, '(')
+            .replace(/\\\)/g, ')')
+            .replace(/\\\\/g, '\\')
+        );
+      }
+      if (lineParts.length) chunks.push(lineParts.join(' '));
+    }
+  };
+
+  collectTextOps(raw);
+
+  // Decompress FlateDecode streams
+  const streamRe = /stream[\r\n]+([\s\S]*?)[\r\n]*endstream/g;
+  let sm;
+  while ((sm = streamRe.exec(raw)) !== null) {
+    try {
+      const streamBuf = Buffer.from(sm[1], 'latin1');
+      const inflated = zlib.inflateSync(streamBuf).toString('latin1');
+      collectTextOps(inflated);
+    } catch (_) {}
+  }
+
+  return { text: chunks.join('\n'), numpages: 1 };
+};
+
+/**
+ * Universal PDF Text Extractor supporting pdf-parse v1/v2 with built-in fallback
  */
 const extractTextFromPdf = async (buffer) => {
-  const pdfPkg = require('pdf-parse');
-  if (typeof pdfPkg === 'function') {
-    const res = await pdfPkg(buffer);
-    return { text: res.text, numpages: res.numpages || 1 };
-  } else if (pdfPkg.PDFParse) {
-    const parser = new pdfPkg.PDFParse({ data: buffer });
+  let pdfPkg = null;
+  const candidates = [
+    'pdf-parse',
+    path.join(__dirname, '../../../node_modules/pdf-parse'),
+    path.join(__dirname, '../../node_modules/pdf-parse')
+  ];
+  for (const modPath of candidates) {
     try {
-      const res = await parser.getText();
-      const numpages = res.total || (res.pages && res.pages.length) || 1;
-      return { text: res.text, numpages };
-    } finally {
-      try { await parser.destroy(); } catch (_) {}
+      pdfPkg = require(modPath);
+      if (pdfPkg) break;
+    } catch (_) {}
+  }
+
+  if (pdfPkg) {
+    if (typeof pdfPkg === 'function') {
+      const res = await pdfPkg(buffer);
+      return { text: res.text, numpages: res.numpages || 1 };
+    } else if (pdfPkg.PDFParse) {
+      const parser = new pdfPkg.PDFParse({ data: buffer });
+      try {
+        const res = await parser.getText();
+        const numpages = res.total || (res.pages && res.pages.length) || 1;
+        return { text: res.text, numpages };
+      } finally {
+        try { await parser.destroy(); } catch (_) {}
+      }
     }
   }
-  throw new Error('No compatible PDF parser found');
+
+  // Fallback to pure Node.js zlib PDF text extractor
+  return extractTextFallback(buffer);
 };
 
 // Universal USN Pattern (e.g. 2SD24IS046, 2SD22CS010, 1VT21EC001, etc.)
