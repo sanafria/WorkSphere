@@ -10,6 +10,7 @@
 
 const db = require('../config/db');
 const { calculateAttendancePercentage, classifyEligibility, calculateAttendanceBuffer } = require('./cieEngine');
+const { filterRosterByElective } = require('../utils/electiveFilter');
 const facultyMockStore = require('./facultyMockStore');
 
 class FacultyAcademicService {
@@ -127,8 +128,9 @@ class FacultyAcademicService {
           [subjectId, subject.semester, subject.section]
         );
 
-        if (res.rows.length > 0) {
-          const students = res.rows.map(r => {
+        const filteredRows = await filterRosterByElective(res.rows, subject);
+        if (filteredRows.length > 0) {
+          const students = filteredRows.map(r => {
             const held = parseInt(r.classes_held, 10) || 0;
             const attended = parseInt(r.classes_attended, 10) || 0;
             const concession = parseInt(r.concession_added, 10) || 0;

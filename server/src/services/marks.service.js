@@ -10,6 +10,7 @@
 
 const db = require('../config/db');
 const { calculateCie, calculateAttendancePercentage, classifyEligibility } = require('./cieEngine');
+const { filterRosterByElective } = require('../utils/electiveFilter');
 const { logAuditEvent } = require('../middleware/auditLogger');
 
 class MarksService {
@@ -65,9 +66,10 @@ class MarksService {
       [subjectId, subject.semester, subject.section]
     );
 
+    const filteredStudents = await filterRosterByElective(rosterRes.rows, subject);
     return {
       subject,
-      students: rosterRes.rows
+      students: filteredStudents
     };
   }
 

@@ -6,6 +6,7 @@
 
 const db = require('../config/db');
 const { computeAttendance, subjectAttendanceStatus } = require('../utils/eligibility');
+const { filterStudentSubjectsByElective } = require('../utils/electiveFilter');
 
 /**
  * Fetch authenticated student profile
@@ -67,6 +68,7 @@ const getMyAttendance = async (userId) => {
       sub.name AS subject_name,
       sub.semester,
       sub.section,
+      COALESCE(sub.course_type, 'Core') AS course_type,
       COALESCE(f.name, 'Faculty Not Assigned') AS faculty_name,
       COALESCE(a.classes_held, 0) AS classes_held,
       COALESCE(a.classes_attended, 0) AS classes_attended,
@@ -78,6 +80,7 @@ const getMyAttendance = async (userId) => {
     ORDER BY sub.code ASC
   `;
   const result = await db.query(query, [student.usn, student.semester, student.section]);
+  const filteredAttRows = await filterStudentSubjectsByElective(result.rows, student.usn, student.semester);
 
   let totalHeld = 0;
   let totalAttended = 0;
@@ -85,7 +88,7 @@ const getMyAttendance = async (userId) => {
   let safeCount = 0;
   let shortageCount = 0;
 
-  const subjects = result.rows.map((row) => {
+  const subjects = filteredAttRows.map((row) => {
     const held = parseInt(row.classes_held, 10) || 0;
     const attended = parseInt(row.classes_attended, 10) || 0;
     const concession = parseInt(row.concession_added, 10) || 0;
@@ -200,6 +203,7 @@ const getMyCIE = async (userId) => {
       sub.name AS subject_name,
       sub.semester,
       sub.section,
+      COALESCE(sub.course_type, 'Core') AS course_type,
       COALESCE(f.name, 'Faculty Not Assigned') AS faculty_name,
       COALESCE(cm.ia1, 0) AS ia1,
       COALESCE(cm.ia2, 0) AS ia2,
@@ -215,6 +219,7 @@ const getMyCIE = async (userId) => {
     ORDER BY sub.code ASC
   `;
   const result = await db.query(query, [student.usn, student.semester, student.section]);
+  const filteredCieRows = await filterStudentSubjectsByElective(result.rows, student.usn, student.semester);
 
   let sumCie = 0;
   let scoredSubjectsCount = 0;
@@ -223,7 +228,7 @@ const getMyCIE = async (userId) => {
   let highestSubject = null;
   let lowestSubject = null;
 
-  const subjects = result.rows.map((row) => {
+  const subjects = filteredCieRows.map((row) => {
     const ia1 = parseFloat(row.ia1) || 0;
     const ia2 = parseFloat(row.ia2) || 0;
     const ia3 = parseFloat(row.ia3) || 0;

@@ -11,6 +11,7 @@
 
 const db = require('../config/db');
 const { calculateAttendancePercentage, classifyEligibility, calculateCie, calculateAttendanceBuffer } = require('./cieEngine');
+const { filterRosterByElective } = require('../utils/electiveFilter');
 const facultyMockStore = require('./facultyMockStore');
 
 class AttendanceService {
@@ -231,8 +232,9 @@ class AttendanceService {
           [subjectId, sem, sec]
         );
 
-        if (res.rows.length > 0) {
-          const students = res.rows.map(r => {
+        const filteredRows = await filterRosterByElective(res.rows, subject);
+        if (filteredRows.length > 0) {
+          const students = filteredRows.map(r => {
             const held = parseInt(r.classes_held, 10) || 0;
             const attended = parseInt(r.classes_attended, 10) || 0;
             const concession = parseInt(r.concession_added, 10) || 0;
@@ -514,11 +516,12 @@ class AttendanceService {
         [subjectId, targetDate, slot, subject.semester, subject.section]
       );
 
-      const isRecorded = res.rows.some(r => r.status !== null);
+      const filteredDailyRows = await filterRosterByElective(res.rows, subject);
+      const isRecorded = filteredDailyRows.some(r => r.status !== null);
       let markedBy = null;
       let updatedAt = null;
 
-      const students = res.rows.map(r => {
+      const students = filteredDailyRows.map(r => {
         if (r.marked_by) markedBy = r.marked_by;
         if (r.updated_at) updatedAt = r.updated_at;
         return {
