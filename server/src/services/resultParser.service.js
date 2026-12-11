@@ -268,6 +268,9 @@ const processResultsFile = async (fileBuffer, filename = 'results.pdf', userIden
   if (isPdf) {
     const pdfData = await extractTextFromPdf(fileBuffer);
     pdfInfo.numpages = pdfData.numpages || 1;
+    if (!pdfData.text || pdfData.text.trim().length < 20) {
+      throw new Error('This PDF appears to be a scanned image with no selectable text layer. Please upload a digital text PDF or an Excel/CSV sheet (.xlsx, .xls, .csv) containing USN, SGPA, and CGPA columns.');
+    }
     parsedRecords = parseResultText(pdfData.text);
   } else {
     // Attempt Excel / CSV parse
