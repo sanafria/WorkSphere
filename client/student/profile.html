@@ -522,7 +522,7 @@
                 </div>
               </div>
               <div class="col-4 text-end">
-                <img src="../images/user-student.jpg" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" alt="Photo" class="rounded border" style="width: 80px; height: 95px; object-fit: cover;">
+                <img id="hallTicketPhotoImg" src="../images/user-student.jpg" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" alt="Photo" class="rounded border" style="width: 80px; height: 95px; object-fit: cover;">
               </div>
             </div>
             <table class="table table-bordered table-sm small align-middle mb-3">
@@ -699,14 +699,25 @@
             }
           }
 
-          // Fetch user profile photo if available
-          const meRes = await fetch(`${apiBase}/auth/me`, { headers });
-          if (meRes.ok) {
-            const meJson = await meRes.json();
-            const u = meJson.user || meJson;
-            if (u.profile_photo) {
-              const avatar = document.getElementById('studentAvatarImg');
-              if (avatar) avatar.src = u.profile_photo;
+          // Fetch user profile photo from /auth/profile (same source as My Profile modal) and sync with cached user
+          const applyProfilePhoto = (photoUrl) => {
+            if (!photoUrl) return;
+            const avatar = document.getElementById('studentAvatarImg');
+            if (avatar) avatar.src = photoUrl;
+            const htPhoto = document.getElementById('hallTicketPhotoImg');
+            if (htPhoto) htPhoto.src = photoUrl;
+          };
+
+          if (user && user.profile_photo) {
+            applyProfilePhoto(user.profile_photo);
+          }
+
+          const profRes = await fetch(`${apiBase}/auth/profile`, { headers, credentials: 'include' });
+          if (profRes.ok) {
+            const profJson = await profRes.json();
+            const u = profJson.data || profJson.user || profJson;
+            if (u && u.profile_photo) {
+              applyProfilePhoto(u.profile_photo);
             }
           }
         }

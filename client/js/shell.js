@@ -1572,7 +1572,15 @@
           this.currentUser.dob = dob;
           this.currentUser.profile_photo = profile_photo;
           localStorage.setItem('user', JSON.stringify(this.currentUser));
+          localStorage.setItem('uaas_user_data', JSON.stringify(this.currentUser));
         }
+
+        // Sync Student Profile & Hall Ticket avatars on the current page immediately
+        const defaultAvatarFallback = '../images/user-student.jpg';
+        const stuAvatar = document.getElementById('studentAvatarImg');
+        if (stuAvatar) stuAvatar.src = profile_photo || defaultAvatarFallback;
+        const htAvatar = document.getElementById('hallTicketPhotoImg');
+        if (htAvatar) htAvatar.src = profile_photo || defaultAvatarFallback;
 
         // Dynamically update on-page badges (e.g. Faculty Dashboard DOB / Phone)
         const heroDob = document.getElementById('heroFacultyDob');
