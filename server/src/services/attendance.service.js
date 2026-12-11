@@ -11,7 +11,7 @@
 
 const db = require('../config/db');
 const { calculateAttendancePercentage, classifyEligibility, calculateCie, calculateAttendanceBuffer } = require('./cieEngine');
-const { filterRosterByElective } = require('../utils/electiveFilter');
+const { filterRosterByElective, detectElectiveType } = require('../utils/electiveFilter');
 const facultyMockStore = require('./facultyMockStore');
 
 class AttendanceService {
@@ -142,11 +142,42 @@ class AttendanceService {
 
       const res = await db.query(query, params);
       if (res.rows.length > 0) {
-        return res.rows.map(row => ({
-          ...row,
-          student_count: parseInt(row.student_count, 10) || 0,
-          classes_held: parseInt(row.classes_held, 10) || 45
-        }));
+        // Adjust student_count accurately for Program/Open Electives using student_electives
+        let electiveCounts = new Map();
+        let totalChosenBySemType = new Map();
+        try {
+          const elRes = await db.query(
+            `SELECT se.semester, se.elective_type, se.subject_id, COUNT(DISTINCT UPPER(se.usn))::INTEGER AS cnt
+             FROM student_electives se
+             JOIN students st ON UPPER(st.usn) = UPPER(se.usn) AND (st.status != 'Inactive' OR st.status IS NULL)
+             GROUP BY se.semester, se.elective_type, se.subject_id`
+          );
+          for (const er of elRes.rows) {
+            const subKey = `${er.semester}:${er.elective_type}:${er.subject_id}`;
+            const typeKey = `${er.semester}:${er.elective_type}`;
+            electiveCounts.set(subKey, er.cnt);
+            totalChosenBySemType.set(typeKey, (totalChosenBySemType.get(typeKey) || 0) + er.cnt);
+          }
+        } catch (_) {}
+
+        return res.rows.map(row => {
+          let cnt = parseInt(row.student_count, 10) || 0;
+          const eType = detectElectiveType(row);
+          if (eType) {
+            const typeKey = `${row.semester}:${eType}`;
+            const totalChosen = totalChosenBySemType.get(typeKey) || 0;
+            if (totalChosen > 0) {
+              const chosenForThis = electiveCounts.get(`${typeKey}:${row.subject_id}`) || 0;
+              const unchosen = Math.max(0, cnt - totalChosen);
+              cnt = chosenForThis + unchosen;
+            }
+          }
+          return {
+            ...row,
+            student_count: cnt,
+            classes_held: parseInt(row.classes_held, 10) || 45
+          };
+        });
       }
     } catch (e) {
       console.warn('[AttendanceService] DB query failed, using in-memory fallback:', e.message);
