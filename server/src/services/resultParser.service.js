@@ -93,13 +93,13 @@ const extractTextFromPdf = async (buffer) => {
   return extractTextFallback(buffer);
 };
 
-// Universal USN Pattern (including minor OCR confusions like 1/I, O/0, 5/S in department/digits)
-const USN_REGEX = /\b(2SD\d{2}[A-Z1]{2}[\dO]{3}|\d[A-Z]{2}\d{2}[A-Z]{2}\d{3})\b/gi;
+// Universal USN Pattern (including common OCR confusions like 5/S, 1/I, O/0, l/I)
+const USN_REGEX = /\b(2[S5]D[\dO]{2}[A-Z1I5]{2}[\dOIS]{3}|\d[A-Z]{2}\d{2}[A-Z]{2}\d{3})\b/gi;
 
 const normalizeOcrUsn = (raw) => {
   let u = String(raw || '').toUpperCase().trim();
-  // Fix common OCR confusion: 2SD241S046 -> 2SD24IS046, 2SD24IS0O1 -> 2SD24IS001
-  if (u.startsWith('2SD') && u.length === 10) {
+  // Fix common OCR confusion: 25D241S046 -> 2SD24IS046, 2SD24IS0O1 -> 2SD24IS001
+  if (/^2[S5]D/.test(u) && u.length === 10) {
     const yr = u.slice(3, 5).replace(/O/g, '0');
     const dept = u.slice(5, 7).replace(/1/g, 'I').replace(/5/g, 'S');
     const num = u.slice(7, 10).replace(/O/g, '0').replace(/I/g, '1').replace(/S/g, '5');
@@ -109,11 +109,12 @@ const normalizeOcrUsn = (raw) => {
 };
 
 /**
- * Clean & normalize decimal string to number
+ * Clean & normalize decimal string to number (handles OCR comma-as-dot like "9,93" -> 9.93)
  */
 const parseGradeNumber = (val) => {
   if (val == null) return null;
-  const num = parseFloat(String(val).replace(/[^0-9.]/g, ''));
+  const cleaned = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+  const num = parseFloat(cleaned);
   if (isNaN(num) || num < 0 || num > 10.0) return null;
   return parseFloat(num.toFixed(2));
 };
@@ -167,10 +168,10 @@ const parseResultText = (fullText) => {
     }
 
     // Strategy 1b: SDMCET Provisional Result Sheet trailing 4-column pattern:
-    // ... <SGPA> <Total Crs> <Earned Crd> <CGPA> (at end of the student's row)
+    // ... <SGPA> <Total Crs> <Earned Crd> <CGPA> (handles OCR commas like 9,93 and trailing noise)
     if (cgpa === null || sgpa === null) {
-      const rowLine = block.split(/\r?\n/)[0] || block;
-      const tailMatch = rowLine.match(/(\d+(?:\.\d{1,2})?)\s+(\d{1,2}(?:\.\d)?)\s+(\d{1,2})\s+(\d+(?:\.\d{1,2})?)\s*$/);
+      const rowLine = (block.split(/\r?\n/)[0] || block).replace(/,/g, '.');
+      const tailMatch = rowLine.match(/(\d+(?:\.\d{1,2})?)\s+(\d{1,2}(?:\.\d)?)\s+(\d{1,2})\s+(\d+(?:\.\d{1,2})?)\s*[^0-9]*$/);
       if (tailMatch) {
         const candSgpa = parseGradeNumber(tailMatch[1]);
         const candTotalCrs = parseFloat(tailMatch[2]);
