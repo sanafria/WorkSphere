@@ -168,7 +168,7 @@
               <div class="row g-3 align-items-end mt-1 p-3">
                 <div class="col-md-4">
                   <label class="form-label fw-semibold small text-muted">Report Type <span class="text-danger">*</span></label>
-                  <select class="form-select form-select-sm" id="reportTypeSelect">
+                  <select class="form-select form-select-sm" id="reportTypeSelect" onchange="fetchReportData()">
                     <option value="CIE_SUMMARY">Continuous Internal Evaluation (CIE) Summary</option>
                     <option value="ATTENDANCE_SHORTAGE">Attendance Shortage Register (< 75%)</option>
                     <option value="FULL_DETENTION_REGISTER">Official Detention Register (All Criteria)</option>
@@ -178,7 +178,7 @@
 
                 <div class="col-md-2">
                   <label class="form-label fw-semibold small text-muted">Semester</label>
-                  <select class="form-select form-select-sm" id="repSemester">
+                  <select class="form-select form-select-sm" id="repSemester" onchange="fetchReportData()">
                     <option value="">All Semesters</option>
                     <option value="3">Semester 3</option>
                     <option value="5" selected>Semester 5</option>
@@ -188,7 +188,7 @@
 
                 <div class="col-md-2">
                   <label class="form-label fw-semibold small text-muted">Section</label>
-                  <select class="form-select form-select-sm" id="repSection">
+                  <select class="form-select form-select-sm" id="repSection" onchange="fetchReportData()">
                     <option value="">All Sections</option>
                     <option value="A" selected>Section A</option>
                     <option value="B">Section B</option>
@@ -356,7 +356,7 @@
       const sem = document.getElementById('repSemester').value;
       const sec = document.getElementById('repSection').value;
 
-      let url = `/reports?reportType=${type}`;
+      let url = `/reports/data?reportType=${type}`;
       if (sem) url += `&semester=${sem}`;
       if (sec) url += `&section=${sec}`;
 
@@ -371,6 +371,7 @@
         }
       } catch (err) {
         console.warn('Academic report fetch error:', err.message);
+        document.getElementById('reportRecordCount').textContent = 'Failed to load report';
       }
     }
 
@@ -473,9 +474,12 @@
       window.open(url, '_blank');
     }
 
-    function exportCsv() {
+    async function exportCsv() {
       if (currentReportRows.length === 0) {
-        alert('No data to export.');
+        await fetchReportData();
+      }
+      if (currentReportRows.length === 0) {
+        alert('No data to export for the selected criteria.');
         return;
       }
 
