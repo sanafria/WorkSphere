@@ -508,6 +508,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
+  <script src="../js/scannedPdfOcr.js"></script>
   <!-- WorkSphere Universal Shell -->
   <script src="../js/shell.js"></script>
 
@@ -1392,16 +1393,15 @@
           ? `${API_BASE_URL.replace(/\/+$/, '')}/admin/students/upload-results-pdf`
           : '/api/admin/students/upload-results-pdf';
         const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('token_admin'));
-        const response = await fetch(uploadEndpoint, {
-          method: 'POST',
-          headers: token ? { 'Authorization': `Bearer ${token}` } : {},
-          body: formData
+        const resJson = await window.uploadResultsWithAutoOcr({
+          file: selectedBulkResultsFile,
+          endpoint: uploadEndpoint,
+          isDryRun,
+          token,
+          onStatus: (msg) => {
+            alertBox.innerHTML = `<div class="alert alert-info py-2 small mb-3"><span class="spinner-border spinner-border-sm me-1"></span> ${escapeHtml(msg)}</div>`;
+          }
         });
-
-        const resJson = await response.json();
-        if (!response.ok || !resJson.success) {
-          throw new Error(resJson.message || 'Failed to process results file.');
-        }
 
         const data = resJson.data;
         alertBox.innerHTML = `

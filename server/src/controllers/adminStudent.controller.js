@@ -129,15 +129,19 @@ const uploadResultsPdf = async (req, res, next) => {
     let fileBuffer = null;
     let filename = 'results.pdf';
 
+    const ocrText = (req.body && typeof req.body.ocr_text === 'string') ? req.body.ocr_text : null;
+
     if (req.file && req.file.buffer) {
       fileBuffer = req.file.buffer;
       filename = req.file.originalname || 'results.pdf';
     } else if (req.body && req.body.file_base64) {
       fileBuffer = Buffer.from(req.body.file_base64, 'base64');
       filename = req.body.filename || 'results.pdf';
+    } else if (ocrText) {
+      filename = (req.body && req.body.filename) || 'scanned_results.pdf';
     }
 
-    if (!fileBuffer) {
+    if (!fileBuffer && !ocrText) {
       return res.status(400).json({
         success: false,
         message: 'No file uploaded. Please attach a results PDF or Excel file using form-data field "results_pdf" or "file".'
@@ -151,7 +155,7 @@ const uploadResultsPdf = async (req, res, next) => {
       fileBuffer,
       filename,
       adminUser,
-      { dryRun }
+      { dryRun, ocrText }
     );
 
     return res.status(200).json({
@@ -160,7 +164,12 @@ const uploadResultsPdf = async (req, res, next) => {
       data: result
     });
   } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    const status = error.scannedPdf ? 422 : 400;
+    return res.status(status).json({
+      success: false,
+      scannedPdf: !!error.scannedPdf,
+      message: error.message
+    });
   }
 };
 

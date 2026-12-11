@@ -93,8 +93,20 @@ const extractTextFromPdf = async (buffer) => {
   return extractTextFallback(buffer);
 };
 
-// Universal USN Pattern (e.g. 2SD24IS046, 2SD22CS010, 1VT21EC001, etc.)
-const USN_REGEX = /\b(2SD\d{2}[A-Z]{2}\d{3}|\d[A-Z]{2}\d{2}[A-Z]{2}\d{3})\b/gi;
+// Universal USN Pattern (including minor OCR confusions like 1/I, O/0, 5/S in department/digits)
+const USN_REGEX = /\b(2SD\d{2}[A-Z1]{2}[\dO]{3}|\d[A-Z]{2}\d{2}[A-Z]{2}\d{3})\b/gi;
+
+const normalizeOcrUsn = (raw) => {
+  let u = String(raw || '').toUpperCase().trim();
+  // Fix common OCR confusion: 2SD241S046 -> 2SD24IS046, 2SD24IS0O1 -> 2SD24IS001
+  if (u.startsWith('2SD') && u.length === 10) {
+    const yr = u.slice(3, 5).replace(/O/g, '0');
+    const dept = u.slice(5, 7).replace(/1/g, 'I').replace(/5/g, 'S');
+    const num = u.slice(7, 10).replace(/O/g, '0').replace(/I/g, '1').replace(/S/g, '5');
+    u = `2SD${yr}${dept}${num}`;
+  }
+  return u;
+};
 
 /**
  * Clean & normalize decimal string to number
@@ -122,7 +134,10 @@ const parseResultText = (fullText) => {
   let match;
   const re = new RegExp(USN_REGEX.source, 'gi');
   while ((match = re.exec(fullText)) !== null) {
-    matches.push({ usn: match[1].toUpperCase(), index: match.index });
+    const cleanUsn = normalizeOcrUsn(match[1]);
+    if (/^[0-9][A-Z]{2}\d{2}[A-Z]{2}\d{3}$/.test(cleanUsn)) {
+      matches.push({ usn: cleanUsn, index: match.index });
+    }
   }
 
   for (let i = 0; i < matches.length; i++) {
@@ -151,12 +166,29 @@ const parseResultText = (fullText) => {
       }
     }
 
+    // Strategy 1b: SDMCET Provisional Result Sheet trailing 4-column pattern:
+    // ... <SGPA> <Total Crs> <Earned Crd> <CGPA> (at end of the student's row)
+    if (cgpa === null || sgpa === null) {
+      const rowLine = block.split(/\r?\n/)[0] || block;
+      const tailMatch = rowLine.match(/(\d+(?:\.\d{1,2})?)\s+(\d{1,2}(?:\.\d)?)\s+(\d{1,2})\s+(\d+(?:\.\d{1,2})?)\s*$/);
+      if (tailMatch) {
+        const candSgpa = parseGradeNumber(tailMatch[1]);
+        const candTotalCrs = parseFloat(tailMatch[2]);
+        const candEarnedCrd = parseFloat(tailMatch[3]);
+        const candCgpa = parseGradeNumber(tailMatch[4]);
+        if (candCgpa !== null && candSgpa !== null && candTotalCrs >= 1 && candTotalCrs <= 40 && candEarnedCrd >= 0 && candEarnedCrd <= 40) {
+          if (sgpa === null) sgpa = candSgpa;
+          if (cgpa === null) cgpa = candCgpa;
+        }
+      }
+    }
+
     // If explicit labels weren't found or only one was found, check for tabular decimal patterns
     if (cgpa === null || sgpa === null) {
-      // Look for decimals like "8.50" or "9.20" in the block
+      // Look for decimals like "8.50" or "9.20" or "1.74" in the block
       const decimalMatches = block.match(/\b([0-9]\.[0-9]{1,2}|10(?:\.00?)?)\b/g);
       if (decimalMatches && decimalMatches.length > 0) {
-        const validDecimals = decimalMatches.map(Number).filter(n => n >= 3.0 && n <= 10.0);
+        const validDecimals = decimalMatches.map(Number).filter(n => n >= 0 && n <= 10.0);
         if (validDecimals.length >= 2) {
           if (sgpa === null) sgpa = parseFloat(validDecimals[validDecimals.length - 2].toFixed(2));
           if (cgpa === null) cgpa = parseFloat(validDecimals[validDecimals.length - 1].toFixed(2));
@@ -189,7 +221,7 @@ const parseResultText = (fullText) => {
     const trimmed = line.trim();
     const usnLineMatch = trimmed.match(USN_REGEX);
     if (usnLineMatch) {
-      const usn = usnLineMatch[0].toUpperCase();
+      const usn = normalizeOcrUsn(usnLineMatch[0]);
       const decimals = trimmed.match(/\b([0-9]\.[0-9]{1,2}|10(?:\.00?)?)\b/g);
       if (decimals && decimals.length >= 2) {
         const lastTwo = decimals.slice(-2).map(Number).filter(n => n >= 2.0 && n <= 10.0);
@@ -260,16 +292,20 @@ const parseResultExcel = (buffer) => {
  */
 const processResultsFile = async (fileBuffer, filename = 'results.pdf', userIdentifier = 'admin', options = {}) => {
   const isPdf = filename.toLowerCase().endsWith('.pdf') ||
-    (fileBuffer.length > 4 && fileBuffer.slice(0, 4).toString() === '%PDF');
+    (fileBuffer && fileBuffer.length > 4 && fileBuffer.slice(0, 4).toString() === '%PDF');
 
   let parsedRecords = [];
   let pdfInfo = { numpages: 1 };
 
-  if (isPdf) {
+  if (options.ocrText && typeof options.ocrText === 'string') {
+    parsedRecords = parseResultText(options.ocrText);
+  } else if (isPdf) {
     const pdfData = await extractTextFromPdf(fileBuffer);
     pdfInfo.numpages = pdfData.numpages || 1;
     if (!pdfData.text || pdfData.text.trim().length < 20) {
-      throw new Error('This PDF appears to be a scanned image with no selectable text layer. Please upload a digital text PDF or an Excel/CSV sheet (.xlsx, .xls, .csv) containing USN, SGPA, and CGPA columns.');
+      const err = new Error('This PDF appears to be a scanned image with no selectable text layer. Running automatic OCR...');
+      err.scannedPdf = true;
+      throw err;
     }
     parsedRecords = parseResultText(pdfData.text);
   } else {
