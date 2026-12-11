@@ -1,0 +1,19 @@
+{
+  "name": "WorkSphere ISE",
+  "short_name": "WorkSphere",
+  "description": "SDMCET Dept. of Information Science & Engineering Mobile Portal",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#3C4A32",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

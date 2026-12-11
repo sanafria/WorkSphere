@@ -55,6 +55,15 @@ app.use(express.static(path.join(__dirname, '../../client'), {
   }
 }));
 
+// Serve installable iOS/Android mobile web app (PWA) at /app
+app.use('/app', express.static(path.join(__dirname, '../../mobile-app'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    }
+  }
+}));
+
 // Serve uploaded attachments & documents
 const fs = require('fs');
 const uploadsPath = path.join(__dirname, '../uploads');
