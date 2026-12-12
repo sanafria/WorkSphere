@@ -142,7 +142,7 @@
           </div>
 
           <div class="ws-card-body p-0">
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block mb-0">
               <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
                 <thead class="table-light small text-uppercase">
                   <tr>
@@ -159,6 +159,13 @@
                   <tr><td colspan="7" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Loading attendance records...</td></tr>
                 </tbody>
               </table>
+            </div>
+
+            <!-- Mobile Card View (< 768px) -->
+            <div id="attendanceMobileCards" class="d-md-none p-3 d-flex flex-column gap-3">
+              <div class="text-center py-4 text-muted small">
+                <div class="spinner-border spinner-border-sm me-2"></div>Loading attendance records...
+              </div>
             </div>
           </div>
         </div>
@@ -187,6 +194,7 @@
 
     async function loadAttendanceData() {
       const tbody = document.getElementById('attendanceTbody');
+      const mobileCards = document.getElementById('attendanceMobileCards');
       try {
         const res = await apiFetch('/student/me/overview');
         const data = (res && res.data) ? res.data : (res || {});
@@ -194,13 +202,19 @@
 
         if (!subjects || subjects.length === 0) {
           tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No course attendance records found.</td></tr>';
+          if (mobileCards) {
+            mobileCards.innerHTML = '<div class="text-center py-4 text-muted small">No course attendance records found.</div>';
+          }
           return;
         }
 
         let totalHeld = 0;
         let totalAtt = 0;
 
-        tbody.innerHTML = subjects.map(s => {
+        const rowsHtml = [];
+        const cardsHtml = [];
+
+        subjects.forEach(s => {
           const held = s.classes_held || s.held || 45;
           const att = s.classes_attended || s.attended || 38;
           const conc = s.concession_added || s.concession || 0;
@@ -219,8 +233,11 @@
 
           // Buffer calculation
           const maxMissable = Math.max(0, Math.floor((effectiveAtt - (0.75 * held)) / 0.75));
+          const marginHtml = pct >= 75
+            ? `<span class="small text-muted">+${maxMissable} classes safe</span>`
+            : `<span class="small text-danger fw-bold">Need ${Math.ceil((0.75 * held) - effectiveAtt)} classes</span>`;
 
-          return `
+          rowsHtml.push(`
             <tr>
               <td>
                 <div class="fw-bold text-dark font-monospace">${escapeHtml(s.course_code)}</div>
@@ -233,12 +250,48 @@
                 <div class="fw-bold fs-6 ${pct >= 75 ? 'text-success' : 'text-danger'}">${pct}%</div>
               </td>
               <td class="text-center">${badge}</td>
-              <td class="text-end pe-3">
-                ${pct >= 75 ? `<span class="small text-muted">+${maxMissable} classes safe</span>` : `<span class="small text-danger fw-bold">Need ${Math.ceil((0.75 * held) - effectiveAtt)} classes</span>`}
-              </td>
+              <td class="text-end pe-3">${marginHtml}</td>
             </tr>
-          `;
-        }).join('');
+          `);
+
+          cardsHtml.push(`
+            <div class="rounded-3 border p-3 bg-white" style="border-color: #E7E2DA !important;">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div style="min-width: 0;">
+                  <div class="fw-bold text-dark font-monospace" style="font-size: 0.9rem;">${escapeHtml(s.course_code)}</div>
+                  <div class="text-muted small" style="line-height: 1.35;">${escapeHtml(s.course_name || '')}</div>
+                </div>
+                <div class="text-end flex-shrink-0">
+                  <div class="fw-bold fs-5 lh-1 mb-1 ${pct >= 75 ? 'text-success' : 'text-danger'}">${pct}%</div>
+                  ${badge}
+                </div>
+              </div>
+              <div class="row g-2 text-center rounded-2 py-2 px-1 my-2" style="background-color: #F7F5F0;">
+                <div class="col-4">
+                  <div class="text-muted" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Held</div>
+                  <div class="fw-semibold text-dark">${held}</div>
+                </div>
+                <div class="col-4 border-start border-end" style="border-color: #E7E2DA !important;">
+                  <div class="text-muted" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Attended</div>
+                  <div class="fw-bold text-success">${att}</div>
+                </div>
+                <div class="col-4">
+                  <div class="text-muted" style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Concession</div>
+                  <div class="fw-semibold text-primary">${conc > 0 ? `+${conc}` : '0'}</div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center pt-1">
+                <span class="text-muted" style="font-size: 0.72rem; font-weight: 600;">Safe Margin</span>
+                ${marginHtml}
+              </div>
+            </div>
+          `);
+        });
+
+        tbody.innerHTML = rowsHtml.join('');
+        if (mobileCards) {
+          mobileCards.innerHTML = cardsHtml.join('');
+        }
 
         if (totalHeld > 0) {
           const overall = parseFloat(((totalAtt / totalHeld) * 100).toFixed(1));
@@ -249,6 +302,9 @@
 
       } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Error loading attendance: ${escapeHtml(err.message)}</td></tr>`;
+        if (mobileCards) {
+          mobileCards.innerHTML = `<div class="text-center py-4 text-danger small">Error loading attendance: ${escapeHtml(err.message)}</div>`;
+        }
       }
     }
 
