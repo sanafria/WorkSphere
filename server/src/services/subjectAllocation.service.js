@@ -72,6 +72,7 @@ async function createAllocation(data) {
     subject_id, 
     faculty_id, 
     assistant_faculty_id = null, 
+    additional_faculty_ids = [],
     role = 'Course Incharge', 
     academic_year = '2026-2027', 
     semester, 
@@ -81,18 +82,34 @@ async function createAllocation(data) {
     throw new Error('subject_id, faculty_id, semester, and section are required');
   }
 
-  // Check for conflict
+  // Collect all unique additional co-instructors (no cap on number of instructors for labs/courses)
+  const extraIds = [];
+  if (assistant_faculty_id && String(assistant_faculty_id).trim() && String(assistant_faculty_id) !== String(faculty_id)) {
+    extraIds.push(String(assistant_faculty_id).trim());
+  }
+  if (Array.isArray(additional_faculty_ids)) {
+    for (const id of additional_faculty_ids) {
+      const clean = String(id || '').trim();
+      if (clean && clean !== String(faculty_id) && !extraIds.includes(clean)) {
+        extraIds.push(clean);
+      }
+    }
+  }
+
+  // Only prevent assigning the exact same faculty member twice to the same subject/sem/sec
   try {
     const conflictCheck = await db.query(
       `SELECT allocation_id, faculty_id FROM subject_allocations 
-       WHERE subject_id = $1 AND academic_year = $2 AND semester = $3 AND section = $4`,
-      [subject_id, academic_year, semester, section]
+       WHERE subject_id = $1 AND faculty_id = $2 AND academic_year = $3 AND semester = $4 AND section = $5`,
+      [subject_id, faculty_id, academic_year, semester, section]
     );
 
     if (conflictCheck.rows.length > 0) {
-      throw new Error(`Subject is already allocated for Semester ${semester} Section ${section} in Academic Year ${academic_year}`);
+      throw new Error(`This faculty member is already allocated to this subject for Semester ${semester} Section ${section} in ${academic_year}`);
     }
 
+    // Store first co-instructor in assistant_faculty_id for backward compatibility, and any 3rd/4th+ as additional Co-Instructor rows
+    const primaryAssistant = extraIds.length > 0 ? extraIds[0] : null;
     const insertQuery = `
       INSERT INTO subject_allocations (subject_id, faculty_id, assistant_faculty_id, role, academic_year, semester, section)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -101,15 +118,30 @@ async function createAllocation(data) {
     const res = await db.query(insertQuery, [
       subject_id, 
       faculty_id, 
-      assistant_faculty_id || null, 
+      primaryAssistant, 
       role, 
       academic_year, 
       semester, 
       section
     ]);
-    // Sync subjects master catalog table
+
+    // Insert any additional co-instructors (3rd, 4th, etc.) without restriction
+    for (let i = 1; i < extraIds.length; i++) {
+      const coFacId = extraIds[i];
+      await db.query(
+        `INSERT INTO subject_allocations (subject_id, faculty_id, assistant_faculty_id, role, academic_year, semester, section)
+         VALUES ($1, $2, NULL, 'Co-Instructor', $3, $4, $5)
+         ON CONFLICT (subject_id, faculty_id, academic_year, semester, section) DO NOTHING`,
+        [subject_id, coFacId, academic_year, semester, section]
+      );
+    }
+
+    // Sync subjects master catalog table only if not already assigned (preserve primary incharge)
     try {
-      await db.query(`UPDATE subjects SET assigned_faculty_id = $1 WHERE subject_id = $2`, [faculty_id, subject_id]);
+      await db.query(
+        `UPDATE subjects SET assigned_faculty_id = COALESCE(assigned_faculty_id, $1) WHERE subject_id = $2`,
+        [faculty_id, subject_id]
+      );
     } catch (syncErr) {
       console.warn('[Subject Allocation Service] sync subjects.assigned_faculty_id error:', syncErr.message);
     }
@@ -120,12 +152,13 @@ async function createAllocation(data) {
 
     const exists = fallbackAllocations.find(a => 
       a.subject_id === Number(subject_id) && 
+      String(a.faculty_id) === String(faculty_id) &&
       a.academic_year === academic_year && 
       Number(a.semester) === Number(semester) && 
       a.section === section
     );
     if (exists) {
-      throw new Error(`Subject is already allocated for Semester ${semester} Section ${section}`);
+      throw new Error(`This faculty member is already allocated to this subject for Semester ${semester} Section ${section}`);
     }
 
     const newAlloc = {

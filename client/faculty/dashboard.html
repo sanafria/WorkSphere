@@ -357,10 +357,9 @@
                   title="Active Session"></span>
               </div>
               <div class="hidden md:block text-left leading-tight">
-                <h4 id="topbarFacultyName" class="text-xs font-bold text-brand-pine truncate max-w-[140px]">Dr. Varsha
-                  Jadhav</h4>
+                <h4 id="topbarFacultyName" class="text-xs font-bold text-brand-pine truncate max-w-[140px]">Faculty Member</h4>
                 <p id="topbarFacultyDesignation"
-                  class="text-[10px] text-brand-emerald font-medium truncate max-w-[140px]">Assistant Professor</p>
+                  class="text-[10px] text-brand-emerald font-medium truncate max-w-[140px]">ISE Faculty</p>
               </div>
               <svg class="w-3.5 h-3.5 text-brand-teal/70 hidden md:block" fill="none" stroke="currentColor"
                 stroke-width="2" viewBox="0 0 24 24">
@@ -372,11 +371,11 @@
             <div id="profileDropdownMenu"
               class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white border border-brand-sage/30 shadow-card-elevated py-1.5 z-50 text-xs font-medium text-brand-pine animate-fadeIn">
               <div class="px-3 py-2 border-b border-brand-bg">
-                <p id="menuFacultyFullName" class="font-bold truncate text-brand-pine">Dr. Varsha Jadhav</p>
-                <p id="menuFacultyEmail" class="text-[10px] text-brand-sage truncate">faculty@sdmcet.ac.in</p>
+                <p id="menuFacultyFullName" class="font-bold truncate text-brand-pine">Faculty Member</p>
+                <p id="menuFacultyEmail" class="text-[10px] text-brand-sage truncate">--</p>
                 <div class="mt-1 pt-1 border-t border-brand-bg/60 text-[10px] text-brand-sage">
-                  <div><strong>DOB:</strong> <span id="menuFacultyDob" class="font-semibold text-brand-pine">12-05-1980</span></div>
-                  <div><strong>Phone:</strong> <span id="menuFacultyPhone" class="font-semibold text-brand-pine">9876543210</span></div>
+                  <div><strong>DOB:</strong> <span id="menuFacultyDob" class="font-semibold text-brand-pine">--</span></div>
+                  <div><strong>Phone:</strong> <span id="menuFacultyPhone" class="font-semibold text-brand-pine">--</span></div>
                 </div>
               </div>
               <a href="javascript:void(0)" onclick="WorkSphereShell.openProfileModal(); toggleProfileDropdown();" class="flex items-center gap-2 px-3 py-1.5 hover:bg-brand-bg transition-colors">
@@ -431,7 +430,7 @@
 
               <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight" style="color: #1C1917;">
-                  <span id="heroGreetingTime">Good Morning</span>, <span id="heroFacultyName" style="color: #3C4A32;">Dr. Varsha Jadhav</span>
+                  <span id="heroGreetingTime">Good Morning</span>, <span id="heroFacultyName" style="color: #3C4A32;">Faculty Member</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-stone-600 mt-0.5" id="heroSummary">
                   Here's your academic overview for today &bull; <span id="heroClassesScheduled" class="font-bold text-stone-900">0 classes scheduled today</span>.
@@ -440,13 +439,13 @@
 
               <!-- Clean Faculty Metadata Strip -->
               <div class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl text-xs bg-white/90 border border-[#E7E2DA]">
-                <span class="text-stone-600"><i class="bi bi-person-badge me-1" style="color:#3C4A32;"></i><strong>ID:</strong> <span id="heroFacultyId" class="font-mono font-bold text-stone-900">FAC-01</span></span>
+                <span class="text-stone-600"><i class="bi bi-person-badge me-1" style="color:#3C4A32;"></i><strong>ID:</strong> <span id="heroFacultyId" class="font-mono font-bold text-stone-900">--</span></span>
                 <span class="text-stone-300 hidden sm:inline">|</span>
-                <span class="text-stone-600"><i class="bi bi-briefcase me-1" style="color:#3C4A32;"></i><span id="heroFacultyDesignation" class="font-semibold" style="color:#3C4A32;">Associate Professor</span></span>
+                <span class="text-stone-600"><i class="bi bi-briefcase me-1" style="color:#3C4A32;"></i><span id="heroFacultyDesignation" class="font-semibold" style="color:#3C4A32;">ISE Faculty</span></span>
                 <span class="text-stone-300 hidden sm:inline">|</span>
-                <span class="text-stone-600"><i class="bi bi-calendar-event me-1" style="color:#3C4A32;"></i><strong>DOB:</strong> <span id="heroFacultyDob" class="font-semibold text-stone-800">12-05-1980</span></span>
+                <span class="text-stone-600"><i class="bi bi-calendar-event me-1" style="color:#3C4A32;"></i><strong>DOB:</strong> <span id="heroFacultyDob" class="font-semibold text-stone-800">--</span></span>
                 <span class="text-stone-300 hidden sm:inline">|</span>
-                <span class="text-stone-600"><i class="bi bi-telephone me-1" style="color:#3C4A32;"></i><span id="heroFacultyPhone" class="font-mono font-semibold text-stone-800">9876543210</span></span>
+                <span class="text-stone-600"><i class="bi bi-telephone me-1" style="color:#3C4A32;"></i><span id="heroFacultyPhone" class="font-mono font-semibold text-stone-800">--</span></span>
               </div>
             </div>
 
@@ -1755,8 +1754,7 @@
 
           try {
             // Fetch live allocation statistics
-            const res = await apiFetch('/faculty/mentor-allocations/stats').catch(() => null)
-              || await apiFetch('/mentor/overview').catch(() => null);
+            const res = await apiFetch('/faculty/mentor-allocations/stats').catch(() => null);
             if (res && res.data) {
               const d = res.data;
               const total = d.total_students ?? d.totalStudents ?? 258;

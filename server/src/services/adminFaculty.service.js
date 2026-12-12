@@ -83,7 +83,13 @@ const getFaculty = async (filters = {}) => {
       u.user_id,
       u.is_active,
       (SELECT COUNT(*)::int FROM students s WHERE s.mentor_id = f.faculty_id) AS mentee_count,
-      (SELECT COUNT(*)::int FROM subjects sub WHERE sub.assigned_faculty_id = f.faculty_id) AS subject_count
+      (SELECT COUNT(DISTINCT sub_id)::int FROM (
+        SELECT subject_id AS sub_id FROM subjects WHERE assigned_faculty_id = f.faculty_id
+        UNION
+        SELECT subject_id AS sub_id FROM subject_allocations WHERE faculty_id = f.faculty_id OR assistant_faculty_id = f.faculty_id
+        UNION
+        SELECT subject_id AS sub_id FROM timetable_entries WHERE faculty_id = f.faculty_id OR assistant_faculty_id = f.faculty_id
+      ) all_subs) AS subject_count
     FROM faculty f
     JOIN users u ON f.user_id = u.user_id
     WHERE 1=1
@@ -156,12 +162,36 @@ const getFacultyById = async (facultyId) => {
       const faculty = res.rows[0];
       try {
         const subRes = await db.query(
-          `SELECT subject_id, code, name, semester, section FROM subjects WHERE assigned_faculty_id = $1`,
+          `WITH all_subs AS (
+             SELECT subject_id, 'Primary' AS assigned_role, 1 AS prio FROM subject_allocations WHERE faculty_id = $1
+             UNION ALL
+             SELECT subject_id, 'Assistant' AS assigned_role, 2 AS prio FROM subject_allocations WHERE assistant_faculty_id = $1
+             UNION ALL
+             SELECT subject_id, 'Primary' AS assigned_role, 3 AS prio FROM subjects WHERE assigned_faculty_id = $1
+             UNION ALL
+             SELECT subject_id, 'Primary' AS assigned_role, 4 AS prio FROM timetable_entries WHERE faculty_id = $1
+             UNION ALL
+             SELECT subject_id, 'Assistant' AS assigned_role, 5 AS prio FROM timetable_entries WHERE assistant_faculty_id = $1
+           ),
+           dedup AS (
+             SELECT DISTINCT ON (subject_id) subject_id, assigned_role
+             FROM all_subs
+             ORDER BY subject_id, CASE WHEN assigned_role = 'Primary' THEN 0 ELSE 1 END, prio
+           )
+           SELECT s.subject_id, s.code, s.name, s.semester, COALESCE(s.section, 'A') AS section,
+                  COALESCE(s.credits, 3) AS credits, COALESCE(s.hours_per_week, s.credits, 3) AS weekly_hours,
+                  COALESCE(s.course_type, CASE WHEN LOWER(s.name) LIKE '%lab%' THEN 'Laboratory' ELSE 'Core' END) AS course_type,
+                  d.assigned_role
+           FROM dedup d
+           JOIN subjects s ON s.subject_id = d.subject_id
+           ORDER BY s.semester ASC, s.code ASC`,
           [facultyId]
         );
         faculty.assigned_subjects = subRes.rows;
+        faculty.allocated_subjects = subRes.rows;
       } catch (_) {
         faculty.assigned_subjects = [];
+        faculty.allocated_subjects = [];
       }
       return faculty;
     }

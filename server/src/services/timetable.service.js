@@ -8,6 +8,7 @@
  */
 
 const db = require('../config/db');
+const { filterStudentSubjectsByElective } = require('../utils/electiveFilter');
 let logAuditEvent;
 try {
   logAuditEvent = require('../middleware/auditLogger').logAuditEvent;
@@ -34,7 +35,7 @@ async function resolveFacultyId(rawId) {
 }
 
 async function getTimetable(options = {}) {
-  const { semester, section, day_of_week, faculty_id } = options;
+  const { semester, section, day_of_week, faculty_id, user } = options;
   const resolvedFacId = faculty_id ? await resolveFacultyId(faculty_id) : null;
 
   try {
@@ -93,13 +94,26 @@ async function getTimetable(options = {}) {
 
     const res = await db.query(query, params);
     if (res && res.rows) {
+      let rows = res.rows;
+      if (user && String(user.role || '').toLowerCase() === 'student') {
+        let usn = user.identifier || user.usn || null;
+        if (!usn && (user.id || user.user_id)) {
+          try {
+            const stRes = await db.query('SELECT usn FROM students WHERE user_id = $1 LIMIT 1', [user.id || user.user_id]);
+            if (stRes.rows && stRes.rows[0]) usn = stRes.rows[0].usn;
+          } catch (_) {}
+        }
+        if (usn && semester) {
+          rows = await filterStudentSubjectsByElective(rows, usn, semester);
+        }
+      }
       if (resolvedFacId) {
-        return res.rows.map(r => ({
+        return rows.map(r => ({
           ...r,
           assigned_role: r.faculty_id === resolvedFacId ? 'Primary Faculty' : 'Assistant Faculty'
         }));
       }
-      return res.rows;
+      return rows;
     }
   } catch (err) {
     console.warn('[Timetable Service] Live query failed, falling back:', err.message);

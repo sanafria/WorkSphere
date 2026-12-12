@@ -194,7 +194,7 @@
             <div class="col-sm-4">
               <div class="p-2 border rounded bg-light text-center">
                 <div class="text-muted small">Weekly Teaching Hours</div>
-                <h4 class="fw-bold text-primary mb-0">${wl.weekly_teaching_hours || 8} hrs</h4>
+                <h4 class="fw-bold text-primary mb-0">${wl.weekly_teaching_hours ?? 0} hrs</h4>
               </div>
             </div>
             <div class="col-sm-4">
@@ -224,15 +224,23 @@
                 </tr>
               </thead>
               <tbody>
-                ${subjects.length > 0 ? subjects.map(s => `
+                ${subjects.length > 0 ? subjects.map(s => {
+                  const isLab = String(s.course_type || '').toLowerCase() === 'laboratory' || String(s.name || '').toLowerCase().includes('lab');
+                  const isAsst = String(s.assigned_role || '').toLowerCase() === 'assistant';
+                  return `
                   <tr>
                     <td><span class="font-monospace fw-bold text-primary">${s.code}</span></td>
-                    <td>${s.name}</td>
-                    <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester} - ${s.section}</span></td>
-                    <td class="text-center fw-bold">${s.credits || 4}</td>
-                    <td class="text-center text-secondary">${s.weekly_hours || 4} hrs</td>
+                    <td>
+                      ${s.name}
+                      ${isLab ? '<span class="badge bg-warning-subtle text-warning-emphasis border ms-1">Lab</span>' : ''}
+                      ${isAsst ? '<span class="badge bg-secondary-subtle text-secondary border ms-1">Co-Instructor / Asst</span>' : ''}
+                    </td>
+                    <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester} - ${s.section || 'A'}</span></td>
+                    <td class="text-center fw-bold">${s.credits ?? '--'}</td>
+                    <td class="text-center text-secondary">${s.weekly_hours ?? '--'} hrs</td>
                   </tr>
-                `).join('') : '<tr><td colspan="5" class="text-center py-2 text-muted">No courses currently allocated</td></tr>'}
+                `;
+                }).join('') : '<tr><td colspan="5" class="text-center py-2 text-muted">No courses currently allocated</td></tr>'}
               </tbody>
             </table>
           </div>

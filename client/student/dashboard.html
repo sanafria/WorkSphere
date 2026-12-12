@@ -713,7 +713,7 @@
             </div>
             <div>
               <div class="ws-kpi-bar"><div class="ws-kpi-bar-fill" id="kpiAttendanceBar" style="width: 0%; background-color: #10B981;"></div></div>
-              <div class="ws-kpi-sub mt-1">Min required: 75%</div>
+              <div class="ws-kpi-sub mt-1">IA1 65% · IA2 75% · IA3 85%</div>
             </div>
           </div>
 
@@ -742,10 +742,10 @@
               <span class="ws-kpi-icon"><i class="bi bi-journal-check"></i></span>
             </div>
             <div class="ws-kpi-value-row">
-              <span class="ws-kpi-value" id="kpiCredits">120</span>
-              <span class="ws-kpi-badge" id="kpiEligibility">Eligible</span>
+              <span class="ws-kpi-value" id="kpiCredits">--</span>
+              <span class="ws-kpi-badge" id="kpiEligibility">--</span>
             </div>
-            <div class="ws-kpi-sub" id="kpiEligibilitySub">Passed &middot; VTU Odd Term</div>
+            <div class="ws-kpi-sub" id="kpiEligibilitySub">Current Academic Term</div>
           </div>
         </section>
 
@@ -2076,7 +2076,7 @@
             <div class="att-bar-wrap">
               <div class="d-flex justify-content-between mb-1" style="font-size: 0.75rem;">
                 <span class="fw-bold" style="color: ${barColor};">${pct}%</span>
-                <span style="color: #71858A; font-size: 0.7rem;">75% req</span>
+                <span style="color: #71858A; font-size: 0.7rem;">65/75/85%</span>
               </div>
               <div class="kpi-progress-bar my-0">
                 <div class="kpi-progress-fill" style="width: ${Math.min(pct, 100)}%; background-color: ${barColor};"></div>

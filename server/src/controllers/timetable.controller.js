@@ -10,7 +10,7 @@ exports.getSchedule = async (req, res, next) => {
     if (!semester) {
       return res.status(400).json({ success: false, message: 'Semester query parameter is required' });
     }
-    const schedule = await timetableService.getTimetable({ semester, section, day_of_week });
+    const schedule = await timetableService.getTimetable({ semester, section, day_of_week, user: req.user });
     res.status(200).json({ success: true, count: schedule.length, data: schedule });
   } catch (err) {
     next(err);

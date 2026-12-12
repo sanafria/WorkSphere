@@ -268,7 +268,7 @@
                     <thead class="bg-light">
                       <tr>
                         <th style="width: 130px;">Class Date</th>
-                        <th style="width: 180px;">Period Slot</th>
+                        <th style="width: 180px;">Class Type</th>
                         <th class="text-center" style="width: 120px;">Present</th>
                         <th class="text-center" style="width: 100px;">Absent</th>
                         <th class="text-center" style="width: 140px;">Attendance %</th>
@@ -292,7 +292,7 @@
               <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div class="text-muted small">
                   <i class="bi bi-info-circle me-1 text-primary"></i>
-                  Effective Attendance = <code>((Attended + Approved Concessions) ÷ Held) × 100</code>. Threshold: <strong>75%</strong>
+                  Effective Attendance = <code>((Attended + Approved Concessions) ÷ Held) × 100</code>. Thresholds: <strong>65% IA1 · 75% IA2 · 85% IA3</strong> (Minor/Major Projects exempt)
                 </div>
                 <div class="d-flex gap-2">
                   <button class="btn btn-sm btn-outline-success" onclick="markAllPresent()">
@@ -995,13 +995,24 @@
         const eff = attended + conc;
         const pct = held > 0 ? Math.min(100, Math.round((eff / held) * 10000) / 100) : 0;
 
-        let statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Safe (>=75%)</span>';
+        const subjName = String((currentSubject && (currentSubject.name || currentSubject.subject_name)) || '').toLowerCase();
+        const isProjectExempt = subjName.includes('minor project') || subjName.includes('major project');
+        let statusBadge = '<span class="badge bg-success-subtle text-success border border-success-subtle">IA1/2/3 Eligible (&ge;85%)</span>';
         let barColor = 'bg-success';
-        if (pct < 75) {
-          statusBadge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Detained (<75%)</span>';
+        if (isProjectExempt) {
+          statusBadge = '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Exempt (Project)</span>';
+          barColor = 'bg-info';
+        } else if (held === 0) {
+          statusBadge = '<span class="badge bg-secondary-subtle text-secondary border">No Classes Yet</span>';
+          barColor = 'bg-secondary';
+        } else if (pct < 65) {
+          statusBadge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Shortage (&lt;65% IA1)</span>';
           barColor = 'bg-danger';
-        } else if (pct < 80) {
-          statusBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk (<80%)</span>';
+        } else if (pct < 75) {
+          statusBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">IA1 OK · &lt;75% IA2</span>';
+          barColor = 'bg-warning';
+        } else if (pct < 85) {
+          statusBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">IA2 OK · &lt;85% IA3</span>';
           barColor = 'bg-warning';
         }
 
@@ -1192,9 +1203,14 @@
         const conc = parseInt(studentsRoster[idx].concession_added, 10) || 0;
         const pct = held > 0 ? Math.min(100, Math.round(((attended + conc) / held) * 10000) / 100) : 0;
 
-        let badge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Safe (>=75%)</span>';
-        if (pct < 75) badge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Detained (<75%)</span>';
-        else if (pct < 80) badge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk (<80%)</span>';
+        const subjName = String((currentSubject && (currentSubject.name || currentSubject.subject_name)) || '').toLowerCase();
+        const isProjectExempt = subjName.includes('minor project') || subjName.includes('major project');
+        let badge = '<span class="badge bg-success-subtle text-success border border-success-subtle">IA1/2/3 Eligible (&ge;85%)</span>';
+        if (isProjectExempt) badge = '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Exempt (Project)</span>';
+        else if (held === 0) badge = '<span class="badge bg-secondary-subtle text-secondary border">No Classes Yet</span>';
+        else if (pct < 65) badge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Shortage (&lt;65% IA1)</span>';
+        else if (pct < 75) badge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">IA1 OK · &lt;75% IA2</span>';
+        else if (pct < 85) badge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">IA2 OK · &lt;85% IA3</span>';
         document.getElementById(`att-status-${idx}`).innerHTML = badge;
       }
     }

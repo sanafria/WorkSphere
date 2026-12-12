@@ -9,12 +9,12 @@ const db = require('../config/db');
 let inMemoryConfig = {
   academic_year: '2026-2027',
   semester_term: 'Odd Semester (3, 5, 7)',
-  minimum_attendance: 75.00,
+  minimum_attendance: 85.00,
   minimum_cie: 20.00,
-  min_attendance_percentage: 75.00,
+  min_attendance_percentage: 85.00,
   min_cie_marks: 20.00,
-  max_ia_score: 50.00,
-  max_cta_score: 20.00
+  max_ia_score: 20.00,
+  max_cta_score: 10.00
 };
 
 let inMemorySubjects = [];
@@ -232,10 +232,10 @@ const getConfigParameters = async () => {
   return [
     { config_key: 'academic_year', config_value: inMemoryConfig.academic_year, description: 'Current Active Academic Year' },
     { config_key: 'semester_term', config_value: inMemoryConfig.semester_term, description: 'Active Semester Term (Odd / Even)' },
-    { config_key: 'min_attendance_percentage', config_value: inMemoryConfig.minimum_attendance || inMemoryConfig.min_attendance_percentage, description: 'Minimum mandatory attendance threshold per SRS' },
+    { config_key: 'min_attendance_percentage', config_value: inMemoryConfig.minimum_attendance || inMemoryConfig.min_attendance_percentage, description: 'Progressive attendance threshold: 65% IA1, 75% IA2, 85% IA3 (Minor/Major Projects exempt)' },
     { config_key: 'min_cie_marks', config_value: inMemoryConfig.minimum_cie || inMemoryConfig.min_cie_marks, description: 'Minimum CIE score out of 50 for exam eligibility' },
-    { config_key: 'max_ia_score', config_value: inMemoryConfig.max_ia_score || '50.00', description: 'Maximum score scale for Internal Assessment tests' },
-    { config_key: 'max_cta_score', config_value: inMemoryConfig.max_cta_score || '20.00', description: 'Maximum score scale for Continuous Topic Assessment' }
+    { config_key: 'max_ia_score', config_value: inMemoryConfig.max_ia_score || '20.00', description: 'Maximum score scale per Internal Assessment (20 marks; Best 2 of 3 = 40)' },
+    { config_key: 'max_cta_score', config_value: inMemoryConfig.max_cta_score || '10.00', description: 'Maximum score scale for Continuous Topic Assessment (10 marks)' }
   ];
 };
 

@@ -71,7 +71,7 @@
                     <h4 class="card-title">${esc(a.title)}</h4>
                     <i class="bi bi-chevron-right" style="color:var(--ink-light)"></i>
                   </div>
-                  <p class="card-meta">${formatDate(a.created_at)} &middot; ${esc(a.target_audience || 'All')}</p>
+                  <p class="card-meta">${formatDate(a.created_at)}</p>
                 </div>
               `).join('')}
         </div>
@@ -696,7 +696,7 @@
     if (force || !state.cache.adminOverview) {
       const [ovRes, annRes] = await Promise.all([
         api('/admin/overview').catch(() => ({ data: {} })),
-        api('/announcements').catch(() => ({ data: [] }))
+        api('/notifications/announcements').catch(() => ({ data: [] }))
       ]);
       state.cache.adminOverview = ovRes?.data || ovRes || {};
       state.cache.adminAnnouncements = Array.isArray(annRes?.data) ? annRes.data : [];

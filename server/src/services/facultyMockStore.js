@@ -747,10 +747,10 @@ class FacultyMockStore {
 
     records.forEach(rec => {
       const idx = this.cieMarks.findIndex(m => m.usn === rec.usn && m.subject_id === sId);
-      const ia1 = Math.max(0, Math.min(50, parseFloat(rec.ia1) || 0));
-      const ia2 = Math.max(0, Math.min(50, parseFloat(rec.ia2) || 0));
-      const ia3 = Math.max(0, Math.min(50, parseFloat(rec.ia3) || 0));
-      const cta = Math.max(0, Math.min(20, parseFloat(rec.cta) || 0));
+      const ia1 = Math.max(0, Math.min(20, parseFloat(rec.ia1) || 0));
+      const ia2 = Math.max(0, Math.min(20, parseFloat(rec.ia2) || 0));
+      const ia3 = Math.max(0, Math.min(20, parseFloat(rec.ia3) || 0));
+      const cta = Math.max(0, Math.min(10, parseFloat(rec.cta) || 0));
       const calculated_cie = calculateCie(ia1, ia2, ia3, cta);
 
       const entry = {
@@ -778,10 +778,10 @@ class FacultyMockStore {
   updateStudentCie(subjectId, usn, data) {
     const sId = parseInt(subjectId, 10);
     const idx = this.cieMarks.findIndex(m => m.usn === usn && m.subject_id === sId);
-    const ia1 = Math.max(0, Math.min(50, parseFloat(data.ia1) || 0));
-    const ia2 = Math.max(0, Math.min(50, parseFloat(data.ia2) || 0));
-    const ia3 = Math.max(0, Math.min(50, parseFloat(data.ia3) || 0));
-    const cta = Math.max(0, Math.min(20, parseFloat(data.cta) || 0));
+    const ia1 = Math.max(0, Math.min(20, parseFloat(data.ia1) || 0));
+    const ia2 = Math.max(0, Math.min(20, parseFloat(data.ia2) || 0));
+    const ia3 = Math.max(0, Math.min(20, parseFloat(data.ia3) || 0));
+    const cta = Math.max(0, Math.min(10, parseFloat(data.cta) || 0));
     const calculated_cie = calculateCie(ia1, ia2, ia3, cta);
 
     const entry = {

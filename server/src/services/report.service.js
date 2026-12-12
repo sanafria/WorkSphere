@@ -163,7 +163,9 @@ async function getReportData(reportType, filters = {}) {
       JOIN students st ON el.usn = st.usn
       JOIN subjects s ON el.subject_id = s.subject_id
       LEFT JOIN attendance att ON el.usn = att.usn AND el.subject_id = att.subject_id
-      WHERE el.attendance_percentage < 75.0
+      WHERE (el.attendance_percentage < 85.0 OR el.status ILIKE '%Detained%' OR el.status ILIKE '%Shortage%')
+        AND LOWER(s.name) NOT LIKE '%minor project%'
+        AND LOWER(s.name) NOT LIKE '%major project%'
     `;
     const p = [];
     if (semester) { p.push(parseInt(semester, 10)); q += ` AND st.semester = $${p.length}`; }
@@ -172,7 +174,7 @@ async function getReportData(reportType, filters = {}) {
     q += ` ORDER BY st.semester, st.section, el.attendance_percentage ASC`;
 
     const res = await db.query(q, p);
-    return { title: 'Attendance Shortage Report (< 75%)', rows: res.rows };
+    return { title: 'Attendance Shortage Report (IA1 65% / IA2 75% / IA3 85%)', rows: res.rows };
   }
 
   if (reportType === 'CIE_SUMMARY') {

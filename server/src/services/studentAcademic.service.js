@@ -367,10 +367,10 @@ const getMyCIEBySubject = async (userId, subjectId) => {
     semester: row.semester,
     section: row.section,
     scores: {
-      ia1: { score: ia1, max: 50 },
-      ia2: { score: ia2, max: 50 },
-      ia3: { score: ia3, max: 50 },
-      cta: { score: cta, max: 20 },
+      ia1: { score: ia1, max: 20 },
+      ia2: { score: ia2, max: 20 },
+      ia3: { score: ia3, max: 20 },
+      cta: { score: cta, max: 10 },
       calculated_cie: { score: calculatedCie, max: 50, passing_threshold: 20 }
     },
     percentage: parseFloat(((calculatedCie / 50.0) * 100).toFixed(2)),

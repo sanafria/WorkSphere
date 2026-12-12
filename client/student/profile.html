@@ -216,18 +216,18 @@
             <!-- Left: Avatar + Details -->
             <div class="d-flex align-items-center gap-3.5">
               <div class="avatar-wrapper">
-                <img src="../images/user-student.jpg" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" alt="Shriya Santosh Daddikar" class="avatar-img" id="studentAvatarImg">
+                <img src="../images/user-student.jpg" onerror="this.style.display='none'" alt="Student Avatar" class="avatar-img" id="studentAvatarImg">
               </div>
               <div>
                 <div class="d-flex align-items-center gap-2">
-                  <h3 class="fw-extrabold text-slate-900 mb-0" id="studentName">Shriya Santosh Daddikar</h3>
+                  <h3 class="fw-extrabold text-slate-900 mb-0" id="studentName">Loading...</h3>
                   <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 small fw-bold">Active</span>
                 </div>
-                <div class="text-primary fw-bold small mt-0.5" id="studentDeptSem">5th Semester - ISE</div>
+                <div class="text-primary fw-bold small mt-0.5" id="studentDeptSem">ISE Department</div>
                 <div class="d-flex flex-wrap align-items-center gap-3 text-muted small mt-1 font-mono">
-                  <span><i class="bi bi-credit-card-2-front me-1"></i>USN: <strong class="text-slate-800" id="studentUsn">2SD24IS046</strong></span>
+                  <span><i class="bi bi-credit-card-2-front me-1"></i>USN: <strong class="text-slate-800" id="studentUsn">--</strong></span>
                   <span>•</span>
-                  <span><i class="bi bi-envelope me-1"></i><a href="mailto:student@sdmcet.ac.in" class="text-decoration-none text-muted" id="studentEmail">student@sdmcet.ac.in</a></span>
+                  <span><i class="bi bi-envelope me-1"></i><a href="#" class="text-decoration-none text-muted" id="studentEmail">--</a></span>
                 </div>
               </div>
             </div>
@@ -280,11 +280,11 @@
                   </div>
                   <div class="info-item">
                     <span class="info-label">Full Name</span>
-                    <span class="info-value" id="overviewDetailName">Shriya Santosh Daddikar</span>
+                    <span class="info-value" id="overviewDetailName">--</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">University Seat Number (USN)</span>
-                    <span class="info-value font-mono" id="overviewDetailUsn">2SD24IS046</span>
+                    <span class="info-value font-mono" id="overviewDetailUsn">--</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Department</span>
@@ -292,7 +292,7 @@
                   </div>
                   <div class="info-item">
                     <span class="info-label">Current Semester / Section</span>
-                    <span class="info-value" id="overviewDetailSemSec">5th Semester / Section A</span>
+                    <span class="info-value" id="overviewDetailSemSec">--</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Academic Year</span>
@@ -300,15 +300,15 @@
                   </div>
                   <div class="info-item">
                     <span class="info-label">Faculty Mentor / Advisor</span>
-                    <span class="info-value text-primary" id="overviewDetailMentor"><a href="mentor.html" class="text-decoration-none">Dr. Varsha S. Jadhav</a></span>
+                    <span class="info-value text-primary" id="overviewDetailMentor"><a href="mentor.html" class="text-decoration-none">Not Assigned</a></span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">Registered Phone</span>
-                    <span class="info-value" id="overviewDetailPhone">9845012345</span>
+                    <span class="info-value" id="overviewDetailPhone">--</span>
                   </div>
                   <div class="info-item">
                     <span class="info-label">College Email</span>
-                    <span class="info-value" id="overviewDetailEmail">student@sdmcet.ac.in</span>
+                    <span class="info-value" id="overviewDetailEmail">--</span>
                   </div>
                 </div>
               </div>
@@ -325,10 +325,10 @@
                   <div class="p-3 bg-light rounded-3 mb-3 border">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                       <span class="small fw-bold text-slate-700">Exam Hall Ticket Status</span>
-                      <span class="badge bg-primary text-white rounded-pill px-2.5">Generated #SEE-26-881</span>
+                      <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5" id="hallTicketStatusBadge">Based on Live Eligibility</span>
                     </div>
                     <div class="small text-muted mb-1"><i class="bi bi-geo-alt me-1 text-danger"></i>Center: SDM College of Engineering & Technology, Dharwad</div>
-                    <div class="small text-muted"><i class="bi bi-door-open me-1 text-primary"></i>Designated Hall: ISE Block LH-204 (Desk 14)</div>
+                    <div class="small text-muted"><i class="bi bi-door-open me-1 text-primary"></i>Hall &amp; Seat: Announced prior to SEE by Examination Section</div>
                   </div>
 
                   <div class="d-flex gap-2">
@@ -354,7 +354,7 @@
           <!-- Pane 2: Academics -->
           <div class="tab-pane fade" id="academics-pane" role="tabpanel">
             <div class="detail-card">
-              <h5 class="fw-bold text-slate-900 mb-3">Semester 5 Registered Courses & Performance</h5>
+              <h5 class="fw-bold text-slate-900 mb-3" id="academicsHeading">Registered Courses &amp; Performance</h5>
               <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                   <thead class="table-light">
@@ -367,55 +367,8 @@
                       <th class="text-end pe-3">Action</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
-                      <td class="ps-3 font-mono fw-bold text-primary">21IS501</td>
-                      <td>Database Management Systems (DBMS)</td>
-                      <td>4</td>
-                      <td><span class="fw-bold text-success">48 / 50</span></td>
-                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
-                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
-                    </tr>
-                    <tr>
-                      <td class="ps-3 font-mono fw-bold text-primary">21IS502</td>
-                      <td>Design and Analysis of Algorithms</td>
-                      <td>4</td>
-                      <td><span class="fw-bold text-success">49 / 50</span></td>
-                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
-                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
-                    </tr>
-                    <tr>
-                      <td class="ps-3 font-mono fw-bold text-primary">21IS503</td>
-                      <td>Operating Systems & Architecture</td>
-                      <td>4</td>
-                      <td><span class="fw-bold text-success">47 / 50</span></td>
-                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
-                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
-                    </tr>
-                    <tr>
-                      <td class="ps-3 font-mono fw-bold text-primary">21IS504</td>
-                      <td>Software Engineering & Agile Methodologies</td>
-                      <td>3</td>
-                      <td><span class="fw-bold text-success">46 / 50</span></td>
-                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
-                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
-                    </tr>
-                    <tr>
-                      <td class="ps-3 font-mono fw-bold text-primary">21IS505</td>
-                      <td>Database Laboratory</td>
-                      <td>1.5</td>
-                      <td><span class="fw-bold text-success">49 / 50</span></td>
-                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
-                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
-                    </tr>
-                    <tr>
-                      <td class="ps-3 font-mono fw-bold text-primary">21IS506</td>
-                      <td>Algorithms Laboratory</td>
-                      <td>1.5</td>
-                      <td><span class="fw-bold text-success">50 / 50</span></td>
-                      <td><span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Eligible</span></td>
-                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
-                    </tr>
+                  <tbody id="academicsCoursesBody">
+                    <tr><td colspan="6" class="text-center py-4 text-muted">Loading registered courses...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -512,17 +465,17 @@
               <div class="col-8">
                 <div class="row g-2 small">
                   <div class="col-4 text-muted">Candidate Name:</div>
-                  <div class="col-8 fw-bold text-slate-900" id="ticketName">Shriya Santosh Daddikar</div>
+                  <div class="col-8 fw-bold text-slate-900" id="ticketName">--</div>
                   <div class="col-4 text-muted">USN:</div>
-                  <div class="col-8 fw-bold font-mono text-primary" id="ticketUsn">2SD24IS046</div>
+                  <div class="col-8 fw-bold font-mono text-primary" id="ticketUsn">--</div>
                   <div class="col-4 text-muted">Branch / Sem:</div>
-                  <div class="col-8 fw-bold">Information Science & Engg / 5th Sem</div>
+                  <div class="col-8 fw-bold" id="ticketBranchSem">Information Science &amp; Engg</div>
                   <div class="col-4 text-muted">Center:</div>
                   <div class="col-8 fw-bold">SDMCET Dharwad (Center Code: 2SD)</div>
                 </div>
               </div>
               <div class="col-4 text-end">
-                <img id="hallTicketPhotoImg" src="../images/user-student.jpg" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" alt="Photo" class="rounded border" style="width: 80px; height: 95px; object-fit: cover;">
+                <img id="hallTicketPhotoImg" src="../images/user-student.jpg" onerror="this.style.display='none'" alt="Photo" class="rounded border" style="width: 80px; height: 95px; object-fit: cover;">
               </div>
             </div>
             <table class="table table-bordered table-sm small align-middle mb-3">
@@ -535,35 +488,8 @@
                   <th>Invigilator Sign</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td class="font-mono fw-bold">21IS501</td>
-                  <td>Database Management Systems</td>
-                  <td>18-Dec-2026</td>
-                  <td>09:30 AM - 12:30 PM</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td class="font-mono fw-bold">21IS502</td>
-                  <td>Design and Analysis of Algorithms</td>
-                  <td>21-Dec-2026</td>
-                  <td>09:30 AM - 12:30 PM</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td class="font-mono fw-bold">21IS503</td>
-                  <td>Operating Systems & Architecture</td>
-                  <td>24-Dec-2026</td>
-                  <td>09:30 AM - 12:30 PM</td>
-                  <td></td>
-                </tr>
-                <tr>
-                  <td class="font-mono fw-bold">21IS504</td>
-                  <td>Software Engineering</td>
-                  <td>28-Dec-2026</td>
-                  <td>09:30 AM - 12:30 PM</td>
-                  <td></td>
-                </tr>
+              <tbody id="hallTicketCoursesBody">
+                <tr><td colspan="5" class="text-center text-muted py-3">Loading registered courses...</td></tr>
               </tbody>
             </table>
             <div class="d-flex justify-content-between pt-4 text-center text-muted small">
@@ -696,6 +622,45 @@
             if (kpis.credits) {
               const creditsEl = document.getElementById('metricCredits');
               if (creditsEl) creditsEl.textContent = kpis.credits;
+            }
+
+            // Populate live registered courses into Academics tab & Hall Ticket modal
+            const subjectsList = Array.isArray(data.subjects) ? data.subjects : (Array.isArray(data.cie_summary) ? data.cie_summary : []);
+            const semNum = profile.semester || '';
+            const acHeading = document.getElementById('academicsHeading');
+            if (acHeading && semNum) acHeading.textContent = `Semester ${semNum} Registered Courses & Performance`;
+            const tkBranch = document.getElementById('ticketBranchSem');
+            if (tkBranch && semNum) tkBranch.textContent = `Information Science & Engg / Sem ${semNum}`;
+
+            const acBody = document.getElementById('academicsCoursesBody');
+            if (acBody) {
+              acBody.innerHTML = subjectsList.length === 0
+                ? '<tr><td colspan="6" class="text-center py-4 text-muted">No registered courses found for this semester.</td></tr>'
+                : subjectsList.map(s => {
+                    const cie = s.calculated_cie !== undefined && s.calculated_cie !== null ? Number(s.calculated_cie).toFixed(1) : '--';
+                    const elig = s.eligibility_status || (Number(s.calculated_cie) >= 20 ? 'Eligible' : 'In Progress');
+                    const ok = !String(elig).toLowerCase().includes('detained');
+                    return `<tr>
+                      <td class="ps-3 font-mono fw-bold text-primary">${s.code || s.subject_code || '--'}</td>
+                      <td>${s.name || s.subject_name || '--'}</td>
+                      <td>${s.credits ?? '--'}</td>
+                      <td><span class="fw-bold ${ok ? 'text-success' : 'text-danger'}">${cie} / 50</span></td>
+                      <td><span class="badge ${ok ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} rounded-pill px-2.5 py-1">${elig}</span></td>
+                      <td class="text-end pe-3"><a href="cie.html" class="btn btn-sm btn-light rounded-pill">View CIE</a></td>
+                    </tr>`;
+                  }).join('');
+            }
+            const htBody = document.getElementById('hallTicketCoursesBody');
+            if (htBody) {
+              htBody.innerHTML = subjectsList.length === 0
+                ? '<tr><td colspan="5" class="text-center text-muted py-3">No courses registered.</td></tr>'
+                : subjectsList.map(s => `<tr>
+                    <td class="font-mono fw-bold">${s.code || s.subject_code || '--'}</td>
+                    <td>${s.name || s.subject_name || '--'}</td>
+                    <td>As per SEE Timetable</td>
+                    <td>09:30 AM - 12:30 PM</td>
+                    <td></td>
+                  </tr>`).join('');
             }
           }
 

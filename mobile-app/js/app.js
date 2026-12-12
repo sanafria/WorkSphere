@@ -321,7 +321,6 @@
     if (!a) return;
     openSheet(a.title || 'Announcement', `
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <span class="pill pill-accent">${esc(a.target_audience || 'All')}</span>
         <span class="pill pill-neutral">${formatDate(a.created_at)}</span>
       </div>
       <div style="white-space:pre-wrap; line-height:1.6; color:var(--ink); background:var(--bg); padding:14px; border-radius:12px; border:1px solid var(--border);">
@@ -538,7 +537,7 @@
                   <h4 class="card-title">${esc(a.title)}</h4>
                   <i class="bi bi-chevron-right" style="color:var(--ink-light)"></i>
                 </div>
-                <p class="card-meta">${formatDate(a.created_at)} &middot; ${esc(a.target_audience || 'All')}</p>
+                <p class="card-meta">${formatDate(a.created_at)}</p>
               </div>
             `).join('')}
       </div>

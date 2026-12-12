@@ -176,18 +176,22 @@
               </select>
             </div>
 
-            <!-- Second Instructor (Required for Laboratory courses: 1 Incharge + 1 Simple Faculty) -->
-            <div class="mb-3 p-3 rounded bg-light border" id="secondInstructorContainer" style="display: none;">
+            <!-- Additional Instructors / Co-Faculty (Unlimited for Labs & Shared Courses) -->
+            <div class="mb-3 p-3 rounded bg-light border" id="secondInstructorContainer">
               <div class="d-flex align-items-center justify-content-between mb-2">
                 <label class="form-label small fw-bold text-primary mb-0">
-                  <i class="bi bi-people-fill me-1"></i> Second Instructor / Co-Faculty (Laboratory Course) *
+                  <i class="bi bi-people-fill me-1"></i> Additional Instructors / Co-Faculty (Optional)
                 </label>
-                <span class="badge bg-primary text-white">Lab Requirement</span>
+                <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" id="addCoInstructorBtn">
+                  <i class="bi bi-plus-circle me-1"></i> Add Instructor
+                </button>
               </div>
-              <select name="assistant_faculty_id" id="allocAssistantFacultySelect" class="form-select">
-                <option value="">-- Select Second Faculty / Co-Instructor --</option>
-              </select>
-              <div class="text-muted small mt-1">Laboratory curriculum requires 2 instructors: 1 Incharge and 1 Faculty.</div>
+              <div id="extraInstructorsList" class="d-flex flex-column gap-2">
+                <select name="assistant_faculty_id" id="allocAssistantFacultySelect" class="form-select form-select-sm">
+                  <option value="">-- Optional: Select Co-Instructor --</option>
+                </select>
+              </div>
+              <div class="text-muted small mt-1">No limit on instructors — add 1, 2, 3, or more faculty for labs or team-taught courses.</div>
             </div>
           </div>
           <div class="modal-footer">
@@ -288,15 +292,46 @@
         });
       }
 
+      // Dynamic "+ Add Instructor" button (supports 2, 3, 4+ instructors with no cap)
+      const addCoBtn = document.getElementById('addCoInstructorBtn');
+      if (addCoBtn) {
+        addCoBtn.addEventListener('click', () => {
+          const container = document.getElementById('extraInstructorsList');
+          const baseSelect = document.getElementById('allocAssistantFacultySelect');
+          if (!container || !baseSelect) return;
+          const row = document.createElement('div');
+          row.className = 'd-flex gap-2 align-items-center extra-co-row';
+          const sel = document.createElement('select');
+          sel.className = 'form-select form-select-sm extra-co-instructor-select';
+          sel.innerHTML = baseSelect.innerHTML;
+          sel.value = '';
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'btn btn-outline-danger btn-sm py-1 px-2';
+          rm.innerHTML = '<i class="bi bi-x-lg"></i>';
+          rm.onclick = () => row.remove();
+          row.appendChild(sel);
+          row.appendChild(rm);
+          container.appendChild(row);
+        });
+      }
+
       // Submit Form
       document.getElementById('addAllocationForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(e.target).entries());
+        const extraIds = [];
+        if (data.assistant_faculty_id) extraIds.push(data.assistant_faculty_id);
+        document.querySelectorAll('.extra-co-instructor-select').forEach(sel => {
+          if (sel.value && !extraIds.includes(sel.value)) extraIds.push(sel.value);
+        });
+        data.additional_faculty_ids = extraIds;
 
         try {
           const res = await apiRequest('/hod/subject-allocations', 'POST', data);
           if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('addAllocationModal')).hide();
+            document.querySelectorAll('.extra-co-row').forEach(r => r.remove());
             showToast('success', 'Subject allocated successfully!', 'Allocation Created');
             // Auto-align table filters with newly allocated subject so it is immediately visible
             if (data.semester) {
@@ -355,11 +390,11 @@
 
       if (isLab) {
         if (secondInstContainer) secondInstContainer.style.display = 'block';
-        if (assistantSelect) assistantSelect.required = true;
+        if (assistantSelect) assistantSelect.required = false;
         if (facultyLabel) facultyLabel.textContent = 'Course Incharge (Lead Faculty) *';
       } else {
-        if (secondInstContainer) secondInstContainer.style.display = 'none';
-        if (assistantSelect) { assistantSelect.required = false; assistantSelect.value = ''; }
+        if (secondInstContainer) secondInstContainer.style.display = 'block';
+        if (assistantSelect) assistantSelect.required = false;
         if (facultyLabel) facultyLabel.textContent = 'Assign Faculty Handler *';
       }
     }

@@ -180,8 +180,7 @@
               <h6 class="fw-bold text-danger-emphasis mb-1">${escapeHtml(pinnedItem.title)}</h6>
               <div class="text-dark small" style="white-space: pre-wrap;">${escapeHtml(pinnedItem.message)}</div>
               <div class="mt-2 text-muted small">
-                <strong>Published By:</strong> ${escapeHtml(pinnedItem.published_by_name || 'Head of Department (HOD)')} &nbsp;|&nbsp;
-                <strong>Audience:</strong> <span class="badge bg-light text-secondary border">${escapeHtml(pinnedItem.target_audience || 'Faculty')}</span>
+                <strong>Published By:</strong> ${escapeHtml(pinnedItem.published_by_name || 'Head of Department (HOD)')}
               </div>
             </div>
           </div>
@@ -193,9 +192,7 @@
       feedContainer.innerHTML = items.map((a, idx) => {
         const isUrgent = a.is_pinned || a.priority === 'High';
         const cardBorder = isUrgent ? 'border-danger' : 'border-light-subtle';
-        const audienceBadge = a.target_audience === 'All'
-          ? '<span class="badge bg-secondary-subtle text-secondary">All Department</span>'
-          : '<span class="badge bg-primary-subtle text-primary">Faculty Only</span>';
+        const audienceBadge = '';
 
         let atts = [];
         if (Array.isArray(a.attachments)) {
@@ -241,8 +238,10 @@
       document.getElementById('modalTitle').textContent = ann.title || 'Department Notice';
       document.getElementById('modalMessage').textContent = ann.message || ann.body || '';
       document.getElementById('modalPublisher').textContent = ann.published_by_name || 'HOD, Dept of ISE';
-      document.getElementById('modalAudience').textContent = ann.target_audience || 'All Faculty';
-      document.getElementById('modalAudienceBadge').textContent = ann.target_audience || 'All';
+      const modalAud = document.getElementById('modalAudience');
+      if (modalAud) modalAud.textContent = '';
+      const modalAudBadge = document.getElementById('modalAudienceBadge');
+      if (modalAudBadge) modalAudBadge.style.display = 'none';
       document.getElementById('modalStatusBadge').textContent = ann.status || 'Active';
       document.getElementById('modalDate').textContent = formatDateTime(ann.published_at || ann.created_at);
 
