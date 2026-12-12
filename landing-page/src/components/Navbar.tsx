@@ -416,19 +416,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Portal Sign-In CTA Button (Desktop) */}
-        {!hideSignIn && (
-          <div className="hidden lg:flex items-center gap-3">
-            <a
-              href="/client/login.html"
-              className="inline-flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent-primary)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-[var(--color-accent-primary-hover)] whitespace-nowrap cursor-pointer"
-            >
-              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Sign In to WorkSphere Portal</span>
-            </a>
-          </div>
-        )}
-
         {/* Mobile Hamburger Button */}
         <div className="flex items-center lg:hidden shrink-0">
           <button

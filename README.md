@@ -1,147 +1,201 @@
-# 🎓 University Academic Automation System
+# 🎓 WorkSphere — University Academic Automation System
 
-A web app that automates university academic workflows — attendance, 
-internal marks (CIE/CTA), eligibility checks, and report generation — 
-replacing manual paperwork. **No AI/ML used.**
+A full-stack web and mobile academic operating platform for the **Department of Information Science & Engineering (SDM CET, Dharwad)** that automates attendance, internal marks (CIE/CTA), eligibility checks, mentoring, concessions, timetables, departmental governance, and report generation — replacing manual paperwork. **No AI/ML used.**
 
-Minor project by a team of 3.
+🌐 **Live Deployed App:** [https://worksphere-wy8n.onrender.com/index.html](https://worksphere-wy8n.onrender.com/index.html)
+
+---
+
+## 🔗 Live Deployment Links (Render + Neon)
+
+| Resource | URL |
+| :--- | :--- |
+| 🏛 **Department Landing Page** | [https://worksphere-wy8n.onrender.com/index.html](https://worksphere-wy8n.onrender.com/index.html) |
+| 🔐 **Academic Portal Login** | [https://worksphere-wy8n.onrender.com/login.html](https://worksphere-wy8n.onrender.com/login.html) |
+| 📱 **Mobile Web App (PWA)** | [https://worksphere-wy8n.onrender.com/app](https://worksphere-wy8n.onrender.com/app) |
+| 🩺 **API Health Check** | [https://worksphere-wy8n.onrender.com/api/health](https://worksphere-wy8n.onrender.com/api/health) |
+
+> **Note:** Hosted on Render's free tier backed by Neon PostgreSQL. If the service has been idle, the first request may take ~30–60 seconds to wake up.
 
 ---
 
 ## ✨ Features
 
-- Role-based access: Admin, Faculty/Mentor, HOD, Student
-- Student registration & bulk onboarding via Excel/CSV
-- Attendance tracking & percentage calculation
-- CIE / CTA marks entry & calculation
-- Eligibility & detention identification
-- Medical attendance concession (HOD approval)
-- Mentor allocation & timetable management
-- Academic performance dashboard
-- PDF report generation
+- **Role-Based Portals:** Dedicated dashboards for **Admin**, **HOD**, **Faculty/Mentor**, and **Student** (plus Parent portal API support)
+- **Student & Faculty Onboarding:** Individual registration and bulk Excel/CSV student import
+- **Attendance & CIE/CTA Marks:** Attendance tracking, percentage calculation, and IA/CTA marks entry
+- **Eligibility & Concessions:** Automated eligibility checks and medical attendance concession workflow (HOD/Faculty review)
+- **Mentoring & Parent Connect:** Mentor allocation, mentee tracking, and mentor-parent messaging
+- **Timetable & Workload:** Timetable scheduling, clash matrix checks, subject allocation, and faculty workload tracking
+- **Departmental Governance & Operations:** Departmental tasks, Minutes of Meeting (MoM), BoS/BoE meetings, PBSA appraisals, MoUs, budget tracking, Training & Placements, announcements, and private faculty document vault
+- **Reports & Audit Trail:** Consolidated PDF/data reports (incharge reports, student reports) and immutable audit trail logging
+- **Cross-Platform Access:** Responsive web dashboards, installable PWA (`/app`), and Capacitor Android/iOS support (`WorkSphere.apk`)
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Landing Page:** React 19, TypeScript, Vite, Tailwind CSS, Motion, Lucide Icons
+- **Landing Page:** React 19, TypeScript, Vite, Tailwind CSS, Motion, Lucide React
 - **Portal Frontend:** HTML5, CSS3, JavaScript (ES6+), Bootstrap 5
 - **Backend:** Node.js, Express.js
-- **Database:** PostgreSQL
-- **API:** REST
-- **Auth:** JWT + bcrypt
-- **Other:** multer, xlsx, csv-parser, pdfkit
+- **Database:** PostgreSQL (Local or Neon Cloud PostgreSQL)
+- **API & Auth:** REST API, JWT + bcrypt
+- **Mobile Packaging:** Capacitor (Android & iOS) + PWA (`mobile-app/`)
+- **Utilities:** `multer`, `xlsx`, `csv-parser`, `pdfkit`, `pdf-parse`, `express-validator`
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Getting Started (Local Development)
 
 ### Prerequisites
 - Node.js v18+
-- PostgreSQL v14+
+- PostgreSQL v14+ (or a Neon PostgreSQL connection string)
 
-### Setup
+### 1. Clone & Install Dependencies
 
 ```bash
 git clone https://github.com/sanafria/WorkSphere.git
-cd WorkSphere/server
+cd WorkSphere
+npm install
+cd server
 npm install
 ```
 
-### Database
+### 2. Database Setup
 
 ```bash
-psql -U postgres -c "CREATE DATABASE university_db;"
-psql -U postgres -d university_db -f ../sql/schema.sql
-psql -U postgres -d university_db -f ../sql/seed.sql
+psql -U postgres -c "CREATE DATABASE academic_automation_db;"
+psql -U postgres -d academic_automation_db -f ../sql/schema.sql
+psql -U postgres -d academic_automation_db -f ../sql/seed.sql
 ```
 
-### Environment
+Or using the server setup scripts (from `server/`):
 
-Copy `.env.example` to `.env` inside `server/` and fill in:
+```bash
+npm run setup
+```
+
+### 3. Environment Configuration
+
+Copy `.env.example` to `.env` (in the root or `server/`) and configure:
 
 ```env
 PORT=5000
+NODE_ENV=development
+
+# Option 1: Cloud PostgreSQL (e.g., Neon)
+DATABASE_URL=
+
+# Option 2: Local PostgreSQL
 DB_USER=postgres
-DB_PASSWORD=your_password
+DB_PASSWORD=your_postgres_password
 DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=university_db
-JWT_SECRET=your_secret_key
+DB_NAME=academic_automation_db
+
+JWT_SECRET=your_super_secret_jwt_key_here
 JWT_EXPIRES_IN=8h
+CLIENT_URL=*
 ```
 
 ---
 
-### Starting the Server
+### 4. Starting the Server
 
 #### Method 1: One-Click Quick Start (Windows)
-Double-click **`start.bat`** in the root directory, or run from terminal:
+Double-click **`start.bat`** in the root directory, or run:
 ```cmd
 start.bat
 ```
-This automatically verifies dependencies, starts the Express backend on `http://localhost:5000`, and opens the landing page in your browser.
+This installs missing server dependencies, starts Express on `http://localhost:5000`, and opens the landing page in your browser.
 
 #### Method 2: Manual Terminal Start
 ```bash
-cd server
+# From root directory:
+npm start
+# or for development with nodemon:
 npm run dev
-# or: node server.js
 ```
 
 ---
 
 ### Access in Browser (Localhost)
 
-Once the server is running, navigate to:
+Once running locally, open:
 
-- **🏛 Department Landing Page:** [http://localhost:5000](http://localhost:5000) (or `http://localhost:5000/index.html`)
-  - Official SDM CET Information Science & Engineering portal landing page.
-  - Clicking **"Login"** anywhere on the landing page redirects directly to the academic login portal.
+- **🏛 Department Landing Page:** [http://localhost:5000/index.html](http://localhost:5000/index.html)
 - **🔐 Academic Portal Login:** [http://localhost:5000/login.html](http://localhost:5000/login.html)
+- **📱 Mobile Web App (PWA):** [http://localhost:5000/app](http://localhost:5000/app)
 - **📊 Admin Dashboard:** [http://localhost:5000/admin/dashboard.html](http://localhost:5000/admin/dashboard.html)
 - **🩺 API Health Check:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
 
-#### Default Credentials:
-- **Admin:** `admin@uni.com` / `admin123`
-- **HOD:** `hod.ise@uni.com` / `hod123`
-- **Faculty:** `faculty1@uni.com` / `fac123`
-- **Student:** `2sd21is001@sdmcet.ac.in` / `stud123`
+#### Starter Seed Credentials (`sql/seed.sql`)
+- **Admin:** `admin` (`admin@uni.com`) / `admin123`
+- **HOD:** `HOD-ISE` (`hod@sdmcet.ac.in`) / `dev123`
+- **Faculty:** `FAC-01` (`faculty@sdmcet.ac.in`) / `dev123`
+- **Student:** `2SD24IS001` (`student.rep@sdmcet.ac.in`) / `dev123`
 
 ---
 
 ### 🎨 Modifying the Landing Page (Optional)
 
-The source code for the landing page is in `landing-page/`:
+The landing page source lives in `landing-page/`:
 ```bash
 cd landing-page
+npm install
 npm run dev     # Run Vite dev server on port 3000
-npm run deploy  # Rebuild and copy production assets to client/ automatically
+npm run deploy  # Build and copy production assets to client/ automatically
 ```
 
 ---
 
-## 📡 API Endpoints
+## ☁️ Cloud Deployment (Render + Neon)
 
-| Method | Endpoint                          | Access            |
-| ------ | --------------------------------- | ----------------- |
-| POST   | `/api/auth/login`                 | Public            |
-| POST   | `/api/auth/register`              | Admin             |
-| GET    | `/api/students`                   | Admin/Faculty/HOD |
-| POST   | `/api/students`                   | Admin             |
-| POST   | `/api/students/bulk`              | Admin             |
-| POST   | `/api/attendance`                 | Faculty           |
-| GET    | `/api/attendance/student/:id`     | Self/Staff        |
-| POST   | `/api/marks`                      | Faculty           |
-| GET    | `/api/marks/eligibility/:id`      | Self/Staff        |
-| GET    | `/api/reports/student/:id/pdf`    | Self/Staff        |
+WorkSphere includes a `render.yaml` Blueprint for deploying to Render with Neon PostgreSQL. See [DEPLOY_RENDER.md](DEPLOY_RENDER.md) for the full step-by-step setup.
+
+- **Build Command:** `npm install`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/api/health`
+- **Live URL:** [https://worksphere-wy8n.onrender.com/index.html](https://worksphere-wy8n.onrender.com/index.html)
+
+---
+
+## 📡 API Route Groups
+
+Mounted in `server/src/app.js`:
+
+| Base Path | Module |
+| :--- | :--- |
+| `/api/health` | Server health check |
+| `/api/auth` | Authentication & user management |
+| `/api/admin` | Admin system-level operations |
+| `/api/hod` | HOD academic & department workflows |
+| `/api/students` | Student profiles & bulk CSV/Excel onboarding |
+| `/api/faculty` | Attendance, CIE, mentoring, tasks, meetings, documents, announcements |
+| `/api/student` | Student self-service overview |
+| `/api/subjects` | Subject & configuration management |
+| `/api/marks` | Marks & attendance eligibility |
+| `/api/concessions` | Medical concession pipeline |
+| `/api/mentors` | Mentor allocation |
+| `/api/tasks` | Departmental tasks workflow |
+| `/api/meetings` | Minutes of Meeting (MoM) |
+| `/api/documents` | Faculty private document vault |
+| `/api/timetable` | Timetable & clash matrix |
+| `/api/notifications` | System notifications & announcements |
+| `/api/reports` | Consolidated reports & PDF export |
+| `/api/incharge-reports` | Faculty incharge report subfolders & files |
+| `/api/placements` | Training & Placements |
+| `/api/governance` | BoS, BoE & PBSA appraisals |
+| `/api/mous`, `/api/hod/mous` | Department MoUs & industry collaborations |
+| `/api/parent` | Parent portal & mentor-parent messaging |
+| `/api/audit` | Immutable audit trail |
 
 ---
 
 ## ⚠️ Repository & Contribution Guidelines for Team Members
 
 - **Main & Only Push Target:** All development, commits, and pushes must be made strictly to the **WorkSphere** repository (`https://github.com/sanafria/WorkSphere.git`).
-- **Timetable Module (`Automated-Timetable-scheduling-IIIT-Dharwad/`):** The files from the IIIT Dharwad automated timetable repository are kept here solely as source/reference files inside our WorkSphere repository. **Do not** push or make changes to any external IIIT Dharwad repository; keep all modifications within the WorkSphere repository.
+- **Timetable Module (`Automated-Timetable-scheduling-IIIT-Dharwad/`):** Kept solely as source/reference files inside this repository. **Do not** push or make changes to any external repository.
 
 ---
 
@@ -150,13 +204,15 @@ npm run deploy  # Rebuild and copy production assets to client/ automatically
 ```
 WorkSphere/
 ├── server/                                         # Express backend
+│   ├── server.js                                   # Server entry point
 │   └── src/
 │       ├── config/                                 # DB connection
-│       ├── middleware/                             # auth, roleCheck
-│       ├── routes/
-│       ├── controllers/
-│       ├── services/
-│       └── app.js
+│       ├── middleware/                             # Auth, role checks, validation
+│       ├── routes/                                 # API route definitions
+│       ├── controllers/                            # Request handlers
+│       ├── services/                               # Business logic & PDF generation
+│       ├── utils/                                  # Migrate & seed utilities
+│       └── app.js                                  # Express app & route mounting
 ├── client/                                         # Static frontend (Landing page, Login, Dashboards)
 │   ├── index.html                                  # SDM CET ISE Landing page
 │   ├── login.html                                  # Portal authentication
@@ -164,46 +220,43 @@ WorkSphere/
 │   ├── faculty/                                    # Faculty dashboard & pages
 │   ├── hod/                                        # HOD dashboard & pages
 │   ├── student/                                    # Student dashboard & pages
-│   ├── assets/                                     # Landing page compiled bundles
+│   ├── assets/                                     # Compiled landing page bundles
 │   └── images/                                     # Department & lab photos
-├── landing-page/                                   # React + Vite source for the landing page
+├── landing-page/                                   # React + Vite + TypeScript landing page source
+├── mobile-app/                                     # PWA web directory for mobile / Capacitor
+├── android/ & ios/                                 # Capacitor native mobile projects
 ├── sql/                                            # schema.sql, seed.sql
-├── Automated-Timetable-scheduling-IIIT-Dharwad/    # Timetable scheduling files (part of WorkSphere)
+├── Automated-Timetable-scheduling-IIIT-Dharwad/    # Timetable scheduling reference files
+├── render.yaml                                     # Render Blueprint configuration
+├── DEPLOY_RENDER.md                                # Render + Neon cloud deployment guide
+├── capacitor.config.json                           # Capacitor mobile configuration
 ├── start.bat                                       # Windows one-click startup script
 └── README.md
 ```
 
 ---
 
-## 👥 Roles
+## 👥 Role Capabilities
 
-| Feature                     | Admin | Faculty | HOD | Student |
-| --------------------------- | :---: | :-----: | :-: | :-----: |
-| Manage users / bulk upload  | ✅    | ❌      | ❌  | ❌      |
-| Mark attendance / CIE / CTA | ❌    | ✅      | ❌  | ❌      |
-| Approve medical concession  | ❌    | ✅      | ✅  | ❌      |
-| View own data / PDF report  | ❌    | ❌      | ❌  | ✅      |
+| Feature | Admin | Faculty | HOD | Student |
+| :--- | :---: | :---: | :---: | :---: |
+| Manage users / bulk import | ✅ | ❌ | ✅ | ❌ |
+| Mark attendance / CIE / CTA | ❌ | ✅ | ❌ | ❌ |
+| Review medical concessions | ✅ | ✅ | ✅ | ❌ (Apply) |
+| Workload, MoUs, PBSA & Placements | ❌ | ✅ | ✅ | ❌ |
+| View own attendance, CIE & timetable | ❌ | ❌ | ❌ | ✅ |
 
 ---
 
-## 👨💻 Team
+## 👨‍💻 Team
 
-| Name     | Role                    |
-| -------- | ----------------------- |
-| Member 1 | Backend + Database      |
-| Member 2 | Frontend + UI/UX        |
+Minor project by a team of 3.
+
+| Name | Role |
+| :--- | :--- |
+| Member 1 | Backend + Database |
+| Member 2 | Frontend + UI/UX |
 | Member 3 | Testing + Documentation |
-
-**Guide:** Prof. <Name>
-
----
-
-## 🔮 Future Scope
-
-- Android app (WebView or native)
-- Email/SMS notifications
-- Multi-department support
-- Audit logs
 
 ---
 

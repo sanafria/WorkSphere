@@ -660,7 +660,7 @@
                 <span class="ws-brand-portal">${roleDisplayName}</span>
               </div>
             </a>
-            <button class="btn btn-sm text-white-50 d-lg-none p-1 border-0" onclick="WorkSphereShell.toggleMobileSidebar()" title="Close navigation" style="background: transparent;">
+            <button class="btn btn-sm text-white-50 ws-sidebar-close d-lg-none lg:hidden p-1 border-0" onclick="WorkSphereShell.toggleMobileSidebar()" title="Close navigation" style="background: transparent; color: rgba(255, 255, 255, 0.55);">
               <i class="bi bi-x-lg fs-5"></i>
             </button>
           </div>

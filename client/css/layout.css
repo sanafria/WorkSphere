@@ -1124,8 +1124,9 @@ a:hover {
   overflow-x: hidden;
 }
 
-/* Mobile Sidebar Toggle Button */
-.ws-sidebar-toggle {
+/* Mobile Sidebar Toggle & Close Buttons */
+.ws-sidebar-toggle,
+.ws-sidebar-close {
   display: none;
   background: transparent;
   border: none;
@@ -2016,6 +2017,13 @@ a:hover {
   margin-bottom: 1rem;
 }
 
+.table-responsive > .ws-table:not(.inst-timetable-table):not(.timetable-grid),
+.table-responsive > .table:not(.inst-timetable-table):not(.timetable-grid) {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+}
+
 /* Data Table */
 .ws-table,
 .table {
@@ -2031,8 +2039,8 @@ a:hover {
 }
 
 .ws-table th,
-.table th,
-.table thead th {
+.table:not(.inst-timetable-table):not(.timetable-grid) th,
+.table:not(.inst-timetable-table):not(.timetable-grid) thead th {
   background-color: #F7F5F0 !important;
   color: #57534E !important;
   font-weight: 700 !important;
@@ -2042,8 +2050,9 @@ a:hover {
   padding: 0.85rem 1.15rem;
   border-bottom: 1px solid var(--ws-border) !important;
   line-height: 1.4;
-  word-break: break-word;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 .ws-table td,
@@ -2055,7 +2064,7 @@ a:hover {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   line-height: 1.55;
-  word-break: break-word;
+  word-break: normal;
   overflow-wrap: break-word;
 }
 
@@ -2301,6 +2310,17 @@ h1, h2, h3, h4, h5, h6,
     border: none;
   }
 
+  .ws-sidebar-close {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+
   .ws-sidebar-backdrop {
     position: fixed;
     top: 0;
@@ -2343,7 +2363,18 @@ h1, h2, h3, h4, h5, h6,
 
   /* Ensure general data tables don't squish into unreadable slivers */
   .table-responsive > table:not(.inst-timetable-table):not(.timetable-grid) {
-    min-width: 460px !important;
+    width: max-content !important;
+    min-width: 100% !important;
+    max-width: none !important;
+  }
+
+  .table-responsive > table:not(.inst-timetable-table):not(.timetable-grid) th,
+  .table-responsive > table:not(.inst-timetable-table):not(.timetable-grid) td {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .table-responsive > table:not(.inst-timetable-table):not(.timetable-grid) td:first-child {
+    min-width: 170px;
   }
 
   /* Keep loading/error/empty colspan rows readable inside viewport without horizontal scroll */
