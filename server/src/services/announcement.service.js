@@ -150,9 +150,12 @@ async function createAnnouncement(data, publisherUserId = null, userIdentifier =
       let userQuery = 'SELECT user_id FROM users WHERE is_active = TRUE';
       const params = [];
 
-      if (target_audience.toLowerCase() === 'faculty') {
-        userQuery += ` AND role = 'faculty'`;
-      } else if (target_audience.toLowerCase().startsWith('sem')) {
+      const audLower = String(target_audience || 'All').toLowerCase().trim();
+      if (audLower.includes('fac')) {
+        userQuery += ` AND LOWER(role) IN ('faculty', 'hod')`;
+      } else if (audLower.includes('stud')) {
+        userQuery += ` AND LOWER(role) = 'student'`;
+      } else if (audLower.startsWith('sem')) {
         const semNum = parseInt(target_audience.replace(/\D/g, ''), 10);
         if (semNum) {
           userQuery = `SELECT u.user_id FROM users u JOIN students st ON u.user_id = st.user_id WHERE st.semester = $1`;

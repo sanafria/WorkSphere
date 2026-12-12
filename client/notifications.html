@@ -129,9 +129,8 @@
         container.innerHTML = items.map(a => `
           <div class="card border bg-light">
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="mb-2">
                 <h6 class="fw-bold mb-0 text-dark">${escapeHtml(a.title)}</h6>
-                <span class="badge bg-primary-subtle text-primary small">${escapeHtml(a.target_audience)}</span>
               </div>
               <p class="text-secondary small mb-2">${escapeHtml(a.message)}</p>
               <div class="text-muted" style="font-size: 0.72rem;">

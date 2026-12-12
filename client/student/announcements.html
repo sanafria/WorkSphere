@@ -174,7 +174,6 @@
           <div class="p-3.5 bg-white rounded-3 border hover-shadow transition cursor-pointer" onclick="openAnnouncementDetail(${idx})" style="cursor: pointer;">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-primary-subtle text-primary border">${escapeHtml(a.target_audience || 'All Students')}</span>
                 ${hasAtt ? `<span class="badge bg-light text-primary border"><i class="bi bi-paperclip me-1"></i>${atts.length} Attachment${atts.length > 1 ? 's' : ''}</span>` : ''}
               </div>
               <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>${dateStr}</span>

@@ -30,7 +30,14 @@ exports.uploadAnnouncementMiddleware = multer({
 // Announcements
 exports.getAnnouncements = async (req, res, next) => {
   try {
-    const filters = { audience: req.query.audience };
+    const userRole = (req.user && req.user.role ? String(req.user.role).toLowerCase() : '');
+    let audience = req.query.audience;
+    if (userRole === 'student') {
+      audience = 'Students';
+    } else if (userRole === 'faculty') {
+      audience = 'Faculty';
+    }
+    const filters = { audience };
     const announcements = await announcementService.getAnnouncements(filters);
     res.status(200).json({ success: true, count: announcements.length, data: announcements });
   } catch (err) {
