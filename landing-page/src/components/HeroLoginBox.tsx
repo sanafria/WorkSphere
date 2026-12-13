@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Info,
   Lock,
 } from 'lucide-react';
 
@@ -38,6 +37,60 @@ export const HeroLoginBox: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
   const [showForgotNotice, setShowForgotNotice] = useState(false);
+  const [fpId, setFpId] = useState('');
+  const [fpEmail, setFpEmail] = useState('');
+  const [fpDob, setFpDob] = useState('');
+  const [fpPwd, setFpPwd] = useState('');
+  const [fpPwd2, setFpPwd2] = useState('');
+  const [fpBusy, setFpBusy] = useState(false);
+
+  const handleIdentityReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fpId.trim() || !fpEmail.trim() || !fpDob.trim()) {
+      setErrorMsg('Please enter your User ID / USN, Registered Email, and Date of Birth.');
+      return;
+    }
+    if (fpPwd.length < 6) {
+      setErrorMsg('New password must be at least 6 characters.');
+      return;
+    }
+    if (fpPwd !== fpPwd2) {
+      setErrorMsg('Passwords do not match.');
+      return;
+    }
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setFpBusy(true);
+    try {
+      const apiBase = getHeroApiBase().replace(/\/+$/, '');
+      const url = apiBase.endsWith('/api') ? `${apiBase}/auth/reset-password-verify` : `${apiBase}/api/auth/reset-password-verify`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          identifier: fpId.trim(),
+          email: fpEmail.trim(),
+          dob: fpDob.trim(),
+          new_password: fpPwd,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Verification failed. Please check your details.');
+      }
+      setSuccessMsg(data.message || 'Password updated! You can now sign in.');
+      setIdentifier(fpId.trim());
+      setPassword('');
+      setShowForgotNotice(false);
+      setFpDob('');
+      setFpPwd('');
+      setFpPwd2('');
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to reset password.');
+    } finally {
+      setFpBusy(false);
+    }
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -174,21 +227,88 @@ export const HeroLoginBox: React.FC = () => {
           </div>
         )}
 
-        {/* Forgot Password Notice (No phone number displayed) */}
-        {showForgotNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mt-4 flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-hairline)] bg-[var(--color-ocean-50)] p-3 text-xs leading-relaxed text-[var(--color-text-primary)]"
-          >
-            <Info className="mt-0.5 h-4 w-4 text-[var(--color-ocean-700)] shrink-0" aria-hidden="true" />
-            <span>
-              To reset your password, please contact the ISE Department Office or SDM CET IT Cell.
-            </span>
-          </div>
-        )}
-
-        {/* Form */}
+        {/* Self-Service Identity-Verified Password Reset (USN/ID + Email + DOB) */}
+        {showForgotNotice ? (
+          <form onSubmit={handleIdentityReset} className="mt-4 space-y-3">
+            <p className="text-xs text-[var(--color-text-muted)]">
+              Verify your User ID / USN, registered Email, and Date of Birth to set a new password.
+            </p>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--color-text-primary)]">User ID / USN</label>
+              <input
+                type="text"
+                value={fpId}
+                onChange={(e) => setFpId(e.target.value)}
+                placeholder="Enter User ID or USN"
+                className="mt-1 block w-full min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--color-text-primary)]">Registered Email</label>
+              <input
+                type="email"
+                value={fpEmail}
+                onChange={(e) => setFpEmail(e.target.value)}
+                placeholder="Enter registered email"
+                className="mt-1 block w-full min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--color-text-primary)]">Date of Birth</label>
+              <input
+                type="date"
+                value={fpDob}
+                onChange={(e) => setFpDob(e.target.value)}
+                className="mt-1 block w-full min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-sm"
+                required
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-semibold text-[var(--color-text-primary)]">New Password</label>
+                <input
+                  type="password"
+                  value={fpPwd}
+                  onChange={(e) => setFpPwd(e.target.value)}
+                  placeholder="Min 6 chars"
+                  className="mt-1 block w-full min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-sm"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--color-text-primary)]">Confirm</label>
+                <input
+                  type="password"
+                  value={fpPwd2}
+                  onChange={(e) => setFpPwd2(e.target.value)}
+                  placeholder="Re-enter"
+                  className="mt-1 block w-full min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-sm"
+                  required
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={fpBusy}
+              className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-ocean-800)] disabled:opacity-70 cursor-pointer"
+            >
+              {fpBusy ? 'Verifying...' : 'Verify & Reset Password'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowForgotNotice(false);
+                setErrorMsg(null);
+              }}
+              className="w-full text-center text-xs font-semibold text-[var(--color-ocean-800)] hover:underline cursor-pointer"
+            >
+              ← Back to Sign In
+            </button>
+          </form>
+        ) : (
+        /* Form */
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           <div>
             <label
@@ -287,7 +407,12 @@ export const HeroLoginBox: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setShowForgotNotice((prev) => !prev)}
+              onClick={() => {
+                setFpId(identifier);
+                setErrorMsg(null);
+                setSuccessMsg(null);
+                setShowForgotNotice(true);
+              }}
               className="text-xs font-semibold text-[var(--color-ocean-800)] hover:underline cursor-pointer"
             >
               Forgot password?
@@ -309,6 +434,7 @@ export const HeroLoginBox: React.FC = () => {
             )}
           </button>
         </form>
+        )}
       </div>
     </div>
   );

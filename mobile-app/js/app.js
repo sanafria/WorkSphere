@@ -915,7 +915,44 @@
   const mForgotBtn = document.getElementById('mobileForgotPwdBtn');
   if (mForgotBtn) {
     mForgotBtn.onclick = () => {
-      showToast('To reset your password, please contact the ISE Department Office or SDM CET IT Cell.');
+      const prefill = (el.loginId && el.loginId.value) ? el.loginId.value.trim() : '';
+      openSheet('Reset Password', `
+        <form id="mFpIdForm" class="m-form">
+          <p class="card-meta" style="margin:0 0 8px;">Verify your User ID / USN, registered Email, and Date of Birth to set a new password.</p>
+          <div><label class="m-label">User ID / USN</label><input class="m-input" id="mFpId" value="${esc(prefill)}" placeholder="Enter User ID or USN" required /></div>
+          <div><label class="m-label">Registered Email</label><input class="m-input" id="mFpEmail" type="email" placeholder="Enter registered email" required /></div>
+          <div><label class="m-label">Date of Birth</label><input class="m-input" id="mFpDob" type="date" required /></div>
+          <div><label class="m-label">New Password</label><input class="m-input" id="mFpPwd" type="password" minlength="6" placeholder="Minimum 6 characters" required /></div>
+          <div><label class="m-label">Confirm Password</label><input class="m-input" id="mFpPwd2" type="password" minlength="6" placeholder="Re-enter new password" required /></div>
+          <button type="submit" class="btn-primary-full" id="mFpResetBtn">Verify &amp; Reset Password</button>
+        </form>
+      `);
+      document.getElementById('mFpIdForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const idVal = document.getElementById('mFpId').value.trim();
+        const emailVal = document.getElementById('mFpEmail').value.trim();
+        const dobVal = document.getElementById('mFpDob').value.trim();
+        const p1 = document.getElementById('mFpPwd').value;
+        const p2 = document.getElementById('mFpPwd2').value;
+        if (p1 !== p2) { showToast('Passwords do not match'); return; }
+        const b = document.getElementById('mFpResetBtn');
+        b.disabled = true;
+        b.textContent = 'Verifying...';
+        try {
+          await api('/auth/reset-password-verify', {
+            method: 'POST',
+            body: { identifier: idVal, email: emailVal, dob: dobVal, new_password: p1 }
+          });
+          closeSheet();
+          if (el.loginId) el.loginId.value = idVal;
+          if (el.loginPwd) el.loginPwd.value = '';
+          showToast('Password updated! Please sign in.');
+        } catch (err) {
+          showToast(err.message);
+          b.disabled = false;
+          b.textContent = 'Verify & Reset Password';
+        }
+      };
     };
   }
 

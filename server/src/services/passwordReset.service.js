@@ -187,7 +187,110 @@ async function verifyOtpAndResetPassword(identifier, otp, newPassword) {
   };
 }
 
+function normalizeDob(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  // YYYY-MM-DD
+  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  // DD-MM-YYYY or DD/MM/YYYY
+  m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return s;
+}
+
+/**
+ * Self-Service Password Reset via Identity Verification (USN/ID + Registered Email + DOB)
+ * Works immediately with zero external email/SMTP setup required.
+ */
+async function verifyIdentityAndResetPassword({ identifier, email, dob, new_password }) {
+  const cleanId = String(identifier || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanDob = normalizeDob(dob);
+  const cleanPwd = String(new_password || '');
+
+  if (!cleanId || !cleanEmail || !cleanDob) {
+    const err = new Error('User ID / USN, Registered Email, and Date of Birth are all required.');
+    err.status = 400;
+    throw err;
+  }
+  if (cleanPwd.length < 6) {
+    const err = new Error('New password must be at least 6 characters long.');
+    err.status = 400;
+    throw err;
+  }
+
+  const res = await db.query(
+    `SELECT
+       u.user_id,
+       u.identifier,
+       u.name,
+       u.role,
+       u.email AS user_email,
+       st.usn,
+       st.email AS student_email,
+       st.dob AS student_dob,
+       f.faculty_id,
+       f.email AS faculty_email,
+       f.dob AS faculty_dob
+     FROM users u
+     LEFT JOIN students st ON st.user_id = u.user_id
+     LEFT JOIN faculty f ON f.user_id = u.user_id
+     WHERE LOWER(u.identifier) = LOWER($1)
+        OR LOWER(st.usn) = LOWER($1)
+        OR LOWER(f.faculty_id) = LOWER($1)
+     LIMIT 1`,
+    [cleanId]
+  );
+
+  if (!res.rows || res.rows.length === 0) {
+    const err = new Error('Verification failed: User ID / USN not found.');
+    err.status = 404;
+    throw err;
+  }
+
+  const u = res.rows[0];
+  const validEmails = [u.user_email, u.student_email, u.faculty_email]
+    .filter(Boolean)
+    .map(e => String(e).trim().toLowerCase());
+
+  if (!validEmails.includes(cleanEmail)) {
+    const err = new Error('Verification failed: Email address does not match our records.');
+    err.status = 400;
+    throw err;
+  }
+
+  const storedDob = normalizeDob(u.student_dob || u.faculty_dob || '');
+  if (!storedDob) {
+    const err = new Error('Date of Birth is not on file for this account. Please contact the ISE Department Office.');
+    err.status = 400;
+    throw err;
+  }
+
+  if (storedDob !== cleanDob) {
+    const err = new Error('Verification failed: Date of Birth does not match our records.');
+    err.status = 400;
+    throw err;
+  }
+
+  const newHash = await bcrypt.hash(cleanPwd, SALT_ROUNDS);
+  await db.query(
+    `UPDATE users
+     SET password_hash = $1,
+         failed_login_attempts = 0,
+         locked_until = NULL
+     WHERE user_id = $2`,
+    [newHash, u.user_id]
+  );
+
+  return {
+    success: true,
+    message: 'Identity verified! Your password has been updated. You can now sign in with your new password.'
+  };
+}
+
 module.exports = {
   requestPasswordResetOtp,
-  verifyOtpAndResetPassword
+  verifyOtpAndResetPassword,
+  verifyIdentityAndResetPassword
 };
