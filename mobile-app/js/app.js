@@ -912,6 +912,67 @@
     el.togglePwdBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
   };
 
+  const mForgotBtn = document.getElementById('mobileForgotPwdBtn');
+  if (mForgotBtn) {
+    mForgotBtn.onclick = () => {
+      const prefill = (el.loginId && el.loginId.value) ? el.loginId.value.trim() : '';
+      openSheet('Reset Password via Email OTP', `
+        <form id="mFpReqForm" class="m-form">
+          <p class="card-meta" style="margin:0 0 8px;">Enter your User ID, USN, or Email. We will send a 6-digit OTP to your registered email.</p>
+          <div><label class="m-label">User ID / USN / Email</label><input class="m-input" id="mFpId" value="${esc(prefill)}" placeholder="Enter User ID, USN, or Email" required /></div>
+          <button type="submit" class="btn-primary-full" id="mFpSendBtn">Send OTP to Email</button>
+        </form>
+        <form id="mFpVerForm" class="m-form hidden">
+          <p class="card-meta" id="mFpHint" style="margin:0 0 8px;">Enter the 6-digit OTP and set your new password.</p>
+          <div><label class="m-label">6-Digit OTP</label><input class="m-input" id="mFpOtp" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" required /></div>
+          <div><label class="m-label">New Password</label><input class="m-input" id="mFpPwd" type="password" minlength="6" placeholder="Minimum 6 characters" required /></div>
+          <div><label class="m-label">Confirm Password</label><input class="m-input" id="mFpPwd2" type="password" minlength="6" placeholder="Re-enter new password" required /></div>
+          <button type="submit" class="btn-primary-full" id="mFpResetBtn">Verify OTP &amp; Reset Password</button>
+        </form>
+      `);
+      let savedId = prefill;
+      document.getElementById('mFpReqForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        savedId = document.getElementById('mFpId').value.trim();
+        const b = document.getElementById('mFpSendBtn');
+        b.disabled = true;
+        b.textContent = 'Sending OTP...';
+        try {
+          const r = await api('/auth/forgot-password', { method: 'POST', body: { identifier: savedId } });
+          document.getElementById('mFpHint').textContent = r.message || 'OTP sent to your registered email.';
+          document.getElementById('mFpReqForm').classList.add('hidden');
+          document.getElementById('mFpVerForm').classList.remove('hidden');
+          showToast('OTP sent to your email!');
+        } catch (err) {
+          showToast(err.message);
+          b.disabled = false;
+          b.textContent = 'Send OTP to Email';
+        }
+      };
+      document.getElementById('mFpVerForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const otp = document.getElementById('mFpOtp').value.trim();
+        const p1 = document.getElementById('mFpPwd').value;
+        const p2 = document.getElementById('mFpPwd2').value;
+        if (p1 !== p2) { showToast('Passwords do not match'); return; }
+        const b = document.getElementById('mFpResetBtn');
+        b.disabled = true;
+        b.textContent = 'Resetting...';
+        try {
+          await api('/auth/reset-password', { method: 'POST', body: { identifier: savedId, otp, new_password: p1 } });
+          closeSheet();
+          if (el.loginId) el.loginId.value = savedId;
+          if (el.loginPwd) el.loginPwd.value = '';
+          showToast('Password updated! Please sign in.');
+        } catch (err) {
+          showToast(err.message);
+          b.disabled = false;
+          b.textContent = 'Verify OTP & Reset Password';
+        }
+      };
+    };
+  }
+
   el.loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const identifier = el.loginId.value.trim();

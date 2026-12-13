@@ -414,7 +414,7 @@
             <label class="form-check-label text-muted" for="rememberMe">Remember me</label>
           </div>
           <a href="javascript:void(0)"
-            onclick="showAlert('For password resets, contact the ISE Department Coordinator (Tanweer Ahmed).', 'info')"
+            onclick="openForgotPasswordModal()"
             class="text-decoration-none fw-semibold" style="color: #3B82F6;">Forgot password?</a>
         </div>
 
@@ -443,12 +443,129 @@
     </div>
   </div>
 
+  <!-- Forgot Password Email OTP Modal -->
+  <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold"><i class="bi bi-envelope-check text-primary me-2"></i>Reset Password via Email OTP</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body pt-2">
+          <div id="fpAlert"></div>
+          <form id="fpRequestForm" onsubmit="handleFpSendOtp(event)">
+            <p class="text-muted small mb-3">Enter your User ID, USN, or registered Email. A 6-digit OTP will be sent to your email.</p>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">User ID / USN / Email</label>
+              <input type="text" id="fpIdentifier" class="form-control" placeholder="Enter User ID, USN, or Email" required>
+            </div>
+            <button type="submit" id="fpSendBtn" class="btn btn-primary w-100 fw-semibold">Send OTP to Email</button>
+          </form>
+          <form id="fpVerifyForm" class="d-none" onsubmit="handleFpResetPassword(event)">
+            <p class="text-muted small mb-3">Enter the 6-digit OTP sent to <strong id="fpMaskedEmail">your email</strong> and choose a new password.</p>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">6-Digit OTP</label>
+              <input type="text" id="fpOtp" class="form-control font-monospace" maxlength="6" placeholder="Enter 6-digit OTP" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">New Password</label>
+              <input type="password" id="fpNewPwd" class="form-control" minlength="6" placeholder="Minimum 6 characters" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Confirm New Password</label>
+              <input type="password" id="fpConfirmPwd" class="form-control" minlength="6" placeholder="Re-enter new password" required>
+            </div>
+            <button type="submit" id="fpResetBtn" class="btn btn-success w-100 fw-semibold">Verify OTP &amp; Reset Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="js/api.js"></script>
 
   <script>
+    function openForgotPasswordModal() {
+      const idVal = (document.getElementById('identifier')?.value || '').trim();
+      document.getElementById('fpIdentifier').value = idVal;
+      document.getElementById('fpOtp').value = '';
+      document.getElementById('fpNewPwd').value = '';
+      document.getElementById('fpConfirmPwd').value = '';
+      document.getElementById('fpAlert').innerHTML = '';
+      document.getElementById('fpRequestForm').classList.remove('d-none');
+      document.getElementById('fpVerifyForm').classList.add('d-none');
+      new bootstrap.Modal(document.getElementById('forgotPasswordModal')).show();
+    }
+
+    async function handleFpSendOtp(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('fpIdentifier').value.trim();
+      const btn = document.getElementById('fpSendBtn');
+      const al = document.getElementById('fpAlert');
+      btn.disabled = true;
+      btn.textContent = 'Sending OTP...';
+      al.innerHTML = '';
+      try {
+        const apiBase = (typeof getApiBaseUrl === 'function') ? getApiBaseUrl() : ((typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api');
+        const res = await fetch(`${apiBase.replace(/\/+$/, '')}/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: idVal })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to send OTP');
+        document.getElementById('fpMaskedEmail').textContent = data.masked_email || 'your registered email';
+        document.getElementById('fpRequestForm').classList.add('d-none');
+        document.getElementById('fpVerifyForm').classList.remove('d-none');
+        al.innerHTML = `<div class="alert alert-success py-2 small">${data.message}</div>`;
+      } catch (err) {
+        al.innerHTML = `<div class="alert alert-danger py-2 small">${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send OTP to Email';
+      }
+    }
+
+    async function handleFpResetPassword(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('fpIdentifier').value.trim();
+      const otp = document.getElementById('fpOtp').value.trim();
+      const newPwd = document.getElementById('fpNewPwd').value;
+      const confPwd = document.getElementById('fpConfirmPwd').value;
+      const al = document.getElementById('fpAlert');
+      if (newPwd !== confPwd) {
+        al.innerHTML = '<div class="alert alert-danger py-2 small">Passwords do not match.</div>';
+        return;
+      }
+      const btn = document.getElementById('fpResetBtn');
+      btn.disabled = true;
+      btn.textContent = 'Resetting...';
+      al.innerHTML = '';
+      try {
+        const apiBase = (typeof getApiBaseUrl === 'function') ? getApiBaseUrl() : ((typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api');
+        const res = await fetch(`${apiBase.replace(/\/+$/, '')}/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: idVal, otp, new_password: newPwd })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.message || 'Invalid OTP or reset failed');
+        const m = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
+        if (m) m.hide();
+        document.getElementById('identifier').value = idVal;
+        document.getElementById('password').value = '';
+        showAlert(data.message || 'Password reset successfully! Sign in with your new password.', 'success');
+      } catch (err) {
+        al.innerHTML = `<div class="alert alert-danger py-2 small">${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify OTP & Reset Password';
+      }
+    }
+
     // Server Configuration for Mobile and Remote Wi-Fi Testing
     function updateServerLabel() {
       const current = localStorage.getItem('worksphere_api_url') || (window.getApiBaseUrl ? window.getApiBaseUrl() : '');

@@ -7,7 +7,40 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
 const adminConfigService = require('../services/adminConfig.service');
+const passwordResetService = require('../services/passwordReset.service');
 const { requireAuth, requireRole } = require('../middleware/auth');
+
+/**
+ * @route   POST /api/auth/forgot-password
+ * @desc    Send a 6-digit password reset OTP to the user's registered email
+ * @access  Public
+ */
+router.post('/forgot-password', async (req, res, next) => {
+  try {
+    const { identifier, email } = req.body || {};
+    const result = await passwordResetService.requestPasswordResetOtp(identifier || email);
+    res.status(200).json(result);
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+/**
+ * @route   POST /api/auth/reset-password
+ * @desc    Verify 6-digit OTP and set a new password
+ * @access  Public
+ */
+router.post('/reset-password', async (req, res, next) => {
+  try {
+    const { identifier, email, otp, new_password } = req.body || {};
+    const result = await passwordResetService.verifyOtpAndResetPassword(identifier || email, otp, new_password);
+    res.status(200).json(result);
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
 
 /**
  * @route   GET /api/auth/active-term
