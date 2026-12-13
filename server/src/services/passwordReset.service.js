@@ -173,7 +173,7 @@ async function verifyOtpAndResetPassword(identifier, otp, newPassword) {
   await db.query(
     `UPDATE users
      SET password_hash = $1,
-         failed_login_attempts = 0,
+         failed_attempts = 0,
          locked_until = NULL
      WHERE user_id = $2`,
     [newHash, user.user_id]
@@ -277,7 +277,7 @@ async function verifyIdentityAndResetPassword({ identifier, email, dob, new_pass
   await db.query(
     `UPDATE users
      SET password_hash = $1,
-         failed_login_attempts = 0,
+         failed_attempts = 0,
          locked_until = NULL
      WHERE user_id = $2`,
     [newHash, u.user_id]
