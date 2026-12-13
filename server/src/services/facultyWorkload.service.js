@@ -81,8 +81,8 @@ function getNormsConfig() {
 async function getDepartmentWorkload() {
   try {
     const termInfo = await adminConfigService.getActiveSemesterTermInfo();
-    // Always include 1st-year semesters (1 & 2) alongside the active term so 1st-year subjects always reflect in workload
-    const activeSemesters = [...new Set([...(termInfo.semesters || [1, 3, 5, 7]), 1, 2])];
+    // Strictly respect active term: Odd = [1, 3, 5, 7], Even = [2, 4, 6, 8]
+    const activeSemesters = termInfo.semesters || [1, 3, 5, 7];
 
     // 1. Fetch faculty base details + subject_allocations (filtered to active term) + mentee counts
     const facQuery = `
@@ -134,14 +134,21 @@ async function getDepartmentWorkload() {
     const ttRes = await db.query(ttQuery, [activeSemesters]);
 
     const ttFacultyMap = {};
+    // Track total weekly scheduled hours per lab course across all batches (e.g. 3 days x 2 hrs = 6 hrs)
+    const labCourseTotalHours = {};
     for (const row of (ttRes.rows || [])) {
       const hrs = parseHoursFromSlot(row.start_time, row.end_time);
       const labFlag = isLabCourse(row.course_type, row.subject_name);
+      const isProject = isProjectCourse(row.subject_name, row.subject_code);
+      const courseKey = `${row.subject_code}-${row.semester}-${row.section}`;
+
+      if (labFlag && !isProject) {
+        labCourseTotalHours[courseKey] = (labCourseTotalHours[courseKey] || 0) + hrs;
+      }
 
       const assignments = [];
       if (row.faculty_id) assignments.push({ fid: row.faculty_id, role: 'Primary' });
       // Only count assistant_faculty_id from timetable for Laboratory sessions (excluding Minor & Major Projects)
-      const isProject = isProjectCourse(row.subject_name, row.subject_code);
       if (row.assistant_faculty_id && row.assistant_faculty_id !== row.faculty_id && labFlag && !isProject) {
         assignments.push({ fid: row.assistant_faculty_id, role: 'Assistant' });
       }
@@ -157,7 +164,6 @@ async function getDepartmentWorkload() {
         }
         ttFacultyMap[fid].slots += 1;
 
-        const courseKey = `${row.subject_code}-${row.semester}-${row.section}`;
         if (!ttFacultyMap[fid].courses[courseKey]) {
           ttFacultyMap[fid].courses[courseKey] = {
             code: row.subject_code,
@@ -199,10 +205,17 @@ async function getDepartmentWorkload() {
         // Also include any subject_allocations not already in timetable (so new allocations update workload immediately)
         if (Array.isArray(row.subjects)) {
           for (const sub of row.subjects) {
+            const isProj = isProjectCourse(sub.name, sub.code);
             // Do not consider Minor/Major Project workload for assistants
-            if (sub.sa_role === 'Assistant' && isProjectCourse(sub.name, sub.code)) continue;
+            if (sub.sa_role === 'Assistant' && isProj) continue;
             const k = `${sub.code}-${sub.semester}-${sub.section || 'A'}`;
-            const hrs = Number(sub.weekly_hours) || 4;
+            const labFlag = isLabCourse(sub.course_type, sub.name);
+            let hrs = Number(sub.weekly_hours) || 4;
+            if (labFlag && !isProj) {
+              // Standard lab = 3 batches x 2 hrs/week = 6 contact hours (or exact scheduled timetable hours if > 0)
+              const ttLabHrs = labCourseTotalHours[k] || 0;
+              hrs = ttLabHrs > 0 ? ttLabHrs : (hrs <= 2 ? 6 : hrs);
+            }
             if (!mergedCourseMap[k]) {
               mergedCourseMap[k] = {
                 code: sub.code,
@@ -210,10 +223,12 @@ async function getDepartmentWorkload() {
                 semester: sub.semester,
                 section: sub.section || 'A',
                 course_type: sub.course_type || 'Core',
-                is_lab: isLabCourse(sub.course_type, sub.name),
+                is_lab: labFlag,
                 role: sub.sa_role === 'Assistant' ? 'Assistant' : 'Allocated',
                 scheduled_hours: hrs
               };
+            } else if (labFlag && !isProj && mergedCourseMap[k].scheduled_hours < hrs) {
+              mergedCourseMap[k].scheduled_hours = hrs;
             }
           }
         }

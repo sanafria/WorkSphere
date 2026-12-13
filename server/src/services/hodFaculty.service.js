@@ -152,7 +152,14 @@ async function getFacultySubjects(facultyId) {
         d.semester,
         d.section,
         COALESCE(s.credits, 3) AS credits,
-        COALESCE(s.hours_per_week, s.credits, 3) AS weekly_hours,
+        CASE
+          WHEN (COALESCE(s.course_type, '') = 'Laboratory' OR LOWER(s.name) LIKE '%lab%')
+               AND LOWER(s.name) NOT LIKE '%minor project%'
+               AND LOWER(s.name) NOT LIKE '%major project%'
+               AND COALESCE(s.hours_per_week, s.credits, 1) <= 2
+            THEN 6
+          ELSE COALESCE(s.hours_per_week, s.credits, 3)
+        END AS weekly_hours,
         d.academic_year,
         d.role_type AS assigned_role
       FROM deduped d
