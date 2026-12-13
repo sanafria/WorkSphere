@@ -49,13 +49,16 @@
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
               <h5 class="ws-card-title mb-1">
-                <i class="bi bi-heart-pulse-fill text-warning me-2"></i> Medical Concession Action Hub
+                <i class="bi bi-file-earmark-check-fill text-primary me-2"></i> Concession Action Hub
               </h5>
               <p class="ws-card-subtitle text-muted mb-0">
-                Official HOD decisions on student leave requests. Apply approved attendance concessions with one click.
+                Review student concession requests directly (approval automatically updates attendance) or grant an in-person concession immediately.
               </p>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-primary" onclick="openDirectGrantModal()">
+                <i class="bi bi-person-plus-fill me-1"></i> Direct Concession (In-Person)
+              </button>
               <a href="attendance-cie.html" class="btn btn-outline-primary">
                 <i class="bi bi-pencil-square me-1"></i> Attendance Registry
               </a>
@@ -98,12 +101,12 @@
             <div class="kpi-card border-left-primary">
               <div class="kpi-card-header">
                 <div>
-                  <div class="kpi-title">Pending HOD Review</div>
+                  <div class="kpi-title">Pending Review</div>
                   <h3 class="kpi-value kpi-val-primary mb-0" id="kpiPendingHod">0</h3>
                 </div>
                 <div class="kpi-icon-box kpi-icon-primary"><i class="bi bi-hourglass-split"></i></div>
               </div>
-              <div class="text-muted small mt-2">Under review by department</div>
+              <div class="text-muted small mt-2">Awaiting your approval</div>
             </div>
           </div>
 
@@ -116,7 +119,7 @@
                 </div>
                 <div class="kpi-icon-box kpi-icon-danger"><i class="bi bi-x-circle"></i></div>
               </div>
-              <div class="text-muted small mt-2">Disallowed by HOD</div>
+              <div class="text-muted small mt-2">Disallowed requests</div>
             </div>
           </div>
         </div>
@@ -126,9 +129,9 @@
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="btn-group flex-wrap" role="group">
               <button type="button" class="btn btn-outline-secondary filter-btn active" onclick="setFilter('ALL', this)">All Requests</button>
-              <button type="button" class="btn btn-outline-primary filter-btn" onclick="setFilter('Approved', this)">Approved (Action Needed)</button>
+              <button type="button" class="btn btn-outline-warning filter-btn" onclick="setFilter('Pending', this)">Pending Review</button>
               <button type="button" class="btn btn-outline-success filter-btn" onclick="setFilter('Attendance Updated', this)">Attendance Updated</button>
-              <button type="button" class="btn btn-outline-warning filter-btn" onclick="setFilter('Pending', this)">Pending HOD</button>
+              <button type="button" class="btn btn-outline-primary filter-btn" onclick="setFilter('Approved', this)">Approved (Legacy)</button>
               <button type="button" class="btn btn-outline-danger filter-btn" onclick="setFilter('Rejected', this)">Rejected</button>
             </div>
             <div class="text-muted small" id="recordCountBadge">Showing 0 requests</div>
@@ -145,8 +148,8 @@
                   <th>Student Info</th>
                   <th>Course / Subject</th>
                   <th>Concession Period</th>
-                  <th>Medical Reason &amp; Certificate</th>
-                  <th>HOD Decision &amp; Remarks</th>
+                  <th>Reason &amp; Attachment</th>
+                  <th>Decision &amp; Remarks</th>
                   <th class="text-center" style="width: 120px;">Classes to Add</th>
                   <th class="text-center" style="width: 140px;">Status</th>
                   <th class="text-end" style="width: 160px;">Action</th>
@@ -218,6 +221,99 @@
     </div>
   </div>
 
+  <!-- Faculty Approve / Reject Modal (Auto-updates attendance on Approve) -->
+  <div class="modal fade" id="facultyReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-success text-white" id="reviewModalHeader">
+          <h5 class="modal-title fw-bold" id="reviewModalTitle">
+            <i class="bi bi-check-circle-fill me-2"></i> Approve Concession &amp; Auto-Update Attendance
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="bg-light p-3 rounded border mb-3 small">
+            <div><strong>Student:</strong> <span id="revStudent">--</span></div>
+            <div><strong>Subject:</strong> <span id="revSubject">--</span></div>
+            <div><strong>Reason:</strong> <span id="revReason">--</span></div>
+          </div>
+          <div class="mb-3" id="revClassesGroup">
+            <label class="form-label small fw-semibold">Classes to Add to Attendance <span class="text-danger">*</span></label>
+            <input type="number" id="revClassesInput" class="form-control" min="1" max="30" value="1">
+            <div class="form-text small">Student's attendance will be updated automatically upon approval.</div>
+          </div>
+          <div class="mb-0">
+            <label class="form-label small fw-semibold" id="revRemarksLabel">Remarks (Optional)</label>
+            <textarea id="revRemarksInput" class="form-control" rows="2" placeholder="Enter remarks..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer bg-light border-0">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-success btn-sm fw-semibold px-3" id="btnConfirmReview" onclick="submitFacultyReview()">
+            <i class="bi bi-check2-circle me-1"></i> Approve &amp; Update Attendance
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direct In-Person Concession Modal -->
+  <div class="modal fade" id="directGrantModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <form id="directGrantForm" onsubmit="submitDirectGrant(event)">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title fw-bold">
+              <i class="bi bi-person-check-fill me-2"></i> Direct Attendance Concession (In-Person)
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3">
+              Use this when a student approaches you directly in person. Attendance is credited immediately without requiring an online student request or HOD approval.
+            </p>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Subject <span class="text-danger">*</span></label>
+              <select id="directSubjectSelect" class="form-select form-select-sm" required onchange="loadDirectSubjectStudents()">
+                <option value="">-- Loading Your Subjects... --</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Student <span class="text-danger">*</span></label>
+              <select id="directStudentSelect" class="form-select form-select-sm" required>
+                <option value="">-- Select Subject First --</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Classes to Add <span class="text-danger">*</span></label>
+                <input type="number" id="directClassesInput" class="form-control form-control-sm" min="1" max="30" value="1" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Date</label>
+                <input type="date" id="directDateInput" class="form-control form-control-sm">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Reason / Remarks <span class="text-danger">*</span></label>
+              <input type="text" id="directReasonInput" class="form-control form-control-sm" placeholder="e.g. Medical, Sports/Event duty, Approved in person..." required>
+            </div>
+            <div class="mb-0">
+              <label class="form-label small fw-semibold">Supporting Document (Optional PDF / Image)</label>
+              <input type="file" id="directFileInput" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-sm">
+            </div>
+          </div>
+          <div class="modal-footer bg-light border-0">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold px-3" id="btnSubmitDirect">
+              <i class="bi bi-lightning-charge-fill me-1"></i> Credit Attendance Now
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
@@ -282,11 +378,20 @@
 
       tbody.innerHTML = filtered.map(c => {
         const status = c.status || 'Pending';
-        let statusBadge = `<span class="badge status-pending-badge"><i class="bi bi-hourglass me-1"></i>Pending HOD</span>`;
-        let actionBtn = `<button class="btn btn-sm btn-outline-secondary py-1 px-2" disabled style="font-size: 0.78rem;">Awaiting HOD</button>`;
+        let statusBadge = `<span class="badge status-pending-badge"><i class="bi bi-hourglass me-1"></i>Pending Review</span>`;
+        let actionBtn = `
+          <div class="d-inline-flex gap-1">
+            <button class="btn btn-sm btn-success py-1 px-2 fw-semibold" style="font-size: 0.76rem;" onclick="openFacultyReviewModal(${c.request_id}, 'Approved')">
+              <i class="bi bi-check-lg me-1"></i>Approve
+            </button>
+            <button class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.76rem;" onclick="openFacultyReviewModal(${c.request_id}, 'Rejected')">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        `;
 
         if (status.toUpperCase() === 'APPROVED') {
-          statusBadge = `<span class="badge status-approved-badge"><i class="bi bi-check-circle me-1"></i>Approved by HOD</span>`;
+          statusBadge = `<span class="badge status-approved-badge"><i class="bi bi-check-circle me-1"></i>Approved</span>`;
           actionBtn = `
             <button class="btn btn-sm btn-success py-1 px-3 fw-semibold shadow-sm" style="font-size: 0.78rem;" onclick="openApplyModal(${c.request_id})">
               <i class="bi bi-lightning-charge me-1"></i> Apply Credit
@@ -297,7 +402,7 @@
           actionBtn = `<span class="text-success small fw-semibold"><i class="bi bi-check2-all me-1"></i>Credited</span>`;
         } else if (status.toUpperCase() === 'REJECTED') {
           statusBadge = `<span class="badge status-rejected-badge"><i class="bi bi-x-circle me-1"></i>Rejected</span>`;
-          actionBtn = `<span class="text-danger small"><i class="bi bi-slash-circle me-1"></i>Disallowed</span>`;
+          actionBtn = `<span class="text-danger small"><i class="bi bi-slash-circle me-1"></i>Rejected</span>`;
         }
 
         const classesToAdd = parseInt(c.classes_to_add, 10) || 0;
@@ -318,8 +423,8 @@
               <div class="text-muted">${c.days || 1} day(s) duration</div>
             </td>
             <td class="small">
-              <div class="text-dark" style="max-width: 200px;">${escapeHtml(c.reason || 'Medical illness')}</div>
-              ${c.certificate_path ? `<a href="${escapeHtml(c.certificate_path)}" target="_blank" class="badge bg-light text-primary border text-decoration-none mt-1"><i class="bi bi-paperclip me-1"></i>View Medical Doc</a>` : ''}
+              <div class="text-dark" style="max-width: 200px;">${escapeHtml(c.reason || 'Concession request')}</div>
+              ${c.certificate_path ? `<button type="button" onclick="viewConcessionDoc(${c.request_id})" class="btn btn-link p-0 mt-1 small text-decoration-none"><span class="badge bg-light text-primary border"><i class="bi bi-file-earmark-pdf me-1"></i>View Attachment</span></button>` : ''}
             </td>
             <td class="small">
               <div class="text-muted">${escapeHtml(c.decision_reason || 'Under review')}</div>
@@ -388,6 +493,163 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="bi bi-check-circle me-1"></i> Confirm &amp; Credit Attendance`;
+      }
+    }
+
+    let reviewTargetId = null;
+    let reviewDecision = 'Approved';
+    let facultySubjectsCache = [];
+
+    async function viewConcessionDoc(requestId) {
+      try {
+        const token = getToken();
+        const res = await fetch(`${API_BASE_URL}/concessions/${requestId}/certificate`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Document not found');
+        const blob = await res.blob();
+        window.open(URL.createObjectURL(blob), '_blank');
+      } catch (err) {
+        WorkSphereShell.showToast('Unable to open document: ' + err.message, 'danger');
+      }
+    }
+
+    function openFacultyReviewModal(requestId, decision) {
+      const c = allConcessions.find(item => item.request_id === requestId);
+      if (!c) return;
+      reviewTargetId = requestId;
+      reviewDecision = decision;
+
+      document.getElementById('revStudent').textContent = `${c.student_name || 'Student'} (${c.usn})`;
+      document.getElementById('revSubject').textContent = `${c.course_code || ''} - ${c.course_name || ''}`;
+      document.getElementById('revReason').textContent = c.reason || '-';
+      document.getElementById('revClassesInput').value = c.classes_to_add || 1;
+      document.getElementById('revRemarksInput').value = '';
+
+      const isApprove = decision === 'Approved';
+      document.getElementById('reviewModalHeader').className = isApprove ? 'modal-header bg-success text-white' : 'modal-header bg-danger text-white';
+      document.getElementById('reviewModalTitle').innerHTML = isApprove
+        ? '<i class="bi bi-check-circle-fill me-2"></i> Approve Concession &amp; Auto-Update Attendance'
+        : '<i class="bi bi-x-circle-fill me-2"></i> Reject Concession Request';
+      document.getElementById('revClassesGroup').style.display = isApprove ? 'block' : 'none';
+      document.getElementById('revRemarksLabel').innerHTML = isApprove ? 'Remarks (Optional)' : 'Rejection Reason <span class="text-danger">*</span>';
+      const btn = document.getElementById('btnConfirmReview');
+      btn.className = isApprove ? 'btn btn-success btn-sm fw-semibold px-3' : 'btn btn-danger btn-sm fw-semibold px-3';
+      btn.innerHTML = isApprove ? '<i class="bi bi-check2-circle me-1"></i> Approve &amp; Update Attendance' : '<i class="bi bi-x-circle me-1"></i> Reject Request';
+
+      new bootstrap.Modal(document.getElementById('facultyReviewModal')).show();
+    }
+
+    async function submitFacultyReview() {
+      if (!reviewTargetId) return;
+      const reason = document.getElementById('revRemarksInput').value.trim();
+      const classesToAdd = parseInt(document.getElementById('revClassesInput').value, 10) || 1;
+      if (reviewDecision === 'Rejected' && !reason) {
+        WorkSphereShell.showToast('Please enter a reason for rejecting this request.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btnConfirmReview');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch(`/concessions/${reviewTargetId}/review`, {
+          method: 'POST',
+          body: JSON.stringify({ decision: reviewDecision, classes_to_add: classesToAdd, reason })
+        });
+        WorkSphereShell.showToast(res.message || `Concession ${reviewDecision}!`, 'success');
+        const m = bootstrap.Modal.getInstance(document.getElementById('facultyReviewModal'));
+        if (m) m.hide();
+        await loadConcessions();
+      } catch (err) {
+        WorkSphereShell.showToast('Error: ' + err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function openDirectGrantModal() {
+      document.getElementById('directDateInput').value = new Date().toISOString().split('T')[0];
+      document.getElementById('directClassesInput').value = 1;
+      document.getElementById('directReasonInput').value = '';
+      document.getElementById('directFileInput').value = '';
+      new bootstrap.Modal(document.getElementById('directGrantModal')).show();
+
+      const sel = document.getElementById('directSubjectSelect');
+      if (facultySubjectsCache.length === 0) {
+        sel.innerHTML = '<option value="">-- Loading Subjects... --</option>';
+        try {
+          const res = await apiFetch('/faculty/me/subjects');
+          facultySubjectsCache = (res && res.data) ? res.data : [];
+        } catch (e) {
+          facultySubjectsCache = [];
+        }
+      }
+      sel.innerHTML = '<option value="">-- Select Subject --</option>' +
+        facultySubjectsCache.map(s => `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester})</option>`).join('');
+      document.getElementById('directStudentSelect').innerHTML = '<option value="">-- Select Subject First --</option>';
+    }
+
+    async function loadDirectSubjectStudents() {
+      const subId = document.getElementById('directSubjectSelect').value;
+      const stSel = document.getElementById('directStudentSelect');
+      if (!subId) {
+        stSel.innerHTML = '<option value="">-- Select Subject First --</option>';
+        return;
+      }
+      stSel.innerHTML = '<option value="">-- Loading Students... --</option>';
+      try {
+        const res = await apiFetch(`/faculty/subjects/${subId}/attendance`);
+        const students = (res && res.data && Array.isArray(res.data.students)) ? res.data.students : (Array.isArray(res.data) ? res.data : []);
+        stSel.innerHTML = '<option value="">-- Select Student --</option>' +
+          students.map(st => `<option value="${escapeHtml(st.usn)}">${escapeHtml(st.usn)} — ${escapeHtml(st.student_name || st.name)}</option>`).join('');
+      } catch (err) {
+        stSel.innerHTML = '<option value="">Failed to load students</option>';
+      }
+    }
+
+    async function submitDirectGrant(e) {
+      e.preventDefault();
+      const subId = document.getElementById('directSubjectSelect').value;
+      const usn = document.getElementById('directStudentSelect').value;
+      const classesToAdd = document.getElementById('directClassesInput').value;
+      const dt = document.getElementById('directDateInput').value;
+      const reason = document.getElementById('directReasonInput').value.trim();
+      const fileInput = document.getElementById('directFileInput');
+
+      if (!subId || !usn) {
+        WorkSphereShell.showToast('Please select both subject and student.', 'warning');
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append('subject_id', subId);
+      fd.append('usn', usn);
+      fd.append('classes_to_add', classesToAdd);
+      fd.append('from_date', dt);
+      fd.append('to_date', dt);
+      fd.append('reason', reason);
+      if (fileInput.files && fileInput.files[0]) {
+        fd.append('certificate', fileInput.files[0]);
+      }
+
+      const btn = document.getElementById('btnSubmitDirect');
+      btn.disabled = true;
+      try {
+        const token = getToken();
+        const res = await fetch(`${API_BASE_URL}/concessions/direct`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Direct concession failed');
+        WorkSphereShell.showToast(data.message || 'Attendance updated!', 'success');
+        const m = bootstrap.Modal.getInstance(document.getElementById('directGrantModal'));
+        if (m) m.hide();
+        await loadConcessions();
+      } catch (err) {
+        WorkSphereShell.showToast('Error: ' + err.message, 'danger');
+      } finally {
+        btn.disabled = false;
       }
     }
 

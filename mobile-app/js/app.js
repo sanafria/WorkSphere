@@ -451,6 +451,15 @@
     state.cache.timetable = tt;
     const isAdminOrHod = (state.role === 'hod' || state.role === 'admin') && !forceFacultyPersonal;
 
+    if (!state.activeSemesters) {
+      try {
+        const termRes = await api('/auth/active-term').catch(() => null);
+        state.activeSemesters = (termRes?.data?.semesters && termRes.data.semesters.length) ? termRes.data.semesters : [1, 3, 5, 7];
+      } catch (_) {
+        state.activeSemesters = [1, 3, 5, 7];
+      }
+    }
+
     const draw = () => {
       const dayKey = state.selectedDay.slice(0, 3).toLowerCase();
       let list = tt.filter(c => String(c.day_of_week || c.day || '').trim().toLowerCase().startsWith(dayKey));
@@ -458,13 +467,16 @@
         list = list.filter(c => !c.batch || String(c.batch).toLowerCase() === 'all' || String(c.batch).toUpperCase() === selBatch);
       }
 
+      const allowedSems = state.activeSemesters || [1, 3, 5, 7];
+      if (!allowedSems.includes(Number(selSem))) selSem = allowedSems[0];
+
       el.main.innerHTML = `
         ${isAdminOrHod ? `
           <div class="m-card" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px;">
             <div>
               <label class="m-label">Semester</label>
               <select id="ttSemSel" class="m-select" style="padding:8px 10px;">
-                ${[1, 3, 5, 7, 2, 4, 6, 8].map(s => `<option value="${s}" ${Number(selSem) === s ? 'selected' : ''}>Sem ${s}</option>`).join('')}
+                ${allowedSems.map(s => `<option value="${s}" ${Number(selSem) === s ? 'selected' : ''}>Sem ${s}</option>`).join('')}
               </select>
             </div>
             <div>

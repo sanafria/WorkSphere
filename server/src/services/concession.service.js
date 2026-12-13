@@ -18,7 +18,7 @@ class ConcessionService {
    * Submit medical concession request
    */
   async applyConcession(usn, data, file) {
-    const { subject_id, from_date, to_date, reason } = data;
+    const { subject_id, from_date, to_date, reason, classes_to_add } = data;
 
     if (!subject_id || !from_date || !to_date || !reason) {
       throw new Error('Subject, from date, to date, and reason are required');
@@ -28,46 +28,63 @@ class ConcessionService {
       throw new Error('To Date must be equal to or after From Date');
     }
 
-    if (!file) {
-      throw new Error('Medical certificate PDF is mandatory');
-    }
+    const subjId = parseInt(subject_id, 10);
+    const requestedClasses = Math.max(1, parseInt(classes_to_add, 10) || 1);
 
-    // Overlap prevention: check active/approved requests for same student and date range
+    // Overlap prevention: check active/approved requests for same student, same subject, and date range
     const overlapCheck = await db.query(
       `SELECT request_id FROM concession_requests 
-       WHERE usn = $1 
+       WHERE usn = $1 AND subject_id = $2
          AND status IN ('Pending', 'Approved', 'Attendance Updated')
-         AND NOT (to_date < $2 OR from_date > $3)`,
-      [usn, from_date, to_date]
+         AND NOT (to_date < $3 OR from_date > $4)`,
+      [usn, subjId, from_date, to_date]
     );
 
     if (overlapCheck.rows.length > 0) {
-      throw new Error('A concession request already exists covering this date range');
+      throw new Error('A concession request already exists for this subject covering this date range');
     }
 
-    const certPath = file.path.replace(/\\/g, '/');
+    const certPath = file ? file.path.replace(/\\/g, '/') : null;
 
     const res = await db.query(
       `INSERT INTO concession_requests 
-        (usn, subject_id, from_date, to_date, reason, certificate_path, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'Pending')
+        (usn, subject_id, from_date, to_date, reason, certificate_path, classes_to_add, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'Pending')
        RETURNING *`,
-      [usn, parseInt(subject_id, 10), from_date, to_date, reason.trim(), certPath]
+      [usn, subjId, from_date, to_date, reason.trim(), certPath, requestedClasses]
     );
 
     const created = res.rows[0];
 
-    // Notify HOD
-    const hodUser = await db.query(`SELECT user_id FROM users WHERE role = 'hod' LIMIT 1`);
-    if (hodUser.rows.length > 0) {
-      await db.query(
-        `INSERT INTO notifications (user_id, event, message)
-         VALUES ($1, 'NEW_CONCESSION', $2)`,
-        [
-          hodUser.rows[0].user_id,
-          `New medical concession submitted by ${usn} from ${from_date} to ${to_date}. Awaiting review.`
-        ]
+    // Notify respective subject faculty directly (no HOD bottleneck required)
+    try {
+      const facUsers = await db.query(
+        `SELECT DISTINCT u.user_id
+         FROM faculty f
+         JOIN users u ON f.user_id = u.user_id
+         WHERE f.faculty_id IN (
+           SELECT assigned_faculty_id FROM subjects WHERE subject_id = $1 AND assigned_faculty_id IS NOT NULL
+           UNION
+           SELECT faculty_id FROM subject_allocations WHERE subject_id = $1 AND faculty_id IS NOT NULL
+           UNION
+           SELECT assistant_faculty_id FROM subject_allocations WHERE subject_id = $1 AND assistant_faculty_id IS NOT NULL
+           UNION
+           SELECT faculty_id FROM timetable_entries WHERE subject_id = $1 AND faculty_id IS NOT NULL
+         )`,
+        [subjId]
       );
+      for (const fu of (facUsers.rows || [])) {
+        await db.query(
+          `INSERT INTO notifications (user_id, event, message)
+           VALUES ($1, 'NEW_CONCESSION', $2)`,
+          [
+            fu.user_id,
+            `New concession request submitted by ${usn} (${from_date} to ${to_date}, ${requestedClasses} class(es)). Review & approve to auto-update attendance.`
+          ]
+        );
+      }
+    } catch (notifyErr) {
+      console.warn('[ConcessionService] Faculty notify warning:', notifyErr.message);
     }
 
     await logAuditEvent(
@@ -193,7 +210,7 @@ class ConcessionService {
       throw new Error(`Cannot review concession with status '${current.status}'`);
     }
 
-    const addClasses = decision === 'Approved' ? Math.max(1, parseInt(classesToAdd, 10) || 1) : 0;
+    const addClasses = decision === 'Approved' ? Math.max(1, parseInt(classesToAdd, 10) || parseInt(current.classes_to_add, 10) || 1) : 0;
 
     const res = await db.query(
       `UPDATE concession_requests
@@ -203,12 +220,25 @@ class ConcessionService {
            reviewed_at = CURRENT_TIMESTAMP
        WHERE request_id = $4
        RETURNING *`,
-      [decision, decisionReason ? decisionReason.trim() : null, addClasses, requestId]
+      [decision, decisionReason ? decisionReason.trim() : (decision === 'Approved' ? `Approved by ${reviewerIdentifier}` : null), addClasses, requestId]
     );
 
     const updated = res.rows[0];
 
-    // Notify Student
+    // When Approved (by Faculty or HOD), AUTOMATICALLY update the student's attendance immediately
+    if (decision === 'Approved') {
+      const attResult = await this.updateAttendanceForConcession(requestId, reviewerIdentifier);
+      await logAuditEvent(
+        reviewerIdentifier,
+        'CONCESSION_APPROVED_AND_APPLIED',
+        `concession_requests:${requestId}`,
+        current,
+        { ...updated, status: 'Attendance Updated', ...attResult }
+      );
+      return { ...updated, status: 'Attendance Updated', ...attResult };
+    }
+
+    // Notify Student on Rejection
     const studentUser = await db.query('SELECT user_id FROM students WHERE usn = $1', [updated.usn]);
     if (studentUser.rows.length > 0) {
       await db.query(
@@ -216,30 +246,9 @@ class ConcessionService {
          VALUES ($1, 'CONCESSION_DECISION', $2)`,
         [
           studentUser.rows[0].user_id,
-          `Your medical concession request for subject ID ${updated.subject_id} was ${decision.toUpperCase()}${decision === 'Rejected' ? ': ' + decisionReason : '.'}`
+          `Your concession request for subject ID ${updated.subject_id} was REJECTED: ${decisionReason}`
         ]
       );
-    }
-
-    // If Approved, notify course faculty to update attendance
-    if (decision === 'Approved') {
-      const facultyUser = await db.query(
-        `SELECT u.user_id FROM faculty f
-         JOIN subjects s ON f.faculty_id = s.assigned_faculty_id
-         JOIN users u ON f.user_id = u.user_id
-         WHERE s.subject_id = $1`,
-        [updated.subject_id]
-      );
-      if (facultyUser.rows.length > 0) {
-        await db.query(
-          `INSERT INTO notifications (user_id, event, message)
-           VALUES ($1, 'UPDATE_ATTENDANCE_ACTION', $2)`,
-          [
-            facultyUser.rows[0].user_id,
-            `Concession approved for student ${updated.usn}. Action required: Click 'Update Attendance' to add ${addClasses} class(es).`
-          ]
-        );
-      }
     }
 
     await logAuditEvent(
@@ -251,6 +260,43 @@ class ConcessionService {
     );
 
     return updated;
+  }
+
+  /**
+   * Direct In-Person Concession Update by Faculty (no prior student online request needed)
+   */
+  async directGrantConcession(facultyIdentifier, data, file = null) {
+    const { usn, subject_id, classes_to_add, reason, from_date, to_date } = data;
+    if (!usn || !subject_id) {
+      throw new Error('Student USN and Subject are required');
+    }
+    const cleanUsn = String(usn).trim().toUpperCase();
+    const subjId = parseInt(subject_id, 10);
+    const toAdd = Math.max(1, parseInt(classes_to_add, 10) || 1);
+    const today = new Date().toISOString().split('T')[0];
+    const fDate = from_date || today;
+    const tDate = to_date || fDate;
+    const cleanReason = (reason && String(reason).trim()) || 'In-person concession approved by faculty';
+    const certPath = file ? file.path.replace(/\\/g, '/') : null;
+
+    // 1. Insert approved concession record
+    const insRes = await db.query(
+      `INSERT INTO concession_requests
+        (usn, subject_id, from_date, to_date, reason, certificate_path, status, decision_reason, classes_to_add, reviewed_at)
+       VALUES ($1, $2, $3, $4, $5, $6, 'Approved', $7, $8, CURRENT_TIMESTAMP)
+       RETURNING *`,
+      [cleanUsn, subjId, fDate, tDate, cleanReason, certPath, `Direct in-person concession by ${facultyIdentifier}`, toAdd]
+    );
+    const created = insRes.rows[0];
+
+    // 2. Immediately credit attendance & recalculate eligibility
+    const attResult = await this.updateAttendanceForConcession(created.request_id, facultyIdentifier);
+    return {
+      ...created,
+      status: 'Attendance Updated',
+      ...attResult,
+      message: `Added +${toAdd} concession class(es) for ${cleanUsn}. New attendance: ${attResult.attendance_percentage.toFixed(1)}%.`
+    };
   }
 
   /**

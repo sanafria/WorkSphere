@@ -432,7 +432,7 @@
                 <div class="d-flex justify-content-between align-items-center mb-1">
                   <label class="form-label small fw-semibold mb-0">Primary Faculty Handler *</label>
                   <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="ttFacToggleBtn" onclick="toggleFacultyInput('add', 'primary')" style="font-size:0.75rem;">
-                    <i class="bi bi-pencil-square me-1"></i>Type Custom Name
+                    <i class="bi bi-building me-1"></i>Other Dept / External Faculty
                   </button>
                 </div>
                 <div id="ttFacSelectWrap">
@@ -442,20 +442,20 @@
                 </div>
                 <div id="ttFacInputWrap" class="d-none">
                   <div class="input-group">
-                    <input type="text" name="faculty_name" id="ttFacultyNameInput" class="form-control" list="facultyDatalist" placeholder="Type faculty name (e.g. Dr. Rajashekarappa)">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleFacultyInput('add', 'primary')" title="Switch to dropdown list">
+                    <input type="text" name="faculty_name" id="ttFacultyNameInput" class="form-control" list="facultyDatalist" placeholder="External faculty & dept (e.g. Prof. Rao - Maths Dept)">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleFacultyInput('add', 'primary')" title="Switch to ISE faculty list">
                       <i class="bi bi-list-ul"></i>
                     </button>
                   </div>
                 </div>
               </div>
               <div class="col-md-5">
-                <label class="form-label small fw-semibold">Batch</label>
+                <label class="form-label small fw-semibold">Batch <span class="text-muted fw-normal">(Labs Only)</span></label>
                 <select name="batch" id="ttBatchSelect" class="form-select">
-                  <option value="All" selected>All (Entire Class)</option>
-                  <option value="B1">Batch B1</option>
-                  <option value="B2">Batch B2</option>
-                  <option value="B3">Batch B3</option>
+                  <option value="All" selected>All (Entire Class / Electives)</option>
+                  <option value="B1">Batch B1 (Lab)</option>
+                  <option value="B2">Batch B2 (Lab)</option>
+                  <option value="B3">Batch B3 (Lab)</option>
                 </select>
               </div>
             </div>
@@ -972,7 +972,20 @@
       const courseType = opt.getAttribute('data-type');
       const courseName = (opt.getAttribute('data-name') || '').toLowerCase();
 
-      // Auto-select assigned faculty if available
+      // Batches (B1/B2/B3) apply ONLY to Laboratories; Theory & Electives always use 'All'
+      const isLabCourse = (courseType === 'Laboratory' || courseName.includes('lab'));
+      const batchSel = document.getElementById('ttBatchSelect');
+      if (batchSel) {
+        if (!isLabCourse) {
+          batchSel.value = 'All';
+          Array.from(batchSel.options).forEach(o => { o.disabled = (o.value !== 'All'); });
+        } else {
+          Array.from(batchSel.options).forEach(o => { o.disabled = false; });
+        }
+      }
+
+      // Auto-select assigned faculty if available; for 1st-year external/other-dept courses without ISE faculty, open custom faculty input
+      const addSemVal = parseInt(document.querySelector('#addEntryForm select[name="semester"]')?.value || '0', 10);
       if (assignedFac) {
         const facSelect = document.getElementById('ttFacultySelect');
         if (facSelect) {
@@ -984,6 +997,8 @@
             }
           }
         }
+      } else if (addSemVal === 1 || addSemVal === 2) {
+        toggleFacultyInput('add', 'primary', false);
       }
 
       // If lab, auto suggest lab room if default hall is filled
@@ -1223,12 +1238,13 @@
       if (c.includes('UISC305') || (c.includes('305') && n.includes('struct'))) return 'DS';
       if (c.includes('UISE321') || n.includes('web programming') || n.includes('iwp')) return 'IWP LAB';
       if (c.includes('NSK307') || n.includes('nss')) return 'NSS';
-      if ((c.includes('507') || n.includes('human')) && !c.includes('UIES')) return 'UHV';
+      if (c.includes('UISE521') || n.includes('advanced data structures') || n.includes('ads')) return 'ADS';
+      if (c.includes('UISE522') || n.includes('human computer') || n.includes('hci')) return 'HCI';
+      if (c.includes('UHV') || n.includes('universal human values')) return 'UHV';
       if (c.includes('UIES507') || n.includes('environmental')) return 'ES';
       if (c.includes('UISC500') || (c.includes('500') && n.includes('project management'))) return 'PME';
       if (c.includes('UISC501') || (c.includes('501') && n.includes('java') && !n.includes('lab'))) return 'JAVA';
       if (c.includes('UISC502') || (c.includes('502') && n.includes('database') && !n.includes('lab'))) return 'DBMS';
-      if (c.includes('UISE521') || c.includes('UISE522') || n.includes('ads') || n.includes('hci')) return 'ADS/HCI';
       if (c.includes('UISL503') || (c.includes('503') && n.includes('lab'))) return 'DBMS LAB';
       if (c.includes('UISL504') || (c.includes('504') && n.includes('lab'))) return 'JAVA LAB';
       if (c.includes('UISL505') || (c.includes('505') && n.includes('minor'))) return 'Minor Project-I';

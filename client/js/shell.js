@@ -548,7 +548,7 @@
         { id: 'eligibility', label: 'Eligibility', icon: 'bi-mortarboard', href: this.resolvePath('student', 'attendance.html'), built: true },
         { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('student', 'timetable.html'), built: true },
         { section: 'REQUESTS & SUPPORT' },
-        { id: 'concession', label: 'Medical Concession', icon: 'bi-hospital', href: this.resolvePath('student', 'concession-apply.html'), built: true },
+        { id: 'concession', label: 'Concession', icon: 'bi-file-earmark-check', href: this.resolvePath('student', 'concession-apply.html'), built: true },
         { id: 'corrections', label: 'Correction Requests', icon: 'bi-pencil-square', href: this.resolvePath('student', 'corrections.html'), built: true },
         { id: 'mentor', label: 'Contact Mentor', icon: 'bi-chat-dots', href: this.resolvePath('student', 'mentor.html'), built: true },
         { section: 'UPDATES' },
@@ -2113,6 +2113,60 @@
     },
 
     /**
+     * Global Term-Aware Semester Filter Enforcement:
+     * Odd term -> only semesters 1, 3, 5, 7 appear in filters
+     * Even term -> only semesters 2, 4, 6, 8 appear in filters
+     */
+    applyTermSemesterFilters: async function () {
+      try {
+        const apiBase = (typeof getApiBase === 'function') ? getApiBase() : ((typeof API_BASE_URL !== 'undefined') ? API_BASE_URL : '/api');
+        if (!this.activeTermInfo) {
+          const res = await fetch(`${apiBase}/auth/active-term`, { credentials: 'include' }).catch(() => null);
+          if (res && res.ok) {
+            const json = await res.json().catch(() => null);
+            if (json && json.data && Array.isArray(json.data.semesters)) {
+              this.activeTermInfo = json.data;
+            }
+          }
+        }
+      } catch (_) {}
+      const info = this.activeTermInfo || { term: 'Odd', semesters: [1, 3, 5, 7] };
+      const allowed = new Set(info.semesters.map(Number));
+
+      const filterSelects = () => {
+        document.querySelectorAll('select').forEach(sel => {
+          if (sel.dataset.allowAllSemesters === 'true') return;
+          const idName = `${sel.id || ''} ${sel.name || ''}`.toLowerCase();
+          if (!idName.includes('sem')) return;
+
+          const opts = Array.from(sel.options);
+          const numericOpts = opts.filter(o => /^[1-8]$/.test(String(o.value || '').trim()));
+          if (numericOpts.length === 0) return;
+
+          const prevVal = sel.value;
+          numericOpts.forEach(o => {
+            const n = Number(o.value);
+            if (!allowed.has(n)) {
+              o.remove();
+            }
+          });
+
+          // If previously selected semester was removed, pick a valid remaining option
+          if (/^[1-8]$/.test(String(prevVal || '').trim()) && !allowed.has(Number(prevVal))) {
+            const firstAll = Array.from(sel.options).find(o => !o.value || o.value === 'ALL');
+            sel.value = firstAll ? firstAll.value : (sel.options[0] ? sel.options[0].value : '');
+          }
+        });
+      };
+
+      filterSelects();
+      if (!this._termFilterHooked) {
+        this._termFilterHooked = true;
+        document.addEventListener('show.bs.modal', () => setTimeout(filterSelects, 30));
+      }
+    },
+
+    /**
      * Initialize Shell inside the page
      */
     init: async function (options = {}) {
@@ -2123,6 +2177,9 @@
 
       const user = await this.guardPage(allowedRoles);
       if (!user) return null;
+
+      // Enforce Odd (1,3,5,7) / Even (2,4,6,8) semester filters globally across all portals
+      this.applyTermSemesterFilters();
 
       // Pre-load dynamic real faculty directory from database for Spotlight
       this.loadFacultyListFromDb();

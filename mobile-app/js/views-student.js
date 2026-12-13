@@ -80,7 +80,7 @@
       </div>
 
       <div class="quick-chips">
-        <button class="q-chip" data-go="student:concessions" data-t="Medical Concessions"><i class="bi bi-heart-pulse-fill"></i> Concessions</button>
+        <button class="q-chip" data-go="student:concessions" data-t="Concessions"><i class="bi bi-file-earmark-check-fill"></i> Concessions</button>
         <button class="q-chip" data-go="student:mentor" data-t="My Mentor"><i class="bi bi-person-badge-fill"></i> My Mentor</button>
         <button class="q-chip" data-go="student:electives" data-t="Electives"><i class="bi bi-ui-checks"></i> Electives</button>
         <button class="q-chip" data-go="shared:announcements" data-t="Announcements"><i class="bi bi-megaphone-fill"></i> Circulars</button>
@@ -232,7 +232,7 @@
   // 3. Student More Hub
   registerView('student:more', async () => {
     const items = [
-      { id: 'student:concessions', title: 'Concessions', sub: 'Apply & track medical leave', icon: 'bi-heart-pulse-fill' },
+      { id: 'student:concessions', title: 'Concessions', sub: 'Apply & track attendance concessions', icon: 'bi-file-earmark-check-fill' },
       { id: 'student:mentor', title: 'My Mentor', sub: 'Mentor details & meetings', icon: 'bi-person-badge-fill' },
       { id: 'student:electives', title: 'Electives', sub: 'Semester elective choices', icon: 'bi-ui-checks' },
       { id: 'shared:announcements', title: 'Circulars', sub: 'Official HOD notices', icon: 'bi-megaphone-fill' },
@@ -256,29 +256,35 @@
     });
   });
 
-  // 4. Student Medical Concessions
+  // 4. Student Attendance Concessions (Direct to Faculty + PDF Attachment)
   registerView('student:concessions', async () => {
-    const res = await api('/concessions/my-requests').catch(() => ({ data: [] }));
+    const [res, ovRes] = await Promise.all([
+      api('/concessions/my-requests').catch(() => ({ data: [] })),
+      api('/student/me/overview').catch(() => ({ data: {} }))
+    ]);
     const list = Array.isArray(res?.data) ? res.data : [];
+    const subjects = (ovRes?.data && Array.isArray(ovRes.data.subjects)) ? ovRes.data.subjects : [];
 
     el.main.innerHTML = `
-      <button id="applyConcBtn" class="btn-primary-full"><i class="bi bi-plus-circle-fill"></i> Apply for Medical Concession</button>
+      <button id="applyConcBtn" class="btn-primary-full"><i class="bi bi-plus-circle-fill"></i> Apply for Concession</button>
       <div class="card-list">
         ${list.length === 0
-          ? `<div class="empty-state"><i class="bi bi-heart-pulse"></i><p>No concession requests submitted yet.</p></div>`
+          ? `<div class="empty-state"><i class="bi bi-file-earmark-check"></i><p>No concession requests submitted yet.</p></div>`
           : list.map(c => {
               const st = c.status || 'Pending';
-              const pCls = st.toLowerCase().includes('approv') ? 'pill-safe' : st.toLowerCase().includes('reject') ? 'pill-danger' : 'pill-warn';
+              const low = st.toLowerCase();
+              const pCls = (low.includes('approv') || low.includes('updated')) ? 'pill-safe' : low.includes('reject') ? 'pill-danger' : 'pill-warn';
+              const label = low === 'pending' ? 'Pending Faculty' : st;
               return `
                 <div class="m-card">
                   <div class="row-between">
                     <div>
-                      <h4 class="card-title">${esc(c.reason || c.concession_type || 'Medical Concession')}</h4>
-                      <p class="card-meta">${formatDate(c.start_date || c.from_date)} &rarr; ${formatDate(c.end_date || c.to_date)}</p>
+                      <h4 class="card-title">${esc(c.subject_code ? c.subject_code + ' · ' : '')}${esc(c.reason || 'Concession')}</h4>
+                      <p class="card-meta">${formatDate(c.from_date || c.start_date)} &rarr; ${formatDate(c.to_date || c.end_date)} &middot; +${c.classes_to_add || 1} class(es)</p>
                     </div>
-                    <span class="pill ${pCls}">${esc(st)}</span>
+                    <span class="pill ${pCls}">${esc(label)}</span>
                   </div>
-                  ${c.hod_remarks ? `<p class="card-meta" style="margin-top:6px;">HOD: ${esc(c.hod_remarks)}</p>` : ''}
+                  ${c.decision_reason ? `<p class="card-meta" style="margin-top:6px;">Remarks: ${esc(c.decision_reason)}</p>` : ''}
                 </div>
               `;
             }).join('')}
@@ -288,11 +294,19 @@
     document.getElementById('applyConcBtn').onclick = () => {
       openSheet('Apply for Concession', `
         <form id="concForm" class="m-form">
-          <div><label class="m-label">Reason / Condition</label><input class="m-input" id="cReason" required placeholder="e.g. Medical recovery / Fever" /></div>
-          <div><label class="m-label">From Date</label><input class="m-input" id="cFrom" type="date" required /></div>
-          <div><label class="m-label">To Date</label><input class="m-input" id="cTo" type="date" required /></div>
-          <div><label class="m-label">Additional Details</label><textarea class="m-textarea" id="cNotes" rows="3" placeholder="Mention affected subjects or hospital details..."></textarea></div>
-          <button type="submit" class="btn-primary-full" id="concSubBtn">Submit Request</button>
+          <div>
+            <label class="m-label">Subject *</label>
+            <select class="m-select" id="cSubject" required>
+              <option value="">-- Select Subject --</option>
+              ${subjects.map(s => `<option value="${s.subject_id}">${esc(s.code)} - ${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="m-label">From Date *</label><input class="m-input" id="cFrom" type="date" required /></div>
+          <div><label class="m-label">To Date *</label><input class="m-input" id="cTo" type="date" required /></div>
+          <div><label class="m-label">Classes Missed *</label><input class="m-input" id="cClasses" type="number" min="1" max="30" value="1" required /></div>
+          <div><label class="m-label">Reason *</label><textarea class="m-textarea" id="cReason" rows="2" required placeholder="Medical, sports, event, official duty..."></textarea></div>
+          <div><label class="m-label">Attach PDF / Proof (Optional)</label><input class="m-input" id="cFile" type="file" accept=".pdf,.jpg,.jpeg,.png" /></div>
+          <button type="submit" class="btn-primary-full" id="concSubBtn">Send to Subject Faculty</button>
         </form>
       `);
       document.getElementById('concForm').onsubmit = async (ev) => {
@@ -301,13 +315,16 @@
         btn.disabled = true;
         try {
           const fd = new FormData();
+          fd.append('subject_id', document.getElementById('cSubject').value);
+          fd.append('from_date', document.getElementById('cFrom').value);
+          fd.append('to_date', document.getElementById('cTo').value);
+          fd.append('classes_to_add', document.getElementById('cClasses').value || '1');
           fd.append('reason', document.getElementById('cReason').value.trim());
-          fd.append('start_date', document.getElementById('cFrom').value);
-          fd.append('end_date', document.getElementById('cTo').value);
-          fd.append('description', document.getElementById('cNotes').value.trim());
+          const fileEl = document.getElementById('cFile');
+          if (fileEl && fileEl.files && fileEl.files[0]) fd.append('certificate', fileEl.files[0]);
           await api('/concessions/apply', { method: 'POST', body: fd });
           closeSheet();
-          showToast('Concession request submitted!');
+          showToast('Concession sent to respective faculty!');
           renderCurrentView(true);
         } catch (err) {
           showToast(err.message);

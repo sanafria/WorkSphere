@@ -321,6 +321,8 @@ class FacultyAcademicService {
         params.push(facultyId);
         query += ` WHERE (s.assigned_faculty_id = $1 OR s.subject_id IN (
           SELECT subject_id FROM subject_allocations WHERE faculty_id = $1 OR assistant_faculty_id = $1
+          UNION
+          SELECT subject_id FROM timetable_entries WHERE faculty_id = $1 OR assistant_faculty_id = $1
         ))`;
       }
 

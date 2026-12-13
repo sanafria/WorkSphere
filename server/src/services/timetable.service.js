@@ -170,11 +170,29 @@ async function resolveFacultyFields(facultyId, facultyName) {
   return { faculty_id: finalId, faculty_name: finalName };
 }
 
+function isElectiveCourse(courseType, code) {
+  const ct = String(courseType || '').toLowerCase();
+  if (ct.includes('elective')) return true;
+  const c = String(code || '').toUpperCase();
+  return /UISE|UISO|UIS0/.test(c);
+}
+
 async function checkConflict(entry, excludeId = null) {
   const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, faculty_name, semester, section, batch, subject_id } = entry;
   const sTime = start_time || (time_slot ? time_slot.split(' - ')[0]?.trim() : null);
   const eTime = end_time || (time_slot ? time_slot.split(' - ')[1]?.trim() : null);
   const cleanExcludeId = excludeId ? parseInt(excludeId, 10) : null;
+
+  // Lookup incoming subject's type/code so parallel electives (e.g. ADS + HCI) are never flagged as a section clash
+  let incomingIsElective = false;
+  if (subject_id) {
+    try {
+      const subInfo = await db.query('SELECT code, course_type FROM subjects WHERE subject_id = $1 LIMIT 1', [parseInt(subject_id, 10)]);
+      if (subInfo.rows[0]) {
+        incomingIsElective = isElectiveCourse(subInfo.rows[0].course_type, subInfo.rows[0].code);
+      }
+    } catch (_) {}
+  }
 
   try {
     // 1. Disallow continuous theory classes of the same subject on the same day (Exemptions: Labs, Mathematics subjects, and NSS)
@@ -211,7 +229,7 @@ async function checkConflict(entry, excludeId = null) {
     if (time_slot) {
       if (semester && section) {
         const secRes = await db.query(
-          `SELECT te.*, s.code AS subject_code, COALESCE(te.faculty_name, f.name, 'Department Faculty') AS faculty_name 
+          `SELECT te.*, s.code AS subject_code, COALESCE(s.course_type, 'Core') AS course_type, COALESCE(te.faculty_name, f.name, 'Department Faculty') AS faculty_name 
            FROM timetable_entries te
            JOIN subjects s ON te.subject_id = s.subject_id
            LEFT JOIN faculty f ON te.faculty_id = f.faculty_id
@@ -222,6 +240,11 @@ async function checkConflict(entry, excludeId = null) {
         if (secRes.rows.length > 0) {
           const entryBatch = batch || 'All';
           const clashingEntry = secRes.rows.find(c => {
+            // Parallel electives of different subjects (e.g. ADS & HCI) serve split student groups -> NOT a section clash
+            const existingIsElective = isElectiveCourse(c.course_type, c.subject_code);
+            if (incomingIsElective && existingIsElective && String(c.subject_id) !== String(subject_id)) {
+              return false;
+            }
             const clashBatch = c.batch || 'All';
             return entryBatch === 'All' || clashBatch === 'All' || entryBatch === clashBatch;
           });
@@ -607,21 +630,24 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B1)' },
   { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B2', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B2)' },
 
-  // Tuesday
+  // Tuesday (Parallel Elective Slot: ADS by Arati Nayak & HCI by Dr. Varsha)
   { sem: 5, code: '22URMK506', fac: 'ISDT33', asst: null, batch: 'All', day: 'Tuesday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
-  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: 'ISDT32', batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS/HCI)' },
+  { sem: 5, code: '22UISE521', fac: 'ISDT32', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS)' },
+  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 31 (HCI)' },
   { sem: 5, code: '22UISC501', fac: 'ISDT42', asst: null, batch: 'All', day: 'Tuesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32' },
   { sem: 5, code: '22UISC502', fac: 'ISDT31', asst: null, batch: 'All', day: 'Tuesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32' },
 
-  // Wednesday
+  // Wednesday (Parallel Elective Slot: ADS & HCI)
   { sem: 5, code: '22UISC500', fac: 'ISDT37', asst: null, batch: 'All', day: 'Wednesday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
-  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: 'ISDT32', batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS/HCI)' },
+  { sem: 5, code: '22UISE521', fac: 'ISDT32', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS)' },
+  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 31 (HCI)' },
   { sem: 5, code: '22UISC501', fac: 'ISDT42', asst: null, batch: 'All', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32' },
   { sem: 5, code: '22UISC502', fac: 'ISDT31', asst: null, batch: 'All', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32' },
 
-  // Thursday
+  // Thursday (Parallel Elective Slot: ADS & HCI)
   { sem: 5, code: '22UISC502', fac: 'ISDT31', asst: null, batch: 'All', day: 'Thursday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
-  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: 'ISDT32', batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS/HCI)' },
+  { sem: 5, code: '22UISE521', fac: 'ISDT32', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS)' },
+  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 31 (HCI)' },
   // Thursday Labs (10:30 - 12:30 - 2 Hours Merged Block)
   { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B2', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B2)' },
   { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B3', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B3)' },
@@ -634,8 +660,9 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B3', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B3)' },
   { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B1', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B1)' },
 
-  // Saturday
-  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: 'ISDT32', batch: 'All', day: 'Saturday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32 (ADS/HCI)' },
+  // Saturday (Parallel Elective Slot: ADS & HCI)
+  { sem: 5, code: '22UISE521', fac: 'ISDT32', asst: null, batch: 'All', day: 'Saturday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32 (ADS)' },
+  { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: null, batch: 'All', day: 'Saturday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 31 (HCI)' },
   { sem: 5, code: '22URMK506', fac: 'ISDT33', asst: null, batch: 'All', day: 'Saturday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32' },
   { sem: 5, code: '22UISC500', fac: 'ISDT37', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32' },
   { sem: 5, code: '22UISC501', fac: 'ISDT42', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32' },

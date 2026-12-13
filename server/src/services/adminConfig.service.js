@@ -8,7 +8,7 @@ const db = require('../config/db');
 // In-memory persistent state (keeps UI & Dashboard in sync even without full DB)
 let inMemoryConfig = {
   academic_year: '2026-2027',
-  semester_term: 'Odd Semester (3, 5, 7)',
+  semester_term: 'Odd Semester (1, 3, 5, 7)',
   minimum_attendance: 85.00,
   minimum_cie: 20.00,
   min_attendance_percentage: 85.00,

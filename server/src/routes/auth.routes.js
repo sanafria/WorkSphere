@@ -6,7 +6,22 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
+const adminConfigService = require('../services/adminConfig.service');
 const { requireAuth, requireRole } = require('../middleware/auth');
+
+/**
+ * @route   GET /api/auth/active-term
+ * @desc    Return active academic term (Odd: [1,3,5,7] or Even: [2,4,6,8]) for global semester filters
+ * @access  Public / Authenticated
+ */
+router.get('/active-term', async (req, res, next) => {
+  try {
+    const info = await adminConfigService.getActiveSemesterTermInfo();
+    res.status(200).json({ success: true, data: info });
+  } catch (err) {
+    next(err);
+  }
+});
 
 /**
  * @route   POST /api/auth/login

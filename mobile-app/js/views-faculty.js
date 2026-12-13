@@ -904,30 +904,128 @@
     `;
   });
 
-  // 7. Faculty Concession Updates
+  // 7. Faculty Concessions (Approve -> Auto-Update Attendance + Direct In-Person Concession)
   registerView('faculty:concessions', async () => {
-    const res = await api('/faculty/me/concessions').catch(() => api('/concessions/faculty-pending').catch(() => ({ data: [] })));
+    const [res, subRes] = await Promise.all([
+      api('/faculty/me/concessions').catch(() => api('/concessions/faculty-pending').catch(() => ({ data: [] }))),
+      api('/faculty/me/subjects').catch(() => ({ data: [] }))
+    ]);
     const list = Array.isArray(res?.data) ? res.data : [];
+    const mySubs = Array.isArray(subRes?.data) ? subRes.data : [];
+
     el.main.innerHTML = `
+      <button id="directConcBtn" class="btn-primary-full"><i class="bi bi-person-plus-fill"></i> Direct Concession (In-Person)</button>
       <div class="card-list">
         ${list.length === 0
-          ? `<div class="empty-state"><i class="bi bi-check2-circle"></i><p>No pending concession attendance updates.</p></div>`
-          : list.map(c => `
-              <div class="m-card">
-                <div class="row-between">
-                  <div>
-                    <h4 class="card-title">${esc(c.student_name || c.usn || 'Student')}</h4>
-                    <p class="card-meta">${esc(c.reason || 'Approved Medical Leave')} &middot; ${formatDate(c.start_date)} – ${formatDate(c.end_date)}</p>
+          ? `<div class="empty-state"><i class="bi bi-check2-circle"></i><p>No concession requests yet.</p></div>`
+          : list.map(c => {
+              const st = c.status || 'Pending';
+              const low = st.toLowerCase();
+              const id = c.request_id || c.concession_id || c.id;
+              const pCls = (low === 'attendance updated' || low === 'approved') ? 'pill-safe' : low === 'rejected' ? 'pill-danger' : 'pill-warn';
+              let btns = '';
+              if (low === 'pending') {
+                btns = `
+                  <div class="btn-row">
+                    <button class="btn-sm primary approve-c-btn" data-id="${id}" data-cls="${c.classes_to_add || 1}">Approve &amp; Update Attendance</button>
+                    <button class="btn-sm reject-c-btn" data-id="${id}">Reject</button>
+                  </div>`;
+              } else if (low === 'approved') {
+                btns = `<div class="btn-row"><button class="btn-sm primary apply-c-btn" data-id="${id}">Apply Attendance Credit</button></div>`;
+              }
+              return `
+                <div class="m-card">
+                  <div class="row-between">
+                    <div>
+                      <h4 class="card-title">${esc(c.student_name || c.usn || 'Student')} (${esc(c.usn || '')})</h4>
+                      <p class="card-meta">${esc(c.course_code || '')} &middot; ${esc(c.reason || 'Concession')} &middot; +${c.classes_to_add || 1} class(es)</p>
+                    </div>
+                    <span class="pill ${pCls}">${esc(st)}</span>
                   </div>
-                  <span class="pill pill-safe">${esc(c.status || 'Approved')}</span>
-                </div>
-                <div class="btn-row">
-                  <button class="btn-sm primary apply-c-btn" data-id="${c.request_id || c.concession_id || c.id}">Apply Attendance Credit</button>
-                </div>
-              </div>
-            `).join('')}
+                  ${btns}
+                </div>`;
+            }).join('')}
       </div>
     `;
+
+    document.getElementById('directConcBtn').onclick = () => {
+      openSheet('Direct Concession (In-Person)', `
+        <form id="mDirectConcForm" class="m-form">
+          <div>
+            <label class="m-label">Subject *</label>
+            <select class="m-select" id="mdSub" required>
+              <option value="">-- Select Subject --</option>
+              ${mySubs.map(s => `<option value="${s.subject_id}">${esc(s.code)} - ${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="m-label">Student *</label>
+            <select class="m-select" id="mdStudent" required><option value="">-- Select Subject First --</option></select>
+          </div>
+          <div><label class="m-label">Classes to Add *</label><input class="m-input" id="mdCls" type="number" min="1" max="30" value="1" required /></div>
+          <div><label class="m-label">Reason *</label><input class="m-input" id="mdReason" required placeholder="Medical / Sports / Event / In-Person" /></div>
+          <button type="submit" class="btn-primary-full" id="mdSubBtn">Credit Attendance Now</button>
+        </form>
+      `);
+      document.getElementById('mdSub').onchange = async () => {
+        const sid = document.getElementById('mdSub').value;
+        const stSel = document.getElementById('mdStudent');
+        if (!sid) { stSel.innerHTML = '<option value="">-- Select Subject First --</option>'; return; }
+        stSel.innerHTML = '<option value="">Loading...</option>';
+        const r = await api(`/faculty/subjects/${sid}/attendance`).catch(() => ({ data: [] }));
+        const arr = Array.isArray(r?.data?.students) ? r.data.students : (Array.isArray(r?.data) ? r.data : []);
+        stSel.innerHTML = '<option value="">-- Select Student --</option>' +
+          arr.map(st => `<option value="${esc(st.usn)}">${esc(st.usn)} - ${esc(st.student_name || st.name)}</option>`).join('');
+      };
+      document.getElementById('mDirectConcForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = document.getElementById('mdSubBtn');
+        btn.disabled = true;
+        try {
+          const fd = new FormData();
+          fd.append('subject_id', document.getElementById('mdSub').value);
+          fd.append('usn', document.getElementById('mdStudent').value);
+          fd.append('classes_to_add', document.getElementById('mdCls').value || '1');
+          fd.append('reason', document.getElementById('mdReason').value.trim());
+          await api('/concessions/direct', { method: 'POST', body: fd });
+          closeSheet();
+          showToast('Attendance updated!');
+          renderCurrentView(true);
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+        }
+      };
+    };
+
+    el.main.querySelectorAll('.approve-c-btn').forEach(btn => {
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          await api(`/concessions/${btn.getAttribute('data-id')}/review`, {
+            method: 'POST',
+            body: { decision: 'Approved', classes_to_add: Number(btn.getAttribute('data-cls')) || 1, reason: 'Approved by faculty' }
+          });
+          showToast('Approved & attendance updated!');
+          renderCurrentView(true);
+        } catch (err) { showToast(err.message); btn.disabled = false; }
+      };
+    });
+    el.main.querySelectorAll('.reject-c-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const remark = prompt('Enter rejection reason:');
+        if (!remark) return;
+        btn.disabled = true;
+        try {
+          await api(`/concessions/${btn.getAttribute('data-id')}/review`, {
+            method: 'POST',
+            body: { decision: 'Rejected', reason: remark }
+          });
+          showToast('Concession rejected');
+          renderCurrentView(true);
+        } catch (err) { showToast(err.message); btn.disabled = false; }
+      };
+    });
     el.main.querySelectorAll('.apply-c-btn').forEach(btn => {
       btn.onclick = async () => {
         btn.disabled = true;
@@ -935,10 +1033,7 @@
           await api(`/faculty/me/concessions/${btn.getAttribute('data-id')}/apply`, { method: 'POST' });
           showToast('Concession attendance applied!');
           renderCurrentView(true);
-        } catch (err) {
-          showToast(err.message);
-          btn.disabled = false;
-        }
+        } catch (err) { showToast(err.message); btn.disabled = false; }
       };
     });
   });

@@ -183,7 +183,7 @@
                   <div class="row-between">
                     <div>
                       <h4 class="card-title">${esc(c.student_name || c.usn || 'Student')}</h4>
-                      <p class="card-meta">${esc(c.reason || 'Medical Leave')} &middot; ${formatDate(c.start_date)} – ${formatDate(c.end_date)}</p>
+                      <p class="card-meta">${esc(c.reason || 'Concession')} &middot; ${formatDate(c.from_date || c.start_date)} – ${formatDate(c.to_date || c.end_date)}</p>
                     </div>
                     <span class="pill ${pCls}">${esc(st)}</span>
                   </div>

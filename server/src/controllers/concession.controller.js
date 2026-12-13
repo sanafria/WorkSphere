@@ -25,10 +25,13 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype === 'application/pdf' || file.originalname.toLowerCase().endsWith('.pdf')) {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const allowedMimes = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+  const allowedExts = ['.pdf', '.jpg', '.jpeg', '.png'];
+  if (allowedMimes.includes(file.mimetype) || allowedExts.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error('Only PDF medical certificates are allowed (max 10MB)'), false);
+    cb(new Error('Only PDF or image (JPG/PNG) supporting documents are allowed (max 10MB)'), false);
   }
 };
 
@@ -45,7 +48,7 @@ exports.applyConcession = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Student USN not found in session token' });
     }
     const result = await concessionService.applyConcession(usn, req.body, req.file);
-    res.status(201).json({ success: true, message: 'Medical concession submitted successfully', data: result });
+    res.status(201).json({ success: true, message: 'Concession request submitted and sent to the respective faculty', data: result });
   } catch (err) {
     // If multer file was created before failure, cleanup
     if (req.file && fs.existsSync(req.file.path)) {
@@ -100,8 +103,31 @@ exports.reviewConcession = async (req, res, next) => {
       classes_to_add,
       reviewerIdentifier
     );
-    res.status(200).json({ success: true, message: `Concession marked as ${decision}`, data: result });
+    res.status(200).json({
+      success: true,
+      message: decision === 'Approved'
+        ? 'Concession approved and student attendance updated automatically'
+        : `Concession marked as ${decision}`,
+      data: result
+    });
   } catch (err) {
+    next(err);
+  }
+};
+
+exports.directGrantConcession = async (req, res, next) => {
+  try {
+    const facultyIdentifier = req.user ? (req.user.identifier || req.user.faculty_id || req.user.email) : 'FACULTY';
+    const result = await concessionService.directGrantConcession(facultyIdentifier, req.body, req.file);
+    res.status(201).json({
+      success: true,
+      message: result.message || 'Direct concession applied and student attendance updated',
+      data: result
+    });
+  } catch (err) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      try { fs.unlinkSync(req.file.path); } catch (e) {}
+    }
     next(err);
   }
 };
@@ -128,8 +154,10 @@ exports.downloadCertificate = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Certificate file missing on disk' });
     }
 
-    res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="certificate_${concession.usn}_${concession.request_id}.pdf"`);
+    const ext = path.extname(filePath).toLowerCase();
+    const mime = ext === '.png' ? 'image/png' : (ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'application/pdf');
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Content-Disposition', `inline; filename="concession_${concession.usn}_${concession.request_id}${ext || '.pdf'}"`);
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {
     next(err);
