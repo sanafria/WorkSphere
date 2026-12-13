@@ -5,6 +5,9 @@
  */
 
 const assert = require('assert');
+const db = require('./src/config/db');
+// Isolate controller/service unit tests to facultyMockStore so live Neon DB is never mutated
+db.query = async () => { throw new Error('MOCK_ISOLATED_TEST_MODE'); };
 const facultyTaskController = require('./src/controllers/facultyTask.controller');
 const facultyTaskService = require('./src/services/facultyTask.service');
 const facultyMeetingController = require('./src/controllers/facultyMeeting.controller');
@@ -407,6 +410,7 @@ async function executeSuite() {
   if (passedTests !== totalTests) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 executeSuite().catch(err => {

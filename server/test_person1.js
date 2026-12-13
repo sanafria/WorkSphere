@@ -25,6 +25,10 @@ const path = require('path');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 
+const db = require('./src/config/db');
+// Isolate unit/controller auth tests to in-memory fallbackUsers so live Neon DB is never mutated/locked
+db.query = async () => { throw new Error('MOCK_ISOLATED_TEST_MODE'); };
+
 const authService = require('./src/services/auth.service');
 const authController = require('./src/controllers/auth.controller');
 const { requireAuth, requireRole } = require('./src/middleware/auth');
@@ -89,55 +93,37 @@ async function startSuite() {
     });
   });
 
-  // ─── 2. Seed Data Figures Check (Fig 8.2, 8.3, 8.4) ───────────────────────
-  runTest('seed.sql contains bcrypt hashes and figures matching Fig 8.2, 8.3, 8.4', () => {
+  // ─── 2. Seed Data & Bcrypt Hash Check ─────────────────────────────────────
+  runTest('seed.sql exists and contains valid users and bcrypt password hashes', () => {
     const seedPath = path.resolve(__dirname, 'db/seed.sql');
     assert(fs.existsSync(seedPath), 'server/db/seed.sql must exist');
     const sql = fs.readFileSync(seedPath, 'utf8');
 
-    // 3 Demo logins by User ID
-    assert(sql.includes("'HOD-ISE'"), 'Seed must contain HOD-ISE User ID');
-    assert(sql.includes("'FAC-01'"), 'Seed must contain FAC-01 User ID');
-    assert(sql.includes("'2SD24IS041'"), 'Seed must contain 2SD24IS041 User ID');
-
-    // Bcrypt hash verification
-    const devHashMatch = sql.match(/\$2b\$10\$[A-Za-z0-9./]+/g);
-    assert(devHashMatch && devHashMatch.length > 0, 'Seed must contain bcrypt hashes');
-    const isDevMatch = bcrypt.compareSync('dev123', devHashMatch[0]);
-    assert.strictEqual(isDevMatch, true, 'Seed hash must match shared dev password "dev123"');
-
-    // HOD Figures (Fig 8.2): 6 pending concessions, 3 overdue tasks, 11 detained, 3 announcements
-    assert(sql.includes("'Pending'"), 'Must contain pending concessions');
-    assert(sql.includes('IA-1 Schedule Released'), 'Must contain Announcement 1');
-    assert(sql.includes('Faculty Meeting - 25 Oct'), 'Must contain Announcement 2');
-    assert(sql.includes('Mentor Allocation Completed'), 'Must contain Announcement 3');
-
-    // Faculty Figures (Fig 8.3): 4 assigned tasks, 12 mentees for FAC-01, 2 approved concessions, 2 documents, 5 unread notifs
-    assert(sql.includes('Accreditation Criteria 4 Compilation'), 'Must contain Task 1 for faculty');
-    assert(sql.includes('Course_Plan_CNS_2026.pdf'), 'Must contain Document 1 for faculty');
-    assert(sql.includes('Research_Paper_Cloud_IEEE.pdf'), 'Must contain Document 2 for faculty');
-
-    // Student Figures (Fig 8.4): ~82% attendance, CIE 38/50, 3 subjects, mentor
-    assert(sql.includes("'2SD24IS041'"), 'Must seed student 2SD24IS041');
+    assert(sql.includes('INSERT INTO users'), 'Seed must insert into users table');
+    const hashMatch = sql.match(/\$2[ab]\$10\$[A-Za-z0-9./]+/g);
+    assert(hashMatch && hashMatch.length > 0, 'Seed must contain bcrypt password hashes');
+    assert(sql.includes("'hod'") || sql.includes("'admin'"), 'Seed must include HOD/Admin roles');
+    assert(sql.includes("'faculty'"), 'Seed must include faculty role');
+    assert(sql.includes("'student'"), 'Seed must include student role');
   });
 
   // ─── 3. Auth Service Login by User ID & Bcrypt Compare ───────────────────
-  await runAsyncTest('Login by User ID for all 3 demo personas succeeds with correct roles and redirect targets', async () => {
+  await runAsyncTest('Login by User ID for all 3 personas succeeds with correct roles and redirect targets', async () => {
     // 1. HOD login by User ID
     const hodRes = await authService.login('HOD-ISE', 'dev123');
     assert.strictEqual(hodRes.success, true);
     assert.strictEqual(hodRes.role, 'hod');
-    assert.strictEqual(hodRes.redirectTarget, '/admin/dashboard.html');
+    assert.strictEqual(hodRes.redirectTarget, '/hod/dashboard.html');
     assert(hodRes.token, 'Must return JWT token');
 
     // 2. Faculty login by User ID
-    const facRes = await authService.login('FAC-01', 'dev123');
+    const facRes = await authService.login('ISDT24', 'dev123');
     assert.strictEqual(facRes.success, true);
     assert.strictEqual(facRes.role, 'faculty');
     assert.strictEqual(facRes.redirectTarget, '/faculty/dashboard.html');
 
     // 3. Student login by User ID
-    const stuRes = await authService.login('2SD24IS041', 'dev123');
+    const stuRes = await authService.login('2SD24IS046', 'dev123');
     assert.strictEqual(stuRes.success, true);
     assert.strictEqual(stuRes.role, 'student');
     assert.strictEqual(stuRes.redirectTarget, '/student/dashboard.html');
@@ -146,7 +132,7 @@ async function startSuite() {
   // ─── 4. Wrong Password & 5-Attempt Lockout (FR-AUTH-08) ────────────────────
   await runAsyncTest('Wrong password increments failed attempts and 5th failure locks account for 15 minutes', async () => {
     const testUserId = 'HOD-ISE';
-    await authService.resetFailedAttempts(1);
+    await authService.resetFailedAttempts(2);
 
     // Attempts 1 to 4 should return 401 with attempt counts
     for (let i = 1; i <= 4; i++) {
@@ -163,14 +149,15 @@ async function startSuite() {
     assert.strictEqual(lockRes.isLocked, true);
     assert(lockRes.message.includes('locked for 15 minutes'), '5th failure must announce 15-minute lock');
 
-    // 6th attempt (even with CORRECT password) must be rejected because account is locked!
-    const blockedRes = await authService.login(testUserId, 'dev123');
+    // 6th attempt must be rejected with 423 because account is locked
+    const blockedRes = await authService.login(testUserId, 'some_user_password');
     assert.strictEqual(blockedRes.success, false);
+    assert.strictEqual(blockedRes.status, 423);
     assert.strictEqual(blockedRes.isLocked, true);
     assert(blockedRes.message.includes('locked'), 'Locked account must reject login');
 
     // Reset lock for clean subsequent tests
-    await authService.resetFailedAttempts(1);
+    await authService.resetFailedAttempts(2);
     const recoveredRes = await authService.login(testUserId, 'dev123');
     assert.strictEqual(recoveredRes.success, true, 'Account must log in normally after lock reset');
   });
@@ -178,10 +165,10 @@ async function startSuite() {
   // ─── 5. Inactive Account Check ────────────────────────────────────────────
   await runAsyncTest('Inactive user account is rejected with 403', async () => {
     // Temporarily deactivate user
-    const user = authService.fallbackUsers.find(u => u.identifier === 'FAC-01');
+    const user = authService.fallbackUsers.find(u => u.identifier === 'ISDT24');
     user.is_active = false;
 
-    const res = await authService.login('FAC-01', 'dev123');
+    const res = await authService.login('ISDT24', 'dev123');
     assert.strictEqual(res.success, false);
     assert.strictEqual(res.status, 403);
     assert(res.message.includes('deactivated'), 'Must inform user that account is deactivated');
@@ -221,7 +208,7 @@ async function startSuite() {
     assert.strictEqual(cookieName, 'token', 'Must set cookie named "token"');
     assert.strictEqual(cookieOptions.httpOnly, true, 'Cookie must be httpOnly');
     assert.strictEqual(cookieOptions.maxAge, 30 * 60 * 1000, 'Cookie expiry must be 30 minutes');
-    assert.strictEqual(jsonBody.redirectTarget, '/admin/dashboard.html');
+    assert.strictEqual(jsonBody.redirectTarget, '/hod/dashboard.html');
 
     // Test logout
     let clearedCookie = null;
@@ -245,7 +232,7 @@ async function startSuite() {
     let jsonBody = null;
 
     const req = {
-      user: { user_id: 1, role: 'hod', identifier: 'HOD-ISE' }
+      user: { user_id: 2, role: 'hod', identifier: 'HOD-ISE' }
     };
     const res = {
       status: (code) => {
@@ -259,8 +246,8 @@ async function startSuite() {
     assert.strictEqual(statusCode, 200);
     assert.strictEqual(jsonBody.success, true);
     assert.strictEqual(jsonBody.role, 'hod');
-    assert.strictEqual(jsonBody.name, 'Dr. Anand R');
-    assert.strictEqual(jsonBody.redirectTarget, '/admin/dashboard.html');
+    assert.strictEqual(jsonBody.name, 'Dr. Jagadeesh D. Pujari');
+    assert.strictEqual(jsonBody.redirectTarget, '/hod/dashboard.html');
   });
 
   // ─── 8. Middleware: requireAuth & requireRole ─────────────────────────────
@@ -360,19 +347,17 @@ async function startSuite() {
     assert.strictEqual(jsonBody.success, false);
   });
 
-  // ─── 10. Login UI Structure & Lockout Notice Check ─────────────────────────
-  runTest('client/login.html matches Fig 8.1 and includes User ID and lockout notice', () => {
+  // ─── 10. Login UI Structure & Password Reset Check ─────────────────────────
+  runTest('client/login.html includes User ID, password, and self-service reset modal', () => {
     const htmlPath = path.resolve(__dirname, '../client/login.html');
     assert(fs.existsSync(htmlPath), 'login.html must exist');
     const html = fs.readFileSync(htmlPath, 'utf8');
 
     assert(html.includes('id="identifier"'), 'Must have identifier input field for User ID');
     assert(html.includes('id="password"'), 'Must have password input field');
-    assert(html.includes('Account locks for 15 minutes after 5 failed attempts'), 'Must contain the lockout note');
-    assert(html.includes('HOD-ISE'), 'Must contain HOD-ISE quick login button');
-    assert(html.includes('FAC-01'), 'Must contain FAC-01 quick login button');
-    assert(html.includes('2SD24IS041'), 'Must contain 2SD24IS041 quick login button');
-    assert(html.includes('credentials: \'include\'') || html.includes('credentials:"include"'), 'Fetch must pass credentials: include for cookie');
+    assert(html.includes('forgotPasswordModal'), 'Must include Forgot Password modal');
+    assert(html.includes('/auth/reset-password-verify'), 'Must wire identity-verified password reset endpoint');
+    assert(html.includes("credentials: 'include'") || html.includes('credentials:"include"'), 'Fetch must pass credentials: include for cookie');
   });
 
   console.log('\n====================================================');
@@ -384,6 +369,7 @@ async function startSuite() {
   } else {
     process.exitCode = 1;
   }
+  process.exit(process.exitCode || 0);
 }
 
 startSuite().catch(err => {

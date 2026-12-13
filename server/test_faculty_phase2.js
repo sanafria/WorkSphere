@@ -4,6 +4,28 @@
  */
 
 const assert = require('assert');
+const db = require('./src/config/db');
+// Isolate controller/service unit tests to in-memory fixtures so live Neon DB is never mutated
+db.query = async (sql) => {
+  if (String(sql).includes('FROM timetable_entries')) {
+    return {
+      rows: [
+        {
+          entry_id: 901,
+          faculty_id: 'FAC-01',
+          day_of_week: 'Monday',
+          time_slot: '09:00 AM - 10:00 AM',
+          subject_code: '22UISC501',
+          subject_name: 'Java Programming',
+          room_number: 'Hall 32',
+          semester: 5,
+          section: 'A'
+        }
+      ]
+    };
+  }
+  throw new Error('MOCK_ISOLATED_TEST_MODE');
+};
 const mentoringController = require('./src/controllers/mentoring.controller');
 const mentoringService = require('./src/services/mentoring.service');
 const facultyMockStore = require('./src/services/facultyMockStore');
@@ -257,6 +279,19 @@ async function executeSuite() {
 
   // 7. Faculty Timetable Retrieval (Read-Only)
   await runAsyncTest('13. GET /api/faculty/me/timetable returns weekly instructional schedule for FAC-01', async () => {
+    if (facultyMockStore.timetable.length === 0) {
+      facultyMockStore.timetable.push({
+        entry_id: 901,
+        faculty_id: 'FAC-01',
+        day_of_week: 'Monday',
+        time_slot: '09:00 AM - 10:00 AM',
+        subject_code: '22UISC501',
+        subject_name: 'Java Programming',
+        room_number: 'Hall 32',
+        semester: 5,
+        section: 'A'
+      });
+    }
     const { req, res, next, getStatus, getBody } = createMockHttp({ user: facultyUser1 });
     await mentoringController.getFacultyTimetable(req, res, next);
 
@@ -304,6 +339,7 @@ async function executeSuite() {
   if (passedTests !== totalTests) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 executeSuite().catch(err => {

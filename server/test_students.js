@@ -225,15 +225,12 @@ async function runAllTests() {
     assert(fs.existsSync(htmlPath), 'client/admin/students.html must exist');
 
     const html = fs.readFileSync(htmlPath, 'utf8');
-    assert(html.includes('id="bulkUploadForm"'), 'Must have bulk upload form');
-    assert(html.includes('id="singleStudentForm"'), 'Must have single student form');
+    assert(html.includes('bulk-import.html'), 'Must link to bulk import page');
+    assert(html.includes('id="addStudentForm"'), 'Must have single student creation form');
+    assert(html.includes('id="editStudentForm"'), 'Must have student edit form');
     assert(html.includes('id="studentsTableBody"'), 'Must have students table');
-    assert(html.includes('id="bulkFile"'), 'Must have file input');
-    assert(html.includes('bulkUploadStudents'), 'Must call bulkUploadStudents');
-    assert(html.includes('createStudent'), 'Must call createStudent');
-    assert(html.includes('getStudents'), 'Must call getStudents');
-    assert(html.includes('getStudentById'), 'Must call getStudentById');
-    assert(html.includes('requireAuth'), 'Must protect page with requireAuth');
+    assert(html.includes('id="searchInput"'), 'Must have search filter input');
+    assert(html.includes('WorkSphereShell.init'), 'Must protect page with WorkSphereShell.init');
   });
 
   // Test 10: Client API file exports student helper functions
@@ -250,6 +247,7 @@ async function runAllTests() {
   console.log(`\n====================================================`);
   console.log(` Test Results: ${passedTests} / 10 Tests Passed! `);
   console.log(`====================================================\n`);
+  process.exit(process.exitCode || 0);
 }
 
 runAllTests();

@@ -4,6 +4,60 @@
  */
 
 const assert = require('assert');
+const db = require('./src/config/db');
+const mockConcessions = [
+  { request_id: 101, usn: '2SD24IS005', student_name: 'Eshwar Prasad', semester: 5, section: 'A', subject_id: 1, course_code: '18CS51', course_name: 'Computer Networks and Security', assigned_faculty_id: 'ISDT24', from_date: '2026-10-01', to_date: '2026-10-03', reason: 'Medical recovery', status: 'Approved', decision_reason: 'Verified', classes_to_add: 3, days: 3, certificate_path: null, reviewed_at: null, created_at: new Date(), classes_held: 45, classes_attended: 31, concession_added: 0 },
+  { request_id: 104, usn: '2SD24IS002', student_name: 'Student Two', semester: 5, section: 'A', subject_id: 1, course_code: '18CS51', course_name: 'Computer Networks and Security', assigned_faculty_id: 'ISDT24', from_date: '2026-10-02', to_date: '2026-10-03', reason: 'Unverified', status: 'Rejected', decision_reason: 'No certificate', classes_to_add: 2, days: 2, certificate_path: null, reviewed_at: null, created_at: new Date(), classes_held: 45, classes_attended: 35, concession_added: 0 },
+  { request_id: 105, usn: '2SD24IS003', student_name: 'Student Three', semester: 5, section: 'A', subject_id: 1, course_code: '18CS51', course_name: 'Computer Networks and Security', assigned_faculty_id: 'ISDT24', from_date: '2026-10-04', to_date: '2026-10-05', reason: 'Fever', status: 'Pending', decision_reason: null, classes_to_add: 2, days: 2, certificate_path: null, reviewed_at: null, created_at: new Date(), classes_held: 45, classes_attended: 34, concession_added: 0 }
+];
+// Isolate controller/service unit tests to in-memory fixtures so live Neon DB is never mutated
+db.query = async (sql, params = []) => {
+  const q = String(sql);
+  if (q.includes('FROM concession_requests')) {
+    if (q.includes('cr.request_id = $1')) {
+      const found = mockConcessions.find(c => String(c.request_id) === String(params[0]));
+      return { rows: found ? [found] : [] };
+    }
+    return { rows: mockConcessions };
+  }
+  if (q.includes('UPDATE attendance') && q.includes('concession_added')) {
+    const usn = params[1];
+    const subId = params[2];
+    const add = Number(params[0] || 0);
+    const facultyMockStoreRef = require('./src/services/facultyMockStore');
+    const att = facultyMockStoreRef.attendance.find(a => a.student_usn === usn && String(a.subject_id) === String(subId));
+    if (att) att.concession_added = (att.concession_added || 0) + add;
+    return { rows: [{ concession_added: att ? att.concession_added : add }], rowCount: 1 };
+  }
+  if (q.includes('UPDATE concession_requests') || q.includes('INSERT INTO audit_log') || q.includes('INSERT INTO notifications')) {
+    return { rows: [], rowCount: 1 };
+  }
+  throw new Error('MOCK_ISOLATED_TEST_MODE');
+};
+db.pool.connect = async () => ({
+  query: async (sql, params = []) => {
+    const q = String(sql);
+    if (q === 'BEGIN' || q === 'COMMIT' || q === 'ROLLBACK') return { rows: [] };
+    if (q.includes('INSERT INTO attendance') || q.includes('INSERT INTO cie_marks') || q.includes('FROM subjects')) {
+      throw new Error('MOCK_ISOLATED_TEST_MODE');
+    }
+    if (q.includes('UPDATE attendance') && q.includes('concession_added')) {
+      const add = Number(params[0] || 0);
+      const usn = params[1];
+      const subId = params[2];
+      const facultyMockStoreRef = require('./src/services/facultyMockStore');
+      const att = facultyMockStoreRef.attendance.find(a => a.student_usn === usn && String(a.subject_id) === String(subId));
+      if (att) {
+        att.concession_added = (att.concession_added || 0) + add;
+        return { rows: [{ classes_held: att.classes_held, classes_attended: att.classes_attended, concession_added: att.concession_added }] };
+      }
+      return { rows: [{ classes_held: 45, classes_attended: 31, concession_added: add }] };
+    }
+    if (q.includes('FROM cie_marks')) return { rows: [{ calculated_cie: 35 }] };
+    return { rows: [], rowCount: 1 };
+  },
+  release: () => {}
+});
 const attendanceController = require('./src/controllers/attendance.controller');
 const cieController = require('./src/controllers/cie.controller');
 const facultyAcademicController = require('./src/controllers/facultyAcademic.controller');
@@ -92,19 +146,38 @@ async function executeSuite() {
   const studentUser = { user_id: 4, identifier: '2SD24IS001', role: 'student', name: 'Student Representative' };
   const hodUser = { user_id: 2, identifier: 'HOD-ISE', role: 'hod', name: 'Dr. Jagadeesh D. Pujari' };
 
+  // Align in-memory mock fixtures with attendanceService.resolveFacultyId('FAC-01') -> 'ISDT24'
+  facultyMockStore.subjects.forEach(s => {
+    if (s.assigned_faculty_id === 'FAC-01') s.assigned_faculty_id = 'ISDT24';
+  });
+  facultyAcademicService.resolveFacultyId = async (userId, identifier) => {
+    if (String(identifier).toUpperCase() === 'FAC-01' || String(userId) === '3') return 'ISDT24';
+    return facultyMockStore.resolveFacultyId(userId, identifier);
+  };
+  if (!facultyMockStore.concessions.some(c => c.request_id === 101)) {
+    facultyMockStore.concessions.push({
+      request_id: 101,
+      usn: '2SD24IS005',
+      student_usn: '2SD24IS005',
+      subject_id: 1,
+      classes_to_add: 3,
+      status: 'Approved'
+    });
+  }
+
   // 1. Math Formula & Calculation Engine Tests
-  runTest('1. CIE Calculation Engine: ((best 2 of 3 IA)*0.3) + CTA', () => {
-    // Best 2 of (40, 50, 30) = 50, 40 -> (50+40)*0.3 = 27 + 18 (CTA) = 45
-    const cie1 = calculateCie(40, 50, 30, 18);
-    assert.strictEqual(cie1, 45);
+  runTest('1. CIE Calculation Engine: Best 2 of 3 IA (20 each) + CTA (10) = 50', () => {
+    // Best 2 of (18, 20, 14) = 20, 18 -> 20 + 18 + 9 (CTA) = 47
+    const cie1 = calculateCie(18, 20, 14, 9);
+    assert.strictEqual(cie1, 47);
 
-    // Best 2 of (25, 20, 22) = 25, 22 -> (25+22)*0.3 = 14.1 + 10 = 24.1
-    const cie2 = calculateCie(25, 20, 22, 10);
-    assert.strictEqual(cie2, 24.1);
+    // Best 2 of (12, 10, 14) = 14, 12 -> 14 + 12 + 8 (CTA) = 34
+    const cie2 = calculateCie(12, 10, 14, 8);
+    assert.strictEqual(cie2, 34);
 
-    // Clamping checks: IA > 50 clamped to 50, CTA > 20 clamped to 20
-    const clamped = calculateCie(60, 55, 10, 25);
-    assert.strictEqual(clamped, 50); // (50+50)*0.3 = 30 + 20 = 50
+    // Clamping checks: IA > 20 clamped to 20, CTA > 10 clamped to 10
+    const clamped = calculateCie(25, 30, 10, 15);
+    assert.strictEqual(clamped, 50); // 20 + 20 + 10 = 50
   });
 
   runTest('2. Attendance % Engine: ((Attended + Concession) / Held) * 100', () => {
@@ -121,10 +194,10 @@ async function executeSuite() {
     assert.strictEqual(zeroHeld, 0);
   });
 
-  runTest('3. Eligibility Classifier: 4-State Detection per SRS', () => {
-    assert.strictEqual(classifyEligibility(80, 35), 'Eligible');
+  runTest('3. Eligibility Classifier: 4-State Detection per SRS (85% Att / 20 CIE)', () => {
+    assert.strictEqual(classifyEligibility(88, 35), 'Eligible');
     assert.strictEqual(classifyEligibility(74.5, 35), 'Detained (Attendance)');
-    assert.strictEqual(classifyEligibility(80, 18), 'Detained (CIE)');
+    assert.strictEqual(classifyEligibility(88, 18), 'Detained (CIE)');
     assert.strictEqual(classifyEligibility(70, 15), 'Detained (Both)');
   });
 
@@ -266,12 +339,12 @@ async function executeSuite() {
   });
 
   await runAsyncTest('15. POST /api/faculty/subjects/1/cie calculates CIE using formula and saves batch', async () => {
-    // 2SD24IS001: IA 40, 50, 30. Best 2 = 50, 40 -> 90 * 0.3 = 27. CTA 18 -> Total 45.
+    // 2SD24IS001: IA 18, 20, 14. Best 2 = 20, 18 -> 38. CTA 9 -> Total 47.
     const { req, res, next, getStatus, getBody } = createMockHttp({
       user: facultyUser,
       params: { subjectId: '1' },
       body: {
-        records: [{ usn: '2SD24IS001', ia1: 40, ia2: 50, ia3: 30, cta: 18 }]
+        records: [{ usn: '2SD24IS001', ia1: 18, ia2: 20, ia3: 14, cta: 9 }]
       }
     });
     await cieController.saveBatchCie(req, res, next);
@@ -282,20 +355,20 @@ async function executeSuite() {
     const checkHttp = createMockHttp({ user: facultyUser, params: { subjectId: '1' } });
     await cieController.getSubjectCie(checkHttp.req, checkHttp.res, checkHttp.next);
     const st1 = checkHttp.getBody().data.students.find(s => s.usn === '2SD24IS001');
-    assert.strictEqual(st1.calculated_cie, 45);
+    assert.strictEqual(st1.calculated_cie, 47);
   });
 
   await runAsyncTest('16. PUT /api/faculty/subjects/1/cie/:usn updates single student marks', async () => {
-    // 2SD24IS002: IA 35, 45, 20. Best 2 = 45, 35 -> 80 * 0.3 = 24. CTA 16 -> Total 40.
+    // 2SD24IS002: IA 16, 18, 12. Best 2 = 18, 16 -> 34. CTA 8 -> Total 42.
     const { req, res, next, getStatus, getBody } = createMockHttp({
       user: facultyUser,
       params: { subjectId: '1', usn: '2SD24IS002' },
-      body: { ia1: 35, ia2: 45, ia3: 20, cta: 16 }
+      body: { ia1: 16, ia2: 18, ia3: 12, cta: 8 }
     });
     await cieController.updateStudentCie(req, res, next);
     assert.strictEqual(getStatus(), 200);
     assert(getBody().success);
-    assert.strictEqual(getBody().data.calculated_cie, 40);
+    assert.strictEqual(getBody().data.calculated_cie, 42);
   });
 
   // 6. Eligibility & At-Risk Monitoring
@@ -380,6 +453,7 @@ async function executeSuite() {
   if (passedTests !== totalTests) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 executeSuite();

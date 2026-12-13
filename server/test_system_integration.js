@@ -34,21 +34,21 @@ function test(name, fn) {
 // -----------------------------------------------------------------
 console.log('--- 1. Mathematical CIE & Eligibility Calculations ---');
 
-test('CIE Engine: Best 2 of 3 IA scaled to 30 + CTA (Scale 0-50)', () => {
-  // Test case 1: IA = [45, 40, 30], CTA = 18 => Best 2 = [45, 40] => (45+40)*0.3 + 18 = 85*0.3 + 18 = 25.5 + 18 = 43.5
-  const cie1 = cieEngine.calculateCie(45, 40, 30, 18);
-  assert.strictEqual(cie1, 43.5, 'CIE should be 43.5');
+test('CIE Engine: Best 2 of 3 IA (20 each) + CTA (10) = 50 marks', () => {
+  // Test case 1: IA = [18, 16, 12], CTA = 9 => Best 2 = [18, 16] => 18 + 16 + 9 = 43.0
+  const cie1 = cieEngine.calculateCie(18, 16, 12, 9);
+  assert.strictEqual(cie1, 43.0, 'CIE should be 43.0');
 
-  // Test case 2: IA = [20, 20, 20], CTA = 10 => Best 2 = [20, 20] => (20+20)*0.3 + 10 = 12 + 10 = 22
-  const cie2 = cieEngine.calculateCie(20, 20, 20, 10);
-  assert.strictEqual(cie2, 22.0, 'CIE should be 22.0');
+  // Test case 2: IA = [15, 10, 14], CTA = 8 => Best 2 = [15, 14] => 15 + 14 + 8 = 37.0
+  const cie2 = cieEngine.calculateCie(15, 10, 14, 8);
+  assert.strictEqual(cie2, 37.0, 'CIE should be 37.0');
 
-  // Test case 3: Low marks IA = [10, 15, 8], CTA = 5 => Best 2 = [15, 10] => (25)*0.3 + 5 = 7.5 + 5 = 12.5 (< 20 threshold)
-  const cie3 = cieEngine.calculateCie(10, 15, 8, 5);
-  assert.strictEqual(cie3, 12.5, 'CIE should be 12.5');
+  // Test case 3: Low marks IA = [6, 8, 5], CTA = 4 => Best 2 = [8, 6] => 14 + 4 = 18.0 (< 20 threshold)
+  const cie3 = cieEngine.calculateCie(6, 8, 5, 4);
+  assert.strictEqual(cie3, 18.0, 'CIE should be 18.0');
 
-  // Test case 4: Max boundary IA = [50, 50, 50], CTA = 20 => (100)*0.3 + 20 = 50.0
-  const cie4 = cieEngine.calculateCie(50, 50, 50, 20);
+  // Test case 4: Max boundary IA = [20, 20, 20], CTA = 10 => 40 + 10 = 50.0
+  const cie4 = cieEngine.calculateCie(20, 20, 20, 10);
   assert.strictEqual(cie4, 50.0, 'Max CIE should cap at 50.0');
 
   // Test case 5: Min boundary IA = [0, 0, 0], CTA = 0 => 0.0
@@ -70,16 +70,16 @@ test('Attendance Engine: Effective Attendance % with Concession offset', () => {
   assert.strictEqual(att3, 0.0, 'Held = 0 should return 0.0%');
 });
 
-test('Eligibility Engine: Strict 4-State Classification', () => {
-  // 1. Both passing: Att >= 75 and CIE >= 20 => Eligible
-  assert.strictEqual(cieEngine.classifyEligibility(75.0, 20.0), 'Eligible');
-  assert.strictEqual(cieEngine.classifyEligibility(85.5, 42.0), 'Eligible');
+test('Eligibility Engine: Strict 4-State Classification (85% Att / 20 CIE)', () => {
+  // 1. Both passing: Att >= 85 and CIE >= 20 => Eligible
+  assert.strictEqual(cieEngine.classifyEligibility(85.0, 20.0), 'Eligible');
+  assert.strictEqual(cieEngine.classifyEligibility(90.5, 42.0), 'Eligible');
 
-  // 2. Attendance passing (>=75) but CIE failing (<20) => Detained (CIE)
-  assert.strictEqual(cieEngine.classifyEligibility(78.0, 18.5), 'Detained (CIE)');
+  // 2. Attendance passing (>=85) but CIE failing (<20) => Detained (CIE)
+  assert.strictEqual(cieEngine.classifyEligibility(88.0, 18.5), 'Detained (CIE)');
 
-  // 3. CIE passing (>=20) but Attendance failing (<75) => Detained (Attendance)
-  assert.strictEqual(cieEngine.classifyEligibility(71.5, 35.0), 'Detained (Attendance)');
+  // 3. CIE passing (>=20) but Attendance failing (<85) => Detained (Attendance)
+  assert.strictEqual(cieEngine.classifyEligibility(78.5, 35.0), 'Detained (Attendance)');
 
   // 4. Both failing => Detained (Both)
   assert.strictEqual(cieEngine.classifyEligibility(68.0, 15.0), 'Detained (Both)');
@@ -179,7 +179,7 @@ const expectedScreens = [
   { screen: '03', name: 'Faculty Dashboard', path: '../client/faculty/dashboard.html' },
   { screen: '04', name: 'Student Dashboard', path: '../client/student/dashboard.html' },
   { screen: '05', name: 'Student & Faculty Onboarding', path: '../client/admin/students.html' },
-  { screen: '06', name: 'Subject Assignment & Config', path: '../client/admin/subject-config.html' },
+  { screen: '06', name: 'Subject Assignment & Config', path: '../client/hod/subject-allocation.html' },
   { screen: '07', name: 'Attendance & CIE Marks Entry Grid', path: '../client/faculty/marks-entry.html' },
   { screen: '08', name: 'Academic Eligibility & Detention Register', path: '../client/admin/eligibility.html' },
   { screen: '09', name: 'Student Medical Concession Application', path: '../client/student/concession-apply.html' },
