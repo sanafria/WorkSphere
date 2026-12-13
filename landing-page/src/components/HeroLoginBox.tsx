@@ -306,7 +306,7 @@ export const HeroLoginBox: React.FC = () => {
                 <span>Signing in...</span>
               </>
             ) : (
-              <span>Login as {role}</span>
+              <span>Sign In</span>
             )}
           </button>
         </form>
