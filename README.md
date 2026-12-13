@@ -6,19 +6,6 @@ A full-stack web and mobile academic operating platform for the **Department of 
 
 ---
 
-## 🔗 Live Deployment Links (Render + Neon)
-
-| Resource | URL |
-| :--- | :--- |
-| 🏛 **Department Landing Page** | [https://worksphere-wy8n.onrender.com/index.html](https://worksphere-wy8n.onrender.com/index.html) |
-| 🔐 **Academic Portal Login** | [https://worksphere-wy8n.onrender.com/login.html](https://worksphere-wy8n.onrender.com/login.html) |
-| 📱 **Mobile Web App (PWA)** | [https://worksphere-wy8n.onrender.com/app](https://worksphere-wy8n.onrender.com/app) |
-| 🩺 **API Health Check** | [https://worksphere-wy8n.onrender.com/api/health](https://worksphere-wy8n.onrender.com/api/health) |
-
-> **Note:** Hosted on Render's free tier backed by Neon PostgreSQL. If the service has been idle, the first request may take ~30–60 seconds to wake up.
-
----
-
 ## ✨ Features
 
 - **Role-Based Portals:** Dedicated dashboards for **Admin**, **HOD**, **Faculty/Mentor**, and **Student** (plus Parent portal API support)
@@ -45,45 +32,51 @@ A full-stack web and mobile academic operating platform for the **Department of 
 
 ---
 
-## 🚀 Getting Started (Local Development)
+## 🚀 Execution Steps (Local Development)
 
 ### Prerequisites
-- Node.js v18+
-- PostgreSQL v14+ (or a Neon PostgreSQL connection string)
+- **Node.js** v18+ (`node -v`) and **npm**
+- **PostgreSQL** v14+ (local installation) **or** a **Neon PostgreSQL** cloud connection string
+- **Git** (for cloning the repository)
 
-### 1. Clone & Install Dependencies
+---
+
+### Step 1: Clone & Install Dependencies
 
 ```bash
 git clone https://github.com/sanafria/WorkSphere.git
 cd WorkSphere
+
+# Install root dependencies (includes server runtime & Capacitor packages)
 npm install
+
+# Install backend server dependencies
 cd server
 npm install
+cd ..
 ```
 
-### 2. Database Setup
+---
+
+### Step 2: Configure Environment Variables
+
+Create a `.env` file in the project root (or inside `server/`) by copying `.env.example`:
 
 ```bash
-psql -U postgres -c "CREATE DATABASE academic_automation_db;"
-psql -U postgres -d academic_automation_db -f ../sql/schema.sql
-psql -U postgres -d academic_automation_db -f ../sql/seed.sql
+# Windows (PowerShell)
+Copy-Item .env.example .env
+
+# macOS / Linux / Git Bash
+cp .env.example .env
 ```
 
-Or using the server setup scripts (from `server/`):
-
-```bash
-npm run setup
-```
-
-### 3. Environment Configuration
-
-Copy `.env.example` to `.env` (in the root or `server/`) and configure:
+Edit `.env` with your database and JWT configuration:
 
 ```env
 PORT=5000
 NODE_ENV=development
 
-# Option 1: Cloud PostgreSQL (e.g., Neon)
+# Option 1: Cloud PostgreSQL (e.g., Neon) — leave blank if using Local PostgreSQL
 DATABASE_URL=
 
 # Option 2: Local PostgreSQL
@@ -100,52 +93,99 @@ CLIENT_URL=*
 
 ---
 
-### 4. Starting the Server
+### Step 3: Initialize & Seed the Database
 
-#### Method 1: One-Click Quick Start (Windows)
-Double-click **`start.bat`** in the root directory, or run:
+Ensure PostgreSQL is running and create the database if using local PostgreSQL:
+
+```bash
+psql -U postgres -c "CREATE DATABASE academic_automation_db;"
+```
+
+Then run the one-command migration and seed setup from `server/` (this applies `schema.sql`, incremental migrations in `server/db/migrations/`, and starter accounts from `sql/seed.sql`):
+
+```bash
+cd server
+npm run setup
+cd ..
+```
+
+> **Alternative (Manual `psql` execution from root):**
+> ```bash
+> psql -U postgres -d academic_automation_db -f sql/schema.sql
+> psql -U postgres -d academic_automation_db -f sql/seed.sql
+> ```
+> You can also run migrations and seeding separately via `npm run migrate` and `npm run seed` inside `server/`.
+>
+> **Note:** On server startup, `server/src/config/db.js` automatically verifies required schema columns/tables. If PostgreSQL is offline, the server continues running in resilient in-memory/seed fallback mode.
+
+---
+
+### Step 4: Start the Application
+
+#### Option A: One-Click Quick Start (Windows)
+Double-click **`start.bat`** in the root directory, or run from terminal:
 ```cmd
 start.bat
 ```
-This installs missing server dependencies, starts Express on `http://localhost:5000`, and opens the landing page in your browser.
+This checks/installs `server/node_modules`, starts Express on `http://localhost:5000`, and opens the landing page in your default browser.
 
-#### Method 2: Manual Terminal Start
+#### Option B: Manual Terminal Start
+From the **root directory**:
 ```bash
-# From root directory:
+# Production mode
 npm start
-# or for development with nodemon:
+
+# Development mode (auto-restarts on changes with nodemon)
 npm run dev
 ```
 
----
-
-### Access in Browser (Localhost)
-
-Once running locally, open:
-
-- **🏛 Department Landing Page:** [http://localhost:5000/index.html](http://localhost:5000/index.html)
-- **🔐 Academic Portal Login:** [http://localhost:5000/login.html](http://localhost:5000/login.html)
-- **📱 Mobile Web App (PWA):** [http://localhost:5000/app](http://localhost:5000/app)
-- **📊 Admin Dashboard:** [http://localhost:5000/admin/dashboard.html](http://localhost:5000/admin/dashboard.html)
-- **🩺 API Health Check:** [http://localhost:5000/api/health](http://localhost:5000/api/health)
-
-#### Starter Seed Credentials (`sql/seed.sql`)
-- **Admin:** `admin` (`admin@uni.com`) / `admin123`
-- **HOD:** `HOD-ISE` (`hod@sdmcet.ac.in`) / `dev123`
-- **Faculty:** `FAC-01` (`faculty@sdmcet.ac.in`) / `dev123`
-- **Student:** `2SD24IS001` (`student.rep@sdmcet.ac.in`) / `dev123`
+Or from the **`server/` directory**:
+```bash
+cd server
+npm start       # or: npm run dev
+```
 
 ---
 
-### 🎨 Modifying the Landing Page (Optional)
+### Step 5: Verify & Access the Application
 
-The landing page source lives in `landing-page/`:
+1. **Verify the API Health Check:**
+   Open [http://localhost:5000/api/health](http://localhost:5000/api/health) (should return `{"status":"OK", ...}`).
+
+2. **Open the Web & Mobile Portals:**
+   - **🏛 Department Landing Page:** [http://localhost:5000/index.html](http://localhost:5000/index.html)
+   - **🔐 Academic Portal Login:** [http://localhost:5000/login.html](http://localhost:5000/login.html)
+   - **📱 Mobile Web App (PWA):** [http://localhost:5000/app](http://localhost:5000/app)
+   - **📊 Admin Dashboard:** [http://localhost:5000/admin/dashboard.html](http://localhost:5000/admin/dashboard.html)
+
+3. **Run Authentication Verification Tests (Optional):**
+   ```bash
+   node server/test_auth.js
+   ```
+
+> **Starter Local Accounts:** Default role accounts (`Admin`, `HOD`, `Faculty`, `Student`) are seeded locally via `sql/seed.sql` when running `npm run setup`. Update starter passwords immediately for any shared or deployed environment.
+
+---
+
+### Optional Workflows
+
+#### 🎨 Developing & Rebuilding the Landing Page (`landing-page/`)
+The static landing page served by Express lives in `client/`. To modify the React/Vite landing page source:
 ```bash
 cd landing-page
 npm install
-npm run dev     # Run Vite dev server on port 3000
-npm run deploy  # Build and copy production assets to client/ automatically
+npm run dev     # Start Vite dev server on http://localhost:3000
+npm run deploy  # Build production bundle and copy assets into client/
 ```
+
+#### 📱 Mobile App (PWA & Capacitor Android/iOS)
+- **PWA:** Served automatically at `http://localhost:5000/app` from `mobile-app/`.
+- **Capacitor Sync & Native IDE (from root):**
+  ```bash
+  npx cap sync
+  npx cap open android   # Opens Android project in Android Studio
+  ```
+  A prebuilt APK (`WorkSphere.apk`) is also included in the repository root.
 
 ---
 
@@ -250,13 +290,11 @@ WorkSphere/
 
 ## 👨‍💻 Team
 
-Minor project by a team of 3.
+Minor project by a team of 3:
 
-| Name | Role |
-| :--- | :--- |
-| Member 1 | Backend + Database |
-| Member 2 | Frontend + UI/UX |
-| Member 3 | Testing + Documentation |
+- [@shriyasantosh08-arch](https://github.com/shriyasantosh08-arch)
+- [@Shrushti-Ilkal](https://github.com/Shrushti-Ilkal)
+- [@sanafria](https://github.com/sanafria)
 
 ---
 
