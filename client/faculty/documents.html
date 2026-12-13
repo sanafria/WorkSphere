@@ -355,16 +355,18 @@
           res = await apiFetch('/documents');
         }
         myDocuments = res.data || [];
-        // Ensure official Department MoU is available in the repository view
+        // Ensure official Department MoU is available in the repository view unless dismissed/deleted
+        const mouDismissed = localStorage.getItem('ws_hidden_mou_als_2024') === '1';
         const hasMou = myDocuments.some(d => (d.title || '').includes('Advanced Electronic') || (d.title || '').includes('ALS') || (d.file_path || '').includes('MoU'));
-        if (!hasMou) {
+        if (!hasMou && !mouDismissed) {
           myDocuments.unshift({
             document_id: 'mou-als-2024',
             title: 'SDMCET ISE - Advanced Electronic Systems & Solutions (ALS) MoU File',
             category: 'MoU',
             file_path: '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
             file_size_bytes: 1301503,
-            upload_date: '2024-11-26T00:00:00.000Z'
+            upload_date: '2024-11-26T00:00:00.000Z',
+            is_static: true
           });
         }
         filterDocuments();
@@ -462,9 +464,11 @@
             tagBg = '#1E293B';
           }
 
+          const safeId = escapeHtml(String(d.document_id));
+          const safeTitleJs = escapeHtml(d.title || '').replace(/'/g, '&#39;');
           return `
             <div class="file-icon-card shadow-sm" style="position: relative;">
-              <a href="${downloadUrl}" target="_blank" class="text-decoration-none text-dark w-100 d-flex flex-column align-items-center" title="${escapeHtml(d.title)} (${sizeFormatted})">
+              <a href="javascript:void(0)" onclick="openDocument('${safeId}', false)" class="text-decoration-none text-dark w-100 d-flex flex-column align-items-center" title="${escapeHtml(d.title)} (${sizeFormatted})">
                 <div class="file-preview-box">
                   <i class="bi ${iconClass}" style="font-size: 26px;"></i>
                   <span class="file-ext-tag" style="background: ${tagBg};">${tagText}</span>
@@ -480,10 +484,10 @@
                 </div>
               </a>
               <div class="d-flex align-items-center gap-1 mt-2">
-                <a href="${downloadUrl}" target="_blank" class="btn btn-sm btn-outline-primary py-0 px-1.5" title="Download Document" style="font-size: 0.72rem;">
+                <button type="button" onclick="openDocument('${safeId}', true)" class="btn btn-sm btn-outline-primary py-0 px-1.5" title="Download Document" style="font-size: 0.72rem;">
                   <i class="bi bi-download"></i>
-                </a>
-                <button class="btn btn-sm btn-outline-danger py-0 px-1.5" title="Delete Document" onclick="deleteDocument(${d.document_id}, '${escapeHtml(d.title)}')" style="font-size: 0.72rem;">
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1.5" title="Delete Document" onclick="deleteDocument('${safeId}', '${safeTitleJs}')" style="font-size: 0.72rem;">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -499,22 +503,24 @@
           const downloadUrl = `${API_BASE_URL}/faculty/me/documents/${d.document_id}/download`;
           const iconHtml = getFileIconHtml(d.file_path, d.title);
 
+          const safeId = escapeHtml(String(d.document_id));
+          const safeTitleJs = escapeHtml(d.title || '').replace(/'/g, '&#39;');
           return `
             <tr>
               <td>
-                <div class="fw-bold text-dark d-flex align-items-center">
+                <a href="javascript:void(0)" onclick="openDocument('${safeId}', false)" class="fw-bold text-dark text-decoration-none d-flex align-items-center">
                   ${iconHtml}
                   <span>${escapeHtml(d.title)}</span>
-                </div>
+                </a>
               </td>
               <td><span class="badge ${getCategoryBadgeClass(d.category)}">${escapeHtml(d.category)}</span></td>
               <td class="small font-monospace text-muted">${sizeFormatted}</td>
               <td class="small text-muted font-monospace">${formatDate(d.upload_date)}</td>
               <td class="text-end">
-                <a href="${downloadUrl}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Download Document">
+                <button type="button" onclick="openDocument('${safeId}', true)" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Download Document">
                   <i class="bi bi-download"></i>
-                </a>
-                <button class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Document" onclick="deleteDocument(${d.document_id}, '${escapeHtml(d.title)}')">
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Document" onclick="deleteDocument('${safeId}', '${safeTitleJs}')">
                   <i class="bi bi-trash"></i>
                 </button>
               </td>
@@ -582,14 +588,77 @@
       }
     }
 
+    async function openDocument(docId, forceDownload = false) {
+      const doc = myDocuments.find(d => String(d.document_id) === String(docId));
+      if (!doc) {
+        alert('Document not found.');
+        return;
+      }
+
+      // Static uploaded files (like the official Department MoU PDF)
+      if (doc.is_static || (doc.file_path && String(doc.file_path).startsWith('/uploads/'))) {
+        const staticUrl = doc.file_path;
+        if (forceDownload) {
+          const a = document.createElement('a');
+          a.href = staticUrl;
+          a.download = (doc.title || 'document').replace(/[^\w\-. ]+/g, '_') + '.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          window.open(staticUrl, '_blank', 'noopener');
+        }
+        return;
+      }
+
+      // Authenticated private vault documents — fetch with JWT Bearer token
+      try {
+        const token = getToken();
+        const url = `${API_BASE_URL}/faculty/me/documents/${encodeURIComponent(docId)}/download${forceDownload ? '' : '?inline=1'}`;
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `Failed to open document (HTTP ${res.status})`);
+        }
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        if (forceDownload) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          const extMatch = String(doc.file_path || '').match(/(\.[a-z0-9]{1,8})$/i);
+          const ext = extMatch ? extMatch[1] : '';
+          const safeName = (doc.title || 'document').replace(/[^\w\-. ]+/g, '_');
+          a.download = safeName.toLowerCase().endsWith(ext.toLowerCase()) ? safeName : `${safeName}${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        } else {
+          window.open(blobUrl, '_blank', 'noopener');
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        }
+      } catch (err) {
+        alert('Could not open document: ' + err.message);
+      }
+    }
+
     async function deleteDocument(docId, title) {
       if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
 
+      if (String(docId) === 'mou-als-2024') {
+        localStorage.setItem('ws_hidden_mou_als_2024', '1');
+        myDocuments = myDocuments.filter(d => String(d.document_id) !== 'mou-als-2024');
+        filterDocuments();
+        return;
+      }
+
       try {
         try {
-          await apiFetch(`/faculty/me/documents/${docId}`, { method: 'DELETE' });
+          await apiFetch(`/faculty/me/documents/${encodeURIComponent(docId)}`, { method: 'DELETE' });
         } catch (_) {
-          await apiFetch(`/documents/${docId}`, { method: 'DELETE' });
+          await apiFetch(`/documents/${encodeURIComponent(docId)}`, { method: 'DELETE' });
         }
         await loadDocuments();
       } catch (err) {

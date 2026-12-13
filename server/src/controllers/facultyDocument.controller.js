@@ -97,6 +97,10 @@ exports.downloadDocument = async (req, res, next) => {
     if (fs.existsSync(fullPath)) {
       const ext = path.extname(fullPath) || path.extname(doc.file_path) || '';
       const downloadName = doc.title.toLowerCase().endsWith(ext.toLowerCase()) ? doc.title : `${doc.title}${ext}`;
+      if (String(req.query.inline || '') === '1') {
+        res.setHeader('Content-Disposition', `inline; filename="${downloadName.replace(/"/g, '')}"`);
+        return res.sendFile(fullPath);
+      }
       return res.download(fullPath, downloadName);
     }
 
