@@ -575,6 +575,38 @@ function getClassroom(semester) {
 // Official SDMCET Department of Information Science and Engineering Conflict-Free Timetable Templates
 // Zero continuous theory classes, and unified 2-hour laboratory blocks
 const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
+  // ========================== SEMESTER 1 (Hall No: 3 — Batches B1: 1-32, B2: 33-64) ==========================
+  // Scheduled per availability sent by external/other-department faculty + ISE faculty
+  // Monday
+  { sem: 1, code: '26UCHECS12', fac: null,     facName: 'Dr. Asma Tatagar',        asst: null,     batch: 'All', day: 'Monday',    slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 3' },
+  { sem: 1, code: '26UPCP13',   fac: 'ISDT15', facName: 'Dr. Jagadeesh D. Pujari', asst: null,     batch: 'All', day: 'Monday',    slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 3' },
+  { sem: 1, code: '26UESC141',  fac: null,     facName: 'Prof. V R Sheelavant',    asst: null,     batch: 'All', day: 'Monday',    slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 3' },
+  // Tuesday (8:00-10:00 Parallel Labs: CHE Lab-B1 / PCP Lab-B2)
+  { sem: 1, code: '26UCHECS12', fac: null,     facName: 'Dr. Asma Tatagar',        asst: null,     batch: 'B1',  day: 'Tuesday',   slot: '08:00 - 10:00', start: '08:00', end: '10:00', room: 'CHE Lab (B1)', isLab: true },
+  { sem: 1, code: '26UPCP13',   fac: 'ISDT15', facName: 'Dr. Jagadeesh D. Pujari', asst: 'ISDT34', batch: 'B2',  day: 'Tuesday',   slot: '08:00 - 10:00', start: '08:00', end: '10:00', room: 'PCP Lab (B2)', isLab: true },
+  { sem: 1, code: '26UPCP13',   fac: 'ISDT15', facName: 'Dr. Jagadeesh D. Pujari', asst: null,     batch: 'All', day: 'Tuesday',   slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 3' },
+  { sem: 1, code: '26UBEC18',   fac: 'ISDT16', facName: 'Tanveer Ahmed B',         asst: null,     batch: 'All', day: 'Tuesday',   slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 3' },
+  // Wednesday (14:30-16:30 Parallel Labs: CHE Lab-B2 / PCP Lab-B1)
+  { sem: 1, code: '26UPWS16',   fac: null,     facName: 'Dr. Shashikant S Kurodi', asst: null,     batch: 'All', day: 'Wednesday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 3' },
+  { sem: 1, code: '26UMATCS11', fac: null,     facName: 'Dr. Varsha Joshi',        asst: null,     batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 3' },
+  { sem: 1, code: '26UETC151',  fac: 'ISDT34', facName: 'Dr. Rajashekarappa',      asst: null,     batch: 'All', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 3' },
+  { sem: 1, code: '26UCHECS12', fac: null,     facName: 'Dr. Asma Tatagar',        asst: null,     batch: 'All', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 3' },
+  { sem: 1, code: '26UCHECS12', fac: null,     facName: 'Dr. Asma Tatagar',        asst: null,     batch: 'B2',  day: 'Wednesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'CHE Lab (B2)', isLab: true },
+  { sem: 1, code: '26UPCP13',   fac: 'ISDT15', facName: 'Dr. Jagadeesh D. Pujari', asst: 'ISDT34', batch: 'B1',  day: 'Wednesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'PCP Lab (B1)', isLab: true },
+  // Thursday (10:30-12:30 Maths-I Lab)
+  { sem: 1, code: '26UETC151',  fac: 'ISDT34', facName: 'Dr. Rajashekarappa',      asst: null,     batch: 'All', day: 'Thursday',  slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 3' },
+  { sem: 1, code: '26UESC141',  fac: null,     facName: 'Prof. V R Sheelavant',    asst: null,     batch: 'All', day: 'Thursday',  slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 3' },
+  { sem: 1, code: '26UMATCS11', fac: null,     facName: 'Dr. Varsha Joshi',        asst: null,     batch: 'All', day: 'Thursday',  slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Maths-I Lab',  isLab: true },
+  // Friday
+  { sem: 1, code: '26UICO17',   fac: null,     facName: 'Mr. M P Vastrad',         asst: null,     batch: 'All', day: 'Friday',    slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 3' },
+  { sem: 1, code: '26UMATCS11', fac: null,     facName: 'Dr. Varsha Joshi',        asst: null,     batch: 'All', day: 'Friday',    slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 3' },
+  { sem: 1, code: '26UPCP13',   fac: 'ISDT15', facName: 'Dr. Jagadeesh D. Pujari', asst: null,     batch: 'All', day: 'Friday',    slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 3' },
+  // Saturday
+  { sem: 1, code: '26UMATCS11', fac: null,     facName: 'Dr. Varsha Joshi',        asst: null,     batch: 'All', day: 'Saturday',  slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 3' },
+  { sem: 1, code: '26UESC141',  fac: null,     facName: 'Prof. V R Sheelavant',    asst: null,     batch: 'All', day: 'Saturday',  slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 3' },
+  { sem: 1, code: '26UCHECS12', fac: null,     facName: 'Dr. Asma Tatagar',        asst: null,     batch: 'All', day: 'Saturday',  slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 3' },
+  { sem: 1, code: '26UETC151',  fac: 'ISDT34', facName: 'Dr. Rajashekarappa',      asst: null,     batch: 'All', day: 'Saturday',  slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 3' },
+
   // ========================== SEMESTER 3 (Hall No: 30) ==========================
   // Monday: Engineering Maths-III at 08:00 - 09:00 (non-continuous)
   { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 30' },
@@ -778,7 +810,7 @@ fallbackTimetable = OFFICIAL_SDMCET_TIMETABLE_TEMPLATES.map((entry, idx) => ({
 async function generateConflictFreeTimetable(options = {}) {
   const targetSemesters = options.semesters && options.semesters.length > 0 
     ? options.semesters.map(s => parseInt(s, 10)) 
-    : [3, 5, 7];
+    : [1, 3, 5, 7];
   const academicYear = options.academic_year || '2026-2027';
   const autoPublish = options.is_published !== undefined ? options.is_published : true;
   const userIdentifier = options.userIdentifier || 'HOD';
@@ -789,12 +821,20 @@ async function generateConflictFreeTimetable(options = {}) {
 
     // 1. Fetch available subjects for target semesters
     const subRes = await client.query(
-      `SELECT subject_id, code, name, semester FROM subjects WHERE semester = ANY($1)`,
+      `SELECT subject_id, code, name, semester, COALESCE(course_type, 'Core') AS course_type FROM subjects WHERE semester = ANY($1)`,
       [targetSemesters]
     );
     const subMap = {};
+    const subLabMap = {};
     subRes.rows.forEach(r => {
-      subMap[`${r.semester}_${r.code.toUpperCase()}`] = r.subject_id;
+      const key = `${r.semester}_${r.code.toUpperCase()}`;
+      const isLabSub = r.course_type === 'Laboratory' || String(r.name || '').toLowerCase().includes('lab');
+      if (isLabSub) {
+        subLabMap[key] = r.subject_id;
+        if (!subMap[key]) subMap[key] = r.subject_id;
+      } else {
+        subMap[key] = r.subject_id;
+      }
     });
 
     // 2. Fetch faculty members from DB to populate real faculty names
@@ -816,12 +856,13 @@ async function generateConflictFreeTimetable(options = {}) {
     const templateFiltered = OFFICIAL_SDMCET_TIMETABLE_TEMPLATES.filter(e => targetSemesters.includes(e.sem));
 
     for (const entry of templateFiltered) {
-      const subjectId = subMap[`${entry.sem}_${entry.code.toUpperCase()}`];
+      const key = `${entry.sem}_${entry.code.toUpperCase()}`;
+      const subjectId = (entry.isLab && subLabMap[key]) ? subLabMap[key] : subMap[key];
       if (!subjectId) continue;
 
       const customPrimary = customAllocations[entry.code] || (entry.fac ? customAllocations[entry.fac] : null);
       const facultyId = customPrimary ? null : entry.fac;
-      const facultyName = customPrimary || (entry.fac ? (dbFacultyMap[entry.fac] || FALLBACK_FACULTY_MAP[entry.fac]) : 'Department Faculty');
+      const facultyName = customPrimary || entry.facName || (entry.fac ? (dbFacultyMap[entry.fac] || FALLBACK_FACULTY_MAP[entry.fac]) : 'Department Faculty');
 
       const customAsst = customAllocations[`${entry.code}_asst`] || (entry.asst ? customAllocations[entry.asst] : null);
       const asstId = customAsst ? null : entry.asst;
