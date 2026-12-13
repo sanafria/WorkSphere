@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Info,
   Lock,
 } from 'lucide-react';
 
@@ -36,95 +37,7 @@ export const HeroLoginBox: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
-  const [showForgotPanel, setShowForgotPanel] = useState(false);
-  const [forgotStep, setForgotStep] = useState<'request' | 'verify'>('request');
-  const [forgotIdentifier, setForgotIdentifier] = useState('');
-  const [forgotOtp, setForgotOtp] = useState('');
-  const [forgotNewPwd, setForgotNewPwd] = useState('');
-  const [forgotConfirmPwd, setForgotConfirmPwd] = useState('');
-  const [forgotBusy, setForgotBusy] = useState(false);
-  const [forgotMaskedEmail, setForgotMaskedEmail] = useState('');
-
-  const handleSendResetOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const idVal = (forgotIdentifier || identifier).trim();
-    if (!idVal) {
-      setErrorMsg('Please enter your User ID, USN, or registered Email.');
-      return;
-    }
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setForgotBusy(true);
-    try {
-      const apiBase = getHeroApiBase().replace(/\/+$/, '');
-      const url = apiBase.endsWith('/api') ? `${apiBase}/auth/forgot-password` : `${apiBase}/api/auth/forgot-password`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ identifier: idVal }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Unable to send OTP. Please check your User ID / Email.');
-      }
-      setForgotIdentifier(idVal);
-      setForgotMaskedEmail(data.masked_email || '');
-      setForgotStep('verify');
-      setSuccessMsg(data.message || 'OTP sent to your registered email.');
-    } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to send OTP.');
-    } finally {
-      setForgotBusy(false);
-    }
-  };
-
-  const handleResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!/^\d{6}$/.test(forgotOtp.trim())) {
-      setErrorMsg('Please enter the 6-digit OTP sent to your email.');
-      return;
-    }
-    if (forgotNewPwd.length < 6) {
-      setErrorMsg('New password must be at least 6 characters.');
-      return;
-    }
-    if (forgotNewPwd !== forgotConfirmPwd) {
-      setErrorMsg('Passwords do not match.');
-      return;
-    }
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    setForgotBusy(true);
-    try {
-      const apiBase = getHeroApiBase().replace(/\/+$/, '');
-      const url = apiBase.endsWith('/api') ? `${apiBase}/auth/reset-password` : `${apiBase}/api/auth/reset-password`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          identifier: forgotIdentifier.trim(),
-          otp: forgotOtp.trim(),
-          new_password: forgotNewPwd,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Invalid OTP or password reset failed.');
-      }
-      setSuccessMsg(data.message || 'Password reset successfully! Please sign in.');
-      setIdentifier(forgotIdentifier.trim());
-      setPassword('');
-      setShowForgotPanel(false);
-      setForgotStep('request');
-      setForgotOtp('');
-      setForgotNewPwd('');
-      setForgotConfirmPwd('');
-    } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to reset password.');
-    } finally {
-      setForgotBusy(false);
-    }
-  };
+  const [showForgotNotice, setShowForgotNotice] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -261,98 +174,21 @@ export const HeroLoginBox: React.FC = () => {
           </div>
         )}
 
-        {/* Inline Email OTP Forgot Password Flow */}
-        {showForgotPanel ? (
-          <div className="mt-4 space-y-4">
-            {forgotStep === 'request' ? (
-              <form onSubmit={handleSendResetOtp} className="space-y-3">
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  Enter your User ID, USN, or registered Email. We will send a 6-digit OTP to your email address.
-                </p>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-primary)]">
-                    User ID / USN / Email
-                  </label>
-                  <input
-                    type="text"
-                    value={forgotIdentifier}
-                    onChange={(e) => setForgotIdentifier(e.target.value)}
-                    placeholder="Enter User ID, USN, or Email"
-                    className="mt-1 block w-full min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm text-[var(--color-text-primary)]"
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={forgotBusy}
-                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-ocean-800)] disabled:opacity-70 cursor-pointer"
-                >
-                  {forgotBusy ? 'Sending OTP...' : 'Send OTP to Email'}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleResetPassword} className="space-y-3">
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  Enter the 6-digit OTP sent to <strong>{forgotMaskedEmail || 'your email'}</strong> and set your new password.
-                </p>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-primary)]">6-Digit OTP</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={forgotOtp}
-                    onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter 6-digit OTP"
-                    className="mt-1 block w-full min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm tracking-widest font-mono"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-primary)]">New Password</label>
-                  <input
-                    type="password"
-                    value={forgotNewPwd}
-                    onChange={(e) => setForgotNewPwd(e.target.value)}
-                    placeholder="Minimum 6 characters"
-                    className="mt-1 block w-full min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-text-primary)]">Confirm New Password</label>
-                  <input
-                    type="password"
-                    value={forgotConfirmPwd}
-                    onChange={(e) => setForgotConfirmPwd(e.target.value)}
-                    placeholder="Re-enter new password"
-                    className="mt-1 block w-full min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm"
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={forgotBusy}
-                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-ocean-700)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--color-ocean-800)] disabled:opacity-70 cursor-pointer"
-                >
-                  {forgotBusy ? 'Verifying...' : 'Verify OTP & Reset Password'}
-                </button>
-              </form>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setShowForgotPanel(false);
-                setForgotStep('request');
-                setErrorMsg(null);
-              }}
-              className="w-full text-center text-xs font-semibold text-[var(--color-ocean-800)] hover:underline cursor-pointer"
-            >
-              ← Back to Sign In
-            </button>
+        {/* Forgot Password Notice (No phone number displayed) */}
+        {showForgotNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-4 flex items-start gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-hairline)] bg-[var(--color-ocean-50)] p-3 text-xs leading-relaxed text-[var(--color-text-primary)]"
+          >
+            <Info className="mt-0.5 h-4 w-4 text-[var(--color-ocean-700)] shrink-0" aria-hidden="true" />
+            <span>
+              To reset your password, please contact the ISE Department Office or SDM CET IT Cell.
+            </span>
           </div>
-        ) : (
-        /* Form */
+        )}
+
+        {/* Form */}
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           <div>
             <label
@@ -451,13 +287,7 @@ export const HeroLoginBox: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => {
-                setForgotIdentifier(identifier);
-                setForgotStep('request');
-                setErrorMsg(null);
-                setSuccessMsg(null);
-                setShowForgotPanel(true);
-              }}
+              onClick={() => setShowForgotNotice((prev) => !prev)}
               className="text-xs font-semibold text-[var(--color-ocean-800)] hover:underline cursor-pointer"
             >
               Forgot password?
@@ -479,7 +309,6 @@ export const HeroLoginBox: React.FC = () => {
             )}
           </button>
         </form>
-        )}
       </div>
     </div>
   );
