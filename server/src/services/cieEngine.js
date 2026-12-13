@@ -134,6 +134,43 @@ function calculateAttendanceBuffer(held = 0, attended = 0, concession = 0, targe
   }
 }
 
+/**
+ * Compute single IA score (0-20) from question-wise breakdown:
+ *   Q1 = q1a + q1b, Q2 = q2a + q2b, Q3 (compulsory) = q3a + q3b
+ *   IA Score = min(20, max(Q1, Q2) + Q3); or 0 if marked Absent (AB)
+ */
+function normalizeIaDetail(detail, fallbackScore = 0) {
+  if (!detail || typeof detail !== 'object') {
+    const sc = Math.max(0, Math.min(20, parseFloat(fallbackScore) || 0));
+    return { score: Math.round(sc * 100) / 100, detail: null };
+  }
+  if (detail.absent === true || detail.absent === 'true' || detail.absent === 'AB') {
+    return {
+      score: 0,
+      detail: { absent: true, q1a: 0, q1b: 0, q2a: 0, q2b: 0, q3a: 0, q3b: 0, q1: 0, q2: 0, q3: 0, total: 0 }
+    };
+  }
+  const hasQuestions = ['q1a', 'q1b', 'q2a', 'q2b', 'q3a', 'q3b'].some(k => detail[k] !== undefined && detail[k] !== null && detail[k] !== '');
+  if (hasQuestions) {
+    const q1a = Math.max(0, parseFloat(detail.q1a) || 0);
+    const q1b = Math.max(0, parseFloat(detail.q1b) || 0);
+    const q2a = Math.max(0, parseFloat(detail.q2a) || 0);
+    const q2b = Math.max(0, parseFloat(detail.q2b) || 0);
+    const q3a = Math.max(0, parseFloat(detail.q3a) || 0);
+    const q3b = Math.max(0, parseFloat(detail.q3b) || 0);
+    const q1 = Math.round((q1a + q1b) * 100) / 100;
+    const q2 = Math.round((q2a + q2b) * 100) / 100;
+    const q3 = Math.round((q3a + q3b) * 100) / 100;
+    const total = Math.min(20, Math.round((Math.max(q1, q2) + q3) * 100) / 100);
+    return {
+      score: total,
+      detail: { absent: false, q1a, q1b, q2a, q2b, q3a, q3b, q1, q2, q3, best_1_2: Math.max(q1, q2), total }
+    };
+  }
+  const sc = Math.max(0, Math.min(20, parseFloat(fallbackScore) || 0));
+  return { score: Math.round(sc * 100) / 100, detail: { ...detail, absent: false, total: Math.round(sc * 100) / 100 } };
+}
+
 module.exports = {
   calculateCie,
   calculateAttendancePercentage,
@@ -141,6 +178,7 @@ module.exports = {
   calculateAttendanceBuffer,
   isProjectSubject,
   evaluateIaAttendance,
+  normalizeIaDetail,
   IA_ATTENDANCE_THRESHOLDS
 };
 

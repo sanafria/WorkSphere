@@ -167,6 +167,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/shell.js"></script>
+  <script src="../js/ia-question-modal.js"></script>
 
   <script>
     let currentSubjectId = null;
@@ -265,6 +266,21 @@
         const attPct = computeAttPct(st.classes_held, st.classes_attended, st.concession_added);
         const status = classify(attPct, calculatedCie);
 
+        const det = (st.ia_details && typeof st.ia_details === 'object') ? st.ia_details : {};
+        const renderIaCell = (iaKey, val) => {
+          const isAb = !!(det[iaKey] && det[iaKey].absent);
+          const hasQ = !isAb && det[iaKey] && (det[iaKey].q1 !== undefined || det[iaKey].q3 !== undefined);
+          return `
+            <div class="d-inline-flex align-items-center gap-1">
+              ${isAb
+                ? `<span class="badge bg-danger text-white px-2 py-1" style="cursor:pointer;" onclick="openMarksIaModal(${idx}, '${iaKey}')" title="Absent — click to edit">AB</span>`
+                : `<input type="number" min="0" max="20" step="0.5" class="form-control marks-input" style="width:54px;" value="${val}" oninput="onRowChange(${idx}, '${iaKey}', this.value)">`}
+              <button type="button" class="btn btn-outline-primary py-0 px-1" style="font-size:0.65rem;" onclick="openMarksIaModal(${idx}, '${iaKey}')" title="Enter Q1a/1b, Q2a/2b, Q3a/3b">${hasQ ? '✓' : 'Q'}</button>
+              <button type="button" class="btn ${isAb ? 'btn-danger' : 'btn-outline-secondary'} py-0 px-1" style="font-size:0.64rem;" onclick="toggleMarksIaAbsent(${idx}, '${iaKey}')" title="Mark Absent (AB)">AB</button>
+            </div>
+          `;
+        };
+
         return `
           <tr data-usn="${escapeHtml(st.usn)}">
             <td class="fw-bold font-monospace text-dark">${escapeHtml(st.usn)}</td>
@@ -283,15 +299,9 @@
                 ${attPct.toFixed(1)}%
               </span>
             </td>
-            <td>
-              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.ia1}" oninput="onRowChange(${idx}, 'ia1', this.value)">
-            </td>
-            <td>
-              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.ia2}" oninput="onRowChange(${idx}, 'ia2', this.value)">
-            </td>
-            <td>
-              <input type="number" min="0" max="20" step="0.5" class="form-control marks-input" value="${st.ia3}" oninput="onRowChange(${idx}, 'ia3', this.value)">
-            </td>
+            <td>${renderIaCell('ia1', st.ia1)}</td>
+            <td>${renderIaCell('ia2', st.ia2)}</td>
+            <td>${renderIaCell('ia3', st.ia3)}</td>
             <td>
               <input type="number" min="0" max="10" step="0.5" class="form-control marks-input" value="${st.cta}" oninput="onRowChange(${idx}, 'cta', this.value)">
             </td>
@@ -345,8 +355,48 @@
       return 'bg-danger-subtle text-danger border border-danger-subtle';
     }
 
+    function toggleMarksIaAbsent(idx, iaKey) {
+      const st = studentRows[idx];
+      if (!st) return;
+      if (!st.ia_details || typeof st.ia_details !== 'object') st.ia_details = {};
+      const wasAb = !!(st.ia_details[iaKey] && st.ia_details[iaKey].absent);
+      if (wasAb) {
+        st.ia_details[iaKey] = { ...(st.ia_details[iaKey] || {}), absent: false };
+      } else {
+        st.ia_details[iaKey] = { absent: true, q1a: 0, q1b: 0, q2a: 0, q2b: 0, q3a: 0, q3b: 0, q1: 0, q2: 0, q3: 0, total: 0 };
+        st[iaKey] = 0;
+      }
+      renderGrid();
+      updateSummaryStats();
+    }
+
+    function openMarksIaModal(idx, iaKey) {
+      const st = studentRows[idx];
+      if (!st || !window.WorkSphereIaModal) return;
+      const buildCtx = (rowIdx) => ({
+        student: studentRows[rowIdx],
+        iaKey,
+        onApply: (detail) => {
+          const target = studentRows[rowIdx];
+          if (!target.ia_details || typeof target.ia_details !== 'object') target.ia_details = {};
+          target.ia_details[iaKey] = detail;
+          target[iaKey] = detail.absent ? 0 : detail.total;
+          renderGrid();
+          updateSummaryStats();
+        },
+        onNext: (rowIdx + 1 < studentRows.length) ? () => {
+          window.WorkSphereIaModal.switchStudent(buildCtx(rowIdx + 1));
+        } : null
+      });
+      window.WorkSphereIaModal.open(buildCtx(idx));
+    }
+
     function onRowChange(idx, field, val) {
       studentRows[idx][field] = parseFloat(val) || 0;
+      if (field.startsWith('ia') && studentRows[idx].ia_details && studentRows[idx].ia_details[field]) {
+        studentRows[idx].ia_details[field].absent = false;
+        studentRows[idx].ia_details[field].total = studentRows[idx][field];
+      }
 
       const st = studentRows[idx];
       const cie = computeCie(st.ia1, st.ia2, st.ia3, st.cta);
@@ -429,7 +479,8 @@
           ia1: st.ia1,
           ia2: st.ia2,
           ia3: st.ia3,
-          cta: st.cta
+          cta: st.cta,
+          ia_details: st.ia_details || {}
         }))
       };
 

@@ -142,13 +142,15 @@
         }
 
         tbody.innerHTML = marks.map(m => {
-          const getScore = (name) => {
+          const det = (m.ia_details && typeof m.ia_details === 'object') ? m.ia_details : {};
+          const getScore = (name, iaKey) => {
+            if (iaKey && det[iaKey] && det[iaKey].absent) return '<span class="badge bg-danger">AB</span>';
             const a = (m.assessments || []).find(item => item.type === name);
             return a ? a.score : '--';
           };
-          const ia1 = getScore('IA-1');
-          const ia2 = getScore('IA-2');
-          const ia3 = getScore('IA-3');
+          const ia1 = getScore('IA-1', 'ia1');
+          const ia2 = getScore('IA-2', 'ia2');
+          const ia3 = getScore('IA-3', 'ia3');
           const cta = getScore('CTA') !== '--' ? getScore('CTA') : getScore('Assignment');
           const totalObj = (m.assessments || []).find(item => item.type === 'Total CIE');
           const total = totalObj ? totalObj.score : (m.calculated_cie || 44);

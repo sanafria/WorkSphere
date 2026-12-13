@@ -9,7 +9,7 @@
  */
 
 const db = require('../config/db');
-const { calculateCie, calculateAttendancePercentage, classifyEligibility } = require('./cieEngine');
+const { calculateCie, calculateAttendancePercentage, classifyEligibility, normalizeIaDetail } = require('./cieEngine');
 const { filterRosterByElective } = require('../utils/electiveFilter');
 const { logAuditEvent } = require('../middleware/auditLogger');
 
@@ -54,6 +54,7 @@ class MarksService {
          COALESCE(m.ia3, 0) AS ia3,
          COALESCE(m.cta, 0) AS cta,
          COALESCE(m.calculated_cie, 0) AS calculated_cie,
+         COALESCE(m.ia_details, '{}'::jsonb) AS ia_details,
          COALESCE(el.attendance_percentage, 0) AS attendance_percentage,
          COALESCE(el.cie_marks, 0) AS eligibility_cie,
          COALESCE(el.status, 'Detained (Both)') AS eligibility_status
@@ -104,10 +105,19 @@ class MarksService {
         const usn = item.usn.trim();
         const classesHeld = Math.max(0, parseInt(item.classes_held, 10) || 0);
         const classesAttended = Math.max(0, parseInt(item.classes_attended, 10) || 0);
-        const ia1 = Math.max(0, Math.min(20, parseFloat(item.ia1) || 0));
-        const ia2 = Math.max(0, Math.min(20, parseFloat(item.ia2) || 0));
-        const ia3 = Math.max(0, Math.min(20, parseFloat(item.ia3) || 0));
+        const rawDetails = (item.ia_details && typeof item.ia_details === 'object') ? item.ia_details : {};
+        const n1 = normalizeIaDetail(rawDetails.ia1, item.ia1);
+        const n2 = normalizeIaDetail(rawDetails.ia2, item.ia2);
+        const n3 = normalizeIaDetail(rawDetails.ia3, item.ia3);
+        const ia1 = n1.score;
+        const ia2 = n2.score;
+        const ia3 = n3.score;
         const cta = Math.max(0, Math.min(10, parseFloat(item.cta) || 0));
+        const cleanDetails = {
+          ...(n1.detail ? { ia1: n1.detail } : {}),
+          ...(n2.detail ? { ia2: n2.detail } : {}),
+          ...(n3.detail ? { ia3: n3.detail } : {})
+        };
 
         // Get concession_added if existing
         const curAtt = await client.query(
@@ -133,17 +143,18 @@ class MarksService {
         // Calculate CIE
         const calculatedCie = calculateCie(ia1, ia2, ia3, cta);
 
-        // Upsert CIE marks
+        // Upsert CIE marks + question-wise & Absent breakdown
         await client.query(
-          `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
+          `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie, ia_details)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
            ON CONFLICT (usn, subject_id) DO UPDATE
            SET ia1 = EXCLUDED.ia1,
                ia2 = EXCLUDED.ia2,
                ia3 = EXCLUDED.ia3,
                cta = EXCLUDED.cta,
-               calculated_cie = EXCLUDED.calculated_cie`,
-          [usn, subjectId, ia1, ia2, ia3, cta, calculatedCie]
+               calculated_cie = EXCLUDED.calculated_cie,
+               ia_details = EXCLUDED.ia_details`,
+          [usn, subjectId, ia1, ia2, ia3, cta, calculatedCie, JSON.stringify(cleanDetails)]
         );
 
         // Calculate Attendance Percentage and Eligibility

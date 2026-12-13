@@ -9,10 +9,6 @@ import {
 } from 'lucide-react';
 import { DEPARTMENT_INFO } from '../data/departmentData';
 
-type UserRole = 'Student' | 'Faculty' | 'Administrator';
-
-const USER_ROLES: UserRole[] = ['Student', 'Faculty', 'Administrator'];
-
 interface LoginFormErrors {
   identifier?: string;
   password?: string;
@@ -37,7 +33,6 @@ function getHeroApiBase(): string {
 }
 
 export const HeroLoginBox: React.FC = () => {
-  const [role, setRole] = useState<UserRole>('Student');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -99,7 +94,7 @@ export const HeroLoginBox: React.FC = () => {
         throw new Error((data && data.message) || 'Invalid credentials. Please check your User ID and password.');
       }
 
-      const userRole = data.role || (data.user && data.user.role) || (role === 'Administrator' ? 'admin' : role.toLowerCase());
+      const userRole = data.role || (data.user && data.user.role) || 'student';
       const redirectTarget = data.redirectTarget || (data.user && data.user.redirectTarget);
 
       // Save tokens in localStorage
@@ -155,46 +150,8 @@ export const HeroLoginBox: React.FC = () => {
           Sign In
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-[var(--color-text-muted)]">
-          Select your role and enter your university credentials.
+          Enter your university credentials to continue.
         </p>
-
-        {/* Role Selector */}
-        <div className="mt-5">
-          <span
-            id="role-selector-label"
-            className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)]"
-          >
-            Account Type
-          </span>
-          <div
-            role="group"
-            aria-labelledby="role-selector-label"
-            className="mt-1.5 grid grid-cols-3 gap-1 rounded-[var(--radius-lg)] border border-[var(--color-border-hairline)] bg-[var(--color-ivory-50)] p-1"
-          >
-            {USER_ROLES.map((item) => {
-              const isActive = role === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    setRole(item);
-                    setErrorMsg(null);
-                    setSuccessMsg(null);
-                  }}
-                  aria-pressed={isActive}
-                  className={`min-h-[36px] rounded-[var(--radius-md)] px-1.5 py-1 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-[var(--color-ocean-700)] text-white shadow-[var(--shadow-sm)]'
-                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  {item}
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Feedback Alerts */}
         {errorMsg && (
@@ -256,13 +213,7 @@ export const HeroLoginBox: React.FC = () => {
               }}
               aria-invalid={Boolean(errors.identifier)}
               aria-describedby={errors.identifier ? 'login-identifier-error' : undefined}
-              placeholder={
-                role === 'Student'
-                  ? 'e.g. 2SD24IS046 or student@sdmcet.ac.in'
-                  : role === 'Faculty'
-                    ? 'e.g. ISDT24 or faculty@sdmcet.ac.in'
-                    : 'e.g. HOD-ISE or admin'
-              }
+              placeholder="Enter User ID, USN, or Email"
               className="mt-1 block w-full min-h-[40px] rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-white px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-ocean-700)] focus:outline-none"
             />
             {errors.identifier && (

@@ -416,6 +416,8 @@
   <script src="../js/api.js"></script>
   <!-- Universal Shell System -->
   <script src="../js/shell.js"></script>
+  <!-- Question-Wise IA Marks & Absent Modal -->
+  <script src="../js/ia-question-modal.js"></script>
 
   <script>
     let assignedSubjects = [];
@@ -1079,24 +1081,35 @@
           cieBadge = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">At-Risk</span>';
         }
 
+        const det = (st.ia_details && typeof st.ia_details === 'object') ? st.ia_details : {};
+        const renderIaCell = (iaKey, val) => {
+          const isAb = !!(det[iaKey] && det[iaKey].absent);
+          const hasQ = !isAb && det[iaKey] && (det[iaKey].q1 !== undefined || det[iaKey].q3 !== undefined);
+          return `
+            <div class="d-inline-flex align-items-center gap-1">
+              ${isAb
+                ? `<span class="badge bg-danger text-white px-2 py-1" style="cursor:pointer;" onclick="openIaQuestionModal(${idx}, '${iaKey}')" title="Marked Absent — click to edit">AB</span>`
+                : `<input type="number" step="0.5" min="0" max="20" class="form-control form-control-sm cell-input d-inline-block" style="width:58px;"
+                     value="${val}" oninput="onCieInputChange(${idx}, '${iaKey}', this.value)">`}
+              <button type="button" class="btn btn-outline-primary py-0 px-1" style="font-size:0.68rem;" onclick="openIaQuestionModal(${idx}, '${iaKey}')" title="Enter Q1a/1b, Q2a/2b, Q3a/3b">
+                ${hasQ ? '<i class="bi bi-list-check"></i>' : 'Q'}
+              </button>
+              <button type="button" class="btn ${isAb ? 'btn-danger' : 'btn-outline-secondary'} py-0 px-1" style="font-size:0.66rem;" onclick="toggleIaAbsent(${idx}, '${iaKey}')" title="Toggle Absent (AB)">
+                AB
+              </button>
+            </div>
+          `;
+        };
+
         return `
           <tr id="cie-row-${idx}">
             <td><code class="fw-bold">${escapeHtml(st.usn)}</code></td>
             <td>
               <div class="fw-semibold text-dark">${escapeHtml(st.student_name || st.name)}</div>
             </td>
-            <td class="text-center">
-              <input type="number" step="0.5" min="0" max="20" class="form-control form-control-sm cell-input d-inline-block"
-                     value="${ia1}" oninput="onCieInputChange(${idx}, 'ia1', this.value)">
-            </td>
-            <td class="text-center">
-              <input type="number" step="0.5" min="0" max="20" class="form-control form-control-sm cell-input d-inline-block"
-                     value="${ia2}" oninput="onCieInputChange(${idx}, 'ia2', this.value)">
-            </td>
-            <td class="text-center">
-              <input type="number" step="0.5" min="0" max="20" class="form-control form-control-sm cell-input d-inline-block"
-                     value="${ia3}" oninput="onCieInputChange(${idx}, 'ia3', this.value)">
-            </td>
+            <td class="text-center">${renderIaCell('ia1', ia1)}</td>
+            <td class="text-center">${renderIaCell('ia2', ia2)}</td>
+            <td class="text-center">${renderIaCell('ia3', ia3)}</td>
             <td class="text-center">
               <input type="number" step="0.5" min="0" max="10" class="form-control form-control-sm cell-input d-inline-block"
                      value="${cta}" oninput="onCieInputChange(${idx}, 'cta', this.value)">
@@ -1225,9 +1238,49 @@
       updateStats();
     }
 
+    function toggleIaAbsent(idx, iaKey) {
+      const st = studentsRoster[idx];
+      if (!st) return;
+      if (!st.ia_details || typeof st.ia_details !== 'object') st.ia_details = {};
+      const wasAb = !!(st.ia_details[iaKey] && st.ia_details[iaKey].absent);
+      if (wasAb) {
+        st.ia_details[iaKey] = { ...(st.ia_details[iaKey] || {}), absent: false };
+      } else {
+        st.ia_details[iaKey] = { absent: true, q1a: 0, q1b: 0, q2a: 0, q2b: 0, q3a: 0, q3b: 0, q1: 0, q2: 0, q3: 0, total: 0 };
+        st[iaKey] = 0;
+      }
+      renderCieTable();
+      updateStats();
+    }
+
+    function openIaQuestionModal(idx, iaKey) {
+      const st = studentsRoster[idx];
+      if (!st || !window.WorkSphereIaModal) return;
+      const buildCtx = (rowIdx) => ({
+        student: studentsRoster[rowIdx],
+        iaKey,
+        onApply: (detail) => {
+          const target = studentsRoster[rowIdx];
+          if (!target.ia_details || typeof target.ia_details !== 'object') target.ia_details = {};
+          target.ia_details[iaKey] = detail;
+          target[iaKey] = detail.absent ? 0 : detail.total;
+          renderCieTable();
+          updateStats();
+        },
+        onNext: (rowIdx + 1 < studentsRoster.length) ? () => {
+          window.WorkSphereIaModal.switchStudent(buildCtx(rowIdx + 1));
+        } : null
+      });
+      window.WorkSphereIaModal.open(buildCtx(idx));
+    }
+
     function onCieInputChange(idx, field, value) {
       if (!studentsRoster[idx]) return;
       studentsRoster[idx][field] = parseFloat(value) || 0;
+      if (field.startsWith('ia') && studentsRoster[idx].ia_details && studentsRoster[idx].ia_details[field]) {
+        studentsRoster[idx].ia_details[field].absent = false;
+        studentsRoster[idx].ia_details[field].total = studentsRoster[idx][field];
+      }
       const st = studentsRoster[idx];
       const best2 = calculateBest2IaLocal(st.ia1, st.ia2, st.ia3);
       const finalCie = calculateCieLocal(st.ia1, st.ia2, st.ia3, st.cta);
@@ -1337,7 +1390,8 @@
         ia1: parseFloat(st.ia1) || 0,
         ia2: parseFloat(st.ia2) || 0,
         ia3: parseFloat(st.ia3) || 0,
-        cta: parseFloat(st.cta) || 0
+        cta: parseFloat(st.cta) || 0,
+        ia_details: st.ia_details || {}
       }));
 
       try {
@@ -1392,7 +1446,8 @@
             ia1: parseFloat(st.ia1) || 0,
             ia2: parseFloat(st.ia2) || 0,
             ia3: parseFloat(st.ia3) || 0,
-            cta: parseFloat(st.cta) || 0
+            cta: parseFloat(st.cta) || 0,
+            ia_details: st.ia_details || {}
           })
         });
         WorkSphereShell.showToast(`Saved CIE marks for ${st.usn}`, 'success');

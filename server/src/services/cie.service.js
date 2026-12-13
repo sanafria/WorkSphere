@@ -11,7 +11,7 @@
  */
 
 const db = require('../config/db');
-const { calculateCie, calculateAttendancePercentage, classifyEligibility } = require('./cieEngine');
+const { calculateCie, calculateAttendancePercentage, classifyEligibility, normalizeIaDetail } = require('./cieEngine');
 const { filterRosterByElective } = require('../utils/electiveFilter');
 const facultyMockStore = require('./facultyMockStore');
 
@@ -131,6 +131,7 @@ class CieService {
              COALESCE(cm.ia3, 0) AS ia3,
              COALESCE(cm.cta, 0) AS cta,
              COALESCE(cm.calculated_cie, 0) AS calculated_cie,
+             COALESCE(cm.ia_details, '{}'::jsonb) AS ia_details,
              COALESCE(a.classes_held, 0) AS classes_held,
              COALESCE(a.classes_attended, 0) AS classes_attended,
              COALESCE(a.concession_added, 0) AS concession_added
@@ -167,6 +168,7 @@ class CieService {
               ia2,
               ia3,
               cta,
+              ia_details: (r.ia_details && typeof r.ia_details === 'object') ? r.ia_details : {},
               calculated_cie: calcCie,
               attendance_percentage: pct,
               eligibility_status: elStatus
@@ -228,23 +230,33 @@ class CieService {
         await client.query('BEGIN');
 
         for (const rec of records) {
-          const ia1 = parseFloat(rec.ia1) || 0;
-          const ia2 = parseFloat(rec.ia2) || 0;
-          const ia3 = parseFloat(rec.ia3) || 0;
+          const rawDetails = (rec.ia_details && typeof rec.ia_details === 'object') ? rec.ia_details : {};
+          const n1 = normalizeIaDetail(rawDetails.ia1, rec.ia1);
+          const n2 = normalizeIaDetail(rawDetails.ia2, rec.ia2);
+          const n3 = normalizeIaDetail(rawDetails.ia3, rec.ia3);
+          const ia1 = n1.score;
+          const ia2 = n2.score;
+          const ia3 = n3.score;
           const cta = parseFloat(rec.cta) || 0;
+          const cleanDetails = {
+            ...(n1.detail ? { ia1: n1.detail } : {}),
+            ...(n2.detail ? { ia2: n2.detail } : {}),
+            ...(n3.detail ? { ia3: n3.detail } : {})
+          };
           const calculatedCie = calculateCie(ia1, ia2, ia3, cta);
 
-          // Upsert CIE marks
+          // Upsert CIE marks + question-wise & Absent breakdown
           await client.query(
-            `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
+            `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie, ia_details)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
              ON CONFLICT (usn, subject_id) DO UPDATE
              SET ia1 = EXCLUDED.ia1,
                  ia2 = EXCLUDED.ia2,
                  ia3 = EXCLUDED.ia3,
                  cta = EXCLUDED.cta,
-                 calculated_cie = EXCLUDED.calculated_cie`,
-            [rec.usn, subjectId, ia1, ia2, ia3, cta, calculatedCie]
+                 calculated_cie = EXCLUDED.calculated_cie,
+                 ia_details = EXCLUDED.ia_details`,
+            [rec.usn, subjectId, ia1, ia2, ia3, cta, calculatedCie, JSON.stringify(cleanDetails)]
           );
 
           // Fetch attendance to recalculate eligibility
@@ -296,10 +308,19 @@ class CieService {
     const facultyId = await this.resolveFacultyId(userId, identifier);
     await this.verifySubjectOwnership(subjectId, facultyId, role);
 
-    const ia1 = parseFloat(marksData.ia1) || 0;
-    const ia2 = parseFloat(marksData.ia2) || 0;
-    const ia3 = parseFloat(marksData.ia3) || 0;
+    const rawDetails = (marksData.ia_details && typeof marksData.ia_details === 'object') ? marksData.ia_details : {};
+    const n1 = normalizeIaDetail(rawDetails.ia1, marksData.ia1);
+    const n2 = normalizeIaDetail(rawDetails.ia2, marksData.ia2);
+    const n3 = normalizeIaDetail(rawDetails.ia3, marksData.ia3);
+    const ia1 = n1.score;
+    const ia2 = n2.score;
+    const ia3 = n3.score;
     const cta = parseFloat(marksData.cta) || 0;
+    const cleanDetails = {
+      ...(n1.detail ? { ia1: n1.detail } : {}),
+      ...(n2.detail ? { ia2: n2.detail } : {}),
+      ...(n3.detail ? { ia3: n3.detail } : {})
+    };
 
     if (ia1 < 0 || ia1 > 20 || ia2 < 0 || ia2 > 20 || ia3 < 0 || ia3 > 20) {
       const err = new Error('IA marks must be between 0 and 20');
@@ -316,16 +337,17 @@ class CieService {
 
     try {
       const res = await db.query(
-        `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+        `INSERT INTO cie_marks (usn, subject_id, ia1, ia2, ia3, cta, calculated_cie, ia_details)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
          ON CONFLICT (usn, subject_id) DO UPDATE
          SET ia1 = EXCLUDED.ia1,
              ia2 = EXCLUDED.ia2,
              ia3 = EXCLUDED.ia3,
              cta = EXCLUDED.cta,
-             calculated_cie = EXCLUDED.calculated_cie
+             calculated_cie = EXCLUDED.calculated_cie,
+             ia_details = EXCLUDED.ia_details
          RETURNING *`,
-        [usn, subjectId, ia1, ia2, ia3, cta, calculatedCie]
+        [usn, subjectId, ia1, ia2, ia3, cta, calculatedCie, JSON.stringify(cleanDetails)]
       );
 
       if (res.rows.length > 0) {

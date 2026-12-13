@@ -642,6 +642,8 @@
           ${list.length === 0
             ? `<div class="empty-state"><i class="bi bi-bar-chart"></i><p>No students enrolled in this subject yet.</p></div>`
             : list.map((s, i) => {
+                const det = (s.ia_details && typeof s.ia_details === 'object') ? s.ia_details : {};
+                const fmtIa = (k, v) => (det[k] && det[k].absent) ? '<span style="color:#dc2626;font-weight:800;">AB</span>' : esc(v);
                 const ia1 = s.ia1 ?? s.ia1_marks ?? 0;
                 const ia2 = s.ia2 ?? s.ia2_marks ?? 0;
                 const ia3 = s.ia3 ?? s.ia3_marks ?? 0;
@@ -657,9 +659,9 @@
                       <span class="pill pill-accent">CIE: ${esc(total)}/50</span>
                     </div>
                     <div class="wl-metrics">
-                      <div class="wl-cell"><span>IA-1 (20)</span><strong>${esc(ia1)}</strong></div>
-                      <div class="wl-cell"><span>IA-2 (20)</span><strong>${esc(ia2)}</strong></div>
-                      <div class="wl-cell"><span>IA-3 (20)</span><strong>${esc(ia3)}</strong></div>
+                      <div class="wl-cell"><span>IA-1 (20)</span><strong>${fmtIa('ia1', ia1)}</strong></div>
+                      <div class="wl-cell"><span>IA-2 (20)</span><strong>${fmtIa('ia2', ia2)}</strong></div>
+                      <div class="wl-cell"><span>IA-3 (20)</span><strong>${fmtIa('ia3', ia3)}</strong></div>
                       <div class="wl-cell"><span>CTA (10)</span><strong>${esc(cta)}</strong></div>
                     </div>
                   </div>
@@ -673,26 +675,88 @@
         c.onclick = () => {
           const st = list[Number(c.getAttribute('data-cidx'))];
           const usn = st.usn || st.roll_number;
+          const existingDet = (st.ia_details && typeof st.ia_details === 'object') ? JSON.parse(JSON.stringify(st.ia_details)) : {};
+          const iaState = {
+            ia1: existingDet.ia1 || { absent: false, total: Number(st.ia1 ?? st.ia1_marks ?? 0) },
+            ia2: existingDet.ia2 || { absent: false, total: Number(st.ia2 ?? st.ia2_marks ?? 0) },
+            ia3: existingDet.ia3 || { absent: false, total: Number(st.ia3 ?? st.ia3_marks ?? 0) }
+          };
+          let activeTab = 'ia1';
+
+          const renderSheetForm = () => {
+            const d = iaState[activeTab] || {};
+            const isAb = !!d.absent;
+            const qHtml = `
+              <div class="seg-bar" style="margin-bottom:10px;">
+                ${['ia1', 'ia2', 'ia3'].map(k => `<button type="button" class="seg-btn m-ia-tab ${activeTab === k ? 'active' : ''}" data-tab="${k}">${k.toUpperCase()} (${iaState[k].absent ? 'AB' : (iaState[k].total ?? 0)})</button>`).join('')}
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg); border-radius:10px; border:1px solid var(--border); margin-bottom:10px;">
+                <label style="display:flex; align-items:center; gap:8px; font-weight:700; color:#dc2626; font-size:13px;">
+                  <input type="checkbox" id="mIaAbChk" ${isAb ? 'checked' : ''} /> Mark Absent (AB)
+                </label>
+                <span class="pill ${isAb ? 'pill-danger' : 'pill-accent'}" id="mIaTotalPill">${isAb ? 'AB (0/20)' : `${d.total ?? 0} / 20`}</span>
+              </div>
+              <div id="mIaQWrap" style="opacity:${isAb ? '0.45' : '1'};">
+                <p class="card-meta" style="margin:0 0 8px;">Higher of Q1 (1a+1b) or Q2 (2a+2b) + Q3 (3a+3b) Compulsory</p>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                  <div><label class="m-label">1a</label><input class="m-input m-q" id="mq1a" type="number" min="0" max="10" step="0.5" value="${esc(d.q1a ?? '')}" ${isAb ? 'disabled' : ''} /></div>
+                  <div><label class="m-label">1b</label><input class="m-input m-q" id="mq1b" type="number" min="0" max="10" step="0.5" value="${esc(d.q1b ?? '')}" ${isAb ? 'disabled' : ''} /></div>
+                  <div><label class="m-label">2a</label><input class="m-input m-q" id="mq2a" type="number" min="0" max="10" step="0.5" value="${esc(d.q2a ?? '')}" ${isAb ? 'disabled' : ''} /></div>
+                  <div><label class="m-label">2b</label><input class="m-input m-q" id="mq2b" type="number" min="0" max="10" step="0.5" value="${esc(d.q2b ?? '')}" ${isAb ? 'disabled' : ''} /></div>
+                  <div><label class="m-label">3a (Compulsory)</label><input class="m-input m-q" id="mq3a" type="number" min="0" max="10" step="0.5" value="${esc(d.q3a ?? '')}" ${isAb ? 'disabled' : ''} /></div>
+                  <div><label class="m-label">3b (Compulsory)</label><input class="m-input m-q" id="mq3b" type="number" min="0" max="10" step="0.5" value="${esc(d.q3b ?? '')}" ${isAb ? 'disabled' : ''} /></div>
+                </div>
+              </div>
+            `;
+            document.getElementById('mIaTabContainer').innerHTML = qHtml;
+
+            const syncCurrentTab = () => {
+              const ab = document.getElementById('mIaAbChk').checked;
+              if (ab) {
+                iaState[activeTab] = { absent: true, q1a: 0, q1b: 0, q2a: 0, q2b: 0, q3a: 0, q3b: 0, q1: 0, q2: 0, q3: 0, total: 0 };
+              } else {
+                const q1a = Math.max(0, Number(document.getElementById('mq1a').value) || 0);
+                const q1b = Math.max(0, Number(document.getElementById('mq1b').value) || 0);
+                const q2a = Math.max(0, Number(document.getElementById('mq2a').value) || 0);
+                const q2b = Math.max(0, Number(document.getElementById('mq2b').value) || 0);
+                const q3a = Math.max(0, Number(document.getElementById('mq3a').value) || 0);
+                const q3b = Math.max(0, Number(document.getElementById('mq3b').value) || 0);
+                const q1 = q1a + q1b;
+                const q2 = q2a + q2b;
+                const q3 = q3a + q3b;
+                const total = Math.min(20, Math.round((Math.max(q1, q2) + q3) * 100) / 100);
+                iaState[activeTab] = { absent: false, q1a, q1b, q2a, q2b, q3a, q3b, q1, q2, q3, best_1_2: Math.max(q1, q2), total };
+              }
+              const pill = document.getElementById('mIaTotalPill');
+              if (pill) {
+                pill.className = `pill ${iaState[activeTab].absent ? 'pill-danger' : 'pill-accent'}`;
+                pill.textContent = iaState[activeTab].absent ? 'AB (0/20)' : `${iaState[activeTab].total} / 20`;
+              }
+              document.querySelectorAll('.m-ia-tab').forEach(b => {
+                const k = b.getAttribute('data-tab');
+                b.textContent = `${k.toUpperCase()} (${iaState[k].absent ? 'AB' : (iaState[k].total ?? 0)})`;
+              });
+            };
+
+            document.getElementById('mIaAbChk').onchange = () => { syncCurrentTab(); renderSheetForm(); };
+            document.querySelectorAll('.m-q').forEach(inp => inp.oninput = syncCurrentTab);
+            document.querySelectorAll('.m-ia-tab').forEach(btn => {
+              btn.onclick = () => { activeTab = btn.getAttribute('data-tab'); renderSheetForm(); };
+            });
+          };
+
           openSheet(`CIE: ${st.name || usn}`, `
             <form id="cieEditForm" class="m-form">
-              <p class="card-meta" style="margin:0 0 8px;">Formula: Best 2 of 3 IAs (20 each) + CTA (10) = 50 CIE</p>
-              <div><label class="m-label">IA-1 (Max 20)</label><input class="m-input" id="fIa1" type="number" min="0" max="20" step="0.5" value="${esc(st.ia1 ?? st.ia1_marks ?? 0)}" /></div>
-              <div><label class="m-label">IA-2 (Max 20)</label><input class="m-input" id="fIa2" type="number" min="0" max="20" step="0.5" value="${esc(st.ia2 ?? st.ia2_marks ?? 0)}" /></div>
-              <div><label class="m-label">IA-3 (Max 20)</label><input class="m-input" id="fIa3" type="number" min="0" max="20" step="0.5" value="${esc(st.ia3 ?? st.ia3_marks ?? 0)}" /></div>
+              <div id="mIaTabContainer"></div>
               <div><label class="m-label">CTA / Assignment (Max 10)</label><input class="m-input" id="fCta" type="number" min="0" max="10" step="0.5" value="${esc(st.cta ?? st.cta_marks ?? st.assignment_marks ?? 0)}" /></div>
               <button type="submit" class="btn-primary-full" id="cieSaveBtn">Save Marks</button>
             </form>
           `);
+          renderSheetForm();
+
           document.getElementById('cieEditForm').onsubmit = async (ev) => {
             ev.preventDefault();
-            const ia1Val = Number(document.getElementById('fIa1').value);
-            const ia2Val = Number(document.getElementById('fIa2').value);
-            const ia3Val = Number(document.getElementById('fIa3').value);
-            const ctaVal = Number(document.getElementById('fCta').value);
-            if (ia1Val < 0 || ia1Val > 20 || ia2Val < 0 || ia2Val > 20 || ia3Val < 0 || ia3Val > 20) {
-              showToast('Each IA mark must be between 0 and 20');
-              return;
-            }
+            const ctaVal = Number(document.getElementById('fCta').value) || 0;
             if (ctaVal < 0 || ctaVal > 10) {
               showToast('CTA mark must be between 0 and 10');
               return;
@@ -704,10 +768,11 @@
                 usn,
                 classes_held: st.classes_held ?? 0,
                 classes_attended: st.classes_attended ?? 0,
-                ia1: ia1Val,
-                ia2: ia2Val,
-                ia3: ia3Val,
-                cta: ctaVal
+                ia1: iaState.ia1.absent ? 0 : (iaState.ia1.total ?? 0),
+                ia2: iaState.ia2.absent ? 0 : (iaState.ia2.total ?? 0),
+                ia3: iaState.ia3.absent ? 0 : (iaState.ia3.total ?? 0),
+                cta: ctaVal,
+                ia_details: iaState
               };
               await api(`/marks/subject/${selectedId}/save`, {
                 method: 'POST',
