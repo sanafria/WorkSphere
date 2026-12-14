@@ -4,6 +4,12 @@
  */
 
 const db = require('../config/db');
+const {
+  getFallbackStudents,
+  getFallbackFaculty,
+  getFallbackStudentByUsnOrUserId,
+  getParentPhoneForUsn
+} = require('../data/parentPhoneSeeds');
 
 /**
  * List department students with academic metrics
@@ -26,6 +32,8 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
       s.usn,
       s.name,
       s.email,
+      COALESCE(s.phone, '') AS phone,
+      COALESCE(NULLIF(TRIM(s.parent_phone), ''), '') AS parent_phone,
       s.department,
       s.semester,
       s.section,
@@ -90,6 +98,7 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
       const eligStatus = (row.eligibility_status && row.eligibility_status !== 'N/A') ? row.eligibility_status : 'Eligible';
       return {
         ...row,
+        parent_phone: row.parent_phone || getParentPhoneForUsn(row.usn) || '',
         overall_attendance: att,
         attendance_percentage: att,
         average_cie: cie,
@@ -102,7 +111,38 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
     });
   } catch (err) {
     console.warn('[hodStudent.service] getDepartmentStudents error, falling back:', err.message);
-    return [];
+    const facMap = new Map(getFallbackFaculty().map(f => [f.faculty_id, f.name]));
+    let list = getFallbackStudents();
+    if (search) {
+      const q = search.toLowerCase();
+      list = list.filter(s =>
+        String(s.name || '').toLowerCase().includes(q) ||
+        String(s.usn || '').toLowerCase().includes(q)
+      );
+    }
+    if (semester) {
+      const semNum = parseInt(semester, 10);
+      list = list.filter(s => Number(s.semester) === semNum);
+    }
+    if (section) {
+      list = list.filter(s => String(s.section || '').toUpperCase() === section.toUpperCase());
+    }
+    return list.map(s => {
+      const att = parseFloat(s.attendance_pct || 0);
+      const eligStatus = s.status || 'Eligible';
+      return {
+        ...s,
+        mentor_name: facMap.get(s.mentor_id) || s.mentor_id || null,
+        overall_attendance: att,
+        attendance_percentage: att,
+        average_cie: 0,
+        status: eligStatus,
+        academic_status: eligStatus,
+        cgpa: parseFloat(s.cgpa || 0).toFixed(2),
+        sgpa: parseFloat(s.sgpa || 0).toFixed(2),
+        is_at_risk: att < 75 || String(eligStatus).startsWith('Detained')
+      };
+    });
   }
 };
 
@@ -110,20 +150,55 @@ const getDepartmentStudents = async (departmentOrFilters = 'Information Science'
  * Get individual student academic details
  */
 const getStudentDetails = async (usn) => {
-  const studentRes = await db.query(
-    `SELECT s.*, f.name AS mentor_name, f.email AS mentor_email, u.is_active
-     FROM students s
-     JOIN users u ON s.user_id = u.user_id
-     LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
-     WHERE s.usn = $1`,
-    [usn]
-  );
-  if (studentRes.rows.length === 0) {
-    const err = new Error(`Student '${usn}' not found.`);
-    err.status = 404;
+  try {
+    const studentRes = await db.query(
+      `SELECT s.*, f.name AS mentor_name, f.email AS mentor_email, u.is_active
+       FROM students s
+       JOIN users u ON s.user_id = u.user_id
+       LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
+       WHERE UPPER(s.usn) = UPPER($1)
+       LIMIT 1`,
+      [usn]
+    );
+    if (studentRes.rows.length === 0) {
+      const err = new Error(`Student '${usn}' not found.`);
+      err.status = 404;
+      throw err;
+    }
+    const row = studentRes.rows[0];
+    let parentPhone = (row.parent_phone || '').trim();
+    if (!parentPhone) {
+      try {
+        const smdRes = await db.query(
+          `SELECT father_contact, mother_contact FROM student_mentorship_details WHERE UPPER(usn) = UPPER($1) LIMIT 1`,
+          [row.usn]
+        );
+        if (smdRes.rows.length > 0) {
+          parentPhone = (smdRes.rows[0].father_contact || smdRes.rows[0].mother_contact || '').trim();
+        }
+      } catch (_) {}
+    }
+    if (!parentPhone) {
+      parentPhone = getParentPhoneForUsn(row.usn);
+    }
+    return {
+      ...row,
+      parent_phone: parentPhone
+    };
+  } catch (err) {
+    if (err.status === 404) throw err;
+    const fb = getFallbackStudentByUsnOrUserId(usn);
+    if (fb) {
+      const mentor = getFallbackFaculty().find(f => f.faculty_id === fb.mentor_id);
+      return {
+        ...fb,
+        mentor_name: mentor ? mentor.name : (fb.mentor_id || null),
+        mentor_email: mentor ? mentor.email : '',
+        is_active: true
+      };
+    }
     throw err;
   }
-  return studentRes.rows[0];
 };
 
 /**

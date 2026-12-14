@@ -5,6 +5,7 @@
  */
 
 const db = require('../config/db');
+const { getParentPhoneForUsn } = require('../data/parentPhoneSeeds');
 
 async function resolveMentorId(rawId) {
   if (!rawId) return null;
@@ -25,8 +26,8 @@ function normalizeDigits(val) {
 async function getMenteeParentMessages(facultyIdentifier, usn) {
   const cleanUsn = String(usn || '').trim().toUpperCase();
   const stuRes = await db.query(
-    `SELECT s.usn, s.name, s.semester, s.section, s.phone AS student_phone, s.mentor_id,
-            smd.father_name, smd.father_contact, smd.father_email,
+    `SELECT s.usn, s.name, s.semester, s.section, s.phone AS student_phone, s.parent_phone, s.mentor_id,
+            smd.father_name, COALESCE(NULLIF(TRIM(smd.father_contact), ''), NULLIF(TRIM(s.parent_phone), '')) AS father_contact, smd.father_email,
             smd.mother_name, smd.mother_contact, smd.mother_email,
             smd.emergency_contacts
      FROM students s
@@ -41,6 +42,12 @@ async function getMenteeParentMessages(facultyIdentifier, usn) {
   }
 
   const student = stuRes.rows[0];
+  if (!student.parent_phone) {
+    student.parent_phone = getParentPhoneForUsn(cleanUsn) || '';
+  }
+  if (!student.father_contact && student.parent_phone) {
+    student.father_contact = student.parent_phone;
+  }
   const msgRes = await db.query(
     `SELECT pm.*, f.name AS mentor_name, f.designation AS mentor_designation
      FROM parent_messages pm
@@ -81,8 +88,8 @@ async function sendParentMessage(facultyIdentifier, usn, payload) {
   }
 
   const stuRes = await db.query(
-    `SELECT s.usn, s.name, s.user_id, s.mentor_id,
-            smd.father_name, smd.father_contact, smd.father_email,
+    `SELECT s.usn, s.name, s.user_id, s.mentor_id, s.parent_phone,
+            smd.father_name, COALESCE(NULLIF(TRIM(smd.father_contact), ''), NULLIF(TRIM(s.parent_phone), '')) AS father_contact, smd.father_email,
             smd.mother_name, smd.mother_contact, smd.mother_email
      FROM students s
      LEFT JOIN student_mentorship_details smd ON UPPER(s.usn) = UPPER(smd.usn)
@@ -157,7 +164,7 @@ async function verifyParentAndGetMessages({ usn, verification }) {
   if (!cleanUsn) throw new Error('Student USN is required');
 
   const res = await db.query(
-    `SELECT s.usn, s.name, s.semester, s.section, s.department, s.phone AS student_phone, s.dob AS student_dob,
+    `SELECT s.usn, s.name, s.semester, s.section, s.department, s.phone AS student_phone, s.parent_phone, s.dob AS student_dob,
             s.mentor_id,
             f.name AS mentor_name, f.designation AS mentor_designation, f.email AS mentor_email, f.phone AS mentor_phone,
             smd.father_name, smd.father_contact, smd.father_email,
@@ -183,6 +190,8 @@ async function verifyParentAndGetMessages({ usn, verification }) {
   const registeredPhones = [
     row.father_contact,
     row.mother_contact,
+    row.parent_phone,
+    getParentPhoneForUsn(cleanUsn),
     row.emergency_contacts,
     row.student_phone
   ].map(normalizeDigits).filter(p => p.length >= 6);

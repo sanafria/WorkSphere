@@ -8,6 +8,7 @@
 const db = require('../config/db');
 const { computeAttendance, computeEligibility, subjectAttendanceStatus } = require('../utils/eligibility');
 const { evaluateIaAttendance, isProjectSubject } = require('./cieEngine');
+const { getFallbackStudentByUsnOrUserId, getFallbackFaculty, getParentPhoneForUsn } = require('../data/parentPhoneSeeds');
 
 // Fallback seed data matching Fig 8.4 (Student Shriya Daddikar 2SD24IS046)
 const FALLBACK_STUDENT_DATA = {
@@ -62,6 +63,8 @@ const getStudentOverview = async (userId) => {
          s.department,
          s.semester,
          s.section,
+         COALESCE(NULLIF(TRIM(s.phone), ''), NULLIF(TRIM(u.phone), ''), '') AS phone,
+         COALESCE(NULLIF(TRIM(s.parent_phone), ''), '') AS parent_phone,
          COALESCE(s.cgpa, 0.00) AS cgpa,
          COALESCE(s.sgpa, 0.00) AS sgpa,
          u.user_id,
@@ -82,6 +85,21 @@ const getStudentOverview = async (userId) => {
       const p = profileRes.rows[0];
       usn = p.usn;
       semester = p.semester || 5;
+      let parentPhone = p.parent_phone || '';
+      if (!parentPhone) {
+        try {
+          const smdRes = await db.query(
+            `SELECT father_contact, mother_contact FROM student_mentorship_details WHERE UPPER(usn) = UPPER($1) LIMIT 1`,
+            [p.usn]
+          );
+          if (smdRes.rows.length > 0) {
+            parentPhone = (smdRes.rows[0].father_contact || smdRes.rows[0].mother_contact || '').trim();
+          }
+        } catch (_) {}
+      }
+      if (!parentPhone) {
+        parentPhone = getParentPhoneForUsn(p.usn);
+      }
       studentProfile = {
         student_id: p.student_id,
         usn: p.usn,
@@ -91,11 +109,36 @@ const getStudentOverview = async (userId) => {
         department: p.department || 'Information Science & Engineering',
         semester: p.semester,
         section: p.section,
+        phone: p.phone || '',
+        parent_phone: parentPhone,
         cgpa: p.cgpa != null ? parseFloat(p.cgpa).toFixed(2) : '0.00',
         sgpa: p.sgpa != null ? parseFloat(p.sgpa).toFixed(2) : '0.00',
         mentor_name: p.mentor_name || 'None',
         mentor_email: p.mentor_name ? (p.mentor_email || '') : ''
       };
+    } else {
+      const fb = getFallbackStudentByUsnOrUserId(userId);
+      if (fb) {
+        usn = fb.usn;
+        semester = fb.semester || 5;
+        const mentor = getFallbackFaculty().find(f => f.faculty_id === fb.mentor_id);
+        studentProfile = {
+          student_id: fb.student_id,
+          usn: fb.usn,
+          roll_number: fb.usn,
+          name: fb.name,
+          email: fb.email,
+          department: fb.department || 'Information Science & Engineering',
+          semester: fb.semester,
+          section: fb.section || 'A',
+          phone: fb.phone || '',
+          parent_phone: fb.parent_phone || '',
+          cgpa: fb.cgpa != null ? parseFloat(fb.cgpa).toFixed(2) : '0.00',
+          sgpa: fb.sgpa != null ? parseFloat(fb.sgpa).toFixed(2) : '0.00',
+          mentor_name: mentor ? mentor.name : (fb.mentor_id || 'None'),
+          mentor_email: mentor ? mentor.email : ''
+        };
+      }
     }
 
     // 1b. Fetch student's chosen electives (so unchosen electives like HCI for ADS students are hidden)
@@ -268,6 +311,28 @@ const getStudentOverview = async (userId) => {
 
   } catch (error) {
     console.warn('[StudentOverview] Database query error:', error.message);
+    if (!studentProfile.parent_phone) {
+      const fb = getFallbackStudentByUsnOrUserId(userId) || getFallbackStudentByUsnOrUserId(studentProfile.usn);
+      if (fb) {
+        const mentor = getFallbackFaculty().find(f => f.faculty_id === fb.mentor_id);
+        studentProfile = {
+          student_id: fb.student_id,
+          usn: fb.usn,
+          roll_number: fb.usn,
+          name: fb.name,
+          email: fb.email,
+          department: fb.department || 'Information Science & Engineering',
+          semester: fb.semester,
+          section: fb.section || 'A',
+          phone: fb.phone || '',
+          parent_phone: fb.parent_phone || '',
+          cgpa: fb.cgpa != null ? parseFloat(fb.cgpa).toFixed(2) : '0.00',
+          sgpa: fb.sgpa != null ? parseFloat(fb.sgpa).toFixed(2) : '0.00',
+          mentor_name: mentor ? mentor.name : (fb.mentor_id || 'None'),
+          mentor_email: mentor ? mentor.email : ''
+        };
+      }
+    }
   }
 
   // Ensure announcements are populated even if primary student queries had an error

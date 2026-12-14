@@ -149,6 +149,8 @@
 
   <!-- Bootstrap Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Offline Dataset Fallback -->
+  <script src="../js/actualDataset.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
   <script src="../js/scannedPdfOcr.js"></script>
@@ -320,19 +322,28 @@
         const attList = attRes.data || [];
         const cieList = cieRes.data || [];
         const elig = eligRes.data || {};
+        const eligStatus = Array.isArray(elig)
+          ? (elig[0]?.status || p.status || 'Eligible')
+          : (elig.status || p.status || 'Eligible');
+        const dsStudent = Array.isArray(window.ACTUAL_STUDENTS)
+          ? window.ACTUAL_STUDENTS.find(s => String(s.usn || '').toUpperCase() === String(p.usn || usn).toUpperCase())
+          : null;
+        const studentPhone = p.phone || (dsStudent && dsStudent.phone) || '-';
+        const parentPhone = p.parent_phone || (dsStudent && dsStudent.parent_phone) || '-';
 
         body.innerHTML = `
           <div class="row mb-3">
             <div class="col-md-6">
-              <h5 class="fw-bold mb-1">${p.name}</h5>
-              <div class="badge bg-light text-primary font-monospace border">${p.usn}</div>
-              <div class="text-muted small mt-2"><i class="bi bi-envelope me-1"></i>${p.email}</div>
-              <div class="text-muted small"><i class="bi bi-telephone me-1"></i>${p.phone || '-'}</div>
+              <h5 class="fw-bold mb-1">${escapeHtml(p.name)}</h5>
+              <div class="badge bg-light text-primary font-monospace border">${escapeHtml(p.usn)}</div>
+              <div class="text-muted small mt-2"><i class="bi bi-envelope me-1"></i>${escapeHtml(p.email || '-')}</div>
+              <div class="text-muted small"><i class="bi bi-telephone me-1"></i>Student Phone: <strong class="text-dark">${escapeHtml(studentPhone)}</strong></div>
+              <div class="text-muted small"><i class="bi bi-telephone-forward me-1 text-primary"></i>Parent Phone: <strong class="text-dark">${escapeHtml(parentPhone)}</strong></div>
             </div>
             <div class="col-md-6 text-md-end mt-2 mt-md-0">
               <div class="badge bg-primary-subtle text-primary fs-6 p-2 mb-2">Sem ${p.semester} - Section ${p.section}</div>
-              <div>Assigned Mentor: <strong>${p.mentor_name || 'None'}</strong></div>
-              <div class="mt-1">Academic Status: <span class="badge ${elig.status === 'Eligible' ? 'bg-success' : 'bg-danger'}">${elig.status || 'Eligible'}</span></div>
+              <div>Assigned Mentor: <strong>${escapeHtml(p.mentor_name || 'None')}</strong></div>
+              <div class="mt-1">Academic Status: <span class="badge ${eligStatus === 'Eligible' ? 'bg-success' : 'bg-danger'}">${escapeHtml(eligStatus)}</span></div>
             </div>
           </div>
 

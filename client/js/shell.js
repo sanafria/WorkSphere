@@ -1411,22 +1411,28 @@
         if (role === 'student') {
           roleDetails.innerHTML = `
             <div class="row g-2">
-              <div class="col-sm-4">
+              <div class="col-sm-3">
                 <div class="ws-profile-info-pill">
                   <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Academic Year</small>
                   <div class="fw-bold text-dark">${profile.academic_year || '2026-2027'}</div>
                 </div>
               </div>
-              <div class="col-sm-4">
+              <div class="col-sm-3">
                 <div class="ws-profile-info-pill">
                   <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Semester & Sec</small>
                   <div class="fw-bold text-dark">Sem ${profile.semester || 1} - Sec ${profile.section || 'A'}</div>
                 </div>
               </div>
-              <div class="col-sm-4">
+              <div class="col-sm-3">
                 <div class="ws-profile-info-pill">
                   <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Assigned Mentor</small>
                   <div class="fw-bold text-dark text-truncate">${profile.mentor_name || 'None'}</div>
+                </div>
+              </div>
+              <div class="col-sm-3">
+                <div class="ws-profile-info-pill">
+                  <small class="text-muted text-uppercase fw-semibold" style="font-size:0.68rem;">Parent Phone</small>
+                  <div class="fw-bold text-dark">${profile.parent_phone || '--'}</div>
                 </div>
               </div>
             </div>

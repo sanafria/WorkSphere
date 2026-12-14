@@ -84,6 +84,7 @@ CREATE TABLE students (
     section CHAR(1) NOT NULL DEFAULT 'A',
     email VARCHAR(255) UNIQUE NOT NULL,
     phone VARCHAR(50),
+    parent_phone VARCHAR(50),
     dob VARCHAR(50),
     mentor_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
     cgpa NUMERIC(4,2) DEFAULT 0.00,

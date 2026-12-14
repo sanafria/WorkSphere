@@ -406,7 +406,7 @@ const getUserProfile = async (authUser) => {
       let s = null;
       try {
         const sRes = await db.query(
-          `SELECT s.usn, s.name, s.email, s.phone, s.dob, s.department, s.semester, s.section,
+          `SELECT s.usn, s.name, s.email, s.phone, s.parent_phone, s.dob, s.department, s.semester, s.section,
                   s.academic_year, s.mentor_id, f.name AS mentor_name
            FROM students s
            LEFT JOIN faculty f ON s.mentor_id = f.faculty_id
@@ -430,11 +430,36 @@ const getUserProfile = async (authUser) => {
         } catch (_) {}
       }
 
+      if (!s) {
+        try {
+          const { getFallbackStudentByUsnOrUserId } = require('../data/parentPhoneSeeds');
+          s = getFallbackStudentByUsnOrUserId(identifier || userId);
+        } catch (_) {}
+      }
+
       if (s) {
+        const { getParentPhoneForUsn } = require('../data/parentPhoneSeeds');
+        let parentPhone = (s.parent_phone || '').trim();
+        if (!parentPhone && s.usn) {
+          try {
+            const smdRes = await db.query(
+              `SELECT father_contact, mother_contact FROM student_mentorship_details WHERE UPPER(usn) = UPPER($1) LIMIT 1`,
+              [s.usn]
+            );
+            if (smdRes.rows.length > 0) {
+              parentPhone = (smdRes.rows[0].father_contact || smdRes.rows[0].mother_contact || '').trim();
+            }
+          } catch (_) {}
+        }
+        if (!parentPhone && s.usn) {
+          parentPhone = getParentPhoneForUsn(s.usn);
+        }
+
         profile.usn = s.usn;
         profile.name = s.name || profile.name;
         profile.email = s.email || profile.email;
         profile.phone = s.phone || profile.phone;
+        profile.parent_phone = parentPhone || '';
         profile.dob = s.dob || profile.dob;
         profile.department = s.department;
         profile.semester = s.semester;

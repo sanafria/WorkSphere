@@ -1,8 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+const { applyParentPhonesToStudents } = require('../src/data/parentPhoneSeeds');
 
 const faculty = JSON.parse(fs.readFileSync(path.join(__dirname, 'actual_faculty.json'), 'utf8'));
 const students = JSON.parse(fs.readFileSync(path.join(__dirname, 'actual_students.json'), 'utf8'));
+applyParentPhonesToStudents(students);
+fs.writeFileSync(path.join(__dirname, 'actual_students.json'), JSON.stringify(students, null, 2), 'utf8');
 
 // Build workload data for all 11 faculty
 const workloads = [
@@ -255,11 +258,13 @@ const jsContent = `/**
  * Enables 100% full-featured offline and cloud-resilient operation.
  */
 
-window.ACTUAL_FACULTY = ${JSON.stringify(faculty, null, 2)};
+const _globalScope = (typeof window !== 'undefined') ? window : (typeof global !== 'undefined' ? global : this);
 
-window.ACTUAL_STUDENTS = ${JSON.stringify(students, null, 2)};
+_globalScope.ACTUAL_FACULTY = ${JSON.stringify(faculty, null, 2)};
 
-window.ACTUAL_FACULTY_WORKLOAD = ${JSON.stringify(workloads, null, 2)};
+_globalScope.ACTUAL_STUDENTS = ${JSON.stringify(students, null, 2)};
+
+_globalScope.ACTUAL_FACULTY_WORKLOAD = ${JSON.stringify(workloads, null, 2)};
 `;
 
 fs.writeFileSync(path.join(__dirname, '..', '..', 'client', 'js', 'actualDataset.js'), jsContent, 'utf8');

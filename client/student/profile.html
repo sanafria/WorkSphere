@@ -307,6 +307,10 @@
                     <span class="info-value" id="overviewDetailPhone">--</span>
                   </div>
                   <div class="info-item">
+                    <span class="info-label">Parent Phone</span>
+                    <span class="info-value" id="overviewDetailParentPhone">--</span>
+                  </div>
+                  <div class="info-item">
                     <span class="info-label">College Email</span>
                     <span class="info-value" id="overviewDetailEmail">--</span>
                   </div>
@@ -508,6 +512,7 @@
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/actualDataset.js"></script>
   <script src="../js/toast.js"></script>
   <script src="../js/shell.js"></script>
   <script>
@@ -562,6 +567,23 @@
         }
       });
 
+      const findDatasetStudent = (usn) => {
+        if (!Array.isArray(window.ACTUAL_STUDENTS) || !usn) return null;
+        return window.ACTUAL_STUDENTS.find(s => String(s.usn || '').toUpperCase() === String(usn).toUpperCase()) || null;
+      };
+
+      const applyPhoneDetails = (phoneVal, parentPhoneVal, fallbackUsn) => {
+        const ds = findDatasetStudent(fallbackUsn);
+        const resolvedPhone = phoneVal || (cachedUser && cachedUser.phone) || (ds && ds.phone) || '';
+        const resolvedParentPhone = parentPhoneVal || (cachedUser && cachedUser.parent_phone) || (ds && ds.parent_phone) || '';
+        const phoneEl = document.getElementById('overviewDetailPhone');
+        if (phoneEl && resolvedPhone) phoneEl.textContent = resolvedPhone;
+        const parentPhoneEl = document.getElementById('overviewDetailParentPhone');
+        if (parentPhoneEl && resolvedParentPhone) parentPhoneEl.textContent = resolvedParentPhone;
+      };
+
+      applyPhoneDetails(null, null, userUsn);
+
       // 3. Fetch live overview and authenticated student profile
       try {
         const token = (typeof getToken === 'function') ? getToken() : (localStorage.getItem('token') || localStorage.getItem('token_student'));
@@ -606,10 +628,7 @@
               if (mentorEl) mentorEl.innerHTML = `<a href="mentor.html" class="text-decoration-none">${profile.mentor_name}</a>`;
             }
 
-            if (profile.phone) {
-              const phoneEl = document.getElementById('overviewDetailPhone');
-              if (phoneEl) phoneEl.textContent = profile.phone;
-            }
+            applyPhoneDetails(profile.phone, profile.parent_phone, liveUsn);
 
             if (kpis.cgpa !== undefined && kpis.cgpa !== null) {
               const cgpaEl = document.getElementById('metricCgpa');
@@ -683,6 +702,9 @@
             const u = profJson.data || profJson.user || profJson;
             if (u && u.profile_photo) {
               applyProfilePhoto(u.profile_photo);
+            }
+            if (u && (u.phone || u.parent_phone)) {
+              applyPhoneDetails(u.phone, u.parent_phone, u.usn || userUsn);
             }
           }
         }

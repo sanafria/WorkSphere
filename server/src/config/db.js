@@ -98,6 +98,7 @@ const ensureSchemaColumns = async () => {
         ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
         ALTER TABLE users ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
         ALTER TABLE students ADD COLUMN IF NOT EXISTS phone VARCHAR(50);
+        ALTER TABLE students ADD COLUMN IF NOT EXISTS parent_phone VARCHAR(50);
         ALTER TABLE students ADD COLUMN IF NOT EXISTS dob VARCHAR(50);
         ALTER TABLE students ADD COLUMN IF NOT EXISTS academic_year VARCHAR(20) DEFAULT '2026-2027';
         ALTER TABLE students ADD COLUMN IF NOT EXISTS cgpa NUMERIC(4,2) DEFAULT 0.00;
@@ -295,6 +296,10 @@ const ensureSchemaColumns = async () => {
         CREATE INDEX IF NOT EXISTS idx_faculty_pub_year ON faculty_publications(year DESC);
       `);
       schemaEnsured = true;
+      try {
+        const { syncParentPhonesToDb } = require('../data/parentPhoneSeeds');
+        await syncParentPhonesToDb(pool);
+      } catch (_) { }
       try {
         const seedCheck = await pool.query(`SELECT COUNT(*)::int AS cnt FROM subjects WHERE academic_year = '2025-2026'`);
         if ((seedCheck.rows[0]?.cnt || 0) === 0) {
