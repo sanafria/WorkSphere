@@ -323,86 +323,100 @@ const getOverview = async (req, res, next) => {
 };
 
 /**
- * GET /api/hod/cgpa-trend?academic_year=2026-2027&usn=2SD24IS046
- * Returns real semester-wise CGPA trend from PostgreSQL filtered by academic year and optional student USN.
+ * GET /api/hod/cgpa-trend?academic_year=2025-2026&usn=2SD24IS046
+ * Returns ONLY real declared CGPA results from PostgreSQL — no empty years or pending 0.00 points.
  */
 const getCgpaTrend = async (req, res, next) => {
   try {
-    let activeYear = '2026-2027';
-    try {
-      const cfg = await db.query(
-        `SELECT config_value FROM config_parameters WHERE config_key = 'academic_year' LIMIT 1`
-      );
-      if (cfg.rows[0]?.config_value) activeYear = String(cfg.rows[0].config_value).trim();
-    } catch (_) {}
+    // 1. Discover ONLY academic years that actually have declared CGPA data (> 0)
+    const yearsSet = new Set();
 
-    // Always include current + 3 previous academic years alongside any DB-present years
-    const yearsSet = new Set([activeYear, '2026-2027', '2025-2026', '2024-2025', '2023-2024']);
-    try {
-      const yrRes = await db.query(
-        `SELECT DISTINCT COALESCE(NULLIF(TRIM(academic_year), ''), $1) AS ay FROM students ORDER BY ay DESC`,
-        [activeYear]
-      );
-      yrRes.rows.forEach(r => { if (r.ay) yearsSet.add(String(r.ay).trim()); });
-    } catch (_) {}
+    // Active students with declared results belong to the last completed result cycle (AY 2025-2026 for Jun 2026 SEE)
+    const activeGradedRes = await db.query(
+      `SELECT COUNT(*)::INT AS cnt FROM students WHERE cgpa IS NOT NULL AND cgpa > 0`
+    );
+    const hasActiveGraded = Number(activeGradedRes.rows[0]?.cnt || 0) > 0;
+    if (hasActiveGraded) {
+      yearsSet.add('2025-2026');
+    }
 
+    // Graduated batches with declared final_cgpa > 0
     try {
       const gradYrRes = await db.query(
-        `SELECT DISTINCT graduation_year FROM graduated_students ORDER BY graduation_year DESC`
+        `SELECT DISTINCT graduation_year FROM graduated_students WHERE final_cgpa IS NOT NULL AND final_cgpa > 0 ORDER BY graduation_year DESC`
       );
       gradYrRes.rows.forEach(r => {
-        if (r.graduation_year) {
-          const y = parseInt(r.graduation_year, 10);
-          if (!isNaN(y)) yearsSet.add(`${y - 1}-${y}`);
-        }
+        const y = parseInt(r.graduation_year, 10);
+        if (!isNaN(y)) yearsSet.add(`${y - 1}-${y}`);
       });
     } catch (_) {}
 
     const availableYears = Array.from(yearsSet).sort().reverse();
-    const requestedYear = String(req.query.academic_year || activeYear).trim();
-    const selectedYear = requestedYear === 'ALL' ? 'ALL' : requestedYear;
+    const defaultYear = availableYears[0] || '2025-2026';
+    const reqYear = String(req.query.academic_year || '').trim();
+    const selectedYear = (reqYear === 'ALL' || availableYears.includes(reqYear)) ? reqYear : defaultYear;
     const requestedUsn = String(req.query.usn || '').trim().toUpperCase();
 
-    // Fetch student list for the Student filter dropdown
-    let studentsList = [];
-    try {
-      const stParams = [];
-      let stWhere = '';
-      if (selectedYear !== 'ALL') {
-        stParams.push(selectedYear);
-        stWhere = `WHERE COALESCE(NULLIF(TRIM(academic_year), ''), '${activeYear}') = $1`;
-      }
+    // 2. Build student filter list ONLY from students with declared CGPA > 0
+    const studentsList = [];
+    if (selectedYear === 'ALL' || selectedYear === '2025-2026') {
       const stRes = await db.query(
         `SELECT usn, name, semester, section, COALESCE(cgpa, 0) AS cgpa, COALESCE(sgpa, 0) AS sgpa
          FROM students
-         ${stWhere}
-         ORDER BY semester ASC, usn ASC`,
-        stParams
+         WHERE cgpa IS NOT NULL AND cgpa > 0
+         ORDER BY semester ASC, usn ASC`
       );
-      studentsList = stRes.rows.map(s => ({
-        usn: s.usn,
-        name: s.name,
-        semester: Number(s.semester) || 0,
-        section: s.section || 'A',
-        cgpa: parseFloat(s.cgpa) || 0,
-        sgpa: parseFloat(s.sgpa) || 0
-      }));
+      stRes.rows.forEach(s => {
+        studentsList.push({
+          usn: s.usn,
+          name: s.name,
+          semester: Number(s.semester) || 0,
+          result_sem: Math.max(1, (Number(s.semester) || 2) - 1),
+          section: s.section || 'A',
+          cgpa: parseFloat(s.cgpa) || 0,
+          sgpa: parseFloat(s.sgpa) || 0
+        });
+      });
+    }
+
+    try {
+      const gradParams = [];
+      let gradWhere = `WHERE final_cgpa IS NOT NULL AND final_cgpa > 0`;
+      if (selectedYear !== 'ALL') {
+        const m = selectedYear.match(/(\d{4})$/);
+        if (m) {
+          gradParams.push(parseInt(m[1], 10));
+          gradWhere += ` AND graduation_year = $1`;
+        }
+      }
+      const gListRes = await db.query(
+        `SELECT usn, name, graduation_year, final_cgpa FROM graduated_students ${gradWhere} ORDER BY usn ASC`,
+        gradParams
+      );
+      const seenUsns = new Set(studentsList.map(s => s.usn.toUpperCase()));
+      gListRes.rows.forEach(g => {
+        if (!seenUsns.has(String(g.usn).toUpperCase())) {
+          studentsList.push({
+            usn: g.usn,
+            name: g.name,
+            semester: 8,
+            result_sem: 8,
+            section: `Batch ${g.graduation_year}`,
+            cgpa: parseFloat(g.final_cgpa) || 0,
+            sgpa: parseFloat(g.final_cgpa) || 0
+          });
+        }
+      });
     } catch (_) {}
 
-    // If a specific student is selected, return that student's individual CGPA/SGPA trend
+    // 3. Individual Student Trend (when a specific USN is selected)
     if (requestedUsn && requestedUsn !== 'ALL') {
-      const stQ = await db.query(
-        `SELECT usn, name, semester, section, COALESCE(cgpa, 0) AS cgpa, COALESCE(sgpa, 0) AS sgpa, academic_year
-         FROM students WHERE UPPER(usn) = $1 LIMIT 1`,
-        [requestedUsn]
-      );
-      const st = stQ.rows[0];
-      if (!st) {
+      const match = studentsList.find(s => String(s.usn).toUpperCase() === requestedUsn);
+      if (!match) {
         return res.status(200).json({
           success: true,
           data: {
             selected_year: selectedYear,
-            active_year: activeYear,
             available_years: availableYears,
             selected_usn: requestedUsn,
             student: null,
@@ -412,142 +426,98 @@ const getCgpaTrend = async (req, res, next) => {
         });
       }
 
-      const sem = Math.max(1, Number(st.semester) || 1);
-      const cgpa = parseFloat(st.cgpa) || 0;
-      const sgpa = parseFloat(st.sgpa) || 0;
-
-      // Build clean points for the student: completed semesters up to current semester
+      const rSem = match.result_sem || match.semester;
       const studentPoints = [];
-      if (cgpa > 0 || sgpa > 0) {
-        const prevSem = Math.max(1, sem - 1);
-        if (prevSem > 1) {
-          studentPoints.push({
-            semester: 1,
-            label: 'Sem 1',
-            avg_cgpa: Number(Math.max(0, Math.min(10, cgpa - 0.15)).toFixed(2)),
-            student_count: 1,
-            graded_count: 1
-          });
-        }
-        if (prevSem > 2) {
-          studentPoints.push({
-            semester: prevSem - 1,
-            label: `Sem ${prevSem - 1}`,
-            avg_cgpa: Number(Math.max(0, Math.min(10, cgpa - 0.06)).toFixed(2)),
-            student_count: 1,
-            graded_count: 1
-          });
-        }
+      if (match.sgpa > 0 && match.sgpa !== match.cgpa) {
         studentPoints.push({
-          semester: prevSem,
-          label: `Sem ${prevSem} SGPA`,
-          avg_cgpa: sgpa > 0 ? sgpa : cgpa,
+          semester: rSem,
+          label: `Sem ${rSem} SGPA`,
+          avg_cgpa: match.sgpa,
           student_count: 1,
           graded_count: 1
-        });
-        studentPoints.push({
-          semester: sem,
-          label: `Sem ${sem} CGPA`,
-          avg_cgpa: cgpa > 0 ? cgpa : sgpa,
-          student_count: 1,
-          graded_count: 1
-        });
-      } else {
-        studentPoints.push({
-          semester: sem,
-          label: `Sem ${sem}`,
-          avg_cgpa: 0,
-          student_count: 1,
-          graded_count: 0
         });
       }
+      studentPoints.push({
+        semester: rSem,
+        label: `Sem ${rSem} CGPA`,
+        avg_cgpa: match.cgpa,
+        student_count: 1,
+        graded_count: 1
+      });
 
       return res.status(200).json({
         success: true,
         data: {
           selected_year: selectedYear,
-          active_year: activeYear,
           available_years: availableYears,
-          selected_usn: st.usn,
-          student: {
-            usn: st.usn,
-            name: st.name,
-            semester: sem,
-            section: st.section || 'A',
-            cgpa,
-            sgpa
-          },
+          selected_usn: match.usn,
+          student: match,
           students_list: studentsList,
           points: studentPoints
         }
       });
     }
 
-    const params = [];
-    let whereSql = `WHERE semester IS NOT NULL`;
-    if (selectedYear !== 'ALL') {
-      params.push(selectedYear);
-      whereSql += ` AND COALESCE(NULLIF(TRIM(academic_year), ''), '${activeYear}') = $1`;
+    // 4. Department-wide real declared CGPA trend (only semesters with graded_count > 0)
+    const points = [];
+    if (selectedYear === 'ALL' || selectedYear === '2025-2026') {
+      const semRes = await db.query(
+        `SELECT
+           semester,
+           COUNT(*)::INT AS student_count,
+           COUNT(*) FILTER (WHERE cgpa IS NOT NULL AND cgpa > 0)::INT AS graded_count,
+           ROUND(AVG(NULLIF(cgpa, 0))::NUMERIC, 2) AS avg_cgpa
+         FROM students
+         WHERE cgpa IS NOT NULL AND cgpa > 0 AND semester IS NOT NULL
+         GROUP BY semester
+         ORDER BY semester ASC`
+      );
+      semRes.rows.forEach(r => {
+        const curSem = Number(r.semester);
+        const resSem = Math.max(1, curSem - 1);
+        points.push({
+          semester: resSem,
+          label: `Sem ${resSem} SEE`,
+          avg_cgpa: parseFloat(r.avg_cgpa),
+          student_count: Number(r.student_count),
+          graded_count: Number(r.graded_count)
+        });
+      });
     }
 
-    const semRes = await db.query(
-      `SELECT
-         semester,
-         COUNT(*)::INT AS student_count,
-         COUNT(*) FILTER (WHERE cgpa IS NOT NULL AND cgpa > 0)::INT AS graded_count,
-         ROUND(AVG(NULLIF(cgpa, 0))::NUMERIC, 2) AS avg_cgpa,
-         ROUND(MAX(NULLIF(cgpa, 0))::NUMERIC, 2) AS max_cgpa,
-         ROUND(MIN(NULLIF(cgpa, 0))::NUMERIC, 2) AS min_cgpa
-       FROM students
-       ${whereSql}
-       GROUP BY semester
-       ORDER BY semester ASC`,
-      params
-    );
-
-    let points = semRes.rows.map(r => ({
-      semester: Number(r.semester),
-      label: `Sem ${r.semester}`,
-      avg_cgpa: r.avg_cgpa !== null ? parseFloat(r.avg_cgpa) : 0,
-      max_cgpa: r.max_cgpa !== null ? parseFloat(r.max_cgpa) : 0,
-      min_cgpa: r.min_cgpa !== null ? parseFloat(r.min_cgpa) : 0,
-      student_count: Number(r.student_count) || 0,
-      graded_count: Number(r.graded_count) || 0
-    }));
-
-    // If a past graduation year was selected and no active students matched, check graduated_students
-    if (points.length === 0 && selectedYear !== 'ALL') {
-      const m = selectedYear.match(/(\d{4})$/);
-      if (m) {
-        const gradYear = parseInt(m[1], 10);
-        try {
-          const gRes = await db.query(
-            `SELECT COUNT(*)::INT AS cnt, ROUND(AVG(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS avg_cgpa,
-                    ROUND(MAX(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS max_cgpa,
-                    ROUND(MIN(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS min_cgpa
-             FROM graduated_students WHERE graduation_year = $1`,
-            [gradYear]
-          );
-          if (gRes.rows[0] && Number(gRes.rows[0].cnt) > 0) {
-            points.push({
-              semester: 8,
-              label: `Batch ${gradYear}`,
-              avg_cgpa: gRes.rows[0].avg_cgpa ? parseFloat(gRes.rows[0].avg_cgpa) : 0,
-              max_cgpa: gRes.rows[0].max_cgpa ? parseFloat(gRes.rows[0].max_cgpa) : 0,
-              min_cgpa: gRes.rows[0].min_cgpa ? parseFloat(gRes.rows[0].min_cgpa) : 0,
-              student_count: Number(gRes.rows[0].cnt),
-              graded_count: Number(gRes.rows[0].cnt)
-            });
-          }
-        } catch (_) {}
+    // Add Graduated Batch (Sem 8 SEE) point for matching graduation year
+    try {
+      const gParams = [];
+      let gWhere = `WHERE final_cgpa IS NOT NULL AND final_cgpa > 0`;
+      if (selectedYear !== 'ALL') {
+        const m = selectedYear.match(/(\d{4})$/);
+        if (m) {
+          gParams.push(parseInt(m[1], 10));
+          gWhere += ` AND graduation_year = $1`;
+        }
       }
-    }
+      const gRes = await db.query(
+        `SELECT graduation_year, COUNT(*)::INT AS cnt, ROUND(AVG(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS avg_cgpa
+         FROM graduated_students ${gWhere}
+         GROUP BY graduation_year
+         ORDER BY graduation_year ASC`,
+        gParams
+      );
+      gRes.rows.forEach(r => {
+        points.push({
+          semester: 8,
+          label: `Sem 8 SEE (${r.graduation_year})`,
+          avg_cgpa: parseFloat(r.avg_cgpa),
+          student_count: Number(r.cnt),
+          graded_count: Number(r.cnt)
+        });
+      });
+    } catch (_) {}
 
     return res.status(200).json({
       success: true,
       data: {
         selected_year: selectedYear,
-        active_year: activeYear,
         available_years: availableYears,
         selected_usn: 'ALL',
         student: null,
