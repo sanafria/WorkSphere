@@ -173,25 +173,25 @@
             </div>
             <button type="submit" class="btn-primary-full" id="mRespUpBtn">Upload Document</button>
           </form>
+
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Publish Notification</div>
+          <form id="mRespNotifForm" class="m-form">
+            <div><input class="m-input" id="mNotifTitle" type="text" required placeholder="Notification Title" /></div>
+            <div>
+              <select class="m-select" id="mNotifAud">
+                <option value="Students">Students Only</option>
+                <option value="Faculty">Faculty Only</option>
+                <option value="All">All (Students & Faculty)</option>
+              </select>
+            </div>
+            <div><textarea class="m-textarea" id="mNotifBody" rows="3" required placeholder="Notification message..."></textarea></div>
+            <button type="submit" class="btn-primary-full" id="mNotifBtn" style="background:#047857;">Publish Notification</button>
+          </form>
         ` : `
           <div class="m-card" style="font-size:11.5px; color:var(--ink-muted); margin-bottom:12px; background:var(--bg);">
-            <i class="bi bi-lock"></i> Document uploads here are restricted to <strong>${esc(resp.faculty)}</strong> (and HOD).
+            <i class="bi bi-lock"></i> Uploads and committee notifications here are restricted to <strong>${esc(resp.faculty)}</strong> (and HOD).
           </div>
         `}
-
-        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Publish Notification</div>
-        <form id="mRespNotifForm" class="m-form">
-          <div><input class="m-input" id="mNotifTitle" type="text" required placeholder="Notification Title" /></div>
-          <div>
-            <select class="m-select" id="mNotifAud">
-              <option value="Students">Students Only</option>
-              <option value="Faculty">Faculty Only</option>
-              <option value="All">All (Students & Faculty)</option>
-            </select>
-          </div>
-          <div><textarea class="m-textarea" id="mNotifBody" rows="3" required placeholder="Notification message..."></textarea></div>
-          <button type="submit" class="btn-primary-full" id="mNotifBtn" style="background:#047857;">Publish Notification</button>
-        </form>
       `;
 
       const upForm = document.getElementById('mRespUpForm');
@@ -226,7 +226,8 @@
         }
       };
 
-      document.getElementById('mRespNotifForm').onsubmit = async (ev) => {
+      const notifForm = document.getElementById('mRespNotifForm');
+      if (notifForm) notifForm.onsubmit = async (ev) => {
         ev.preventDefault();
         const btn = document.getElementById('mNotifBtn');
         btn.disabled = true;

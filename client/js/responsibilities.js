@@ -511,11 +511,13 @@
     document.getElementById('wsRespUploadMsg').innerHTML = '';
     document.getElementById('wsRespNotifyMsg').innerHTML = '';
 
-    // Show Upload Document tab ONLY for the faculty assigned to this responsibility (or HOD/Admin)
+    // Show Upload Document and Publish Notification tabs ONLY for the faculty assigned to this responsibility (or HOD/Admin)
     const user = currentUserRef || (window.WorkSphereShell && window.WorkSphereShell.currentUser) || null;
     const canUploadHere = canManageResponsibility(resp, user);
     const uploadTabLi = document.getElementById('tab-resp-upload')?.closest('li');
+    const notifyTabLi = document.getElementById('tab-resp-notify')?.closest('li');
     if (uploadTabLi) uploadTabLi.style.display = canUploadHere ? '' : 'none';
+    if (notifyTabLi) notifyTabLi.style.display = canUploadHere ? '' : 'none';
 
     // Pre-select smart notification default for this responsibility
     const studentRadio = document.getElementById('wsRespModeStudent');

@@ -251,7 +251,19 @@ exports.deleteDocument = async (req, res, next) => {
 
 exports.publishNotification = async (req, res, next) => {
   try {
+    const { responsibilityId } = req.params;
     const { title, message, target_audience, responsibility_title } = req.body || {};
+
+    if (!canManageResponsibility(req.user, responsibilityId)) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied: You can only publish notifications from your own assigned responsibility.'
+      });
+    }
+
     if (!title || !String(title).trim() || !message || !String(message).trim()) {
       return res.status(400).json({ success: false, message: 'Notification title and message are required.' });
     }
