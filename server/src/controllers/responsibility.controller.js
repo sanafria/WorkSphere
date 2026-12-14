@@ -33,6 +33,28 @@ exports.uploadMiddleware = multer({
   limits: { fileSize: 50 * 1024 * 1024 }
 }).single('document');
 
+const RESPONSIBILITY_OWNERS = {
+  'chairman-all-committees': ['jagadeesh', 'pujari', 'hod-ise', 'hod'],
+  'ia-timetable-coordinator': ['deepa', 'kalasad', 'bendigeri'],
+  'student-achievement-varsha': ['varsha', 'jadhav', 'isdt24'],
+  'student-achievement-tanweer': ['tanweer', 'ahmed', 'isdt16'],
+  'dugc-coordinator': ['pushpalata', 'pushpalatha', 'nikkam'],
+  'boe-iqac-coordinator': ['anita', 'dixit']
+};
+
+function canManageResponsibility(user, responsibilityId) {
+  if (!user) return false;
+  const role = String(user.role || '').toLowerCase();
+  // HOD (Chairman of all committees) and Admin can manage any committee
+  if (role === 'hod' || role === 'admin') return true;
+  const keys = RESPONSIBILITY_OWNERS[responsibilityId] || [];
+  const hay = [user.name, user.identifier, user.faculty_id, user.email]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return keys.some(k => hay.includes(k));
+}
+
 let tableReady = false;
 async function ensureTable() {
   if (tableReady) return;
@@ -90,6 +112,16 @@ exports.uploadDocument = async (req, res, next) => {
     await ensureTable();
     const { responsibilityId } = req.params;
     const { title, description, doc_type, notify_students, responsibility_title } = req.body || {};
+
+    if (!canManageResponsibility(req.user, responsibilityId)) {
+      if (req.file && fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (_) {}
+      }
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied: Only the faculty member assigned to this responsibility (or HOD) can upload documents here.'
+      });
+    }
 
     if (!title || !String(title).trim()) {
       return res.status(400).json({ success: false, message: 'Document title is required.' });
@@ -198,8 +230,8 @@ exports.deleteDocument = async (req, res, next) => {
     }
 
     const doc = existing.rows[0];
-    if (role !== 'hod' && role !== 'admin' && doc.uploaded_by_user_id && String(doc.uploaded_by_user_id) !== String(userId)) {
-      return res.status(403).json({ success: false, message: 'You can only delete documents you uploaded.' });
+    if (!canManageResponsibility(req.user, responsibilityId) && doc.uploaded_by_user_id && String(doc.uploaded_by_user_id) !== String(userId)) {
+      return res.status(403).json({ success: false, message: 'Access denied: Only the assigned coordinator or HOD can delete documents here.' });
     }
 
     await db.query(`DELETE FROM responsibility_documents WHERE doc_id = $1`, [docId]);

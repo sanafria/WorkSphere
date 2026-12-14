@@ -161,6 +161,17 @@
     return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
   }
 
+  function canManageResponsibility(resp, user) {
+    if (!resp || !user) return false;
+    const role = String(user.role || '').toLowerCase();
+    if (role === 'hod' || role === 'admin') return true;
+    const hay = [user.name, user.identifier, user.faculty_id, user.email]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return resp.matchKeys.some(k => hay.includes(k));
+  }
+
   function getResponsibilitiesForUser(user) {
     if (!user) return [];
     const hay = [user.name, user.identifier, user.faculty_id, user.email, user.role]
@@ -326,12 +337,16 @@
       const docs = Array.isArray(res?.data) ? res.data : [];
       if (countEl) countEl.textContent = docs.length;
 
+      const resp = DEPARTMENTAL_RESPONSIBILITIES.find(r => r.id === respId);
+      const user = currentUserRef || (window.WorkSphereShell && window.WorkSphereShell.currentUser) || null;
+      const canEdit = canManageResponsibility(resp, user);
+
       if (docs.length === 0) {
         container.innerHTML = `
           <div class="text-center py-5 text-muted border rounded-3 bg-light">
             <i class="bi bi-folder2-open fs-2 d-block mb-2"></i>
             <div class="fw-semibold">No documents uploaded for this responsibility yet.</div>
-            <div class="small mt-1">Switch to the <strong>Upload Document</strong> tab to upload timetables, circulars, or committee files in any format.</div>
+            <div class="small mt-1">${canEdit ? 'Switch to the <strong>Upload Document</strong> tab to upload timetables, circulars, or committee files in any format.' : `Only ${esc(resp?.facultyName || 'the assigned coordinator')} or HOD can upload documents here.`}</div>
           </div>
         `;
         return;
@@ -364,9 +379,7 @@
                 <a href="${esc(d.file_path)}" download="${esc(d.file_name || d.title)}" class="btn btn-sm btn-outline-secondary" title="Download">
                   <i class="bi bi-download"></i>
                 </a>
-                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="WorkSphereResponsibilities.deleteDoc('${esc(respId)}', ${Number(d.doc_id)})">
-                  <i class="bi bi-trash"></i>
-                </button>
+                ${canEdit ? `<button type="button" class="btn btn-sm btn-outline-danger" title="Delete" onclick="WorkSphereResponsibilities.deleteDoc('${esc(respId)}', ${Number(d.doc_id)})"><i class="bi bi-trash"></i></button>` : ''}
               </div>
             </div>
           `).join('')}
@@ -498,6 +511,12 @@
     document.getElementById('wsRespUploadMsg').innerHTML = '';
     document.getElementById('wsRespNotifyMsg').innerHTML = '';
 
+    // Show Upload Document tab ONLY for the faculty assigned to this responsibility (or HOD/Admin)
+    const user = currentUserRef || (window.WorkSphereShell && window.WorkSphereShell.currentUser) || null;
+    const canUploadHere = canManageResponsibility(resp, user);
+    const uploadTabLi = document.getElementById('tab-resp-upload')?.closest('li');
+    if (uploadTabLi) uploadTabLi.style.display = canUploadHere ? '' : 'none';
+
     // Pre-select smart notification default for this responsibility
     const studentRadio = document.getElementById('wsRespModeStudent');
     const deptRadio = document.getElementById('wsRespModeDept');
@@ -547,7 +566,7 @@
               <p class="text-muted mb-2" style="font-size: 0.78rem; line-height: 1.45;">${esc(r.scope)}</p>
             </div>
             <div class="d-flex align-items-center justify-content-between pt-2 border-top" style="font-size: 0.74rem; color: ${r.badgeColor}; font-weight: 600;">
-              <span><i class="bi bi-folder2-open me-1"></i>View Duties, Upload &amp; Notify</span>
+              <span><i class="bi ${canManageResponsibility(r, highlightUser) ? 'bi-cloud-arrow-up' : 'bi-eye'} me-1"></i>${canManageResponsibility(r, highlightUser) ? 'Manage, Upload & Notify' : 'View Duties & Documents'}</span>
               <i class="bi bi-arrow-right"></i>
             </div>
           </div>

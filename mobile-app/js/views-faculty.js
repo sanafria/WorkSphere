@@ -128,6 +128,10 @@
       docs = Array.isArray(res?.data) ? res.data : [];
     } catch (_) {}
 
+    const userHay = `${state.user?.name || ''} ${state.user?.identifier || ''} ${state.user?.email || ''}`.toLowerCase();
+    const role = String(state.user?.role || '').toLowerCase();
+    const canUploadHere = role === 'hod' || role === 'admin' || (resp.keys || []).some(k => userHay.includes(k));
+
     const renderSheet = () => {
       el.sheetBody.innerHTML = `
         <div class="m-card" style="margin-bottom:10px; background:var(--bg);">
@@ -156,18 +160,24 @@
             </div>`
         }
 
-        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Upload Document (Any Format)</div>
-        <form id="mRespUpForm" class="m-form" style="margin-bottom:14px;">
-          <div><input class="m-input" id="mRespTitle" type="text" required placeholder="Document Title (e.g., IA-2 Timetable)" /></div>
-          <div><input class="m-input" id="mRespFile" type="file" required /></div>
-          <div>
-            <select class="m-select" id="mRespMode">
-              <option value="student_notice" ${resp.defaultNotify ? 'selected' : ''}>Student-Facing (Notify Students)</option>
-              <option value="departmental" ${!resp.defaultNotify ? 'selected' : ''}>Departmental Only (Do NOT Notify Students)</option>
-            </select>
+        ${canUploadHere ? `
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Upload Document (Any Format)</div>
+          <form id="mRespUpForm" class="m-form" style="margin-bottom:14px;">
+            <div><input class="m-input" id="mRespTitle" type="text" required placeholder="Document Title (e.g., IA-2 Timetable)" /></div>
+            <div><input class="m-input" id="mRespFile" type="file" required /></div>
+            <div>
+              <select class="m-select" id="mRespMode">
+                <option value="student_notice" ${resp.defaultNotify ? 'selected' : ''}>Student-Facing (Notify Students)</option>
+                <option value="departmental" ${!resp.defaultNotify ? 'selected' : ''}>Departmental Only (Do NOT Notify Students)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary-full" id="mRespUpBtn">Upload Document</button>
+          </form>
+        ` : `
+          <div class="m-card" style="font-size:11.5px; color:var(--ink-muted); margin-bottom:12px; background:var(--bg);">
+            <i class="bi bi-lock"></i> Document uploads here are restricted to <strong>${esc(resp.faculty)}</strong> (and HOD).
           </div>
-          <button type="submit" class="btn-primary-full" id="mRespUpBtn">Upload Document</button>
-        </form>
+        `}
 
         <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Publish Notification</div>
         <form id="mRespNotifForm" class="m-form">
@@ -184,7 +194,8 @@
         </form>
       `;
 
-      document.getElementById('mRespUpForm').onsubmit = async (ev) => {
+      const upForm = document.getElementById('mRespUpForm');
+      if (upForm) upForm.onsubmit = async (ev) => {
         ev.preventDefault();
         const btn = document.getElementById('mRespUpBtn');
         const fileEl = document.getElementById('mRespFile');
@@ -341,7 +352,7 @@
                 ${isMine ? '<span class="pill pill-safe">Your Role</span>' : '<i class="bi bi-chevron-right" style="color:var(--ink-light)"></i>'}
               </div>
               <p class="card-meta" style="margin-top:4px;">${esc(r.scope)}</p>
-              <div style="font-size:11px; color:var(--primary); font-weight:700; margin-top:6px;"><i class="bi bi-folder2-open"></i> Tap to view duties, upload &amp; notify</div>
+              <div style="font-size:11px; color:var(--primary); font-weight:700; margin-top:6px;"><i class="bi ${isMine ? 'bi-cloud-arrow-up' : 'bi-eye'}"></i> ${isMine ? 'Tap to manage, upload & notify' : 'Tap to view duties & documents'}</div>
             </div>
           `;
         }).join('');
