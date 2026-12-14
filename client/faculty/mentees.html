@@ -641,12 +641,17 @@
         const lastMeetingStr = st.last_meeting_date ? WorkSphereShell.formatDate(st.last_meeting_date) : '<span class="text-muted fst-italic">None logged</span>';
 
         return `
-          <tr>
+          <tr style="cursor: pointer;" onclick="if (!event.target.closest('button, a, .btn-group')) openProfileModal('${escapeHtml(st.usn)}')" title="Click to open ${escapeHtml(st.student_name)}'s profile">
             <td>
-              <code class="fw-bold text-dark fs-6">${escapeHtml(st.usn)}</code>
+              <a href="javascript:void(0)" onclick="event.stopPropagation(); openProfileModal('${escapeHtml(st.usn)}')" class="text-decoration-none">
+                <code class="fw-bold text-primary fs-6">${escapeHtml(st.usn)}</code>
+              </a>
             </td>
             <td>
-              <div class="fw-bold text-dark">${escapeHtml(st.student_name)}</div>
+              <a href="javascript:void(0)" onclick="event.stopPropagation(); openProfileModal('${escapeHtml(st.usn)}')" class="fw-bold text-dark text-decoration-none mentee-name-link" style="display: inline-flex; align-items: center; gap: 5px;" onmouseover="this.style.color='#1B4332'; this.style.textDecoration='underline'" onmouseout="this.style.color=''; this.style.textDecoration='none'">
+                <span>${escapeHtml(st.student_name)}</span>
+                <i class="bi bi-box-arrow-up-right text-muted" style="font-size: 0.72rem;"></i>
+              </a>
               <div class="text-muted small"><i class="bi bi-envelope me-1"></i>${escapeHtml(st.email || '-')}</div>
             </td>
             <td>

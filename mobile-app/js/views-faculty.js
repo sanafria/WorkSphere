@@ -81,9 +81,9 @@
           <div class="kpi-sub">Active term</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-top"><span class="kpi-label">Tasks</span><i class="bi bi-list-check" style="color:#92400E"></i></div>
-          <div class="kpi-val">${kpis.assigned_tasks_count ?? (data.assigned_tasks || []).length}</div>
-          <div class="kpi-sub">Workflows</div>
+          <div class="kpi-top"><span class="kpi-label">Responsibilities</span><i class="bi bi-award" style="color:#92400E"></i></div>
+          <div class="kpi-val">6</div>
+          <div class="kpi-sub">ISE Committees</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-top"><span class="kpi-label">Mentees</span><i class="bi bi-people" style="color:#065F46"></i></div>
@@ -111,7 +111,85 @@
     });
   });
 
-  // 2. Faculty Work Tab (Tasks / Live Mentees / Notices)
+  const DEPT_RESPONSIBILITIES = [
+    { role: 'Chairman — All Committees (BoE, BoS, DUGC, IQAC)', faculty: 'Dr. Jagadeesh D. Pujari', keys: ['jagadeesh', 'pujari', 'hod'], scope: 'Ex-officio Chairman of Board of Examinations (BoE), Board of Studies (BoS), DUGC, IQAC & all departmental committees.' },
+    { role: 'IA Timetable Coordinator', faculty: 'Dr. Deepa Kalasad', keys: ['deepa', 'kalasad', 'bendigeri'], scope: 'Schedules IA-1, IA-2 & IA-3 timetables, seating allotments, and faculty invigilation rosters.' },
+    { role: 'Student Achievement Coordinator', faculty: 'Dr. Varsha S. Jadhav', keys: ['varsha', 'jadhav', 'isdt24'], scope: 'Coordinates student achievements across hackathons, competitions, publications & awards.' },
+    { role: 'Student Achievement, Placement & Mentor Coordinator', faculty: 'Prof. Tanweer Ahmed', keys: ['tanweer', 'ahmed', 'isdt16'], scope: 'Co-coordinates student achievements along with departmental placements and mentor allocation.' },
+    { role: 'DUGC Coordinator', faculty: 'Dr. Pushpalata S. Nikkam', keys: ['pushpalata', 'pushpalatha', 'nikkam'], scope: 'Coordinates Department Under Graduate Committee (DUGC) meetings, curriculum & academic progression.' },
+    { role: 'BoE & IQAC Coordinator', faculty: 'Dr. Anita Dixit', keys: ['anita', 'dixit'], scope: 'Coordinates Board of Examinations (BoE) scrutiny/moderation and IQAC academic quality audits.' }
+  ];
+
+  // Shared Mentee Profile Sheet (opens when tapping any mentee's name)
+  async function openMenteeProfileSheet(usn, name) {
+    openSheet(`Student Profile: ${name || usn}`, '<div class="spinner" style="margin:24px auto;"></div>');
+    try {
+      const [profRes, detRes] = await Promise.all([
+        api(`/faculty/me/mentees/${encodeURIComponent(usn)}`).catch(() => ({ data: {} })),
+        api(`/faculty/me/mentees/${encodeURIComponent(usn)}/mentorship-details`).catch(() => ({ data: {} }))
+      ]);
+      const p = profRes?.data || {};
+      const st = p.student || p || {};
+      const det = detRes?.data || {};
+      const courses = Array.isArray(p.academic_breakdown) ? p.academic_breakdown : [];
+      el.sheetBody.innerHTML = `
+        <div class="m-card" style="margin-bottom:10px; background:var(--bg);">
+          <div style="font-weight:800; font-size:15px; color:var(--ink);">${esc(st.name || name || usn)}</div>
+          <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;">
+            ${esc(st.usn || usn)} &middot; Sem ${esc(st.semester || '—')} (${esc(st.section || 'A')})
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; text-align:center;">
+            <div style="background:#fff; padding:6px; border-radius:8px; border:1px solid var(--line);">
+              <div style="font-size:10px; color:var(--ink-muted);">CGPA</div>
+              <div style="font-weight:800; color:var(--primary);">${st.cgpa != null ? Number(st.cgpa).toFixed(2) : '—'}</div>
+            </div>
+            <div style="background:#fff; padding:6px; border-radius:8px; border:1px solid var(--line);">
+              <div style="font-size:10px; color:var(--ink-muted);">Email</div>
+              <div style="font-size:10px; font-weight:700; overflow:hidden; text-overflow:ellipsis;">${esc(st.email || '—')}</div>
+            </div>
+            <div style="background:#fff; padding:6px; border-radius:8px; border:1px solid var(--line);">
+              <div style="font-size:10px; color:var(--ink-muted);">Phone</div>
+              <div style="font-size:11px; font-weight:700;">${esc(st.phone || det.student_phone || '—')}</div>
+            </div>
+          </div>
+          ${(det.father_name || det.father_contact || det.mother_contact) ? `
+            <div style="font-size:11.5px; color:var(--ink-muted); margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);">
+              ${det.father_name ? `<strong>Father:</strong> ${esc(det.father_name)} (${esc(det.father_contact || '—')})<br/>` : ''}
+              ${det.mother_name ? `<strong>Mother:</strong> ${esc(det.mother_name)} (${esc(det.mother_contact || '—')})` : ''}
+            </div>
+          ` : ''}
+        </div>
+        ${courses.length > 0 ? `
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Academic Performance</div>
+          <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+            ${courses.map(c => `
+              <div class="m-card" style="padding:8px 10px;">
+                <div class="row-between">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700; font-size:12.5px;">${esc(c.course_name || c.subject_name || c.course_code)}</div>
+                    <div style="font-size:11px; color:var(--ink-muted);">${esc(c.course_code || '')} &middot; Att: ${Number(c.attendance_percentage || 0).toFixed(1)}% &middot; CIE: ${Number(c.calculated_cie || 0).toFixed(1)}/50</div>
+                  </div>
+                  <span class="pill ${String(c.eligibility_status || '').toLowerCase().includes('detain') ? 'pill-danger' : 'pill-safe'}">${esc(c.eligibility_status || 'Eligible')}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        <div class="btn-row">
+          <button class="btn-sm primary" id="mpMsgParentBtn"><i class="bi bi-chat-dots"></i> Message Parent</button>
+          <button class="btn-sm" id="mpCloseBtn">Close</button>
+        </div>
+      `;
+      const mpBtn = document.getElementById('mpMsgParentBtn');
+      if (mpBtn) mpBtn.onclick = () => openParentMessageSheet(usn, st.name || name);
+      const clBtn = document.getElementById('mpCloseBtn');
+      if (clBtn) clBtn.onclick = () => closeSheet();
+    } catch (err) {
+      el.sheetBody.innerHTML = `<div class="empty-state"><p>${esc(err.message || 'Could not load student profile.')}</p></div>`;
+    }
+  }
+
+  // 2. Faculty Work Tab (Responsibilities / Live Mentees / Notices)
   registerView('faculty:work', async ({ force }) => {
     const [overview, mentees, annRes] = await Promise.all([
       getFacultyOverview(force),
@@ -120,29 +198,47 @@
     ]);
     const tasks = overview.assigned_tasks || [];
     const anns = Array.isArray(annRes?.data) ? annRes.data : [];
+    const userHay = `${state.user?.name || ''} ${state.user?.identifier || ''} ${state.user?.role || ''}`.toLowerCase();
     let sub = 'tasks';
     let q = '';
 
     const draw = () => {
       let body = '';
       if (sub === 'tasks') {
-        body = tasks.length === 0
-          ? `<div class="empty-state"><i class="bi bi-check2-circle"></i><p>All department workflows are up to date.</p></div>`
-          : tasks.map((t, i) => {
-              const st = t.status || 'Pending';
-              const cls = st === 'Completed' ? 'pill-safe' : st === 'In Progress' ? 'pill-accent' : 'pill-warn';
-              return `
-                <div class="m-card clickable" data-tidx="${i}">
-                  <div class="row-between">
-                    <div>
-                      <h4 class="card-title">${esc(t.title || t.description || 'Workflow Task')}</h4>
-                      <p class="card-meta">Due: ${formatDate(t.due_date)} ${t.priority ? '&middot; ' + esc(t.priority) : ''}</p>
-                    </div>
-                    <span class="pill ${cls}">${esc(st)}</span>
-                  </div>
+        const respHtml = DEPT_RESPONSIBILITIES.map(r => {
+          const isMine = r.keys.some(k => userHay.includes(k));
+          return `
+            <div class="m-card" style="${isMine ? 'border-left:4px solid var(--primary); background:#FFFCF7;' : ''}">
+              <div class="row-between">
+                <div>
+                  <h4 class="card-title">${esc(r.role)}</h4>
+                  <p class="card-meta" style="font-weight:700; color:var(--primary);">${esc(r.faculty)}</p>
                 </div>
-              `;
-            }).join('');
+                ${isMine ? '<span class="pill pill-safe">Your Role</span>' : ''}
+              </div>
+              <p class="card-meta" style="margin-top:4px;">${esc(r.scope)}</p>
+            </div>
+          `;
+        }).join('');
+        const delivHtml = tasks.length > 0 ? `
+          <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Assigned Deliverables</div>
+          ${tasks.map((t, i) => {
+            const st = t.status || 'Pending';
+            const cls = st === 'Completed' ? 'pill-safe' : st === 'In Progress' ? 'pill-accent' : 'pill-warn';
+            return `
+              <div class="m-card clickable" data-tidx="${i}">
+                <div class="row-between">
+                  <div>
+                    <h4 class="card-title">${esc(t.title || t.description || 'Deliverable')}</h4>
+                    <p class="card-meta">Due: ${formatDate(t.due_date)} ${t.priority ? '&middot; ' + esc(t.priority) : ''}</p>
+                  </div>
+                  <span class="pill ${cls}">${esc(st)}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        ` : '';
+        body = respHtml + delivHtml;
       } else if (sub === 'mentees') {
         const filtered = q ? mentees.filter(m => `${m.name} ${m.roll_number || m.usn}`.toLowerCase().includes(q.toLowerCase())) : mentees;
         body = `
@@ -155,8 +251,8 @@
             : filtered.map((m, i) => `
                 <div class="m-card">
                   <div class="row-between">
-                    <div>
-                      <h4 class="card-title">${esc(m.name)}</h4>
+                    <div class="mentee-prof-tap" data-usn="${esc(m.usn || m.roll_number)}" data-name="${esc(m.name)}" style="cursor:pointer; flex:1;">
+                      <h4 class="card-title" style="color:var(--primary); text-decoration:underline; text-underline-offset:2px;">${esc(m.name)} <i class="bi bi-box-arrow-up-right" style="font-size:11px;"></i></h4>
                       <p class="card-meta">${esc(m.roll_number || m.usn || '')} &middot; Sem ${esc(m.semester || '—')}</p>
                     </div>
                     ${m.phone ? `<a href="tel:${esc(m.phone)}" class="pill pill-accent" style="text-decoration:none;"><i class="bi bi-telephone"></i> Call</a>` : ''}
@@ -184,7 +280,7 @@
 
       el.main.innerHTML = `
         <div class="seg-bar">
-          <button class="seg-btn ${sub === 'tasks' ? 'active' : ''}" data-s="tasks">Tasks (${tasks.length})</button>
+          <button class="seg-btn ${sub === 'tasks' ? 'active' : ''}" data-s="tasks">Responsibilities (${DEPT_RESPONSIBILITIES.length})</button>
           <button class="seg-btn ${sub === 'mentees' ? 'active' : ''}" data-s="mentees">Mentees (${mentees.length})</button>
           <button class="seg-btn ${sub === 'notices' ? 'active' : ''}" data-s="notices">Notices (${anns.length})</button>
         </div>
@@ -192,6 +288,9 @@
       `;
 
       el.main.querySelectorAll('.seg-btn').forEach(b => { b.onclick = () => { sub = b.getAttribute('data-s'); draw(); }; });
+      el.main.querySelectorAll('.mentee-prof-tap').forEach(t => {
+        t.onclick = () => openMenteeProfileSheet(t.getAttribute('data-usn'), t.getAttribute('data-name'));
+      });
       el.main.querySelectorAll('[data-aidx]').forEach(c => { c.onclick = () => openAnnouncementSheet(anns[Number(c.getAttribute('data-aidx'))]); });
       el.main.querySelectorAll('[data-tidx]').forEach(c => {
         c.onclick = () => openTaskStatusSheet(tasks[Number(c.getAttribute('data-tidx'))]);
@@ -811,8 +910,8 @@
                 return `
                   <div class="m-card">
                     <div class="row-between">
-                      <div>
-                        <h4 class="card-title">${esc(m.name)}</h4>
+                      <div class="mentee-prof-tap" data-usn="${esc(usn)}" data-name="${esc(m.name)}" style="cursor:pointer; flex:1;">
+                        <h4 class="card-title" style="color:var(--primary); text-decoration:underline; text-underline-offset:2px;">${esc(m.name)} <i class="bi bi-box-arrow-up-right" style="font-size:11px;"></i></h4>
                         <p class="card-meta">${esc(usn)} &middot; Sem ${esc(m.semester || '—')} (${esc(m.section || 'A')})</p>
                       </div>
                       ${m.phone ? `<a href="tel:${esc(m.phone)}" class="pill pill-accent" style="text-decoration:none;"><i class="bi bi-telephone"></i> Call</a>` : ''}
@@ -835,6 +934,9 @@
           if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
         };
       }
+      el.main.querySelectorAll('.mentee-prof-tap').forEach(t => {
+        t.onclick = () => openMenteeProfileSheet(t.getAttribute('data-usn'), t.getAttribute('data-name'));
+      });
       el.main.querySelectorAll('.log-meet-btn').forEach(btn => {
         btn.onclick = () => {
           const usn = btn.getAttribute('data-usn');

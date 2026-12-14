@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WorkSphere - Department Tasks</title>
+  <title>WorkSphere - Departmental Responsibilities</title>
   <!-- Bootstrap 5 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -21,12 +21,23 @@
         <!-- Top Title Bar -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
           <div>
-            <h4 class="fw-bold mb-1 text-slate-800">Department Operational Tasks</h4>
-            <div class="text-muted small">Delegate administrative, accreditation, and curriculum tasks to faculty and student representatives.</div>
+            <h4 class="fw-bold mb-1 text-slate-800">Departmental Responsibilities &amp; Committees</h4>
+            <div class="text-muted small">Official ISE committee portfolios, faculty coordinators, and departmental deliverable delegations.</div>
           </div>
           <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createTaskModal">
-            <i class="bi bi-plus-circle me-1"></i> Delegate New Task
+            <i class="bi bi-plus-circle me-1"></i> Assign Deliverable
           </button>
+        </div>
+
+        <!-- Official ISE Departmental Responsibilities & Committees Directory -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="fw-bold text-dark mb-0">
+              <i class="bi bi-award-fill text-primary me-2"></i>ISE Departmental Responsibilities &amp; Committee Structure
+            </h6>
+            <span class="badge bg-light text-dark border">AY 2026–2027</span>
+          </div>
+          <div class="row g-3" id="hodResponsibilitiesGrid"></div>
         </div>
 
         <!-- Filter Card -->
@@ -167,17 +178,23 @@
   <script src="../js/api.js"></script>
   <!-- WorkSphere Universal Shell -->
   <script src="../js/shell.js"></script>
+  <script src="../js/responsibilities.js"></script>
 
   <script>
     let allTasks = [];
     const subModal = new bootstrap.Modal(document.getElementById('submissionsModal'));
 
     document.addEventListener('DOMContentLoaded', async () => {
-      await WorkSphereShell.init({
+      const user = await WorkSphereShell.init({
         activeMenuId: 'tasks',
         allowedRoles: ['hod'],
-        pageTitle: 'WorkSphere Department Tasks'
+        pageTitle: 'WorkSphere Departmental Responsibilities'
       });
+
+      if (window.WorkSphereResponsibilities) {
+        const grid = document.getElementById('hodResponsibilitiesGrid');
+        if (grid) grid.innerHTML = WorkSphereResponsibilities.renderCardsHtml(WorkSphereResponsibilities.LIST, user);
+      }
 
       loadTasks();
       loadFacultyList();

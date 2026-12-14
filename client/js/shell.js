@@ -478,7 +478,7 @@
           { section: 'Workflows & Operations' },
           { id: 'budget', label: 'Department Budget', icon: 'bi-wallet2', href: this.resolvePath('hod', 'budget.html'), built: true },
           { id: 'placements', label: 'Placement Statistics', icon: 'bi-briefcase-fill', href: this.resolvePath('hod', 'placements.html'), built: true },
-          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html'), built: true },
+          { id: 'tasks', label: 'Dept. Responsibilities', icon: 'bi-award', href: this.resolvePath('hod', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: this.resolvePath('hod', 'meetings.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('hod', 'announcements.html'), built: true },
           { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('hod', 'reports.html'), built: true },
@@ -526,7 +526,7 @@
           { id: 'pbsa-faculty', label: 'My Appraisal (PBSA)', icon: 'bi-award', href: this.resolvePath('faculty', 'pbsa.html'), built: true },
           { id: 'mous-faculty', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('faculty', 'mous.html'), built: true },
           { section: 'Workflows' },
-          { id: 'tasks', label: 'Department Tasks', icon: 'bi-kanban', href: this.resolvePath('faculty', 'tasks.html'), built: true },
+          { id: 'tasks', label: 'Departmental Responsibilities', icon: 'bi-award', href: this.resolvePath('faculty', 'tasks.html'), built: true },
           { id: 'meetings', label: 'Minutes of Meeting', icon: 'bi-journal-text', href: this.resolvePath('faculty', 'meetings.html'), built: true },
           { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: this.resolvePath('faculty', 'documents.html'), built: true },
           { id: 'incharge-reports', label: 'Department Reports', icon: 'bi-folder-symlink', href: this.resolvePath('faculty', 'reports.html'), built: true },
@@ -2262,21 +2262,21 @@
           { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('hod', 'dashboard.html') },
           { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('hod', 'timetable.html') },
           { id: 'concessions', label: 'Concessions', icon: 'bi-heart-pulse', href: this.resolvePath('hod', 'concessions.html') },
-          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('hod', 'tasks.html') }
+          { id: 'tasks', label: 'Responsibilities', icon: 'bi-award', href: this.resolvePath('hod', 'tasks.html') }
         ];
       } else if (role === 'faculty') {
         items = [
           { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('faculty', 'dashboard.html') },
           { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('faculty', 'timetable.html') },
           { id: 'attendance', label: 'Attendance', icon: 'bi-clipboard-check', href: this.resolvePath('faculty', 'attendance-cie.html') },
-          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('faculty', 'tasks.html') }
+          { id: 'tasks', label: 'Responsibilities', icon: 'bi-award', href: this.resolvePath('faculty', 'tasks.html') }
         ];
       } else if (role === 'admin') {
         items = [
           { id: 'dashboard', label: 'Home', icon: 'bi-house-door-fill', href: this.resolvePath('admin', 'dashboard.html') },
           { id: 'students', label: 'Students', icon: 'bi-people', href: this.resolvePath('admin', 'students.html') },
           { id: 'timetable', label: 'Timetable', icon: 'bi-calendar3', href: this.resolvePath('admin', 'timetable.html') },
-          { id: 'tasks', label: 'Tasks', icon: 'bi-check2-square', href: this.resolvePath('admin', 'tasks.html') }
+          { id: 'tasks', label: 'Responsibilities', icon: 'bi-award', href: this.resolvePath('admin', 'tasks.html') }
         ];
       } else {
         items = [
@@ -2329,7 +2329,7 @@
         { title: 'Training & Placements Portal (Tanweer Incharge)', category: 'Placements', icon: 'bi-briefcase-fill', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'placements.html'), keywords: 'placements statistics offers companies tanweer packages package highest average' },
         { title: 'Faculty & Student Timetable', category: 'Academics', icon: 'bi-calendar3', url: this.resolvePath(role, 'timetable.html'), keywords: 'timetable schedule classes labs rooms periods' },
         { title: 'Private Document Vault & Research Repository', category: 'Documents', icon: 'bi-folder2-open', url: this.resolvePath('faculty', 'documents.html'), keywords: 'documents files pdf docx upload vault proof' },
-        { title: 'Department Tasks & Kanban Workflow', category: 'Workflows', icon: 'bi-check2-square', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'tasks.html'), keywords: 'tasks kanban assignments todo deadlines' },
+        { title: 'Departmental Responsibilities & Committees', category: 'Workflows', icon: 'bi-award', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'tasks.html'), keywords: 'responsibilities committees dugc boe bos iqac ia timetable student achievement tasks' },
         { title: 'Department Meetings & MoM Records', category: 'Workflows', icon: 'bi-journal-text', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'meetings.html'), keywords: 'meetings mom minutes resolutions agenda' },
         { title: 'Department Announcements & Broadcasts', category: 'Updates', icon: 'bi-megaphone', url: this.resolvePath(role, 'announcements.html'), keywords: 'announcements notices alerts news broadcasts' },
         { title: 'Attendance Concessions & Medical Approvals', category: 'Academics', icon: 'bi-heart-pulse', url: this.resolvePath(role === 'hod' ? 'hod' : 'faculty', role === 'hod' ? 'concessions.html' : 'concession-update.html'), keywords: 'concession medical sports attendance leave' },
