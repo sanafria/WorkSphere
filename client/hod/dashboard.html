@@ -148,7 +148,7 @@
         </header>
 
         <!-- Clean 4-Card KPI Grid (Normal Crisp Borders, No Glow) -->
-        <section class="ws-kpi-grid" aria-label="Department Key Metrics">
+        <section class="ws-kpi-grid" aria-label="Department Key Metrics" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
           <!-- KPI 1: Enrolled Students -->
           <div class="ws-kpi-card">
             <div class="ws-kpi-head">
@@ -177,22 +177,7 @@
             <div class="ws-kpi-sub">Teaching &amp; mentorship leads</div>
           </div>
 
-          <!-- KPI 3: Avg CGPA -->
-          <div class="ws-kpi-card">
-            <div class="ws-kpi-head">
-              <span class="ws-kpi-label">Average CGPA</span>
-              <span class="ws-kpi-icon" style="background-color: #FFFBEB; color: #B45309; border-color: #FDE68A;">
-                <i class="bi bi-award-fill"></i>
-              </span>
-            </div>
-            <div class="ws-kpi-value-row">
-              <span class="ws-kpi-value" id="kpiAvgCgpa" style="color: #92400E;">--</span>
-              <span class="ws-kpi-badge" style="background-color: #FFFBEB; color: #B45309; border-color: #FDE68A;">VTU Scale</span>
-            </div>
-            <div class="ws-kpi-sub">Cross-batch academic mean</div>
-          </div>
-
-          <!-- KPI 4: Department Attendance -->
+          <!-- KPI 3: Department Attendance -->
           <div class="ws-kpi-card">
             <div class="ws-kpi-head">
               <span class="ws-kpi-label">Attendance Rate</span>
@@ -268,57 +253,36 @@
             </div>
           </div>
 
-          <!-- Right: CGPA Trend Spline Chart (7 cols) -->
+          <!-- Right: Dynamic CGPA Trend Spline Chart (7 cols) -->
           <div class="col-lg-7">
             <div class="ws-panel h-100 d-flex flex-column justify-content-between">
-              <div class="ws-panel-header">
+              <div class="ws-panel-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div class="ws-panel-title-wrap">
                   <div class="ws-panel-icon"><i class="bi bi-graph-up"></i></div>
                   <div>
                     <h6 class="ws-panel-title">CGPA Trend</h6>
-                    <p class="ws-panel-subtitle">Department Academic Averages Across Batches</p>
+                    <p class="ws-panel-subtitle" id="cgpaTrendSubtitle">Live Semester-Wise Academic Trend</p>
                   </div>
                 </div>
-                <span class="ws-kpi-badge">8.72 Dept Mean</span>
+                <div class="d-flex align-items-center gap-2">
+                  <select id="cgpaTrendYearFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.78rem; font-weight: 600;" onchange="loadCgpaTrend(this.value)" aria-label="Filter CGPA Trend by Academic Year">
+                    <option value="2026-2027">AY 2026-2027</option>
+                    <option value="ALL">All Academic Years</option>
+                  </select>
+                </div>
               </div>
 
               <div class="ws-panel-body d-flex flex-column justify-content-between flex-grow-1">
-                <!-- SVG Spline Curved Line Chart -->
-                <div class="ws-spline-container my-2 position-relative" style="height: 160px;">
-                  <svg class="ws-spline-svg" viewBox="0 0 500 150" preserveAspectRatio="none"
-                    style="width: 100%; height: 100%;">
-                    <defs>
-                      <linearGradient id="hodSplineGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#4A1525" stop-opacity="0.18" />
-                        <stop offset="100%" stop-color="#4A1525" stop-opacity="0.0" />
-                      </linearGradient>
-                    </defs>
-
-                    <line x1="20" y1="30" x2="480" y2="30" stroke="#E7E2DA" stroke-width="1.2" stroke-dasharray="4 4" />
-                    <line x1="20" y1="75" x2="480" y2="75" stroke="#E7E2DA" stroke-width="1.2" stroke-dasharray="4 4" />
-                    <line x1="20" y1="120" x2="480" y2="120" stroke="#E7E2DA" stroke-width="1.2" stroke-dasharray="4 4" />
-
-                    <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35 L 460,140 L 40,140 Z"
-                      fill="url(#hodSplineGrad)" />
-
-                    <path d="M 40,95 C 120,120 180,60 250,85 C 320,110 380,45 460,35" fill="none" stroke="#4A1525"
-                      stroke-width="3" stroke-linecap="round" />
-
-                    <circle cx="40" cy="95" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5" />
-                    <circle cx="150" cy="80" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5" />
-                    <circle cx="250" cy="85" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5" />
-                    <circle cx="360" cy="55" r="4" fill="#FFFFFF" stroke="#4A1525" stroke-width="2.5" />
-                    <circle cx="460" cy="35" r="5.5" fill="#4A1525" stroke="#FFFFFF" stroke-width="2" />
-                  </svg>
+                <!-- Dynamic SVG Spline Curved Line Chart -->
+                <div id="cgpaTrendChartWrap" class="ws-spline-container my-2 position-relative" style="height: 165px;">
+                  <div class="d-flex align-items-center justify-content-center h-100 text-muted small">
+                    <div class="spinner-border spinner-border-sm me-2"></div> Loading CGPA trend...
+                  </div>
                 </div>
 
-                <!-- Chart X-Axis Labels -->
-                <div class="d-flex flex-wrap justify-content-between gap-2 px-1 px-sm-3 text-muted small fw-bold pt-2 border-top">
-                  <span>S1 (8.41)</span>
-                  <span>S2 (8.55)</span>
-                  <span>S3 (8.62)</span>
-                  <span>S4 (8.69)</span>
-                  <span style="color: #4A1525;">S5 (8.72 Current)</span>
+                <!-- Dynamic Chart X-Axis Labels -->
+                <div id="cgpaTrendAxisLabels" class="d-flex flex-wrap justify-content-between gap-2 px-1 px-sm-3 text-muted small fw-bold pt-2 border-top">
+                  <span>Loading semesters...</span>
                 </div>
               </div>
             </div>
@@ -1267,8 +1231,8 @@
         // Primary KPIs matching Modern Design System
         if (document.getElementById('kpiTotalStudents')) document.getElementById('kpiTotalStudents').textContent = kpis.total_students ?? 258;
         if (document.getElementById('kpiTotalFaculty')) document.getElementById('kpiTotalFaculty').textContent = kpis.total_faculty ?? 11;
-        if (document.getElementById('kpiAvgCgpa')) document.getElementById('kpiAvgCgpa').textContent = (kpis.avg_cgpa && Number(kpis.avg_cgpa) > 0) ? Number(kpis.avg_cgpa).toFixed(2) : '8.72';
         if (document.getElementById('kpiDeptAtt')) document.getElementById('kpiDeptAtt').textContent = `${(kpis.avg_attendance && Number(kpis.avg_attendance) > 0) ? Number(kpis.avg_attendance).toFixed(1) : 87.4}%`;
+        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || config?.academic_year || '2026-2027');
         if (document.getElementById('kpiTotalSubjects')) document.getElementById('kpiTotalSubjects').textContent = kpis.total_subjects ?? 75;
         if (document.getElementById('kpiAllocatedSubjects')) document.getElementById('kpiAllocatedSubjects').textContent = `${kpis.allocated_subjects || 42} / ${kpis.total_subjects || 75}`;
         if (document.getElementById('kpiAllocSubtitle')) {
@@ -1423,12 +1387,109 @@
         if (document.getElementById('kpiTotalFaculty') && document.getElementById('kpiTotalFaculty').textContent.trim() === '--') {
           document.getElementById('kpiTotalFaculty').textContent = 11;
         }
-        if (document.getElementById('kpiAvgCgpa') && document.getElementById('kpiAvgCgpa').textContent.trim() === '--') {
-          document.getElementById('kpiAvgCgpa').textContent = '8.72';
-        }
         if (document.getElementById('kpiDeptAtt') && (document.getElementById('kpiDeptAtt').textContent.trim() === '--%' || document.getElementById('kpiDeptAtt').textContent.trim() === '--')) {
           document.getElementById('kpiDeptAtt').textContent = '87.4%';
         }
+      }
+    }
+
+    async function loadCgpaTrend(academicYear) {
+      const wrap = document.getElementById('cgpaTrendChartWrap');
+      const axisEl = document.getElementById('cgpaTrendAxisLabels');
+      const sel = document.getElementById('cgpaTrendYearFilter');
+      const subEl = document.getElementById('cgpaTrendSubtitle');
+      if (!wrap || !axisEl) return;
+
+      const yearParam = academicYear || (sel ? sel.value : '2026-2027') || '2026-2027';
+      try {
+        const res = await apiRequest(`/hod/cgpa-trend?academic_year=${encodeURIComponent(yearParam)}`);
+        const data = res && res.data ? res.data : { points: [], available_years: ['2026-2027'], selected_year: yearParam };
+        const points = Array.isArray(data.points) ? data.points : [];
+
+        // Populate Academic Year filter dropdown cleanly while preserving selection
+        if (sel && Array.isArray(data.available_years) && data.available_years.length > 0) {
+          const opts = data.available_years.map(y => `<option value="${y}" ${y === data.selected_year ? 'selected' : ''}>AY ${y}</option>`).join('')
+            + `<option value="ALL" ${data.selected_year === 'ALL' ? 'selected' : ''}>All Academic Years</option>`;
+          sel.innerHTML = opts;
+        }
+
+        if (subEl) {
+          subEl.textContent = data.selected_year === 'ALL'
+            ? 'Live Semester-Wise Trend Across All Academic Years'
+            : `Live Semester-Wise Trend for Academic Year ${data.selected_year}`;
+        }
+
+        if (points.length === 0) {
+          wrap.innerHTML = `<div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted small">
+            <i class="bi bi-bar-chart-line fs-4 mb-1"></i>
+            <span>No student records found for ${data.selected_year === 'ALL' ? 'any academic year' : 'AY ' + data.selected_year}.</span>
+          </div>`;
+          axisEl.innerHTML = '<span class="text-muted">No semester data available</span>';
+          return;
+        }
+
+        const gradedPoints = points.filter(p => p.avg_cgpa > 0);
+        const W = 500, H = 150, padX = 42, padTop = 26, padBottom = 18;
+        const plotH = H - padTop - padBottom;
+        const minVal = 0, maxVal = 10;
+
+        const coords = points.map((p, idx) => {
+          const x = points.length === 1 ? W / 2 : padX + (idx * (W - padX * 2)) / (points.length - 1);
+          const val = Math.max(0, Math.min(10, Number(p.avg_cgpa || 0)));
+          const y = padTop + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+          return { ...p, x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), val };
+        });
+
+        let lineD = '';
+        let areaD = '';
+        if (coords.length === 1) {
+          lineD = `M ${coords[0].x - 30},${coords[0].y} L ${coords[0].x + 30},${coords[0].y}`;
+          areaD = `M ${coords[0].x - 30},${coords[0].y} L ${coords[0].x + 30},${coords[0].y} L ${coords[0].x + 30},${H - padBottom} L ${coords[0].x - 30},${H - padBottom} Z`;
+        } else {
+          lineD = `M ${coords[0].x},${coords[0].y}`;
+          for (let i = 0; i < coords.length - 1; i++) {
+            const p0 = coords[i];
+            const p1 = coords[i + 1];
+            const cx = ((p0.x + p1.x) / 2).toFixed(1);
+            lineD += ` C ${cx},${p0.y} ${cx},${p1.y} ${p1.x},${p1.y}`;
+          }
+          areaD = `${lineD} L ${coords[coords.length - 1].x},${H - padBottom} L ${coords[0].x},${H - padBottom} Z`;
+        }
+
+        wrap.innerHTML = `
+          <svg class="ws-spline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%;">
+            <defs>
+              <linearGradient id="hodSplineGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4A1525" stop-opacity="0.2" />
+                <stop offset="100%" stop-color="#4A1525" stop-opacity="0.0" />
+              </linearGradient>
+            </defs>
+            <line x1="20" y1="${padTop}" x2="${W - 20}" y2="${padTop}" stroke="#E7E2DA" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="20" y1="${padTop + plotH / 2}" x2="${W - 20}" y2="${padTop + plotH / 2}" stroke="#E7E2DA" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="20" y1="${H - padBottom}" x2="${W - 20}" y2="${H - padBottom}" stroke="#E7E2DA" stroke-width="1" />
+            <text x="6" y="${padTop + 4}" fill="#94A3B8" font-size="9">10</text>
+            <text x="10" y="${padTop + plotH / 2 + 4}" fill="#94A3B8" font-size="9">5</text>
+            <text x="10" y="${H - padBottom + 3}" fill="#94A3B8" font-size="9">0</text>
+            <path d="${areaD}" fill="url(#hodSplineGrad)" />
+            <path d="${lineD}" fill="none" stroke="#4A1525" stroke-width="2.8" stroke-linecap="round" />
+            ${coords.map((c, i) => `
+              <g>
+                <title>${c.label}: ${c.val > 0 ? c.val.toFixed(2) + ' CGPA (' + c.graded_count + '/' + c.student_count + ' graded)' : 'Results pending (' + c.student_count + ' students)'}</title>
+                <circle cx="${c.x}" cy="${c.y}" r="${i === coords.length - 1 ? 5 : 4}" fill="${c.val > 0 ? '#4A1525' : '#FFFFFF'}" stroke="#4A1525" stroke-width="2.2" />
+                <text x="${c.x}" y="${Math.max(13, c.y - 9)}" text-anchor="middle" fill="#4A1525" font-size="10.5" font-weight="700">${c.val > 0 ? c.val.toFixed(2) : '—'}</text>
+              </g>
+            `).join('')}
+          </svg>
+        `;
+
+        axisEl.innerHTML = coords.map(c => `
+          <span style="${c.val > 0 ? 'color: #4A1525;' : 'color: #94A3B8;'}">
+            ${c.label} (${c.val > 0 ? c.val.toFixed(2) : 'Pending'})
+          </span>
+        `).join('');
+      } catch (err) {
+        console.warn('CGPA trend load error:', err);
+        wrap.innerHTML = `<div class="d-flex align-items-center justify-content-center h-100 text-muted small">Unable to load CGPA trend right now.</div>`;
       }
     }
 

@@ -40,6 +40,7 @@ router.use(auth, roleCheck('hod', 'admin'));
 
 // --- Overview ---
 router.get('/overview', hodController.getOverview);
+router.get('/cgpa-trend', hodController.getCgpaTrend);
 
 // --- Department Budget & Financial Governance ---
 router.get('/budget/overview', hodBudget.getBudgetOverview);

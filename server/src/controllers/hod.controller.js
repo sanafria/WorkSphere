@@ -322,7 +322,121 @@ const getOverview = async (req, res, next) => {
   }
 };
 
+/**
+ * GET /api/hod/cgpa-trend?academic_year=2026-2027
+ * Returns real semester-wise CGPA trend from PostgreSQL filtered by academic year.
+ */
+const getCgpaTrend = async (req, res, next) => {
+  try {
+    let activeYear = '2026-2027';
+    try {
+      const cfg = await db.query(
+        `SELECT config_value FROM config_parameters WHERE config_key = 'academic_year' LIMIT 1`
+      );
+      if (cfg.rows[0]?.config_value) activeYear = String(cfg.rows[0].config_value).trim();
+    } catch (_) {}
+
+    const yearsSet = new Set([activeYear]);
+    try {
+      const yrRes = await db.query(
+        `SELECT DISTINCT COALESCE(NULLIF(TRIM(academic_year), ''), $1) AS ay FROM students ORDER BY ay DESC`,
+        [activeYear]
+      );
+      yrRes.rows.forEach(r => { if (r.ay) yearsSet.add(String(r.ay).trim()); });
+    } catch (_) {}
+
+    try {
+      const gradYrRes = await db.query(
+        `SELECT DISTINCT graduation_year FROM graduated_students ORDER BY graduation_year DESC`
+      );
+      gradYrRes.rows.forEach(r => {
+        if (r.graduation_year) {
+          const y = parseInt(r.graduation_year, 10);
+          if (!isNaN(y)) yearsSet.add(`${y - 1}-${y}`);
+        }
+      });
+    } catch (_) {}
+
+    const availableYears = Array.from(yearsSet).sort().reverse();
+    const requestedYear = String(req.query.academic_year || activeYear).trim();
+    const selectedYear = requestedYear === 'ALL' ? 'ALL' : requestedYear;
+
+    const params = [];
+    let whereSql = `WHERE semester IS NOT NULL`;
+    if (selectedYear !== 'ALL') {
+      params.push(selectedYear);
+      whereSql += ` AND COALESCE(NULLIF(TRIM(academic_year), ''), '${activeYear}') = $1`;
+    }
+
+    const semRes = await db.query(
+      `SELECT
+         semester,
+         COUNT(*)::INT AS student_count,
+         COUNT(*) FILTER (WHERE cgpa IS NOT NULL AND cgpa > 0)::INT AS graded_count,
+         ROUND(AVG(NULLIF(cgpa, 0))::NUMERIC, 2) AS avg_cgpa,
+         ROUND(MAX(NULLIF(cgpa, 0))::NUMERIC, 2) AS max_cgpa,
+         ROUND(MIN(NULLIF(cgpa, 0))::NUMERIC, 2) AS min_cgpa
+       FROM students
+       ${whereSql}
+       GROUP BY semester
+       ORDER BY semester ASC`,
+      params
+    );
+
+    let points = semRes.rows.map(r => ({
+      semester: Number(r.semester),
+      label: `Sem ${r.semester}`,
+      avg_cgpa: r.avg_cgpa !== null ? parseFloat(r.avg_cgpa) : 0,
+      max_cgpa: r.max_cgpa !== null ? parseFloat(r.max_cgpa) : 0,
+      min_cgpa: r.min_cgpa !== null ? parseFloat(r.min_cgpa) : 0,
+      student_count: Number(r.student_count) || 0,
+      graded_count: Number(r.graded_count) || 0
+    }));
+
+    // If a past graduation year was selected and no active students matched, check graduated_students
+    if (points.length === 0 && selectedYear !== 'ALL') {
+      const m = selectedYear.match(/(\d{4})$/);
+      if (m) {
+        const gradYear = parseInt(m[1], 10);
+        try {
+          const gRes = await db.query(
+            `SELECT COUNT(*)::INT AS cnt, ROUND(AVG(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS avg_cgpa,
+                    ROUND(MAX(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS max_cgpa,
+                    ROUND(MIN(NULLIF(final_cgpa, 0))::NUMERIC, 2) AS min_cgpa
+             FROM graduated_students WHERE graduation_year = $1`,
+            [gradYear]
+          );
+          if (gRes.rows[0] && Number(gRes.rows[0].cnt) > 0) {
+            points.push({
+              semester: 8,
+              label: `Batch ${gradYear}`,
+              avg_cgpa: gRes.rows[0].avg_cgpa ? parseFloat(gRes.rows[0].avg_cgpa) : 0,
+              max_cgpa: gRes.rows[0].max_cgpa ? parseFloat(gRes.rows[0].max_cgpa) : 0,
+              min_cgpa: gRes.rows[0].min_cgpa ? parseFloat(gRes.rows[0].min_cgpa) : 0,
+              student_count: Number(gRes.rows[0].cnt),
+              graded_count: Number(gRes.rows[0].cnt)
+            });
+          }
+        } catch (_) {}
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        selected_year: selectedYear,
+        active_year: activeYear,
+        available_years: availableYears,
+        points
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
-  getOverview
+  getOverview,
+  getCgpaTrend
 };
 
