@@ -323,79 +323,98 @@ const getOverview = async (req, res, next) => {
 };
 
 /**
- * GET /api/hod/cgpa-trend?academic_year=2025-2026&usn=2SD24IS046
+ * GET /api/hod/cgpa-trend?year=ALL|3RD|4TH|GRAD2026&usn=2SD24IS046
  * Reads real semester-by-semester declared SEE results from student_semester_results.
- * Shows ONLY academic years and semesters that actually have declared results.
+ * Filters by student Year (All Years, 3rd Year, 4th Year, Graduated 2026) and optional student USN.
+ * When a specific USN is selected, ALWAYS returns ALL completed semesters for that student.
  */
 const getCgpaTrend = async (req, res, next) => {
   try {
-    // 1. Discover ONLY academic years that actually have declared results in student_semester_results
-    const yrRes = await db.query(
-      `SELECT DISTINCT academic_year
-       FROM student_semester_results
-       WHERE cgpa IS NOT NULL AND cgpa > 0
-       ORDER BY academic_year DESC`
-    );
-    const availableYears = yrRes.rows.map(r => String(r.academic_year).trim()).filter(Boolean);
-    const defaultYear = availableYears[0] || '2025-2026';
-    const reqYear = String(req.query.academic_year || '').trim();
-    const selectedYear = (reqYear === 'ALL' || availableYears.includes(reqYear)) ? reqYear : defaultYear;
+    const requestedYear = String(req.query.year || req.query.academic_year || 'ALL').trim().toUpperCase();
     const requestedUsn = String(req.query.usn || '').trim().toUpperCase();
 
-    // 2. Build student list for the USN / Student sub-filter (distinct USNs with declared results in selected year)
-    const stParams = [];
-    let stWhere = `WHERE r.cgpa IS NOT NULL AND r.cgpa > 0`;
-    if (selectedYear !== 'ALL') {
-      stParams.push(selectedYear);
-      stWhere += ` AND r.academic_year = $1`;
+    // Available year cohorts that have real declared results in student_semester_results
+    const yearGroups = [
+      { value: 'ALL', label: 'All Years' },
+      { value: '3RD', label: '3rd Year (Sem 1–4)' },
+      { value: '4TH', label: '4th Year (Sem 6)' },
+      { value: 'GRAD2026', label: 'Graduated (2026)' }
+    ];
+
+    const selectedYear = yearGroups.some(g => g.value === requestedYear) ? requestedYear : 'ALL';
+
+    // Helper SQL filter by cohort year
+    function cohortWhere(alias) {
+      const p = alias ? `${alias}.` : '';
+      if (selectedYear === '3RD') return `AND (${p}semester IN (1, 2, 3, 4))`;
+      if (selectedYear === '4TH') return `AND (${p}semester = 6)`;
+      if (selectedYear === 'GRAD2026') return `AND (${p}semester = 8)`;
+      return '';
     }
+
+    // 1. Build student list for the USN / Student sub-filter
     const stListRes = await db.query(
       `SELECT DISTINCT ON (r.usn)
          r.usn,
          COALESCE(s.name, g.name, r.usn) AS name,
          COALESCE(s.semester, 8) AS current_semester,
-         r.semester AS result_sem,
+         r.semester AS latest_result_sem,
          COALESCE(s.section, 'Batch 2026') AS section,
          r.cgpa,
          r.sgpa
        FROM student_semester_results r
        LEFT JOIN students s ON UPPER(s.usn) = UPPER(r.usn)
        LEFT JOIN graduated_students g ON UPPER(g.usn) = UPPER(r.usn)
-       ${stWhere}
-       ORDER BY r.usn, r.semester DESC`,
-      stParams
+       WHERE r.cgpa IS NOT NULL AND r.cgpa > 0
+       ${cohortWhere('r')}
+       ORDER BY r.usn, r.semester DESC`
     );
 
     const studentsList = stListRes.rows.map(s => ({
       usn: s.usn,
       name: s.name,
-      semester: Number(s.result_sem) || Number(s.current_semester) || 0,
+      semester: Number(s.latest_result_sem) || Number(s.current_semester) || 0,
       current_semester: Number(s.current_semester) || 0,
       section: s.section || 'A',
       cgpa: parseFloat(s.cgpa) || 0,
       sgpa: parseFloat(s.sgpa) || 0
     }));
 
-    // 3. Individual Student Trend (real semester-by-semester progression across all declared semesters!)
+    // 2. Individual Student Trend — ALWAYS show ALL completed semesters for that student!
     if (requestedUsn && requestedUsn !== 'ALL') {
-      const indParams = [requestedUsn];
-      let indWhere = `WHERE UPPER(usn) = $1 AND cgpa IS NOT NULL AND cgpa > 0`;
-      if (selectedYear !== 'ALL') {
-        indParams.push(selectedYear);
-        indWhere += ` AND academic_year = $2`;
-      }
       const indRes = await db.query(
         `SELECT semester, academic_year, exam_session, sgpa, cgpa
          FROM student_semester_results
-         ${indWhere}
+         WHERE UPPER(usn) = $1 AND cgpa IS NOT NULL AND cgpa > 0
          ORDER BY semester ASC`,
-        indParams
+        [requestedUsn]
       );
 
-      const match = studentsList.find(s => String(s.usn).toUpperCase() === requestedUsn) || null;
+      // Look up student metadata even if they belong to another year filter
+      let match = studentsList.find(s => String(s.usn).toUpperCase() === requestedUsn) || null;
+      if (!match && indRes.rows.length > 0) {
+        const metaRes = await db.query(
+          `SELECT COALESCE(s.name, g.name, $1) AS name, COALESCE(s.semester, 8) AS cur_sem
+           FROM (SELECT $1::text AS usn) q
+           LEFT JOIN students s ON UPPER(s.usn) = UPPER(q.usn)
+           LEFT JOIN graduated_students g ON UPPER(g.usn) = UPPER(q.usn)
+           LIMIT 1`,
+          [requestedUsn]
+        );
+        const last = indRes.rows[indRes.rows.length - 1];
+        match = {
+          usn: requestedUsn,
+          name: metaRes.rows[0]?.name || requestedUsn,
+          semester: Number(last.semester),
+          current_semester: Number(metaRes.rows[0]?.cur_sem || last.semester),
+          cgpa: parseFloat(last.cgpa),
+          sgpa: parseFloat(last.sgpa)
+        };
+      }
+
       const points = indRes.rows.map(r => ({
         semester: Number(r.semester),
-        label: `Sem ${r.semester} (${r.academic_year})`,
+        label: `Sem ${r.semester}`,
         avg_cgpa: parseFloat(r.cgpa),
         sgpa: parseFloat(r.sgpa),
         student_count: 1,
@@ -406,7 +425,7 @@ const getCgpaTrend = async (req, res, next) => {
         success: true,
         data: {
           selected_year: selectedYear,
-          available_years: availableYears,
+          available_years: yearGroups,
           selected_usn: requestedUsn,
           student: match,
           students_list: studentsList,
@@ -415,13 +434,7 @@ const getCgpaTrend = async (req, res, next) => {
       });
     }
 
-    // 4. Department-wide real declared CGPA trend grouped by semester
-    const aggParams = [];
-    let aggWhere = `WHERE cgpa IS NOT NULL AND cgpa > 0`;
-    if (selectedYear !== 'ALL') {
-      aggParams.push(selectedYear);
-      aggWhere += ` AND academic_year = $1`;
-    }
+    // 3. Cohort / Department-wide real declared CGPA trend grouped by semester
     const aggRes = await db.query(
       `SELECT
          semester,
@@ -429,15 +442,15 @@ const getCgpaTrend = async (req, res, next) => {
          ROUND(AVG(NULLIF(cgpa, 0))::NUMERIC, 2) AS avg_cgpa,
          ROUND(AVG(NULLIF(sgpa, 0))::NUMERIC, 2) AS avg_sgpa
        FROM student_semester_results
-       ${aggWhere}
+       WHERE cgpa IS NOT NULL AND cgpa > 0
+       ${cohortWhere('')}
        GROUP BY semester
-       ORDER BY semester ASC`,
-      aggParams
+       ORDER BY semester ASC`
     );
 
     const points = aggRes.rows.map(r => ({
       semester: Number(r.semester),
-      label: `Sem ${r.semester} SEE`,
+      label: `Sem ${r.semester}`,
       avg_cgpa: parseFloat(r.avg_cgpa),
       avg_sgpa: parseFloat(r.avg_sgpa || 0),
       student_count: Number(r.graded_count),
@@ -448,7 +461,7 @@ const getCgpaTrend = async (req, res, next) => {
       success: true,
       data: {
         selected_year: selectedYear,
-        available_years: availableYears,
+        available_years: yearGroups,
         selected_usn: 'ALL',
         student: null,
         students_list: studentsList,
