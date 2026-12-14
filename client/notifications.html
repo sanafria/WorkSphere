@@ -105,7 +105,7 @@
       });
 
       const user = WorkSphereShell.currentUser;
-      if (user && (user.role === 'hod' || user.role === 'admin')) {
+      if (user && (user.role === 'hod' || user.role === 'admin' || user.role === 'faculty')) {
         document.getElementById('broadcastCard').style.display = 'block';
       }
 

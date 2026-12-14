@@ -26,9 +26,9 @@ router.patch('/my-notifications/mark-all-read', notificationController.markAllAs
 router.post('/mark-all-read', notificationController.markAllAsRead);
 router.patch('/mark-all-read', notificationController.markAllAsRead);
 
-// Announcements
+// Announcements (Faculty, HOD, and Admin can publish notifications/announcements)
 router.get('/announcements', notificationController.getAnnouncements);
-router.post('/announcements', roleCheck(['hod', 'admin']), notificationController.uploadAnnouncementMiddleware, notificationController.createAnnouncement);
+router.post('/announcements', roleCheck(['faculty', 'hod', 'admin']), notificationController.uploadAnnouncementMiddleware, notificationController.createAnnouncement);
 
 module.exports = router;
 

@@ -171,6 +171,9 @@ app.use('/api/parent', require('./routes/parent.routes'));
 // 21. Department Reports - Faculty Incharge Subfolders & Files
 app.use('/api/incharge-reports', require('./routes/inchargeReport.routes'));
 
+// 22. Departmental Responsibilities Documents & Notifications
+app.use('/api/responsibilities', require('./routes/responsibility.routes'));
+
 // ==========================================
 // 404 Not Found Handler
 // ==========================================

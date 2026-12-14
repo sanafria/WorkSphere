@@ -112,13 +112,137 @@
   });
 
   const DEPT_RESPONSIBILITIES = [
-    { role: 'Chairman — All Committees (BoE, BoS, DUGC, IQAC)', faculty: 'Dr. Jagadeesh D. Pujari', keys: ['jagadeesh', 'pujari', 'hod'], scope: 'Ex-officio Chairman of Board of Examinations (BoE), Board of Studies (BoS), DUGC, IQAC & all departmental committees.' },
-    { role: 'IA Timetable Coordinator', faculty: 'Dr. Deepa Kalasad', keys: ['deepa', 'kalasad', 'bendigeri'], scope: 'Schedules IA-1, IA-2 & IA-3 timetables, seating allotments, and faculty invigilation rosters.' },
-    { role: 'Student Achievement Coordinator', faculty: 'Dr. Varsha S. Jadhav', keys: ['varsha', 'jadhav', 'isdt24'], scope: 'Coordinates student achievements across hackathons, competitions, publications & awards.' },
-    { role: 'Student Achievement, Placement & Mentor Coordinator', faculty: 'Prof. Tanweer Ahmed', keys: ['tanweer', 'ahmed', 'isdt16'], scope: 'Co-coordinates student achievements along with departmental placements and mentor allocation.' },
-    { role: 'DUGC Coordinator', faculty: 'Dr. Pushpalata S. Nikkam', keys: ['pushpalata', 'pushpalatha', 'nikkam'], scope: 'Coordinates Department Under Graduate Committee (DUGC) meetings, curriculum & academic progression.' },
-    { role: 'BoE & IQAC Coordinator', faculty: 'Dr. Anita Dixit', keys: ['anita', 'dixit'], scope: 'Coordinates Board of Examinations (BoE) scrutiny/moderation and IQAC academic quality audits.' }
+    { id: 'chairman-all-committees', role: 'Chairman — All Committees (BoE, BoS, DUGC, IQAC)', faculty: 'Dr. Jagadeesh D. Pujari', keys: ['jagadeesh', 'pujari', 'hod'], defaultNotify: false, scope: 'Ex-officio Chairman of Board of Examinations (BoE), Board of Studies (BoS), DUGC, IQAC & all departmental committees.', duties: ['Chairs BoS meetings for curriculum & syllabus updates', 'Chairs BoE panels for exam moderation & results', 'Presides over DUGC UG reviews & petitions', 'Oversees IQAC audits, NAAC/NBA & governance'] },
+    { id: 'ia-timetable-coordinator', role: 'IA Timetable Coordinator', faculty: 'Dr. Deepa Kalasad', keys: ['deepa', 'kalasad', 'bendigeri'], defaultNotify: true, scope: 'Schedules IA-1, IA-2 & IA-3 timetables, seating allotments, and faculty invigilation rosters.', duties: ['Prepares IA-1, IA-2 & IA-3 timetables for all semesters', 'Coordinates seating plans & invigilation rosters', 'Publishes official IA timetables to students (notifies students)', 'Coordinates makeup test schedules'] },
+    { id: 'student-achievement-varsha', role: 'Student Achievement Coordinator', faculty: 'Dr. Varsha S. Jadhav', keys: ['varsha', 'jadhav', 'isdt24'], defaultNotify: true, scope: 'Coordinates student achievements across hackathons, competitions, publications & awards.', duties: ['Tracks verified hackathon, coding & project expo awards', 'Logs student papers & NPTEL/MOOC certifications', 'Publishes achievement circulars to students', 'Compiles NBA Criteria 4 student achievement dossiers'] },
+    { id: 'student-achievement-tanweer', role: 'Student Achievement, Placement & Mentor Coordinator', faculty: 'Prof. Tanweer Ahmed', keys: ['tanweer', 'ahmed', 'isdt16'], defaultNotify: true, scope: 'Co-coordinates student achievements along with departmental placements and mentor allocation.', duties: ['Co-coordinates student achievement records & honors', 'Manages placement drives, offers & internships', 'Coordinates Mentor-Mentee allocation across semesters', 'Publishes placement & achievement notices to students'] },
+    { id: 'dugc-coordinator', role: 'DUGC Coordinator', faculty: 'Dr. Pushpalata S. Nikkam', keys: ['pushpalata', 'pushpalatha', 'nikkam'], defaultNotify: false, scope: 'Coordinates Department Under Graduate Committee (DUGC) meetings, curriculum & academic progression.', duties: ['Convenes & documents DUGC meetings & resolutions', 'Reviews UG course registrations & electives', 'Evaluates attendance/CIE review cases', 'Maintains internal DUGC minutes & compliance files'] },
+    { id: 'boe-iqac-coordinator', role: 'BoE & IQAC Coordinator', faculty: 'Dr. Anita Dixit', keys: ['anita', 'dixit'], defaultNotify: false, scope: 'Coordinates Board of Examinations (BoE) scrutiny/moderation and IQAC academic quality audits.', duties: ['Coordinates BoE QP scrutiny & external panels', 'Leads IQAC academic audits & CO-PO checks', 'Prepares NAAC/NBA quality documentation', 'Archives confidential BoE & IQAC internal records'] }
   ];
+
+  async function openResponsibilitySheet(resp) {
+    openSheet(resp.role, '<div class="spinner" style="margin:24px auto;"></div>');
+    let docs = [];
+    try {
+      const res = await api(`/responsibilities/${encodeURIComponent(resp.id)}/documents`);
+      docs = Array.isArray(res?.data) ? res.data : [];
+    } catch (_) {}
+
+    const renderSheet = () => {
+      el.sheetBody.innerHTML = `
+        <div class="m-card" style="margin-bottom:10px; background:var(--bg);">
+          <div style="font-weight:800; font-size:13px; color:var(--primary);">${esc(resp.faculty)}</div>
+          <p style="font-size:12px; color:var(--ink-muted); margin:4px 0 8px;">${esc(resp.scope)}</p>
+          <ul style="margin:0; padding-left:18px; font-size:11.5px; color:var(--ink); line-height:1.55;">
+            ${(resp.duties || []).map(d => `<li>${esc(d)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Uploaded Documents (${docs.length})</div>
+        ${docs.length === 0
+          ? `<div class="m-card" style="font-size:12px; color:var(--ink-muted); margin-bottom:12px;">No documents uploaded yet.</div>`
+          : `<div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+              ${docs.map(d => `
+                <div class="m-card" style="padding:8px 10px;">
+                  <div class="row-between">
+                    <div style="min-width:0; flex:1;">
+                      <div style="font-weight:700; font-size:12.5px;">${esc(d.title)}</div>
+                      <div style="font-size:11px; color:var(--ink-muted);">${esc(d.file_name || '')} &middot; ${d.notify_students ? 'Notified Students' : 'Dept Only'}</div>
+                    </div>
+                    <a href="${API_BASE.replace(/\/api$/, '')}${esc(d.file_path)}" target="_blank" class="pill pill-accent" style="text-decoration:none;">Open</a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`
+        }
+
+        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Upload Document (Any Format)</div>
+        <form id="mRespUpForm" class="m-form" style="margin-bottom:14px;">
+          <div><input class="m-input" id="mRespTitle" type="text" required placeholder="Document Title (e.g., IA-2 Timetable)" /></div>
+          <div><input class="m-input" id="mRespFile" type="file" required /></div>
+          <div>
+            <select class="m-select" id="mRespMode">
+              <option value="student_notice" ${resp.defaultNotify ? 'selected' : ''}>Student-Facing (Notify Students)</option>
+              <option value="departmental" ${!resp.defaultNotify ? 'selected' : ''}>Departmental Only (Do NOT Notify Students)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary-full" id="mRespUpBtn">Upload Document</button>
+        </form>
+
+        <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--ink-muted); margin:10px 0 6px;">Publish Notification</div>
+        <form id="mRespNotifForm" class="m-form">
+          <div><input class="m-input" id="mNotifTitle" type="text" required placeholder="Notification Title" /></div>
+          <div>
+            <select class="m-select" id="mNotifAud">
+              <option value="Students">Students Only</option>
+              <option value="Faculty">Faculty Only</option>
+              <option value="All">All (Students & Faculty)</option>
+            </select>
+          </div>
+          <div><textarea class="m-textarea" id="mNotifBody" rows="3" required placeholder="Notification message..."></textarea></div>
+          <button type="submit" class="btn-primary-full" id="mNotifBtn" style="background:#047857;">Publish Notification</button>
+        </form>
+      `;
+
+      document.getElementById('mRespUpForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = document.getElementById('mRespUpBtn');
+        const fileEl = document.getElementById('mRespFile');
+        if (!fileEl.files || !fileEl.files[0]) return;
+        btn.disabled = true;
+        try {
+          const fd = new FormData();
+          const mode = document.getElementById('mRespMode').value;
+          fd.append('title', document.getElementById('mRespTitle').value.trim());
+          fd.append('doc_type', mode);
+          fd.append('notify_students', mode === 'student_notice' ? 'true' : 'false');
+          fd.append('responsibility_title', resp.role);
+          fd.append('document', fileEl.files[0]);
+          const res = await fetch(`${API_BASE}/responsibilities/${encodeURIComponent(resp.id)}/documents`, {
+            method: 'POST',
+            headers: state.token ? { 'Authorization': `Bearer ${state.token}` } : {},
+            body: fd
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'Upload failed');
+          showToast(data.message || 'Uploaded!');
+          const fresh = await api(`/responsibilities/${encodeURIComponent(resp.id)}/documents`).catch(() => ({ data: docs }));
+          docs = Array.isArray(fresh?.data) ? fresh.data : docs;
+          renderSheet();
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+        }
+      };
+
+      document.getElementById('mRespNotifForm').onsubmit = async (ev) => {
+        ev.preventDefault();
+        const btn = document.getElementById('mNotifBtn');
+        btn.disabled = true;
+        try {
+          const fd = new FormData();
+          fd.append('title', document.getElementById('mNotifTitle').value.trim());
+          fd.append('message', document.getElementById('mNotifBody').value.trim());
+          fd.append('target_audience', document.getElementById('mNotifAud').value);
+          fd.append('responsibility_title', resp.role);
+          const res = await fetch(`${API_BASE}/responsibilities/${encodeURIComponent(resp.id)}/notify`, {
+            method: 'POST',
+            headers: state.token ? { 'Authorization': `Bearer ${state.token}` } : {},
+            body: fd
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'Publish failed');
+          showToast(data.message || 'Notification published!');
+          document.getElementById('mRespNotifForm').reset();
+          btn.disabled = false;
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+        }
+      };
+    };
+    renderSheet();
+  }
 
   // Shared Mentee Profile Sheet (opens when tapping any mentee's name)
   async function openMenteeProfileSheet(usn, name) {
@@ -205,18 +329,19 @@
     const draw = () => {
       let body = '';
       if (sub === 'tasks') {
-        const respHtml = DEPT_RESPONSIBILITIES.map(r => {
+        const respHtml = DEPT_RESPONSIBILITIES.map((r, ridx) => {
           const isMine = r.keys.some(k => userHay.includes(k));
           return `
-            <div class="m-card" style="${isMine ? 'border-left:4px solid var(--primary); background:#FFFCF7;' : ''}">
+            <div class="m-card clickable resp-card-tap" data-ridx="${ridx}" style="${isMine ? 'border-left:4px solid var(--primary); background:#FFFCF7;' : ''}">
               <div class="row-between">
                 <div>
                   <h4 class="card-title">${esc(r.role)}</h4>
                   <p class="card-meta" style="font-weight:700; color:var(--primary);">${esc(r.faculty)}</p>
                 </div>
-                ${isMine ? '<span class="pill pill-safe">Your Role</span>' : ''}
+                ${isMine ? '<span class="pill pill-safe">Your Role</span>' : '<i class="bi bi-chevron-right" style="color:var(--ink-light)"></i>'}
               </div>
               <p class="card-meta" style="margin-top:4px;">${esc(r.scope)}</p>
+              <div style="font-size:11px; color:var(--primary); font-weight:700; margin-top:6px;"><i class="bi bi-folder2-open"></i> Tap to view duties, upload &amp; notify</div>
             </div>
           `;
         }).join('');
@@ -288,6 +413,9 @@
       `;
 
       el.main.querySelectorAll('.seg-btn').forEach(b => { b.onclick = () => { sub = b.getAttribute('data-s'); draw(); }; });
+      el.main.querySelectorAll('.resp-card-tap').forEach(c => {
+        c.onclick = () => openResponsibilitySheet(DEPT_RESPONSIBILITIES[Number(c.getAttribute('data-ridx'))]);
+      });
       el.main.querySelectorAll('.mentee-prof-tap').forEach(t => {
         t.onclick = () => openMenteeProfileSheet(t.getAttribute('data-usn'), t.getAttribute('data-name'));
       });

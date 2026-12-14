@@ -232,13 +232,16 @@
         if (banner && mine.length > 0) {
           banner.classList.remove('d-none');
           banner.innerHTML = `
-            <div class="ws-card p-3" style="background: linear-gradient(135deg, #FFFDF7 0%, #F4F7F2 100%); border: 1px solid #D6E0D2; border-left: 4px solid #1B4332;">
+            <div class="ws-card p-3" onclick="WorkSphereResponsibilities.openModal('${mine[0].id}')" style="cursor:pointer; background: linear-gradient(135deg, #FFFDF7 0%, #F4F7F2 100%); border: 1px solid #D6E0D2; border-left: 4px solid #1B4332;">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
                   <div class="small fw-bold text-uppercase" style="color:#1B4332; letter-spacing:0.05em;"><i class="bi bi-star-fill me-1"></i>Your Assigned Departmental Responsibility</div>
                   <div class="fw-bold text-dark fs-6 mt-1">${mine.map(m => m.roleTitle).join(' &bull; ')}</div>
                   <div class="text-muted small mt-1">${mine.map(m => m.scope).join(' ')}</div>
                 </div>
+                <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="event.stopPropagation(); WorkSphereResponsibilities.openModal('${mine[0].id}')">
+                  <i class="bi bi-cloud-arrow-up me-1"></i> Open &amp; Upload / Notify
+                </button>
               </div>
             </div>
           `;
