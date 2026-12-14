@@ -270,13 +270,13 @@
             <div class="col-sm-4">
               <div class="p-2 border rounded bg-light text-center">
                 <div class="text-muted small">Weekly Teaching Hours</div>
-                <h4 class="fw-bold text-primary mb-0">${wl.weekly_teaching_hours ?? 0} hrs</h4>
+                <h4 class="fw-bold text-primary mb-0" id="modalWeeklyHoursVal">${wl.weekly_teaching_hours ?? 0} hrs</h4>
               </div>
             </div>
             <div class="col-sm-4">
               <div class="p-2 border rounded bg-light text-center">
                 <div class="text-muted small">Allocated Courses</div>
-                <h4 class="fw-bold text-info mb-0">${subjects.length}</h4>
+                <h4 class="fw-bold text-info mb-0" id="modalAllocatedCountVal">${subjects.length}</h4>
               </div>
             </div>
             <div class="col-sm-4">
@@ -291,7 +291,10 @@
           <div id="hodFacultyLinkedInSlot" class="mb-3"></div>
 
           <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-2 gap-2">
-            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-journal-bookmark me-2"></i>Allocated Teaching Subjects (Multi-Year)</h6>
+            <h6 class="fw-bold text-primary mb-0">
+              <i class="bi bi-journal-bookmark me-2"></i>Allocated Teaching Subjects
+              ${wl.active_term ? `<span class="badge bg-primary-subtle text-primary border ms-1">${wl.active_term} Semester</span>` : ''}
+            </h6>
             <select id="facultySubYearFilter" class="form-select form-select-sm" style="width: auto;" onchange="filterFacultyModalSubjects(this.value)">
               <option value="ALL">All Academic Years</option>
               ${[...new Set(subjects.map(s => s.academic_year || '2026-2027'))].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('')}
@@ -316,7 +319,7 @@
                   const ay = s.academic_year || '2026-2027';
                   const credText = s.credits_display || (s.is_audit ? 'Audit' : (s.credits ?? '--'));
                   return `
-                  <tr data-academic-year="${ay}">
+                  <tr data-academic-year="${ay}" data-weekly-hours="${Number(s.weekly_hours) || 0}">
                     <td><span class="badge bg-light text-dark border font-monospace">${ay}</span></td>
                     <td><span class="font-monospace fw-bold text-primary">${s.code}</span></td>
                     <td>
@@ -358,10 +361,21 @@
     function filterFacultyModalSubjects(year) {
       const tbody = document.getElementById('facultyModalSubjectsTbody');
       if (!tbody) return;
+      let visibleCount = 0;
+      let visibleHours = 0;
       tbody.querySelectorAll('tr[data-academic-year]').forEach(tr => {
         const ay = tr.getAttribute('data-academic-year');
-        tr.style.display = (year === 'ALL' || ay === year) ? '' : 'none';
+        const show = (year === 'ALL' || ay === year);
+        tr.style.display = show ? '' : 'none';
+        if (show) {
+          visibleCount++;
+          visibleHours += Number(tr.getAttribute('data-weekly-hours')) || 0;
+        }
       });
+      const countEl = document.getElementById('modalAllocatedCountVal');
+      const hrsEl = document.getElementById('modalWeeklyHoursVal');
+      if (countEl) countEl.textContent = visibleCount;
+      if (hrsEl) hrsEl.textContent = `${visibleHours} hrs`;
     }
   </script>
 </body>

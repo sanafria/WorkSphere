@@ -360,15 +360,22 @@
                 </tr>
               </thead>
               <tbody>
-                ${attList.map(a => `
+                ${attList.length > 0 ? attList.map(a => {
+                  const held = Number(a.classes_held || 0);
+                  const pct = Number(a.percentage || 0);
+                  const stLabel = a.status || (held === 0 ? 'Not Started' : (pct >= 75 ? 'Eligible' : 'Shortage'));
+                  const pctClass = held === 0 ? 'text-muted' : (pct < 75 ? 'text-danger' : 'text-success');
+                  const badgeClass = held === 0 ? 'bg-secondary-subtle text-secondary' : (pct >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger');
+                  return `
                   <tr>
                     <td><span class="font-monospace fw-bold">${a.subject_code}</span></td>
                     <td>${a.subject_name}</td>
                     <td class="text-center">${a.classes_attended} / ${a.classes_held}</td>
-                    <td class="text-center fw-bold ${a.percentage < 75 ? 'text-danger' : 'text-success'}">${a.percentage}%</td>
-                    <td class="text-center"><span class="badge ${a.percentage >= 75 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">${a.status}</span></td>
+                    <td class="text-center fw-bold ${pctClass}">${pct.toFixed(1)}%</td>
+                    <td class="text-center"><span class="badge ${badgeClass}">${stLabel}</span></td>
                   </tr>
-                `).join('')}
+                `;
+                }).join('') : '<tr><td colspan="5" class="text-center text-muted py-2">No subjects found for this semester</td></tr>'}
               </tbody>
             </table>
           </div>

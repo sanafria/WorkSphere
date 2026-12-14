@@ -84,7 +84,13 @@ exports.getMenteeHistory = async (req, res, next) => {
 exports.getFacultyTimetable = async (req, res, next) => {
   try {
     const facultyId = await mentoringService.resolveFacultyId(req.user);
-    const timetable = await mentoringService.getFacultyTimetable(facultyId);
+    const { semester, academic_year, section, day_of_week } = req.query || {};
+    const timetable = await mentoringService.getFacultyTimetable(facultyId, {
+      semester,
+      academic_year,
+      section,
+      day_of_week
+    });
 
     res.status(200).json({
       success: true,

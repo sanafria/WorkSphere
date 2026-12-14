@@ -77,18 +77,23 @@ const getMyTimetable = async (req, res, next) => {
 
 const getFacultyList = async (req, res, next) => {
   try {
+    const adminConfigService = require('../services/adminConfig.service');
+    const termInfo = await adminConfigService.getActiveSemesterTermInfo();
     const result = await db.query(
       `SELECT f.faculty_id, f.name, f.email, f.department, f.designation, f.qualification, f.experience_years, f.phone, COALESCE(f.status, 'Active') AS status,
-              COALESCE(COUNT(DISTINCT sa.allocation_id), 0)::int AS allocated_subjects_count,
+              COALESCE(COUNT(DISTINCT sa.subject_id), 0)::int AS allocated_subjects_count,
               COALESCE(COUNT(DISTINCT s.usn), 0)::int AS mentees_count
        FROM faculty f
-       LEFT JOIN subject_allocations sa ON f.faculty_id = sa.faculty_id
+       LEFT JOIN subject_allocations sa ON (f.faculty_id = sa.faculty_id OR f.faculty_id = sa.assistant_faculty_id)
+         AND sa.semester = ANY($1::int[])
        LEFT JOIN students s ON f.faculty_id = s.mentor_id
        GROUP BY f.faculty_id, f.name, f.email, f.department, f.designation, f.qualification, f.experience_years, f.phone, f.status
-       ORDER BY f.name ASC`
+       ORDER BY f.name ASC`,
+      [termInfo.semesters]
     );
     return res.status(200).json({
       success: true,
+      active_term: termInfo.term,
       count: result.rows.length,
       data: result.rows
     });
@@ -126,8 +131,10 @@ const getFacultyProfileById = async (req, res, next) => {
 
     const faculty = facRes.rows[0];
 
-    // Query real allocated subjects from PostgreSQL (multi-year aware)
+    // Query real allocated subjects from PostgreSQL (filtered by active Odd/Even semester term)
     const { normalizeAcademicYear } = require('../utils/academicYear');
+    const adminConfigService = require('../services/adminConfig.service');
+    const termInfo = await adminConfigService.getActiveSemesterTermInfo();
     const filterAY = normalizeAcademicYear(req.query.academic_year);
     const subRes = await db.query(
       `SELECT sa.allocation_id, s.subject_id, s.code, s.name, sa.semester, sa.section,
@@ -140,8 +147,9 @@ const getFacultyProfileById = async (req, res, next) => {
        JOIN subjects s ON sa.subject_id = s.subject_id
        WHERE (sa.faculty_id = $1 OR sa.assistant_faculty_id = $1)
          AND ($2::varchar IS NULL OR sa.academic_year = $2)
+         AND sa.semester = ANY($3::int[])
        ORDER BY sa.academic_year DESC, sa.semester ASC, sa.section ASC, s.code ASC`,
-      [faculty.faculty_id, filterAY || null]
+      [faculty.faculty_id, filterAY || null, termInfo.semesters]
     );
 
     // Query real mentees count and list from PostgreSQL

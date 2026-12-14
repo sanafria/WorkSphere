@@ -346,62 +346,13 @@ class MentoringService {
 
   /**
    * Get faculty weekly timetable (read-only)
+   * Delegates to timetableService so filters (academic_year, semester) and smart
+   * faculty matching (primary, assistant, and multi-instructor lab rows) stay unified.
    */
-  async getFacultyTimetable(facultyId) {
+  async getFacultyTimetable(facultyId, options = {}) {
     try {
-      let resolvedId = facultyId;
-      try {
-        const facRes = await db.query(
-          `SELECT faculty_id FROM faculty 
-           WHERE faculty_id = $1 OR user_id::text = $1 OR email = $1
-              OR (LOWER($1) IN ('fac-01', 'faculty', 'varsha') AND faculty_id = 'ISDT24')
-           LIMIT 1`,
-          [String(facultyId)]
-        );
-        if (facRes.rows.length > 0) resolvedId = facRes.rows[0].faculty_id;
-      } catch (e) {}
-
-      const query = `
-        SELECT 
-          t.entry_id,
-          t.semester,
-          t.section,
-          t.subject_id,
-          s.code AS subject_code,
-          s.name AS subject_name,
-          COALESCE(s.course_type, 'Core') AS course_type,
-          t.faculty_id,
-          f.name AS faculty_name,
-          t.assistant_faculty_id,
-          af.name AS assistant_name,
-          t.day_of_week,
-          t.time_slot,
-          COALESCE(t.batch, 'All') AS batch,
-          SPLIT_PART(t.time_slot, ' - ', 1) AS start_time,
-          SPLIT_PART(t.time_slot, ' - ', 2) AS end_time,
-          COALESCE(t.room_number, 'TBA') AS room_number,
-          COALESCE(t.academic_year, '2026-2027') AS academic_year,
-          COALESCE(t.is_published, false) AS is_published
-        FROM timetable_entries t
-        JOIN subjects s ON t.subject_id = s.subject_id
-        LEFT JOIN faculty f ON t.faculty_id = f.faculty_id
-        LEFT JOIN faculty af ON t.assistant_faculty_id = af.faculty_id
-        WHERE t.faculty_id = $1 OR t.assistant_faculty_id = $1
-        ORDER BY CASE t.day_of_week
-          WHEN 'Monday' THEN 1
-          WHEN 'Tuesday' THEN 2
-          WHEN 'Wednesday' THEN 3
-          WHEN 'Thursday' THEN 4
-          WHEN 'Friday' THEN 5
-          WHEN 'Saturday' THEN 6
-          ELSE 7 END, t.time_slot
-      `;
-
-      const res = await db.query(query, [resolvedId]);
-      if (res && res.rows) {
-        return res.rows;
-      }
-      return [];
+      const timetableService = require('./timetable.service');
+      return await timetableService.getFacultySchedule(facultyId, options);
     } catch (err) {
       console.warn('[MentoringService] DB timetable query failed:', err.message);
       return [];

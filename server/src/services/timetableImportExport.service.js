@@ -13,6 +13,7 @@ const PDFDocument = require('pdfkit');
 const db = require('../config/db');
 const timetableService = require('./timetable.service');
 const { normalizeAcademicYear, parseSemesterValue } = require('../utils/academicYear');
+const { matchFacultyList } = require('../utils/facultyMatcher');
 
 /**
  * Pure-Node fallback PDF text extractor for FlateDecode / uncompressed PDF text operators
@@ -534,7 +535,7 @@ async function enrichCandidatesWithDb(candidates) {
   try {
     const sRes = await db.query(`SELECT subject_id, code, name, semester, section, COALESCE(academic_year, '2026-2027') AS academic_year, assigned_faculty_id FROM subjects`);
     dbSubjects = sRes.rows || [];
-    const fRes = await db.query(`SELECT faculty_id, name FROM faculty`);
+    const fRes = await db.query(`SELECT faculty_id, name, email FROM faculty`);
     dbFaculty = fRes.rows || [];
   } catch (e) {
     // offline fallback
@@ -561,12 +562,18 @@ async function enrichCandidatesWithDb(candidates) {
     }
 
     let matchedFac = null;
+    let matchedAsst = null;
+    let multiFacLabel = null;
     if (row.faculty_id) {
       matchedFac = dbFaculty.find(f => f.faculty_id.toUpperCase() === String(row.faculty_id).toUpperCase());
     }
     if (!matchedFac && row.faculty_name) {
-      const fLow = row.faculty_name.toLowerCase().trim();
-      matchedFac = dbFaculty.find(f => f.name.toLowerCase() === fLow || f.name.toLowerCase().includes(fLow) || fLow.includes(f.name.toLowerCase()));
+      const mList = matchFacultyList(row.faculty_name, dbFaculty);
+      matchedFac = mList.primary;
+      matchedAsst = mList.assistant;
+      if (mList.all.length > 1) {
+        multiFacLabel = row.faculty_name.trim();
+      }
     }
     if (!matchedFac && matchedSub && matchedSub.assigned_faculty_id) {
       matchedFac = dbFaculty.find(f => f.faculty_id === matchedSub.assigned_faculty_id);
@@ -585,7 +592,9 @@ async function enrichCandidatesWithDb(candidates) {
       subject_code: matchedSub ? matchedSub.code : (codeUpper || 'CUSTOM'),
       subject_name: matchedSub ? matchedSub.name : (row.subject_name || codeUpper || 'Scheduled Class'),
       faculty_id: matchedFac ? matchedFac.faculty_id : (row.faculty_id || null),
-      faculty_name: matchedFac ? matchedFac.name : (row.faculty_name || 'Department Faculty'),
+      faculty_name: multiFacLabel || (matchedFac ? matchedFac.name : (row.faculty_name || 'Department Faculty')),
+      assistant_faculty_id: matchedAsst ? matchedAsst.faculty_id : (row.assistant_faculty_id || null),
+      assistant_name: matchedAsst ? matchedAsst.name : (row.assistant_name || null),
       room_number: row.room_number || 'TBA',
       batch: row.batch || 'All',
       subject_matched: Boolean(matchedSub),

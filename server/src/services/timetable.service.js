@@ -10,6 +10,7 @@
 const db = require('../config/db');
 const { filterStudentSubjectsByElective } = require('../utils/electiveFilter');
 const { normalizeAcademicYear } = require('../utils/academicYear');
+const { matchSingleFaculty, matchFacultyList, entryMentionsFaculty } = require('../utils/facultyMatcher');
 let logAuditEvent;
 try {
   logAuditEvent = require('../middleware/auditLogger').logAuditEvent;
@@ -100,9 +101,20 @@ async function getTimetable(options = {}) {
       params.push(day_of_week);
       query += ` AND t.day_of_week = $${params.length}`;
     }
+    let targetFacultyRecord = null;
+    let allFacultyRecords = [];
     if (resolvedFacId) {
-      params.push(resolvedFacId);
-      query += ` AND (t.faculty_id = $${params.length} OR t.assistant_faculty_id = $${params.length})`;
+      try {
+        const facAllRes = await db.query('SELECT faculty_id, name, email FROM faculty');
+        allFacultyRecords = facAllRes.rows || [];
+        targetFacultyRecord = allFacultyRecords.find(f => String(f.faculty_id) === String(resolvedFacId)) || null;
+      } catch (_) {}
+      // If we have the faculty record, do not restrict strictly in SQL so we also catch
+      // multi-instructor lab rows (3+ faculty) or legacy rows where faculty_id was NULL.
+      if (!targetFacultyRecord) {
+        params.push(resolvedFacId);
+        query += ` AND (t.faculty_id = $${params.length} OR t.assistant_faculty_id = $${params.length})`;
+      }
     } else if (cleanFacName) {
       params.push(`%${cleanFacName}%`);
       query += ` AND (LOWER(COALESCE(t.faculty_name, f.name, '')) LIKE $${params.length} OR LOWER(COALESCE(t.assistant_name, af.name, '')) LIKE $${params.length})`;
@@ -119,6 +131,9 @@ async function getTimetable(options = {}) {
     const res = await db.query(query, params);
     if (res && res.rows) {
       let rows = res.rows;
+      if (resolvedFacId && targetFacultyRecord) {
+        rows = rows.filter(r => entryMentionsFaculty(r, targetFacultyRecord, allFacultyRecords));
+      }
       if (user && String(user.role || '').toLowerCase() === 'student') {
         let usn = user.identifier || user.usn || null;
         if (!usn && (user.id || user.user_id)) {
@@ -133,10 +148,14 @@ async function getTimetable(options = {}) {
         }
       }
       if (resolvedFacId) {
-        return rows.map(r => ({
-          ...r,
-          assigned_role: r.faculty_id === resolvedFacId ? 'Primary Faculty' : 'Assistant Faculty'
-        }));
+        return rows.map(r => {
+          const isPrimary = String(r.faculty_id) === String(resolvedFacId) ||
+            (!r.faculty_id && targetFacultyRecord && matchFacultyList(r.faculty_name, allFacultyRecords).primary?.faculty_id === resolvedFacId);
+          return {
+            ...r,
+            assigned_role: isPrimary ? 'Primary Faculty' : 'Assistant Faculty'
+          };
+        });
       }
       return rows;
     }
@@ -168,6 +187,7 @@ async function getFacultySchedule(facultyId, options = {}) {
 async function resolveFacultyFields(facultyId, facultyName) {
   let finalId = facultyId || null;
   let finalName = (facultyName || '').trim() || null;
+  let inferredAssistant = null;
 
   if (finalId === '__CUSTOM__' || finalId === '__TYPE_CUSTOM__') {
     finalId = null;
@@ -183,21 +203,25 @@ async function resolveFacultyFields(facultyId, facultyName) {
     } catch (e) {}
   }
 
-  // If finalName is provided without ID, check if it matches an existing faculty in DB
+  // If finalName is provided without ID, smart-match against faculty table
   if (!finalId && finalName) {
     try {
-      const matchRes = await db.query(
-        'SELECT faculty_id, name FROM faculty WHERE LOWER(TRIM(name)) = LOWER($1) LIMIT 1',
-        [finalName]
-      );
-      if (matchRes.rows.length > 0) {
-        finalId = matchRes.rows[0].faculty_id;
-        finalName = matchRes.rows[0].name;
+      const allFacRes = await db.query('SELECT faculty_id, name, email FROM faculty');
+      const matched = matchFacultyList(finalName, allFacRes.rows || []);
+      if (matched.primary) {
+        finalId = matched.primary.faculty_id;
+        // Preserve multi-instructor label if multiple faculty were listed; otherwise use canonical DB name
+        if (matched.all.length <= 1) {
+          finalName = matched.primary.name;
+        }
+      }
+      if (matched.assistant) {
+        inferredAssistant = matched.assistant;
       }
     } catch (e) {}
   }
 
-  return { faculty_id: finalId, faculty_name: finalName };
+  return { faculty_id: finalId, faculty_name: finalName, inferred_assistant: inferredAssistant };
 }
 
 function isElectiveCourse(courseType, code) {
@@ -357,7 +381,10 @@ async function checkConflict(entry, excludeId = null) {
 async function createTimetableEntry(data) {
   // Resolve primary faculty and assistant faculty
   const primary = await resolveFacultyFields(data.faculty_id, data.faculty_name);
-  const assistant = await resolveFacultyFields(data.assistant_faculty_id, data.assistant_name);
+  const assistant = await resolveFacultyFields(
+    data.assistant_faculty_id || (primary.inferred_assistant ? primary.inferred_assistant.faculty_id : null),
+    data.assistant_name || (primary.inferred_assistant ? primary.inferred_assistant.name : null)
+  );
 
   data.faculty_id = primary.faculty_id;
   data.faculty_name = primary.faculty_name;
@@ -444,7 +471,10 @@ async function createEntry(data, userIdentifier = 'HOD') {
 async function updateTimetableEntry(entryId, data) {
   // Resolve primary faculty and assistant faculty
   const primary = await resolveFacultyFields(data.faculty_id, data.faculty_name);
-  const assistant = await resolveFacultyFields(data.assistant_faculty_id, data.assistant_name);
+  const assistant = await resolveFacultyFields(
+    data.assistant_faculty_id || (primary.inferred_assistant ? primary.inferred_assistant.faculty_id : null),
+    data.assistant_name || (primary.inferred_assistant ? primary.inferred_assistant.name : null)
+  );
 
   data.faculty_id = primary.faculty_id;
   data.faculty_name = primary.faculty_name;
@@ -947,10 +977,11 @@ async function generateConflictFreeTimetable(options = {}) {
       }
     });
 
-    // 2. Fetch faculty members from DB to populate real faculty names
-    const facultyRes = await client.query('SELECT faculty_id, name FROM faculty');
+    // 2. Fetch faculty members from DB to populate real faculty names and resolve custom allocations
+    const facultyRes = await client.query('SELECT faculty_id, name, email FROM faculty');
+    const dbFacultyRows = facultyRes.rows || [];
     const dbFacultyMap = {};
-    facultyRes.rows.forEach(f => {
+    dbFacultyRows.forEach(f => {
       dbFacultyMap[f.faculty_id] = f.name;
     });
 
@@ -971,12 +1002,31 @@ async function generateConflictFreeTimetable(options = {}) {
       if (!subjectId) continue;
 
       const customPrimary = customAllocations[entry.code] || (entry.fac ? customAllocations[entry.fac] : null);
-      const facultyId = customPrimary ? null : entry.fac;
-      const facultyName = customPrimary || entry.facName || (entry.fac ? (dbFacultyMap[entry.fac] || FALLBACK_FACULTY_MAP[entry.fac]) : 'Department Faculty');
+      let facultyId = entry.fac;
+      let facultyName = entry.facName || (entry.fac ? (dbFacultyMap[entry.fac] || FALLBACK_FACULTY_MAP[entry.fac]) : 'Department Faculty');
+      let inferredAsstFromPrimary = null;
+
+      if (customPrimary) {
+        const matchedPrimary = matchFacultyList(customPrimary, dbFacultyRows);
+        facultyId = matchedPrimary.primary ? matchedPrimary.primary.faculty_id : null;
+        facultyName = (matchedPrimary.primary && matchedPrimary.all.length <= 1)
+          ? matchedPrimary.primary.name
+          : customPrimary;
+        inferredAsstFromPrimary = matchedPrimary.assistant || null;
+      }
 
       const customAsst = customAllocations[`${entry.code}_asst`] || (entry.asst ? customAllocations[entry.asst] : null);
-      const asstId = customAsst ? null : entry.asst;
-      const asstName = customAsst || (entry.asst ? (dbFacultyMap[entry.asst] || FALLBACK_FACULTY_MAP[entry.asst]) : null);
+      let asstId = entry.asst;
+      let asstName = entry.asst ? (dbFacultyMap[entry.asst] || FALLBACK_FACULTY_MAP[entry.asst]) : null;
+
+      if (customAsst) {
+        const matchedAsst = matchSingleFaculty(customAsst, dbFacultyRows);
+        asstId = matchedAsst ? matchedAsst.faculty_id : null;
+        asstName = matchedAsst ? matchedAsst.name : customAsst;
+      } else if (inferredAsstFromPrimary && !asstId) {
+        asstId = inferredAsstFromPrimary.faculty_id;
+        asstName = inferredAsstFromPrimary.name;
+      }
 
       await client.query(
         `INSERT INTO timetable_entries 

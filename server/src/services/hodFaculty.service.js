@@ -15,19 +15,40 @@ const FALLBACK_SUBJECTS = {};
 
 async function getDepartmentFaculty(options = {}) {
   const { search = '', department = 'Information Science & Engineering', skill = '' } = options;
+  const termInfo = await adminConfigService.getActiveSemesterTermInfo();
+  const activeSemesters = termInfo.semesters;
   let rows = [];
   try {
     const query = `
       WITH all_fac_subjects AS (
-        SELECT sa.faculty_id, sa.subject_id FROM subject_allocations sa WHERE sa.faculty_id IS NOT NULL
+        SELECT sa.faculty_id, sa.subject_id, COALESCE(sa.semester, s.semester) AS semester
+        FROM subject_allocations sa
+        JOIN subjects s ON sa.subject_id = s.subject_id
+        WHERE sa.faculty_id IS NOT NULL
         UNION
-        SELECT sa.assistant_faculty_id AS faculty_id, sa.subject_id FROM subject_allocations sa WHERE sa.assistant_faculty_id IS NOT NULL
+        SELECT sa.assistant_faculty_id AS faculty_id, sa.subject_id, COALESCE(sa.semester, s.semester) AS semester
+        FROM subject_allocations sa
+        JOIN subjects s ON sa.subject_id = s.subject_id
+        WHERE sa.assistant_faculty_id IS NOT NULL
         UNION
-        SELECT sub.assigned_faculty_id AS faculty_id, sub.subject_id FROM subjects sub WHERE sub.assigned_faculty_id IS NOT NULL
+        SELECT sub.assigned_faculty_id AS faculty_id, sub.subject_id, sub.semester
+        FROM subjects sub
+        WHERE sub.assigned_faculty_id IS NOT NULL
         UNION
-        SELECT te.faculty_id, te.subject_id FROM timetable_entries te WHERE te.faculty_id IS NOT NULL
+        SELECT te.faculty_id, te.subject_id, COALESCE(te.semester, s.semester) AS semester
+        FROM timetable_entries te
+        JOIN subjects s ON te.subject_id = s.subject_id
+        WHERE te.faculty_id IS NOT NULL
         UNION
-        SELECT te.assistant_faculty_id AS faculty_id, te.subject_id FROM timetable_entries te WHERE te.assistant_faculty_id IS NOT NULL
+        SELECT te.assistant_faculty_id AS faculty_id, te.subject_id, COALESCE(te.semester, s.semester) AS semester
+        FROM timetable_entries te
+        JOIN subjects s ON te.subject_id = s.subject_id
+        WHERE te.assistant_faculty_id IS NOT NULL
+      ),
+      active_term_subjects AS (
+        SELECT DISTINCT faculty_id, subject_id
+        FROM all_fac_subjects
+        WHERE semester = ANY($3::int[])
       )
       SELECT 
         f.faculty_id,
@@ -43,14 +64,14 @@ async function getDepartmentFaculty(options = {}) {
         COALESCE(COUNT(DISTINCT s.usn), 0)::int AS mentees_count,
         COALESCE(f.status, 'Active') AS status
       FROM faculty f
-      LEFT JOIN all_fac_subjects afs ON f.faculty_id = afs.faculty_id
+      LEFT JOIN active_term_subjects afs ON f.faculty_id = afs.faculty_id
       LEFT JOIN students s ON f.faculty_id = s.mentor_id
       WHERE (f.department ILIKE $1 OR $1 = '')
         AND (f.name ILIKE $2 OR f.email ILIKE $2)
       GROUP BY f.faculty_id, f.name, f.email, f.department, f.joining_date, f.headline, f.designation, f.qualification, f.experience_years, f.status
       ORDER BY f.name ASC
     `;
-    const res = await db.query(query, [department ? `%${department}%` : '%%', `%${search}%`]);
+    const res = await db.query(query, [department ? `%${department}%` : '%%', `%${search}%`, activeSemesters]);
     if (res && res.rows) rows = res.rows;
   } catch (err) {
     console.warn('[HOD Faculty Service] Live DB query failed, falling back:', err.message);
@@ -129,6 +150,8 @@ async function getFacultyById(facultyId) {
 
 async function getFacultySubjects(facultyId, options = {}) {
   const normAY = normalizeAcademicYear(options.academic_year);
+  const termInfo = await adminConfigService.getActiveSemesterTermInfo();
+  const activeSemesters = options.includeAllTerms ? [1, 2, 3, 4, 5, 6, 7, 8] : termInfo.semesters;
   try {
     const query = `
       WITH combined AS (
@@ -177,6 +200,7 @@ async function getFacultySubjects(facultyId, options = {}) {
           role_type
         FROM combined
         WHERE ($2::varchar IS NULL OR academic_year = $2)
+          AND semester = ANY($3::int[])
         ORDER BY subject_id, academic_year DESC, semester, section,
           CASE WHEN role_type = 'Primary' THEN 0 ELSE 1 END,
           priority ASC
@@ -205,7 +229,7 @@ async function getFacultySubjects(facultyId, options = {}) {
       JOIN subjects s ON d.subject_id = s.subject_id
       ORDER BY d.academic_year DESC, d.semester ASC, s.code ASC
     `;
-    const res = await db.query(query, [facultyId, normAY || null]);
+    const res = await db.query(query, [facultyId, normAY || null, activeSemesters]);
     return res.rows || [];
   } catch (err) {
     console.error('[HOD Faculty Service] getFacultySubjects error:', err.message);
@@ -215,6 +239,7 @@ async function getFacultySubjects(facultyId, options = {}) {
 
 async function getFacultyWorkload(facultyId, options = {}) {
   const activeAY = normalizeAcademicYear(options.academic_year) || normalizeAcademicYear(adminConfigService.getActiveConfigSync().academic_year) || '2026-2027';
+  const termInfo = await adminConfigService.getActiveSemesterTermInfo();
   const subjects = await getFacultySubjects(facultyId, { academic_year: activeAY });
   const faculty = await getFacultyById(facultyId);
   const totalWeeklyHours = subjects.reduce((sum, s) => sum + (Number(s.weekly_hours) || 0), 0);
@@ -223,6 +248,7 @@ async function getFacultyWorkload(facultyId, options = {}) {
   return {
     faculty_id: facultyId,
     academic_year: activeAY,
+    active_term: termInfo.term,
     name: faculty ? faculty.name : 'Faculty Member',
     designation: faculty ? faculty.designation : 'Assistant Professor',
     total_subjects: subjects.length,

@@ -10,6 +10,9 @@ const {
   getFallbackStudentByUsnOrUserId,
   getParentPhoneForUsn
 } = require('../data/parentPhoneSeeds');
+const { filterStudentSubjectsByElective } = require('../utils/electiveFilter');
+const adminConfigService = require('./adminConfig.service');
+const { normalizeAcademicYear } = require('../utils/academicYear');
 
 /**
  * List department students with academic metrics
@@ -202,27 +205,54 @@ const getStudentDetails = async (usn) => {
 };
 
 /**
- * Get student's subject-wise attendance breakdown
+ * Get student's subject-wise attendance breakdown (strictly for the student's current semester)
  */
 const getStudentAttendance = async (usn) => {
   try {
+    const stuRes = await db.query(
+      'SELECT semester, section FROM students WHERE usn = $1 LIMIT 1',
+      [usn]
+    );
+    if (stuRes.rows.length === 0) return [];
+    const stuSem = Number(stuRes.rows[0].semester);
+    const activeAY = normalizeAcademicYear(adminConfigService.getActiveConfigSync().academic_year) || '2026-2027';
+
     const res = await db.query(
-      `SELECT 
+      `SELECT DISTINCT ON (sub.code)
+         sub.subject_id,
          sub.code AS subject_code,
          sub.name AS subject_name,
-         COALESCE(a.classes_held, 0) AS classes_held,
-         COALESCE(a.classes_attended, 0) AS classes_attended,
-         COALESCE(a.concession_added, 0) AS concession_added,
+         sub.semester,
+         COALESCE(sub.course_type, 'Core') AS course_type,
+         COALESCE(a.classes_held, 0)::int AS classes_held,
+         COALESCE(a.classes_attended, 0)::int AS classes_attended,
+         COALESCE(a.concession_added, 0)::int AS concession_added,
          ROUND(
            COALESCE((a.classes_attended + a.concession_added) * 100.0 / NULLIF(a.classes_held, 0), 0.0),
            1
          ) AS percentage
        FROM subjects sub
        LEFT JOIN attendance a ON sub.subject_id = a.subject_id AND a.usn = $1
-       ORDER BY sub.code ASC`,
-      [usn]
+       WHERE sub.semester = $2
+       ORDER BY sub.code ASC,
+         CASE WHEN COALESCE(sub.academic_year, '2026-2027') = $3 THEN 0 ELSE 1 END,
+         COALESCE(a.classes_held, 0) DESC`,
+      [usn, stuSem, activeAY]
     );
-    return res.rows;
+
+    const filtered = await filterStudentSubjectsByElective(res.rows || [], usn, stuSem);
+    return filtered.map(row => {
+      const held = Number(row.classes_held || 0);
+      const pct = parseFloat(row.percentage || 0);
+      const status = held === 0 ? 'Not Started' : (pct >= 75 ? 'Eligible' : 'Shortage');
+      return {
+        ...row,
+        classes_held: held,
+        classes_attended: Number(row.classes_attended || 0),
+        percentage: pct,
+        status
+      };
+    });
   } catch (err) {
     console.warn('[hodStudent.service] getStudentAttendance error:', err.message);
     return [];
@@ -230,25 +260,42 @@ const getStudentAttendance = async (usn) => {
 };
 
 /**
- * Get student's CIE marks breakdown
+ * Get student's CIE marks breakdown (strictly for the student's current semester)
  */
 const getStudentCie = async (usn) => {
   try {
+    const stuRes = await db.query(
+      'SELECT semester, section FROM students WHERE usn = $1 LIMIT 1',
+      [usn]
+    );
+    if (stuRes.rows.length === 0) return [];
+    const stuSem = Number(stuRes.rows[0].semester);
+    const activeAY = normalizeAcademicYear(adminConfigService.getActiveConfigSync().academic_year) || '2026-2027';
+
     const res = await db.query(
-      `SELECT 
+      `SELECT DISTINCT ON (sub.code)
+         sub.subject_id,
          sub.code AS subject_code,
          sub.name AS subject_name,
+         sub.semester,
+         COALESCE(sub.course_type, 'Core') AS course_type,
          COALESCE(cm.ia1, 0) AS ia1,
          COALESCE(cm.ia2, 0) AS ia2,
          COALESCE(cm.ia3, 0) AS ia3,
          COALESCE(cm.cta, 0) AS cta,
-         COALESCE(cm.calculated_cie, 0) AS calculated_cie
+         COALESCE(cm.cta, 0) AS assignment,
+         COALESCE(cm.calculated_cie, 0) AS calculated_cie,
+         COALESCE(cm.calculated_cie, 0) AS total_cie
        FROM subjects sub
        LEFT JOIN cie_marks cm ON sub.subject_id = cm.subject_id AND cm.usn = $1
-       ORDER BY sub.code ASC`,
-      [usn]
+       WHERE sub.semester = $2
+       ORDER BY sub.code ASC,
+         CASE WHEN COALESCE(sub.academic_year, '2026-2027') = $3 THEN 0 ELSE 1 END,
+         COALESCE(cm.calculated_cie, 0) DESC`,
+      [usn, stuSem, activeAY]
     );
-    return res.rows;
+
+    return await filterStudentSubjectsByElective(res.rows || [], usn, stuSem);
   } catch (err) {
     console.warn('[hodStudent.service] getStudentCie error:', err.message);
     return [];
@@ -256,15 +303,16 @@ const getStudentCie = async (usn) => {
 };
 
 /**
- * Get student eligibility status
+ * Get student eligibility status (for the student's current semester)
  */
 const getStudentEligibility = async (usn) => {
   try {
     const res = await db.query(
-      `SELECT e.*, sub.code AS subject_code, sub.name AS subject_name
+      `SELECT e.*, sub.code AS subject_code, sub.name AS subject_name, sub.semester
        FROM eligibility e
        JOIN subjects sub ON e.subject_id = sub.subject_id
-       WHERE e.usn = $1`,
+       JOIN students st ON e.usn = st.usn
+       WHERE e.usn = $1 AND sub.semester = st.semester`,
       [usn]
     );
     return res.rows;
