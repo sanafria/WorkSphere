@@ -119,10 +119,30 @@ const getImportById = async (req, res, next) => {
   }
 };
 
+const importCareerHistory = async (req, res, next) => {
+  try {
+    const { csv_content, filename, records } = req.body;
+    const adminUser = req.user ? req.user.email || req.user.role : 'admin';
+    const payload = (Array.isArray(records) && records.length > 0) ? records : csv_content;
+    if (!payload) {
+      return res.status(400).json({ success: false, message: 'File data or records array is required' });
+    }
+    const result = await adminImportService.importCareerHistory(payload, filename || 'career_upload.xlsx', adminUser);
+    return res.status(200).json({
+      success: true,
+      message: result.message || `Imported ${result.success_count} career history entries.`,
+      data: result
+    });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   importStudents,
   importFaculty,
   importSubjects,
+  importCareerHistory,
   getImportHistory,
   getImportById
 };

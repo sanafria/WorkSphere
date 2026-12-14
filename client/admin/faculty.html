@@ -48,16 +48,19 @@
         <div class="ws-card mb-4">
           <div class="ws-card-body p-3">
             <div class="row g-2 align-items-center">
-              <div class="col-md-5">
+              <div class="col-md-4">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
-                  <input type="text" id="searchInput" class="form-control" placeholder="Search by name, employee ID, email, or phone...">
+                  <input type="text" id="searchInput" class="form-control" placeholder="Search by name, ID, email, or phone...">
                 </div>
               </div>
               <div class="col-md-3">
-                <input type="text" class="form-control form-control-sm bg-light text-muted" value="Dept: Information Science & Engg" readonly>
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white"><i class="bi bi-stars text-primary"></i></span>
+                  <input type="text" id="skillFilterInput" class="form-control" placeholder="Filter skill / qualification..." oninput="if(typeof applyAdminSkillFilter==='function') applyAdminSkillFilter()">
+                </div>
               </div>
-              <div class="col-md-2">
+              <div class="col-md-3">
                 <select id="filterStatus" class="form-select form-select-sm">
                   <option value="">All Statuses</option>
                   <option value="Active">Active</option>
@@ -404,10 +407,12 @@
 
     async function loadFaculty() {
       const search = document.getElementById('searchInput').value.trim();
+      const skill = (document.getElementById('skillFilterInput')?.value || '').trim();
       const status = document.getElementById('filterStatus').value;
 
       const params = new URLSearchParams();
       if (search) params.append('search', search);
+      if (skill) params.append('skill', skill);
       params.append('department', 'Information Science & Engineering');
       if (status) params.append('status', status);
 
@@ -684,10 +689,86 @@
               <span class="badge ${f.status === 'Active' ? 'bg-success' : 'bg-secondary'}">${f.status || 'Active'}</span>
             </li>
           </ul>
+          <div class="mt-3 pt-3 border-top">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+              <h6 class="fw-bold text-primary mb-0 small text-uppercase"><i class="bi bi-person-lines-fill me-1"></i>LinkedIn Experience Timeline, Education &amp; Skills</h6>
+              <a href="../hod/profile.html?facultyId=${encodeURIComponent(f.faculty_id)}" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Full Profile
+              </a>
+            </div>
+            <div id="adminFacultyLinkedInSlot" class="mb-3"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+              <h6 class="fw-bold text-primary mb-0 small text-uppercase"><i class="bi bi-journal-bookmark me-1"></i>Allocated Subjects (Multi-Year)</h6>
+              <select class="form-select form-select-sm" style="width: auto;" onchange="filterAdminFacultySubjects(this.value)">
+                <option value="ALL">All Years</option>
+                ${[...new Set(((f.allocated_subjects || f.assigned_subjects || []).map(s => s.academic_year || '2026-2027')))].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('')}
+              </select>
+            </div>
+            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+              <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.78rem;">
+                <thead class="table-light">
+                  <tr>
+                    <th>Year</th>
+                    <th>Code</th>
+                    <th>Subject</th>
+                    <th class="text-center">Sem / Sec</th>
+                    <th class="text-center">Role</th>
+                  </tr>
+                </thead>
+                <tbody id="adminFacultySubjectsTbody">
+                  ${(f.allocated_subjects || f.assigned_subjects || []).length > 0
+                    ? (f.allocated_subjects || f.assigned_subjects).map(s => `
+                      <tr data-academic-year="${escapeHtml(s.academic_year || '2026-2027')}">
+                        <td class="font-monospace">${escapeHtml(s.academic_year || '2026-2027')}</td>
+                        <td class="font-monospace fw-bold text-primary">${escapeHtml(s.code)}</td>
+                        <td>${escapeHtml(s.name)}</td>
+                        <td class="text-center">Sem ${s.semester} - ${escapeHtml(s.section || 'A')}</td>
+                        <td class="text-center"><span class="badge bg-light text-dark border">${escapeHtml(s.assigned_role || 'Primary')}</span></td>
+                      </tr>
+                    `).join('')
+                    : '<tr><td colspan="5" class="text-center text-muted py-2">No subjects allocated yet</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
         `;
+
+        const liSlot = document.getElementById('adminFacultyLinkedInSlot');
+        if (liSlot) {
+          const renderAdminTimeline = () => {
+            if (window.WorkSphereLinkedInProfile) {
+              window.WorkSphereLinkedInProfile.render(liSlot, f.faculty_id, {
+                canEdit: true,
+                showHeader: false,
+                facultyMeta: f,
+                timeline: f.timeline || null,
+                onUpdated: () => loadFaculty()
+              });
+            }
+          };
+          if (window.WorkSphereLinkedInProfile) {
+            renderAdminTimeline();
+          } else if (typeof WorkSphereShell !== 'undefined' && WorkSphereShell.ensureLinkedInModule) {
+            WorkSphereShell.ensureLinkedInModule().then(renderAdminTimeline);
+          }
+        }
       } catch (err) {
         body.innerHTML = `<div class="text-danger small py-3">${err.message}</div>`;
       }
+    }
+
+    function applyAdminSkillFilter() {
+      loadFaculty();
+    }
+
+    function filterAdminFacultySubjects(year) {
+      const tbody = document.getElementById('adminFacultySubjectsTbody');
+      if (!tbody) return;
+      tbody.querySelectorAll('tr[data-academic-year]').forEach(tr => {
+        const ay = tr.getAttribute('data-academic-year');
+        tr.style.display = (year === 'ALL' || ay === year) ? '' : 'none';
+      });
     }
 
     async function toggleStatus(facultyId, currentStatus) {

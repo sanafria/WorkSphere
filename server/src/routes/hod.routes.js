@@ -35,6 +35,25 @@ const handleResultsUpload = (req, res, next) => {
   });
 };
 
+const uploadTimetableImport = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (/\.(pdf|xlsx|xls|csv|docx|doc)$/i.test(file.originalname)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF (.pdf), Excel/CSV (.xlsx, .xls, .csv), and Word (.docx, .doc) files are supported.'));
+    }
+  }
+});
+
+const handleTimetableUpload = (req, res, next) => {
+  uploadTimetableImport.single('file')(req, res, (err) => {
+    if (err) return res.status(400).json({ success: false, message: err.message });
+    next();
+  });
+};
+
 // Enforce authentication and allow 'hod' and 'admin' roles across /api/hod routes
 router.use(auth, roleCheck('hod', 'admin'));
 
@@ -98,6 +117,9 @@ router.patch('/concessions/:requestId/reject', hodExt.rejectConcession);
 
 // --- Timetable Management ---
 router.get('/timetable', hodExt.getTimetable);
+router.get('/timetable/export', hodExt.exportTimetable);
+router.post('/timetable/import/preview', handleTimetableUpload, hodExt.previewTimetableImport);
+router.post('/timetable/import/commit', hodExt.commitTimetableImport);
 router.post('/timetable', hodExt.createTimetableEntry);
 router.post('/timetable/generate', hodExt.generateConflictFreeTimetable);
 router.put('/timetable/:entryId', hodExt.updateTimetableEntry);

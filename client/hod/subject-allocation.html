@@ -35,6 +35,7 @@
             <div class="row g-2 align-items-center">
               <div class="col-md-3">
                 <select id="filterYear" class="form-select form-select-sm">
+                  <option value="ALL">All Academic Years</option>
                   <option value="2026-2027" selected>Academic Year: 2026-2027</option>
                   <option value="2025-2026">Academic Year: 2025-2026</option>
                 </select>
@@ -119,7 +120,10 @@
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label small fw-semibold">Academic Year</label>
-              <input type="text" name="academic_year" class="form-control" value="2026-2027" required>
+              <select name="academic_year" id="allocYearSelect" class="form-select">
+                <option value="2026-2027" selected>2026-2027</option>
+                <option value="2025-2026">2025-2026</option>
+              </select>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-md-6">
@@ -245,42 +249,55 @@
       loadAllocations();
 
       document.getElementById('applyBtn').addEventListener('click', loadAllocations);
+      document.getElementById('filterYear').addEventListener('change', loadAllocations);
       document.getElementById('filterSemester').addEventListener('change', loadAllocations);
       document.getElementById('filterCourseType').addEventListener('change', loadAllocations);
       document.getElementById('filterSection').addEventListener('change', loadAllocations);
       document.getElementById('resetBtn').addEventListener('click', () => {
+        document.getElementById('filterYear').value = 'ALL';
         document.getElementById('filterSemester').value = '';
         document.getElementById('filterCourseType').value = '';
         document.getElementById('filterSection').value = '';
         loadAllocations();
       });
 
-      // Show modal listener - auto-populate subjects for current semester
+      // Show modal listener - auto-populate subjects for current semester & academic year
       const addModal = document.getElementById('addAllocationModal');
       if (addModal) {
         addModal.addEventListener('show.bs.modal', () => {
           const allocSem = document.getElementById('allocSemSelect');
+          const allocYear = document.getElementById('allocYearSelect');
           const modalTypeFilter = document.getElementById('modalCourseTypeFilter');
           const filterSem = document.getElementById('filterSemester')?.value;
+          const filterYear = document.getElementById('filterYear')?.value;
+          if (filterYear && filterYear !== 'ALL' && allocYear) {
+            allocYear.value = filterYear;
+          }
           if (filterSem && allocSem && !allocSem.dataset.manuallyChanged) {
             allocSem.value = filterSem;
           }
-          loadSubjectOptions(allocSem?.value, modalTypeFilter?.value);
+          loadSubjectOptions(allocSem?.value, modalTypeFilter?.value, allocYear?.value);
         });
       }
 
-      // When semester selection in Add modal changes, filter subject options
+      // When semester or year selection in Add modal changes, filter subject options
       const allocSemSelect = document.getElementById('allocSemSelect');
+      const allocYearSelect = document.getElementById('allocYearSelect');
       const modalTypeFilter = document.getElementById('modalCourseTypeFilter');
       if (allocSemSelect) {
         allocSemSelect.addEventListener('change', () => {
           allocSemSelect.dataset.manuallyChanged = 'true';
-          loadSubjectOptions(allocSemSelect.value, modalTypeFilter?.value);
+          loadSubjectOptions(allocSemSelect.value, modalTypeFilter?.value, allocYearSelect?.value);
+        });
+      }
+      if (allocYearSelect) {
+        allocYearSelect.addEventListener('change', () => {
+          loadSubjectOptions(allocSemSelect?.value, modalTypeFilter?.value, allocYearSelect.value);
         });
       }
       if (modalTypeFilter) {
         modalTypeFilter.addEventListener('change', () => {
-          loadSubjectOptions(allocSemSelect?.value, modalTypeFilter.value);
+          loadSubjectOptions(allocSemSelect?.value, modalTypeFilter.value, allocYearSelect?.value);
         });
       }
 
@@ -406,8 +423,9 @@
       const courseTypeFilter = document.getElementById('filterCourseType')?.value;
 
       const params = new URLSearchParams();
-      if (year) params.append('academic_year', year);
+      if (year && year !== 'ALL') params.append('academic_year', year);
       if (sem) params.append('semester', sem);
+      else if (!year || year === 'ALL') params.append('semester', 'ALL');
       if (sec) params.append('section', sec);
 
       const tbody = document.getElementById('allocTableBody');
@@ -497,7 +515,7 @@
       }
     }
 
-    async function loadSubjectOptions(filterSem = null, filterType = null) {
+    async function loadSubjectOptions(filterSem = null, filterType = null, filterYear = null) {
       const select = document.getElementById('allocSubjectSelect');
       if (!select) return;
       try {
@@ -527,8 +545,12 @@
 
         const currentSem = filterSem || document.getElementById('allocSemSelect')?.value;
         const currentType = filterType || document.getElementById('modalCourseTypeFilter')?.value;
+        const currentYear = filterYear || document.getElementById('allocYearSelect')?.value;
 
         let subjectsToShow = cachedSubjects;
+        if (currentYear && currentYear !== 'ALL') {
+          subjectsToShow = subjectsToShow.filter(s => (s.academic_year || '2026-2027') === currentYear);
+        }
         if (currentSem) {
           subjectsToShow = subjectsToShow.filter(s => String(s.semester) === String(currentSem));
         }
@@ -543,10 +565,10 @@
               return rawType.includes('program') || (s.code && s.code.toUpperCase().includes('UISE'));
             }
             if (filter.includes('open') || filter === 'oe') {
-              return rawType.includes('open') || (s.code && s.code.toUpperCase().includes('UIS0'));
+              return rawType.includes('open') || (s.code && (s.code.toUpperCase().includes('UISO') || s.code.toUpperCase().includes('UIS0')));
             }
             if (filter.includes('core')) {
-              return rawType.includes('core') || (!s.code.includes('UISL') && !s.code.includes('UISE') && !s.code.includes('UIS0'));
+              return rawType.includes('core') || (!s.code.includes('UISL') && !s.code.includes('UISE') && !s.code.includes('UISO') && !s.code.includes('UIS0'));
             }
             return rawType === filter;
           });
@@ -556,8 +578,8 @@
           select.innerHTML = '<option value="">-- No Subjects Configured for this Filter --</option>';
         } else {
           select.innerHTML = '<option value="">-- Select Subject --</option>' + subjectsToShow.map(s => {
-            const type = s.course_type || ((s.code && s.code.includes('UISL')) ? 'Laboratory' : ((s.code && s.code.includes('UISE')) ? 'Program Elective' : ((s.code && s.code.includes('UIS0')) ? 'Open Elective' : 'Core')));
-            return `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester}) [${type}]</option>`;
+            const type = s.course_type || ((s.code && s.code.includes('UISL')) ? 'Laboratory' : ((s.code && s.code.includes('UISE')) ? 'Program Elective' : ((s.code && (s.code.includes('UISO') || s.code.includes('UIS0'))) ? 'Open Elective' : 'Core')));
+            return `<option value="${s.subject_id}">${escapeHtml(s.code)} - ${escapeHtml(s.name)} (Sem ${s.semester} • ${escapeHtml(s.academic_year || '2026-2027')}) [${type}]</option>`;
           }).join('');
         }
         handleSubjectSelectionChange();

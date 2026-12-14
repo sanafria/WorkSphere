@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - Academic & Career Profile</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+          <div class="d-flex align-items-center gap-2">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </a>
+            <select id="switchFacultyProfileSelect" class="form-select form-select-sm d-none" style="width: 240px;" onchange="if(this.value) window.location.href='profile.html?facultyId=' + encodeURIComponent(this.value)">
+              <option value="">Jump to Faculty Profile...</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i> Print Profile
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Main LinkedIn Profile Column -->
+          <div class="col-lg-8">
+            <div id="linkedinProfileRoot">
+              <div class="ws-card text-center py-5 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                Loading career timeline profile...
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Multi-Year Subjects & Colleagues (LinkedIn Right Rail) -->
+          <div class="col-lg-4">
+            <div class="ws-card mb-3">
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-journal-bookmark text-primary me-1"></i>Subjects Handled (Multi-Year)</h6>
+                <select id="profileSubYearFilter" class="form-select form-select-sm" style="width: auto;" onchange="filterProfileSubjects(this.value)">
+                  <option value="ALL">All Years</option>
+                </select>
+              </div>
+              <div id="profileSubjectsBox" class="small text-muted">Loading subjects...</div>
+            </div>
+
+            <div class="ws-card">
+              <h6 class="fw-bold border-bottom pb-2 mb-2"><i class="bi bi-people text-success me-1"></i>Colleagues in Dept. of ISE</h6>
+              <div id="profilePeersBox" class="d-flex flex-column gap-2 small text-muted">Loading peers...</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/actualDataset.js"></script>
+  <script src="../js/linkedinProfile.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <script>
+    let profileSubjectsCache = [];
+
+    function esc(t) {
+      if (t === null || t === undefined) return '';
+      return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'Faculty Career & Experience Profile',
+        subtitle: 'SDM College of Engineering & Technology, Dharwad',
+        activeMenu: 'profile',
+        allowedRoles: ['faculty', 'hod', 'admin']
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedFid = params.get('facultyId');
+      const currentUser = (typeof getUser === 'function' ? getUser() : null) || {};
+      const myRole = String(currentUser.role || localStorage.getItem('role') || '').toLowerCase();
+
+      let targetFid = requestedFid;
+      let profileMeta = {};
+      let initialTimeline = null;
+      let subjects = [];
+
+      try {
+        if (!targetFid) {
+          const authRes = await apiFetch('/auth/profile');
+          profileMeta = authRes.data || {};
+          targetFid = profileMeta.faculty_id || currentUser.identifier || 'ISDT24';
+          initialTimeline = profileMeta.timeline || null;
+        }
+
+        const facRes = await apiFetch(`/faculty/profile/${encodeURIComponent(targetFid)}`).catch(() => null);
+        if (facRes && facRes.success && facRes.data) {
+          profileMeta = { ...profileMeta, ...facRes.data };
+          initialTimeline = facRes.data.timeline || initialTimeline;
+          subjects = facRes.data.allocated_subjects || [];
+        }
+      } catch (err) {
+        console.warn('Profile load fallback:', err);
+      }
+
+      if (!profileMeta.name && window.ACTUAL_FACULTY) {
+        const localF = window.ACTUAL_FACULTY.find(f => f.faculty_id === targetFid || f.email === currentUser.email);
+        if (localF) profileMeta = { ...localF, ...profileMeta };
+      }
+
+      const myId = currentUser.identifier || '';
+      const isSelf = !requestedFid || String(targetFid).toUpperCase() === String(myId).toUpperCase();
+      const canEdit = (myRole === 'hod' || myRole === 'admin' || (myRole === 'faculty' && isSelf));
+
+      await WorkSphereLinkedInProfile.render(document.getElementById('linkedinProfileRoot'), targetFid || 'me', {
+        canEdit,
+        showHeader: true,
+        facultyMeta: profileMeta,
+        timeline: initialTimeline
+      });
+
+      renderSubjectsSidebar(subjects);
+      loadPeersSidebar(targetFid, myRole);
+    });
+
+    function renderSubjectsSidebar(subjects) {
+      profileSubjectsCache = subjects || [];
+      const yearSelect = document.getElementById('profileSubYearFilter');
+      if (yearSelect) {
+        const years = [...new Set(profileSubjectsCache.map(s => s.academic_year || '2026-2027'))].sort().reverse();
+        yearSelect.innerHTML = '<option value="ALL">All Years</option>' + years.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
+      }
+      filterProfileSubjects('ALL');
+    }
+
+    function filterProfileSubjects(year) {
+      const box = document.getElementById('profileSubjectsBox');
+      if (!box) return;
+      const rows = (year === 'ALL')
+        ? profileSubjectsCache
+        : profileSubjectsCache.filter(s => (s.academic_year || '2026-2027') === year);
+      if (rows.length === 0) {
+        box.innerHTML = '<div class="text-muted py-2">No allocated subjects found for this filter.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(s => `
+        <div class="p-2 border rounded-2 mb-2 bg-light">
+          <div class="d-flex justify-content-between align-items-center gap-1">
+            <span class="fw-bold text-primary font-monospace">${esc(s.code)}</span>
+            <span class="badge bg-white text-dark border">${esc(s.academic_year || '2026-2027')}</span>
+          </div>
+          <div class="fw-semibold text-dark">${esc(s.name)}</div>
+          <div class="text-muted" style="font-size:0.74rem;">Sem ${esc(s.semester)} - Sec ${esc(s.section || 'A')} &middot; ${esc(s.credits_display || (s.is_audit ? 'Audit' : `${s.credits || 3} Cr`))}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadPeersSidebar(currentFid, myRole) {
+      let peers = [];
+      try {
+        const res = await apiFetch('/faculty/list');
+        if (res && res.success) peers = res.data || [];
+      } catch (_) {}
+      if (peers.length === 0 && window.ACTUAL_FACULTY) peers = window.ACTUAL_FACULTY;
+
+      if (myRole === 'hod' || myRole === 'admin') {
+        const sel = document.getElementById('switchFacultyProfileSelect');
+        if (sel && peers.length > 0) {
+          sel.classList.remove('d-none');
+          sel.innerHTML = '<option value="">Jump to Faculty Profile...</option>' +
+            peers.map(p => `<option value="${esc(p.faculty_id)}" ${p.faculty_id === currentFid ? 'selected' : ''}>${esc(p.name)} (${esc(p.designation || 'Faculty')})</option>`).join('');
+        }
+      }
+
+      const box = document.getElementById('profilePeersBox');
+      if (!box) return;
+      const others = peers.filter(p => p.faculty_id !== currentFid).slice(0, 6);
+      box.innerHTML = others.map(p => `
+        <div class="d-flex justify-content-between align-items-center p-2 border rounded-2 bg-white">
+          <div class="min-w-0 me-2">
+            <div class="fw-bold text-dark text-truncate">${esc(p.name)}</div>
+            <div class="text-muted text-truncate" style="font-size:0.72rem;">${esc(p.designation || 'Faculty')} &middot; SDMCET</div>
+          </div>
+          <a href="profile.html?facultyId=${encodeURIComponent(p.faculty_id)}" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 flex-shrink-0" style="font-size:0.72rem;">View</a>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

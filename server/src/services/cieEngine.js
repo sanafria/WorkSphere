@@ -65,7 +65,7 @@ function isProjectSubject(subject) {
   const name = String(subject.name || subject.subject_name || subject.course_name || '').toLowerCase();
   const code = String(subject.code || subject.subject_code || subject.course_code || '').toUpperCase();
   if (/minor\s*project|major\s*project/.test(name)) return true;
-  if (/22UISL505|22UISL702|22UISL801/.test(code)) return true;
+  if (/22UISL505|22UISL605|22UISL702|22UISL801/.test(code)) return true;
   return false;
 }
 

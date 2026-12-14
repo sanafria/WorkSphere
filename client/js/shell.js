@@ -452,7 +452,7 @@
           { id: 'mous-admin', label: 'Department MoUs', icon: 'bi-file-earmark-text', href: this.resolvePath('hod', 'mous.html'), built: true },
           { id: 'reports', label: 'Office Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('admin', 'reports.html'), built: true },
           { section: 'My Account' },
-          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
+          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: this.resolvePath('hod', 'profile.html'), built: true }
         ];
       }
 
@@ -482,8 +482,9 @@
           { id: 'meetings', label: 'Meetings & MoM', icon: 'bi-journal-text', href: this.resolvePath('hod', 'meetings.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('hod', 'announcements.html'), built: true },
           { id: 'reports', label: 'Department Reports', icon: 'bi-file-earmark-bar-graph', href: this.resolvePath('hod', 'reports.html'), built: true },
+          { id: 'documents', label: 'My Documents', icon: 'bi-folder2-open', href: this.resolvePath('hod', 'documents.html'), built: true },
           { section: 'My Account' },
-          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
+          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: this.resolvePath('hod', 'profile.html'), built: true }
         ];
       }
 
@@ -532,7 +533,7 @@
           { id: 'incharge-reports', label: 'Department Reports', icon: 'bi-folder-symlink', href: this.resolvePath('faculty', 'reports.html'), built: true },
           { id: 'announcements', label: 'Announcements', icon: 'bi-megaphone', href: this.resolvePath('faculty', 'announcements.html'), built: true },
           { section: 'My Account' },
-          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: 'javascript:WorkSphereShell.openProfileModal()', built: true }
+          { id: 'profile', label: 'My Profile', icon: 'bi-person-circle', href: this.resolvePath('faculty', 'profile.html'), built: true }
         );
 
         return facultyItems;
@@ -1274,6 +1275,9 @@
             <!-- Role-Specific Dynamic Details -->
             <div class="mb-3" id="wsProfileRoleSpecificDetails"></div>
 
+            <!-- LinkedIn Career Timeline, Education & Skills (for Faculty/HOD) -->
+            <div class="mb-3" id="wsProfileLinkedInSlot"></div>
+
             <!-- Editable Fields -->
             <div class="card border-0 bg-light p-3 rounded-3">
               <h6 class="fw-bold mb-3 text-secondary text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">Contact & Personal Info</h6>
@@ -1299,6 +1303,9 @@
           </div>
 
           <div class="ws-profile-footer">
+            <a id="wsProfileFullPageBtn" href="#" class="btn btn-sm btn-outline-primary me-auto d-none">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Full LinkedIn Profile Page
+            </a>
             <button type="button" class="btn btn-sm btn-secondary" onclick="WorkSphereShell.closeProfileModal()">Cancel</button>
             <button type="button" class="btn btn-sm btn-primary px-3 d-inline-flex align-items-center gap-1.5" id="wsProfileSaveBtn" onclick="WorkSphereShell.saveProfile()">
               <i class="bi bi-check2-circle"></i> Save Changes
@@ -1372,6 +1379,32 @@
 
       // Update avatar display
       this.updateModalPhotoPreview(this.pendingProfilePhoto, profile.name);
+
+      // Render LinkedIn Career Timeline inside My Profile modal for Faculty & HOD
+      const liSlot = document.getElementById('wsProfileLinkedInSlot');
+      const fullBtn = document.getElementById('wsProfileFullPageBtn');
+      if (role === 'faculty' || role === 'hod') {
+        if (fullBtn) {
+          fullBtn.href = this.resolvePath(role === 'hod' ? 'hod' : 'faculty', 'profile.html');
+          fullBtn.classList.remove('d-none');
+        }
+        if (liSlot) {
+          this.ensureLinkedInModule().then(() => {
+            if (window.WorkSphereLinkedInProfile) {
+              const targetFid = profile.faculty_id || profile.identifier || (role === 'hod' ? 'ISDT15' : 'ISDT24');
+              window.WorkSphereLinkedInProfile.render(liSlot, targetFid, {
+                canEdit: true,
+                showHeader: false,
+                facultyMeta: profile,
+                timeline: profile.timeline || null
+              });
+            }
+          });
+        }
+      } else {
+        if (fullBtn) fullBtn.classList.add('d-none');
+        if (liSlot) liSlot.innerHTML = '';
+      }
 
       // Render role-specific details
       if (roleDetails) {
@@ -1649,6 +1682,19 @@
       return [];
     },
 
+    ensureLinkedInModule: function () {
+      if (window.WorkSphereLinkedInProfile) return Promise.resolve();
+      if (this._liLoadingPromise) return this._liLoadingPromise;
+      this._liLoadingPromise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = this.resolvePath('js', 'linkedinProfile.js');
+        script.onload = () => resolve();
+        script.onerror = () => resolve();
+        document.head.appendChild(script);
+      });
+      return this._liLoadingPromise;
+    },
+
     /**
      * Universal Faculty Profile Modal Opener
      * Strictly queries live PostgreSQL database data via /api/faculty/profile/:id
@@ -1750,8 +1796,31 @@
       document.getElementById('wsFacModalEmailLink').href = f.email ? `mailto:${f.email}` : '#';
       document.getElementById('wsFacModalPhone').textContent = f.phone || 'Not recorded';
       document.getElementById('wsFacModalPhoneLink').href = f.phone ? `tel:${f.phone}` : '#';
+      const fullProfLink = document.getElementById('wsFacModalFullProfileLink');
+      if (fullProfLink) {
+        const roleLower = String((this.currentUser && this.currentUser.role) || localStorage.getItem('role') || '').toLowerCase();
+        const targetFolder = roleLower === 'hod' ? 'hod' : 'faculty';
+        fullProfLink.href = `${this.resolvePath(targetFolder, 'profile.html')}?facultyId=${encodeURIComponent(f.faculty_id || facultyId)}`;
+      }
       document.getElementById('wsFacModalDob').textContent = f.dob || 'Not recorded';
       document.getElementById('wsFacModalJoiningDate').textContent = f.joining_date || 'Not recorded';
+
+      const facLiSlot = document.getElementById('wsFacModalLinkedInSlot');
+      if (facLiSlot) {
+        const curRole = String((this.currentUser && this.currentUser.role) || localStorage.getItem('role') || '').toLowerCase();
+        const curId = (this.currentUser && this.currentUser.identifier) || '';
+        const canEditFac = curRole === 'hod' || curRole === 'admin' || (curRole === 'faculty' && String(curId).toUpperCase() === String(f.faculty_id || '').toUpperCase());
+        this.ensureLinkedInModule().then(() => {
+          if (window.WorkSphereLinkedInProfile) {
+            window.WorkSphereLinkedInProfile.render(facLiSlot, f.faculty_id || facultyId, {
+              canEdit: canEditFac,
+              showHeader: false,
+              facultyMeta: f,
+              timeline: f.timeline || null
+            });
+          }
+        });
+      }
 
       const wl = f.workload || {};
       const subjects = f.allocated_subjects || [];
@@ -1867,6 +1936,9 @@
 
           <!-- Quick Action Bar -->
           <div style="background: #F8FAFC; border-bottom: 1px solid #E2E8F0; padding: 0.65rem 1.5rem; display: flex; gap: 0.65rem; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
+            <a id="wsFacModalFullProfileLink" href="#" class="btn btn-sm btn-outline-primary me-auto" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
+              <i class="bi bi-person-vcard me-1"></i> Full LinkedIn Profile
+            </a>
             <a id="wsFacModalEmailLink" href="#" class="btn btn-sm btn-outline-secondary" style="font-size: 0.76rem; padding: 0.35rem 0.65rem;">
               <i class="bi bi-envelope-fill me-1 text-primary"></i> Send Email
             </a>
@@ -1925,6 +1997,9 @@
                 </div>
               </div>
             </div>
+
+            <!-- LinkedIn Career Timeline, Education & Skills -->
+            <div id="wsFacModalLinkedInSlot" style="margin-bottom: 16px;"></div>
 
             <!-- Allocated Subjects Table directly from subject_allocations & subjects -->
             <div style="margin-bottom: 16px;">

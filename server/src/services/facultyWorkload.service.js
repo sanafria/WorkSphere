@@ -6,6 +6,7 @@
 
 const db = require('../config/db');
 const adminConfigService = require('./adminConfig.service');
+const { normalizeAcademicYear } = require('../utils/academicYear');
 
 const DESIGNATION_NORMS = [
   { key: 'Principal', label: 'Principal', norm_hours: 6, relaxation_hours: 0, min_hours: 6 },
@@ -78,13 +79,16 @@ function getNormsConfig() {
   };
 }
 
-async function getDepartmentWorkload() {
+async function getDepartmentWorkload(options = {}) {
   try {
     const termInfo = await adminConfigService.getActiveSemesterTermInfo();
     // Strictly respect active term: Odd = [1, 3, 5, 7], Even = [2, 4, 6, 8]
     const activeSemesters = termInfo.semesters || [1, 3, 5, 7];
+    const activeAcademicYear = normalizeAcademicYear(options.academic_year) ||
+      normalizeAcademicYear(adminConfigService.getActiveConfigSync().academic_year) ||
+      '2026-2027';
 
-    // 1. Fetch faculty base details + subject_allocations (filtered to active term) + mentee counts
+    // 1. Fetch faculty base details + subject_allocations (filtered to active term & academic year) + mentee counts
     const facQuery = `
       SELECT 
         f.faculty_id,
@@ -99,6 +103,7 @@ async function getDepartmentWorkload() {
             'name', s.name,
             'semester', sa.semester,
             'section', sa.section,
+            'academic_year', COALESCE(sa.academic_year, '2026-2027'),
             'credits', COALESCE(s.credits, 4),
             'weekly_hours', COALESCE(s.hours_per_week, s.credits, 4),
             'course_type', COALESCE(s.course_type, 'Core'),
@@ -108,14 +113,15 @@ async function getDepartmentWorkload() {
       FROM faculty f
       LEFT JOIN subject_allocations sa ON (f.faculty_id = sa.faculty_id OR f.faculty_id = sa.assistant_faculty_id)
         AND sa.semester = ANY($1::int[])
+        AND COALESCE(sa.academic_year, $2) = $2
       LEFT JOIN subjects s ON sa.subject_id = s.subject_id
       LEFT JOIN students st ON f.faculty_id = st.mentor_id
       GROUP BY f.faculty_id, f.name, f.designation, f.additional_roles
       ORDER BY f.name ASC
     `;
-    const facRes = await db.query(facQuery, [activeSemesters]);
+    const facRes = await db.query(facQuery, [activeSemesters, activeAcademicYear]);
 
-    // 2. Fetch actual scheduled timetable hours & courses per faculty for active term (read-only)
+    // 2. Fetch actual scheduled timetable hours & courses per faculty for active term & academic year (read-only)
     const ttQuery = `
       SELECT 
         te.faculty_id,
@@ -130,8 +136,9 @@ async function getDepartmentWorkload() {
       FROM timetable_entries te
       JOIN subjects s ON te.subject_id = s.subject_id
       WHERE te.semester = ANY($1::int[])
+        AND COALESCE(te.academic_year, $2) = $2
     `;
-    const ttRes = await db.query(ttQuery, [activeSemesters]);
+    const ttRes = await db.query(ttQuery, [activeSemesters, activeAcademicYear]);
 
     const ttFacultyMap = {};
     // Track total weekly scheduled hours per lab course across all batches (e.g. 3 days x 2 hrs = 6 hrs)

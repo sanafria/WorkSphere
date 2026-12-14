@@ -5,6 +5,7 @@
 
 const bcrypt = require('bcrypt');
 const db = require('../config/db');
+const facultyTimelineService = require('./facultyTimeline.service');
 
 const SALT_ROUNDS = 10;
 const DEFAULT_PASSWORD = 'dev123';
@@ -65,7 +66,7 @@ let fallbackFaculty = [...defaultFallbackFaculty];
  * List all faculty members with search and department filtering
  */
 const getFaculty = async (filters = {}) => {
-  const { search, department, status } = filters;
+  const { search, department, status, skill } = filters;
   let queryStr = `
     SELECT 
       f.faculty_id,
@@ -113,22 +114,44 @@ const getFaculty = async (filters = {}) => {
 
   queryStr += ` ORDER BY f.name ASC`;
 
+  let list = [];
   try {
     const res = await db.query(queryStr, params);
-    if (res && res.rows) return res.rows;
+    if (res && res.rows) list = res.rows;
   } catch (err) {
     console.warn('[adminFaculty.service] getFaculty DB error, using fallback:', err.message);
+    list = [...fallbackFaculty];
+    if (search) {
+      const sLow = search.toLowerCase();
+      list = list.filter(f => f.name.toLowerCase().includes(sLow) || f.faculty_id.toLowerCase().includes(sLow) || f.email.toLowerCase().includes(sLow));
+    }
+    if (status) {
+      list = list.filter(f => f.status.toLowerCase() === status.toLowerCase());
+    }
   }
 
-  let list = [...fallbackFaculty];
-  if (search) {
-    const sLow = search.toLowerCase();
-    list = list.filter(f => f.name.toLowerCase().includes(sLow) || f.faculty_id.toLowerCase().includes(sLow) || f.email.toLowerCase().includes(sLow));
+  const skillsMap = await facultyTimelineService.getSkillsIndexByFaculty();
+  const enriched = list.map(r => {
+    const seed = facultyTimelineService.SEEDED_TIMELINES[r.faculty_id];
+    const skills = (skillsMap[r.faculty_id] && skillsMap[r.faculty_id].length > 0)
+      ? skillsMap[r.faculty_id]
+      : (seed ? seed.skills.map(s => s.skill_name) : ['University Teaching', 'Research']);
+    return {
+      ...r,
+      headline: r.headline || (seed ? seed.headline : `${r.designation || 'Faculty'} at SDMCET`),
+      skills
+    };
+  });
+
+  if (skill && String(skill).trim()) {
+    const skLow = String(skill).trim().toLowerCase();
+    return enriched.filter(f =>
+      (f.skills || []).some(s => String(s).toLowerCase().includes(skLow)) ||
+      String(f.qualification || '').toLowerCase().includes(skLow) ||
+      String(f.designation || '').toLowerCase().includes(skLow)
+    );
   }
-  if (status) {
-    list = list.filter(f => f.status.toLowerCase() === status.toLowerCase());
-  }
-  return list;
+  return enriched;
 };
 
 /**
@@ -163,28 +186,46 @@ const getFacultyById = async (facultyId) => {
       try {
         const subRes = await db.query(
           `WITH all_subs AS (
-             SELECT subject_id, 'Primary' AS assigned_role, 1 AS prio FROM subject_allocations WHERE faculty_id = $1
+             SELECT sa.subject_id, COALESCE(sa.academic_year, s.academic_year, '2026-2027') AS academic_year,
+                    COALESCE(sa.semester, s.semester) AS semester, COALESCE(sa.section, s.section, 'A') AS section,
+                    'Primary' AS assigned_role, 1 AS prio
+             FROM subject_allocations sa JOIN subjects s ON sa.subject_id = s.subject_id WHERE sa.faculty_id = $1
              UNION ALL
-             SELECT subject_id, 'Assistant' AS assigned_role, 2 AS prio FROM subject_allocations WHERE assistant_faculty_id = $1
+             SELECT sa.subject_id, COALESCE(sa.academic_year, s.academic_year, '2026-2027') AS academic_year,
+                    COALESCE(sa.semester, s.semester) AS semester, COALESCE(sa.section, s.section, 'A') AS section,
+                    'Assistant' AS assigned_role, 2 AS prio
+             FROM subject_allocations sa JOIN subjects s ON sa.subject_id = s.subject_id WHERE sa.assistant_faculty_id = $1
              UNION ALL
-             SELECT subject_id, 'Primary' AS assigned_role, 3 AS prio FROM subjects WHERE assigned_faculty_id = $1
+             SELECT s.subject_id, COALESCE(s.academic_year, '2026-2027') AS academic_year,
+                    s.semester, COALESCE(s.section, 'A') AS section,
+                    'Primary' AS assigned_role, 3 AS prio
+             FROM subjects s WHERE s.assigned_faculty_id = $1
              UNION ALL
-             SELECT subject_id, 'Primary' AS assigned_role, 4 AS prio FROM timetable_entries WHERE faculty_id = $1
+             SELECT te.subject_id, COALESCE(te.academic_year, s.academic_year, '2026-2027') AS academic_year,
+                    COALESCE(te.semester, s.semester) AS semester, COALESCE(te.section, s.section, 'A') AS section,
+                    'Primary' AS assigned_role, 4 AS prio
+             FROM timetable_entries te JOIN subjects s ON te.subject_id = s.subject_id WHERE te.faculty_id = $1
              UNION ALL
-             SELECT subject_id, 'Assistant' AS assigned_role, 5 AS prio FROM timetable_entries WHERE assistant_faculty_id = $1
+             SELECT te.subject_id, COALESCE(te.academic_year, s.academic_year, '2026-2027') AS academic_year,
+                    COALESCE(te.semester, s.semester) AS semester, COALESCE(te.section, s.section, 'A') AS section,
+                    'Assistant' AS assigned_role, 5 AS prio
+             FROM timetable_entries te JOIN subjects s ON te.subject_id = s.subject_id WHERE te.assistant_faculty_id = $1
            ),
            dedup AS (
-             SELECT DISTINCT ON (subject_id) subject_id, assigned_role
+             SELECT DISTINCT ON (subject_id, academic_year, semester, section)
+                    subject_id, academic_year, semester, section, assigned_role
              FROM all_subs
-             ORDER BY subject_id, CASE WHEN assigned_role = 'Primary' THEN 0 ELSE 1 END, prio
+             ORDER BY subject_id, academic_year DESC, semester, section,
+               CASE WHEN assigned_role = 'Primary' THEN 0 ELSE 1 END, prio
            )
-           SELECT s.subject_id, s.code, s.name, s.semester, COALESCE(s.section, 'A') AS section,
-                  COALESCE(s.credits, 3) AS credits, COALESCE(s.hours_per_week, s.credits, 3) AS weekly_hours,
+           SELECT s.subject_id, s.code, s.name, d.semester, d.section, d.academic_year,
+                  COALESCE(s.credits, 3) AS credits, s.credits_display, COALESCE(s.is_audit, FALSE) AS is_audit,
+                  COALESCE(s.hours_per_week, s.credits, 3) AS weekly_hours,
                   COALESCE(s.course_type, CASE WHEN LOWER(s.name) LIKE '%lab%' THEN 'Laboratory' ELSE 'Core' END) AS course_type,
                   d.assigned_role
            FROM dedup d
            JOIN subjects s ON s.subject_id = d.subject_id
-           ORDER BY s.semester ASC, s.code ASC`,
+           ORDER BY d.academic_year DESC, d.semester ASC, s.code ASC`,
           [facultyId]
         );
         faculty.assigned_subjects = subRes.rows;
@@ -193,6 +234,15 @@ const getFacultyById = async (facultyId) => {
         faculty.assigned_subjects = [];
         faculty.allocated_subjects = [];
       }
+      try {
+        const timeline = await facultyTimelineService.getFacultyTimeline(faculty.faculty_id, faculty);
+        faculty.headline = timeline.headline;
+        faculty.about = timeline.about;
+        faculty.location = timeline.location;
+        faculty.cover_theme = timeline.cover_theme;
+        faculty.total_experience_label = timeline.total_experience_label;
+        faculty.timeline = timeline;
+      } catch (_) {}
       return faculty;
     }
   } catch (err) {

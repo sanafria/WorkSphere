@@ -9,7 +9,8 @@ exports.getAllSubjects = async (req, res, next) => {
     const filters = {
       semester: req.query.semester,
       section: req.query.section,
-      search: req.query.search
+      search: req.query.search,
+      academic_year: req.query.academic_year
     };
     const subjects = await subjectService.getAllSubjects(filters);
     res.status(200).json({ success: true, count: subjects.length, data: subjects });

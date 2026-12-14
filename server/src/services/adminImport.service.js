@@ -10,6 +10,7 @@ const bcrypt = require('bcrypt');
 const db = require('../config/db');
 const adminStudentService = require('./adminStudent.service');
 const adminFacultyService = require('./adminFaculty.service');
+const { normalizeAcademicYear, parseSemesterValue } = require('../utils/academicYear');
 
 const SALT_ROUNDS = 10;
 const DEFAULT_STUDENT_PWD = 'Student@123';
@@ -92,25 +93,63 @@ const normalizeKey = (key) => {
   ) return 'joining_date';
 
   if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
-  if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+  if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('empcode') || cleaned.includes('employeecode') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+  if (cleaned.includes('facultydept') || cleaned.includes('instructor_dept')) return 'faculty_dept';
+  if (cleaned.includes('courseinstructorname') || cleaned.includes('instructorname') || cleaned.includes('nameoffaculty') || cleaned.includes('facultyhandling') || cleaned.includes('facultyname')) return 'faculty_name';
+  if (cleaned.includes('professionalcore') || cleaned.includes('coursetype') || cleaned.includes('subjecttype') || cleaned.includes('category')) return 'course_type';
+  if (cleaned.includes('ug/pg') || cleaned === 'ugpg' || cleaned.includes('programlevel')) return 'program_level';
+  if (cleaned.includes('seeduration')) return 'see_duration_hrs';
+  if (cleaned.includes('seemaxmarks') || cleaned.includes('maxmarks')) return 'see_max_marks';
+  if (cleaned.includes('studentsregistered') || cleaned.includes('noofstudents')) return 'registered_students_count';
   if (cleaned.includes('coursecode') || cleaned.includes('subjectcode') || cleaned === 'subcode' || cleaned === 'code') return 'code';
-  if (cleaned.includes('title') || cleaned.includes('coursetitle') || cleaned.includes('subjecttitle') || cleaned.includes('coursename') || cleaned.includes('subjectname')) return 'name';
+  if (cleaned.includes('coursetitle') || cleaned.includes('subjecttitle') || cleaned.includes('coursename') || cleaned.includes('subjectname') || cleaned === 'title') return 'name';
   if (cleaned.includes('credit')) return 'credits';
   if (cleaned.includes('hour') || cleaned.includes('weeklyhour') || cleaned.includes('hoursperweek') || cleaned === 'hpw') return 'hours_per_week';
-  if (cleaned.includes('name')) return 'name';
+  if (cleaned === 'name' || cleaned.includes('studentname')) return 'name';
   if (cleaned.includes('email') || cleaned.includes('mail')) return 'email';
   if (cleaned.includes('phone') || cleaned.includes('mobile') || cleaned.includes('contact') || cleaned.includes('cell')) return 'phone';
   if (cleaned.includes('academicyear') || cleaned.includes('batch') || cleaned.includes('session') || cleaned === 'ay') return 'academic_year';
   if (cleaned.includes('sem') || cleaned.includes('term')) return 'semester';
   if (cleaned.includes('year') || cleaned === 'yr') return 'year';
-  if (cleaned.includes('sec') || cleaned.includes('div')) return 'section';
+  if (cleaned === 'sec' || cleaned === 'section' || cleaned === 'div' || cleaned === 'division') return 'section';
   if (cleaned.includes('dept') || cleaned.includes('branch') || cleaned.includes('stream') || cleaned.includes('program') || cleaned.includes('department')) return 'department';
   if (cleaned.includes('capacity') || cleaned.includes('menteecapacity')) return 'mentee_capacity';
-  if (cleaned.includes('desig') || cleaned.includes('post') || cleaned.includes('role') || cleaned.includes('title')) return 'designation';
+  if (cleaned.includes('desig') || cleaned.includes('post') || cleaned.includes('role')) return 'designation';
   if (cleaned.includes('qualif') || cleaned.includes('degree')) return 'qualification';
   if (cleaned.includes('exp')) return 'experience_years';
 
   return cleaned;
+};
+
+/**
+ * Detect academic year mentioned in top banner rows of a sheet (e.g. "Academic Year: 2025 - 26")
+ */
+const extractBannerAcademicYear = (matrixRows) => {
+  for (let i = 0; i < Math.min(matrixRows.length, 8); i++) {
+    const line = (matrixRows[i] || []).map(c => String(c || '')).join(' ');
+    const m = line.match(/academic\s*year\s*[:\-]?\s*(\d{4}\s*[-/]\s*\d{2,4})/i);
+    if (m && m[1]) {
+      return normalizeAcademicYear(m[1]);
+    }
+  }
+  return null;
+};
+
+/**
+ * Find the real header row index in a sheet matrix (handles banner rows before headers)
+ */
+const findHeaderRowIndex = (matrixRows) => {
+  const headerKeywords = ['usn', 'rollno', 'coursecode', 'subjectcode', 'empcode', 'facultyid', 'nameofthestudent', 'coursetitle', 'slno'];
+  for (let i = 0; i < Math.min(matrixRows.length, 12); i++) {
+    const cells = (matrixRows[i] || []).map(c => String(c || '').toLowerCase().replace(/[\s\-_.]+/g, ''));
+    const nonEmpty = cells.filter(Boolean);
+    if (nonEmpty.length < 2) continue;
+    const hits = cells.filter(c => headerKeywords.some(kw => c.includes(kw))).length;
+    if (hits >= 2 || (hits >= 1 && nonEmpty.length >= 4)) {
+      return i;
+    }
+  }
+  return 0;
 };
 
 /**
@@ -149,19 +188,38 @@ const parseInputRows = (input) => {
 
     const firstSheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[firstSheetName];
-    const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+    if (!matrix || matrix.length === 0) return [];
 
-    return rawRows.map(row => {
+    const bannerAY = extractBannerAcademicYear(matrix);
+    const headerIdx = findHeaderRowIndex(matrix);
+    const headers = (matrix[headerIdx] || []).map(h => normalizeKey(h));
+    const parsed = [];
+
+    for (let r = headerIdx + 1; r < matrix.length; r++) {
+      const rowArr = matrix[r] || [];
+      const nonEmptyCount = rowArr.filter(c => String(c || '').trim() !== '').length;
+      if (nonEmptyCount === 0) continue;
+
+      const joined = rowArr.map(c => String(c || '').trim()).join(' ').toLowerCase();
+      if (nonEmptyCount <= 2 && (joined.includes('hod signature') || joined.includes('hod ise'))) continue;
+
       const cleaned = {};
-      for (const [k, v] of Object.entries(row)) {
-        const normKey = normalizeKey(k);
-        const valStr = (v !== null && v !== undefined) ? String(v).trim() : '';
+      headers.forEach((normKey, idx) => {
+        if (!normKey) return;
+        const val = rowArr[idx];
+        const valStr = (val !== null && val !== undefined) ? String(val).trim() : '';
         if (valStr || !cleaned[normKey]) {
           cleaned[normKey] = valStr;
         }
+      });
+      if (bannerAY && !cleaned.academic_year) {
+        cleaned.academic_year = bannerAY;
       }
-      return cleaned;
-    });
+      parsed.push(cleaned);
+    }
+
+    return parsed;
   } catch (err) {
     // Plain line-split CSV fallback
     if (typeof input === 'string') {
@@ -540,9 +598,21 @@ const importFaculty = async (fileInput, filename = 'faculty_upload.xlsx', adminU
   };
 };
 
+const normalizeImportedCourseType = (rawType, code, name) => {
+  const t = String(rawType || '').toLowerCase().trim();
+  const c = String(code || '').toUpperCase();
+  const n = String(name || '').toLowerCase();
+  if (t.includes('lab') || c.includes('UISL') || n.includes('laboratory') || n.endsWith(' lab')) return 'Laboratory';
+  if (t.includes('open') || c.includes('UISO') || c.includes('UIS0')) return 'Open Elective';
+  if (t.includes('program') || t.includes('professional elective') || c.includes('UISE')) return 'Program Elective';
+  if (t.includes('core')) return 'Core';
+  return 'Core';
+};
+
 /**
- * Bulk Import Subjects / Course Catalog
- * Fields: Course Code, Title, Credits, and Hours per Week (same as credits)
+ * Bulk Import Subjects / Course Catalog (Multi-Year + Optional Faculty Allocation Sync)
+ * Fields: Course Code, Title, Credits (numeric / Audit / weeks), Sem (Arabic or Roman),
+ *         Academic Year, Emp. Code, Course Instructor Name, SEE Duration/Marks, Faculty Dept.
  */
 const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUser = 'admin', options = {}) => {
   const rows = parseInputRows(input);
@@ -553,17 +623,18 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
   const validRows = [];
   const errors = [];
   const seenKeys = new Set();
-  const defaultYear = options.academicYear || '2026-2027';
-  const targetSem = options.targetSemester ? parseInt(options.targetSemester, 10) : null;
+  const defaultYear = normalizeAcademicYear(options.academicYear) || '2026-2027';
+  const targetSem = options.targetSemester ? parseSemesterValue(options.targetSemester) : null;
   const targetSec = options.targetSection ? String(options.targetSection).toUpperCase().trim().slice(0, 1) : null;
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const rowNum = i + 2;
 
-    const code = String(row.code || row.course_code || row.subject_code || '').toUpperCase().trim();
-    const name = String(row.name || row.title || row.course_title || row.subject_name || '').trim();
+    const code = String(row.code || row.course_code || row.subject_code || '').toUpperCase().replace(/\s+/g, ' ').trim();
+    const name = String(row.name || row.title || row.course_title || row.subject_name || '').replace(/\s+/g, ' ').trim();
 
+    if (!code && !name) continue;
     if (!code) {
       errors.push({ row: rowNum, error: 'Missing Course Code' });
       continue;
@@ -573,40 +644,65 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
       continue;
     }
 
-    // Credits
-    const credits = parseInt(row.credits || row.credit, 10) || 4;
+    // Credits (supports numeric, 'Audit', '12 weeks', '4 weeks', '-')
+    const rawCreditStr = String(row.credits || row.credit || '').trim();
+    const isAudit = /audit/i.test(rawCreditStr);
+    const hasWeeks = /week/i.test(rawCreditStr);
+    let credits = 4;
+    let credits_display = rawCreditStr || '4';
+    if (isAudit) {
+      credits = 0;
+      credits_display = 'Audit';
+    } else if (hasWeeks) {
+      credits = 0;
+      credits_display = rawCreditStr;
+    } else if (rawCreditStr && !Number.isNaN(parseInt(rawCreditStr, 10))) {
+      credits = Math.max(0, parseInt(rawCreditStr, 10));
+      credits_display = String(credits);
+    } else if (!rawCreditStr) {
+      credits = 0;
+      credits_display = '0';
+    }
 
-    // Hours per week: same as credits per requirement
-    const hours_per_week = parseInt(row.hours_per_week || row.weekly_hours || credits, 10) || credits;
+    // Hours per week: defaults to credits (or 1 for audit/weeks if unspecified)
+    const rawHours = parseInt(row.hours_per_week || row.weekly_hours || '', 10);
+    const hours_per_week = !Number.isNaN(rawHours) ? rawHours : (credits > 0 ? credits : 1);
 
-    // Determine Semester (from row, option, or code pattern e.g. 18CS51 -> Sem 5)
-    let semester = parseInt(row.semester || row.sem, 10);
-    if (!semester || isNaN(semester) || semester < 1 || semester > 8) {
+    // Determine Semester (Arabic 1-8 or Roman I-VIII, fallback to code pattern)
+    let semester = parseSemesterValue(row.semester || row.sem);
+    if (!semester) {
       if (targetSem && targetSem >= 1 && targetSem <= 8) {
         semester = targetSem;
       } else {
         const match = code.match(/[A-Z]+(\d)[0-9]/i);
-        if (match && match[1]) {
-          semester = parseInt(match[1], 10);
-        } else {
-          semester = 5;
-        }
+        semester = (match && match[1]) ? parseInt(match[1], 10) : 5;
       }
+    }
+    // Auto-correct Sem 8 codes like 22UISL800/801/802 if labeled VII in sheet
+    if (semester === 7 && /UISL?80\d/i.test(code)) {
+      semester = 8;
     }
 
     // Section: defaults to targetSec or 'A'
     const section = String(row.section || targetSec || 'A').toUpperCase().trim().slice(0, 1) || 'A';
-    const academic_year = String(row.academic_year || defaultYear).trim();
-    const course_type = String(
-      row.course_type ||
-      (code.includes('UISL') || name.toLowerCase().includes('lab') ? 'Laboratory'
-        : (code.includes('UISE') ? 'Program Elective'
-          : (code.includes('UIS0') ? 'Open Elective' : 'Core')))
-    ).trim();
+    const academic_year = normalizeAcademicYear(row.academic_year) || defaultYear;
+    const course_type = normalizeImportedCourseType(row.course_type, code, name);
+    const program_level = String(row.program_level || 'UG').trim().toUpperCase().slice(0, 20) || 'UG';
+    const seeDurParsed = parseFloat(row.see_duration_hrs);
+    const see_duration_hrs = !Number.isNaN(seeDurParsed) ? seeDurParsed : null;
+    const seeMarksParsed = parseInt(row.see_max_marks, 10);
+    const see_max_marks = !Number.isNaN(seeMarksParsed) ? seeMarksParsed : null;
+    const faculty_dept = String(row.faculty_dept || 'Information Science & Engineering').trim().slice(0, 100);
+    const regParsed = parseInt(String(row.registered_students_count || '').split('/')[0], 10);
+    const registered_students_count = !Number.isNaN(regParsed) ? regParsed : null;
 
-    const uniqueKey = `${code}-${semester}-${section}-${course_type}`;
+    // Parse instructor IDs and names (supports slash/comma/newline separated co-instructors)
+    const rawEmpCodes = String(row.faculty_id || '').split(/[/,\n]+/).map(s => s.trim()).filter(s => s && s !== '-');
+    const rawFacNames = String(row.faculty_name || '').split(/[/,\n]+/).map(s => s.replace(/\(\s*I\/C\s*\)/gi, '').trim()).filter(Boolean);
+
+    const uniqueKey = `${code}-${semester}-${section}-${course_type}-${academic_year}`;
     if (seenKeys.has(uniqueKey)) {
-      errors.push({ row: rowNum, code, error: `Duplicate subject '${code}' for Sem ${semester} Sec ${section} (${course_type}) in file` });
+      errors.push({ row: rowNum, code, error: `Duplicate subject '${code}' for Sem ${semester} Sec ${section} (${academic_year}) in file` });
       continue;
     }
     seenKeys.add(uniqueKey);
@@ -615,11 +711,20 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
       code,
       name,
       credits,
+      credits_display,
+      is_audit: isAudit,
       hours_per_week,
       semester,
       section,
       academic_year,
-      course_type
+      course_type,
+      program_level,
+      see_duration_hrs,
+      see_max_marks,
+      faculty_dept,
+      registered_students_count,
+      faculty_ids: rawEmpCodes,
+      faculty_names: rawFacNames
     });
   }
 
@@ -632,19 +737,87 @@ const importSubjects = async (input, filename = 'subjects_upload.xlsx', adminUse
     const client = await db.pool.connect();
     try {
       await client.query('BEGIN');
+      const defaultFacHash = await bcrypt.hash(DEFAULT_FACULTY_PWD, SALT_ROUNDS);
 
       for (const item of validRows) {
-        await client.query(
-          `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year, course_type)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-           ON CONFLICT (code, semester, section, COALESCE(course_type, 'Core'))
+        const primaryFacId = item.faculty_ids[0] || null;
+
+        // Ensure referenced faculty IDs exist (creates lightweight service-dept profile for external faculty like MATT13, CHDT12)
+        for (let idx = 0; idx < item.faculty_ids.length; idx++) {
+          const fid = item.faculty_ids[idx];
+          const fname = item.faculty_names[idx] || item.faculty_names[0] || fid;
+          const facCheck = await client.query('SELECT faculty_id FROM faculty WHERE faculty_id = $1 LIMIT 1', [fid]);
+          if (facCheck.rows.length === 0) {
+            const safeEmail = `${fid.toLowerCase().replace(/[^a-z0-9]/g, '')}@sdmcet.ac.in`;
+            let uid;
+            const uCheck = await client.query('SELECT user_id FROM users WHERE identifier = $1 OR email = $2 LIMIT 1', [fid, safeEmail]);
+            if (uCheck.rows.length > 0) {
+              uid = uCheck.rows[0].user_id;
+            } else {
+              const uIns = await client.query(
+                `INSERT INTO users (identifier, name, email, password_hash, role, is_active)
+                 VALUES ($1, $2, $3, $4, 'faculty', true) RETURNING user_id`,
+                [fid, fname, safeEmail, defaultFacHash]
+              );
+              uid = uIns.rows[0].user_id;
+            }
+            await client.query(
+              `INSERT INTO faculty (faculty_id, user_id, name, email, department, designation, status)
+               VALUES ($1, $2, $3, $4, $5, 'External / Service Dept Faculty', 'Active')
+               ON CONFLICT (faculty_id) DO NOTHING`,
+              [fid, uid, fname, safeEmail, item.faculty_dept || 'Other Department']
+            );
+          }
+        }
+
+        const subRes = await client.query(
+          `INSERT INTO subjects (code, name, semester, section, credits, credits_display, is_audit, hours_per_week, academic_year, course_type, program_level, see_duration_hrs, see_max_marks, faculty_dept, registered_students_count, assigned_faculty_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+           ON CONFLICT (code, semester, section, course_type, academic_year)
            DO UPDATE SET
              name = EXCLUDED.name,
              credits = EXCLUDED.credits,
+             credits_display = EXCLUDED.credits_display,
+             is_audit = EXCLUDED.is_audit,
              hours_per_week = EXCLUDED.hours_per_week,
-             academic_year = EXCLUDED.academic_year`,
-          [item.code, item.name, item.semester, item.section, item.credits, item.hours_per_week, item.academic_year, item.course_type]
+             program_level = EXCLUDED.program_level,
+             see_duration_hrs = COALESCE(EXCLUDED.see_duration_hrs, subjects.see_duration_hrs),
+             see_max_marks = COALESCE(EXCLUDED.see_max_marks, subjects.see_max_marks),
+             faculty_dept = COALESCE(EXCLUDED.faculty_dept, subjects.faculty_dept),
+             registered_students_count = COALESCE(EXCLUDED.registered_students_count, subjects.registered_students_count),
+             assigned_faculty_id = COALESCE(EXCLUDED.assigned_faculty_id, subjects.assigned_faculty_id)
+           RETURNING subject_id`,
+          [
+            item.code, item.name, item.semester, item.section, item.credits, item.credits_display,
+            item.is_audit, item.hours_per_week, item.academic_year, item.course_type,
+            item.program_level, item.see_duration_hrs, item.see_max_marks, item.faculty_dept,
+            item.registered_students_count, primaryFacId
+          ]
         );
+
+        const subjectId = subRes.rows[0]?.subject_id;
+        if (subjectId && item.faculty_ids.length > 0) {
+          const primaryId = item.faculty_ids[0];
+          const secondId = item.faculty_ids[1] || null;
+          await client.query(
+            `INSERT INTO subject_allocations (subject_id, faculty_id, assistant_faculty_id, role, faculty_name, faculty_dept, academic_year, semester, section)
+             VALUES ($1, $2, $3, 'Course Incharge', $4, $5, $6, $7, $8)
+             ON CONFLICT (subject_id, faculty_id, academic_year, semester, section)
+             DO UPDATE SET
+               assistant_faculty_id = COALESCE(EXCLUDED.assistant_faculty_id, subject_allocations.assistant_faculty_id),
+               faculty_name = COALESCE(EXCLUDED.faculty_name, subject_allocations.faculty_name),
+               faculty_dept = COALESCE(EXCLUDED.faculty_dept, subject_allocations.faculty_dept)`,
+            [subjectId, primaryId, secondId, item.faculty_names[0] || null, item.faculty_dept, item.academic_year, item.semester, item.section]
+          );
+          for (let idx = 2; idx < item.faculty_ids.length; idx++) {
+            await client.query(
+              `INSERT INTO subject_allocations (subject_id, faculty_id, assistant_faculty_id, role, faculty_name, faculty_dept, academic_year, semester, section)
+               VALUES ($1, $2, NULL, 'Co-Instructor', $3, $4, $5, $6, $7)
+               ON CONFLICT (subject_id, faculty_id, academic_year, semester, section) DO NOTHING`,
+              [subjectId, item.faculty_ids[idx], item.faculty_names[idx] || null, item.faculty_dept, item.academic_year, item.semester, item.section]
+            );
+          }
+        }
         dbSuccessCount++;
       }
 
@@ -747,6 +920,19 @@ const getImportById = async (importId) => {
   throw err;
 };
 
+const importCareerHistory = async (inputData, filename = 'career_upload.xlsx', adminIdentifier = 'admin') => {
+  const facultyTimelineService = require('./facultyTimeline.service');
+  const rows = Array.isArray(inputData) ? inputData : parseInputRows(inputData, filename);
+  const res = await facultyTimelineService.importCareerHistoryRows(rows);
+  return {
+    total_rows: rows.length,
+    success_count: res.importedCount,
+    failure_count: res.skippedCount,
+    facultyUpdated: res.facultyUpdated,
+    message: res.message
+  };
+};
+
 module.exports = {
   importStudents,
   importStudentsCsv: importStudents,
@@ -754,6 +940,7 @@ module.exports = {
   importFacultyCsv: importFaculty,
   importSubjects,
   importSubjectsCsv: importSubjects,
+  importCareerHistory,
   getImportHistory,
   getImportById,
   normalizeKey,

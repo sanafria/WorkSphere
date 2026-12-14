@@ -3,14 +3,20 @@
  */
 
 const timetableService = require('../services/timetable.service');
+const timetableImportExportService = require('../services/timetableImportExport.service');
 
 exports.getSchedule = async (req, res, next) => {
   try {
-    const { semester, section, day_of_week } = req.query;
-    if (!semester) {
-      return res.status(400).json({ success: false, message: 'Semester query parameter is required' });
-    }
-    const schedule = await timetableService.getTimetable({ semester, section, day_of_week, user: req.user });
+    const { semester, section, day_of_week, faculty_id, faculty_name, academic_year } = req.query;
+    const schedule = await timetableService.getTimetable({
+      semester: semester || 'all',
+      section,
+      day_of_week,
+      faculty_id,
+      faculty_name,
+      academic_year,
+      user: req.user
+    });
     res.status(200).json({ success: true, count: schedule.length, data: schedule });
   } catch (err) {
     next(err);
@@ -21,8 +27,56 @@ exports.getFacultySchedule = async (req, res, next) => {
   try {
     const rawId = req.params.facultyId || (req.user ? (req.user.identifier || req.user.faculty_id || req.user.user_id) : 'FAC-01');
     const facultyId = await timetableService.resolveFacultyId(rawId);
-    const schedule = await timetableService.getFacultySchedule(facultyId);
+    const { semester, academic_year, section, day_of_week } = req.query;
+    const schedule = await timetableService.getFacultySchedule(facultyId, { semester, academic_year, section, day_of_week });
     res.status(200).json({ success: true, count: schedule.length, data: schedule });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.previewTimetableImport = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Please upload a PDF, Excel (.xlsx/.xls/.csv), or Word (.docx/.doc) file.' });
+    }
+    const defaults = {
+      academic_year: req.body.academic_year || req.query.academic_year,
+      semester: req.body.semester || req.query.semester,
+      section: req.body.section || req.query.section
+    };
+    const result = await timetableImportExportService.parseTimetableFile(req.file.buffer, req.file.originalname, defaults);
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+exports.commitTimetableImport = async (req, res, next) => {
+  try {
+    const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
+    const { rows, entries, replaceExisting, is_published, skipConflicts, academic_year } = req.body;
+    const result = await timetableImportExportService.commitImportedTimetable(
+      rows || entries,
+      { replaceExisting, is_published, skipConflicts, academic_year },
+      userIdentifier
+    );
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+};
+
+exports.exportTimetable = async (req, res, next) => {
+  try {
+    const { format = 'pdf', semester, section, day_of_week, faculty_id, faculty_name, academic_year } = req.query;
+    const result = await timetableImportExportService.exportTimetable(
+      { semester: semester || 'all', section, day_of_week, faculty_id, faculty_name, academic_year, user: req.user },
+      format
+    );
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+    return res.status(200).send(result.buffer);
   } catch (err) {
     next(err);
   }

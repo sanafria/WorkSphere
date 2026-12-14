@@ -55,12 +55,15 @@ const getMyAllocations = async (req, res, next) => {
 
 const db = require('../config/db');
 const timetableService = require('../services/timetable.service');
+const facultyTimelineService = require('../services/facultyTimeline.service');
+const scholarSyncService = require('../services/scholarSync.service');
 
 const getMyTimetable = async (req, res, next) => {
   try {
     const rawId = req.user ? (req.user.faculty_id || req.user.identifier || req.user.email || req.user.user_id) : 'ISDT24';
     const facultyId = await timetableService.resolveFacultyId(rawId);
-    const schedule = await timetableService.getFacultySchedule(facultyId);
+    const { semester, academic_year, section, day_of_week } = req.query;
+    const schedule = await timetableService.getFacultySchedule(facultyId, { semester, academic_year, section, day_of_week });
     return res.status(200).json({
       success: true,
       faculty_id: facultyId,
@@ -123,17 +126,22 @@ const getFacultyProfileById = async (req, res, next) => {
 
     const faculty = facRes.rows[0];
 
-    // Query real allocated subjects from PostgreSQL
+    // Query real allocated subjects from PostgreSQL (multi-year aware)
+    const { normalizeAcademicYear } = require('../utils/academicYear');
+    const filterAY = normalizeAcademicYear(req.query.academic_year);
     const subRes = await db.query(
       `SELECT sa.allocation_id, s.subject_id, s.code, s.name, sa.semester, sa.section,
-              COALESCE(s.credits, 4) AS credits,
+              COALESCE(s.credits, 4) AS credits, s.credits_display, COALESCE(s.is_audit, FALSE) AS is_audit,
               COALESCE(s.hours_per_week, s.credits, 4) AS weekly_hours,
-              sa.role, sa.academic_year
+              COALESCE(s.course_type, 'Core') AS course_type,
+              CASE WHEN sa.faculty_id = $1 THEN COALESCE(sa.role, 'Course Incharge') ELSE 'Co-Instructor' END AS role,
+              sa.academic_year
        FROM subject_allocations sa
        JOIN subjects s ON sa.subject_id = s.subject_id
-       WHERE sa.faculty_id = $1
-       ORDER BY sa.semester ASC, sa.section ASC`,
-      [faculty.faculty_id]
+       WHERE (sa.faculty_id = $1 OR sa.assistant_faculty_id = $1)
+         AND ($2::varchar IS NULL OR sa.academic_year = $2)
+       ORDER BY sa.academic_year DESC, sa.semester ASC, sa.section ASC, s.code ASC`,
+      [faculty.faculty_id, filterAY || null]
     );
 
     // Query real mentees count and list from PostgreSQL
@@ -163,11 +171,29 @@ const getFacultyProfileById = async (req, res, next) => {
 
     const totalWeeklyHours = subRes.rows.reduce((sum, s) => sum + (Number(s.weekly_hours) || 0), 0);
     const totalCredits = subRes.rows.reduce((sum, s) => sum + (Number(s.credits) || 0), 0);
+    const viewer = req.user?.identifier || req.user?.user_id || req.user?.email;
+    const [timeline, pubPayload] = await Promise.all([
+      facultyTimelineService.getFacultyTimeline(faculty.faculty_id, faculty, viewer),
+      scholarSyncService.getFacultyPublications(faculty.faculty_id, faculty)
+    ]);
 
     return res.status(200).json({
       success: true,
       data: {
         ...faculty,
+        headline: timeline.headline,
+        about: timeline.about,
+        location: timeline.location,
+        cover_theme: timeline.cover_theme,
+        total_experience_label: timeline.total_experience_label,
+        scholar_url: pubPayload.scholar_url,
+        ad_scientific_url: pubPayload.ad_scientific_url,
+        citations_all: pubPayload.citations_all,
+        h_index: pubPayload.h_index,
+        i10_index: pubPayload.i10_index,
+        publications_count: (pubPayload.publications || []).length,
+        publications: pubPayload.publications || [],
+        timeline,
         allocated_subjects: subRes.rows,
         mentees: menteeRes.rows,
         mentees_count: menteeRes.rows.length,

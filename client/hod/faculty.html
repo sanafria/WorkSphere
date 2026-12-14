@@ -25,12 +25,49 @@
             <div class="text-muted small">Academic profiles, course allocations, workload hours, and mentee counts.</div>
           </div>
           <div class="d-flex gap-2">
+            <a href="profile.html" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-person-vcard me-1"></i> My HOD Profile
+            </a>
             <a href="subject-allocation.html" class="btn btn-outline-primary btn-sm">
               <i class="bi bi-journal-bookmark me-1"></i> Subject Allocation
             </a>
             <a href="faculty-workload.html" class="btn btn-primary btn-sm">
               <i class="bi bi-clock-history me-1"></i> Workload Analysis
             </a>
+          </div>
+        </div>
+
+        <!-- Filter Bar (#5 Skill & Qualification Filtering) -->
+        <div class="ws-card mb-3">
+          <div class="ws-card-body p-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" id="hodFacSearchInput" class="form-control" placeholder="Search faculty by name, email, or designation..." oninput="applyHodFacultyFilters()">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="input-group input-group-sm">
+                  <span class="input-group-text bg-white"><i class="bi bi-stars text-primary"></i></span>
+                  <input type="text" id="hodFacSkillFilter" class="form-control" list="hodSkillSuggestions" placeholder="Filter by skill / research area (e.g. AI, Cyber Security)..." oninput="applyHodFacultyFilters()">
+                  <datalist id="hodSkillSuggestions">
+                    <option value="Artificial Intelligence">
+                    <option value="Machine Learning">
+                    <option value="Cyber Security">
+                    <option value="Cloud Computing">
+                    <option value="Data Structures">
+                    <option value="Image Processing">
+                    <option value="Database Management Systems">
+                    <option value="Software Engineering">
+                    <option value="University Teaching">
+                  </datalist>
+                </div>
+              </div>
+              <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm w-100" onclick="document.getElementById('hodFacSearchInput').value=''; document.getElementById('hodFacSkillFilter').value=''; applyHodFacultyFilters();">Reset</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -87,6 +124,8 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- API Helper -->
   <script src="../js/api.js"></script>
+  <script src="../js/actualDataset.js"></script>
+  <script src="../js/linkedinProfile.js"></script>
   <!-- WorkSphere Universal Shell -->
   <script src="../js/shell.js"></script>
 
@@ -109,43 +148,75 @@
       tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>';
 
       try {
-        const res = await apiRequest('/hod/faculty');
-        if (!res || !res.success) throw new Error('Failed to load faculty');
+        const res = await apiRequest('/hod/faculty').catch(() => null);
+        allFaculty = (res && res.success && res.data && res.data.length > 0) ? res.data : (window.ACTUAL_FACULTY || []);
+        applyHodFacultyFilters();
+      } catch (err) {
+        allFaculty = window.ACTUAL_FACULTY || [];
+        applyHodFacultyFilters();
+      }
+    }
 
-        allFaculty = res.data || [];
-        document.getElementById('facultyCount').textContent = allFaculty.length;
+    function applyHodFacultyFilters() {
+      const tbody = document.getElementById('facultyTableBody');
+      const searchQ = (document.getElementById('hodFacSearchInput')?.value || '').trim().toLowerCase();
+      const skillQ = (document.getElementById('hodFacSkillFilter')?.value || '').trim().toLowerCase();
 
-        if (allFaculty.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No faculty members found.</td></tr>';
-          return;
-        }
+      const filtered = (allFaculty || []).filter(f => {
+        const matchSearch = !searchQ ||
+          (f.name || '').toLowerCase().includes(searchQ) ||
+          (f.email || '').toLowerCase().includes(searchQ) ||
+          (f.designation || '').toLowerCase().includes(searchQ) ||
+          (f.faculty_id || '').toLowerCase().includes(searchQ);
+        const skillsArr = Array.isArray(f.skills) ? f.skills : [];
+        const matchSkill = !skillQ ||
+          skillsArr.some(s => String(s).toLowerCase().includes(skillQ)) ||
+          (f.qualification || '').toLowerCase().includes(skillQ);
+        return matchSearch && matchSkill;
+      });
 
-        tbody.innerHTML = allFaculty.map(f => `
-          <tr style="cursor: pointer;" onclick="viewFacultyDetails('${f.faculty_id}')" title="Click to view full academic profile of ${f.name}">
+      document.getElementById('facultyCount').textContent = filtered.length;
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No faculty members match this search or skill filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => {
+        const skillsHtml = (Array.isArray(f.skills) ? f.skills.slice(0, 3) : []).map(s =>
+          `<span class="badge bg-light text-secondary border me-1" style="font-size:0.65rem;">${s}</span>`
+        ).join('');
+        return `
+          <tr style="cursor: pointer;" onclick="viewFacultyDetails('${f.faculty_id}')" title="Click to view LinkedIn timeline & academic profile of ${f.name}">
             <td>
               <div class="fw-semibold text-primary">${f.name}</div>
               <div class="text-muted small">${f.qualification || 'Ph.D / M.Tech'}</div>
+              ${skillsHtml ? `<div class="mt-1">${skillsHtml}</div>` : ''}
             </td>
             <td class="text-muted small">${f.email}</td>
-            <td><span class="badge bg-info-subtle text-info border">${f.designation}</span></td>
+            <td>
+              <span class="badge bg-info-subtle text-info border">${f.designation}</span>
+              <div class="text-muted" style="font-size:0.7rem;">${f.experience_years || 5} yrs exp</div>
+            </td>
             <td class="text-center fw-bold text-primary">${f.allocated_subjects_count || 0} courses</td>
             <td class="text-center fw-bold text-success">${f.mentees_count || 0} students</td>
             <td class="text-center">
-              <span class="badge ${f.status === 'Active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
+              <span class="badge ${f.status === 'Active' || f.status === 'Optimal' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">
                 ${f.status || 'Active'}
               </span>
             </td>
             <td class="text-end" onclick="event.stopPropagation()">
-              <button class="btn btn-outline-primary btn-sm" onclick="viewFacultyDetails('${f.faculty_id}')">
-                <i class="bi bi-eye"></i> Details
-              </button>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" onclick="viewFacultyDetails('${f.faculty_id}')" title="Quick Details & Timeline">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <a class="btn btn-outline-dark" href="profile.html?facultyId=${encodeURIComponent(f.faculty_id)}" title="Open Full LinkedIn Profile">
+                  <i class="bi bi-person-vcard"></i>
+                </a>
+              </div>
             </td>
           </tr>
-        `).join('');
-
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${err.message}</td></tr>`;
-      }
+        `;
+      }).join('');
     }
 
     async function viewFacultyDetails(facultyId) {
@@ -179,18 +250,23 @@
         const wl = (workloadRes && workloadRes.data) ? workloadRes.data : {};
 
         body.innerHTML = `
-          <div class="d-flex align-items-center mb-3">
-            <div class="avatar-circle bg-info text-white d-flex align-items-center justify-content-center rounded-circle fs-3 fw-bold me-3" style="width: 55px; height: 55px;">
-              ${f.name.charAt(0)}
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div class="d-flex align-items-center">
+              <div class="avatar-circle bg-info text-white d-flex align-items-center justify-content-center rounded-circle fs-3 fw-bold me-3" style="width: 55px; height: 55px;">
+                ${f.name.charAt(0)}
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0">${f.name}</h5>
+                <div class="text-muted small">${f.headline || f.designation} · ${f.qualification}</div>
+                <div class="text-muted small">${f.email}</div>
+              </div>
             </div>
-            <div>
-              <h5 class="fw-bold mb-0">${f.name}</h5>
-              <div class="text-muted small">${f.designation} · ${f.qualification}</div>
-              <div class="text-muted small">${f.email}</div>
-            </div>
+            <a href="profile.html?facultyId=${encodeURIComponent(f.faculty_id || facultyId)}" class="btn btn-primary btn-sm rounded-pill">
+              <i class="bi bi-box-arrow-up-right me-1"></i> Full LinkedIn Profile
+            </a>
           </div>
 
-          <div class="row g-2 mb-4">
+          <div class="row g-2 mb-3">
             <div class="col-sm-4">
               <div class="p-2 border rounded bg-light text-center">
                 <div class="text-muted small">Weekly Teaching Hours</div>
@@ -211,11 +287,21 @@
             </div>
           </div>
 
-          <h6 class="fw-bold border-bottom pb-2 text-primary"><i class="bi bi-journal-bookmark me-2"></i>Allocated Teaching Subjects</h6>
+          <!-- HOD-Editable LinkedIn Experience, Education & Skills Timeline -->
+          <div id="hodFacultyLinkedInSlot" class="mb-3"></div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-2 gap-2">
+            <h6 class="fw-bold text-primary mb-0"><i class="bi bi-journal-bookmark me-2"></i>Allocated Teaching Subjects (Multi-Year)</h6>
+            <select id="facultySubYearFilter" class="form-select form-select-sm" style="width: auto;" onchange="filterFacultyModalSubjects(this.value)">
+              <option value="ALL">All Academic Years</option>
+              ${[...new Set(subjects.map(s => s.academic_year || '2026-2027'))].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('')}
+            </select>
+          </div>
           <div class="table-responsive">
             <table class="table table-sm table-hover align-middle">
               <thead class="table-light small">
                 <tr>
+                  <th>Academic Year</th>
                   <th>Course Code</th>
                   <th>Course Name</th>
                   <th class="text-center">Semester / Section</th>
@@ -223,12 +309,15 @@
                   <th class="text-center">Weekly Hours</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="facultyModalSubjectsTbody">
                 ${subjects.length > 0 ? subjects.map(s => {
                   const isLab = String(s.course_type || '').toLowerCase() === 'laboratory' || String(s.name || '').toLowerCase().includes('lab');
                   const isAsst = String(s.assigned_role || '').toLowerCase() === 'assistant';
+                  const ay = s.academic_year || '2026-2027';
+                  const credText = s.credits_display || (s.is_audit ? 'Audit' : (s.credits ?? '--'));
                   return `
-                  <tr>
+                  <tr data-academic-year="${ay}">
+                    <td><span class="badge bg-light text-dark border font-monospace">${ay}</span></td>
                     <td><span class="font-monospace fw-bold text-primary">${s.code}</span></td>
                     <td>
                       ${s.name}
@@ -236,15 +325,26 @@
                       ${isAsst ? '<span class="badge bg-secondary-subtle text-secondary border ms-1">Co-Instructor / Asst</span>' : ''}
                     </td>
                     <td class="text-center"><span class="badge bg-primary-subtle text-primary">Sem ${s.semester} - ${s.section || 'A'}</span></td>
-                    <td class="text-center fw-bold">${s.credits ?? '--'}</td>
+                    <td class="text-center fw-bold">${credText}</td>
                     <td class="text-center text-secondary">${s.weekly_hours ?? '--'} hrs</td>
                   </tr>
                 `;
-                }).join('') : '<tr><td colspan="5" class="text-center py-2 text-muted">No courses currently allocated</td></tr>'}
+                }).join('') : '<tr><td colspan="6" class="text-center py-2 text-muted">No courses currently allocated</td></tr>'}
               </tbody>
             </table>
           </div>
         `;
+
+        const liSlot = document.getElementById('hodFacultyLinkedInSlot');
+        if (liSlot && window.WorkSphereLinkedInProfile) {
+          window.WorkSphereLinkedInProfile.render(liSlot, f.faculty_id || facultyId, {
+            canEdit: true,
+            showHeader: false,
+            facultyMeta: f,
+            timeline: f.timeline || null,
+            onUpdated: () => loadFaculty()
+          });
+        }
       } catch (err) {
         console.warn('viewFacultyDetails API error, falling back to universal profile modal:', err);
         if (typeof WorkSphereShell !== 'undefined' && WorkSphereShell.viewFacultyProfile) {
@@ -253,6 +353,15 @@
           body.innerHTML = `<div class="text-danger small py-3">${err.message}</div>`;
         }
       }
+    }
+
+    function filterFacultyModalSubjects(year) {
+      const tbody = document.getElementById('facultyModalSubjectsTbody');
+      if (!tbody) return;
+      tbody.querySelectorAll('tr[data-academic-year]').forEach(tr => {
+        const ay = tr.getAttribute('data-academic-year');
+        tr.style.display = (year === 'ALL' || ay === year) ? '' : 'none';
+      });
     }
   </script>
 </body>

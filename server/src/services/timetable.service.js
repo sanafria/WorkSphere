@@ -9,6 +9,7 @@
 
 const db = require('../config/db');
 const { filterStudentSubjectsByElective } = require('../utils/electiveFilter');
+const { normalizeAcademicYear } = require('../utils/academicYear');
 let logAuditEvent;
 try {
   logAuditEvent = require('../middleware/auditLogger').logAuditEvent;
@@ -26,6 +27,7 @@ async function resolveFacultyId(rawId) {
       `SELECT faculty_id FROM faculty 
        WHERE faculty_id = $1 OR user_id::text = $1 OR email = $1
           OR (LOWER($1) IN ('fac-01', 'faculty', 'varsha') AND faculty_id = 'ISDT24')
+          OR (LOWER($1) IN ('hod', 'hod-01', 'hod-ise', 'hod@sdmcet.ac.in') AND faculty_id = 'ISDT15')
        LIMIT 1`,
       [sId]
     );
@@ -34,9 +36,24 @@ async function resolveFacultyId(rawId) {
   return sId;
 }
 
+function parseSemesterFilter(semester) {
+  if (semester === undefined || semester === null) return null;
+  const raw = String(semester).trim().toLowerCase();
+  if (!raw || raw === 'all') return null;
+  if (raw === 'odd') return [1, 3, 5, 7];
+  if (raw === 'even') return [2, 4, 6, 8];
+  const parts = raw.split(',').map(p => parseInt(p.trim(), 10)).filter(n => !Number.isNaN(n) && n >= 1 && n <= 8);
+  return parts.length > 0 ? parts : null;
+}
+
 async function getTimetable(options = {}) {
-  const { semester, section, day_of_week, faculty_id, user } = options;
-  const resolvedFacId = faculty_id ? await resolveFacultyId(faculty_id) : null;
+  const { semester, section, day_of_week, faculty_id, faculty_name, academic_year, user } = options;
+  const cleanFacFilter = (faculty_id && String(faculty_id).toLowerCase() !== 'all') ? faculty_id : null;
+  const resolvedFacId = cleanFacFilter ? await resolveFacultyId(cleanFacFilter) : null;
+  const cleanFacName = (!resolvedFacId && faculty_name && String(faculty_name).toLowerCase() !== 'all') ? String(faculty_name).trim().toLowerCase() : null;
+  const semList = parseSemesterFilter(semester);
+  const normAY = normalizeAcademicYear(academic_year);
+  const cleanSection = (section && String(section).toLowerCase() !== 'all') ? section.toUpperCase() : null;
 
   try {
     let query = `
@@ -55,8 +72,8 @@ async function getTimetable(options = {}) {
         t.day_of_week,
         t.time_slot,
         COALESCE(t.batch, 'All') AS batch,
-        SPLIT_PART(t.time_slot, ' - ', 1) AS start_time,
-        SPLIT_PART(t.time_slot, ' - ', 2) AS end_time,
+        COALESCE(t.start_time, SPLIT_PART(t.time_slot, ' - ', 1)) AS start_time,
+        COALESCE(t.end_time, SPLIT_PART(t.time_slot, ' - ', 2)) AS end_time,
         COALESCE(t.room_number, 'TBA') AS room_number,
         COALESCE(t.academic_year, '2026-2027') AS academic_year,
         COALESCE(t.is_published, false) AS is_published
@@ -67,21 +84,28 @@ async function getTimetable(options = {}) {
       WHERE 1=1
     `;
     const params = [];
-    if (semester) {
-      params.push(parseInt(semester, 10));
-      query += ` AND t.semester = $${params.length}`;
+    if (semList) {
+      params.push(semList);
+      query += ` AND t.semester = ANY($${params.length}::int[])`;
     }
-    if (section) {
-      params.push(section);
+    if (cleanSection) {
+      params.push(cleanSection);
       query += ` AND t.section = $${params.length}`;
     }
-    if (day_of_week) {
+    if (normAY) {
+      params.push(normAY);
+      query += ` AND COALESCE(t.academic_year, '2026-2027') = $${params.length}`;
+    }
+    if (day_of_week && String(day_of_week).toLowerCase() !== 'all') {
       params.push(day_of_week);
       query += ` AND t.day_of_week = $${params.length}`;
     }
     if (resolvedFacId) {
       params.push(resolvedFacId);
       query += ` AND (t.faculty_id = $${params.length} OR t.assistant_faculty_id = $${params.length})`;
+    } else if (cleanFacName) {
+      params.push(`%${cleanFacName}%`);
+      query += ` AND (LOWER(COALESCE(t.faculty_name, f.name, '')) LIKE $${params.length} OR LOWER(COALESCE(t.assistant_name, af.name, '')) LIKE $${params.length})`;
     }
     query += ` ORDER BY CASE t.day_of_week
       WHEN 'Monday' THEN 1
@@ -90,7 +114,7 @@ async function getTimetable(options = {}) {
       WHEN 'Thursday' THEN 4
       WHEN 'Friday' THEN 5
       WHEN 'Saturday' THEN 6
-      ELSE 7 END, t.time_slot`;
+      ELSE 7 END, t.time_slot, t.semester ASC`;
 
     const res = await db.query(query, params);
     if (res && res.rows) {
@@ -103,8 +127,9 @@ async function getTimetable(options = {}) {
             if (stRes.rows && stRes.rows[0]) usn = stRes.rows[0].usn;
           } catch (_) {}
         }
-        if (usn && semester) {
-          rows = await filterStudentSubjectsByElective(rows, usn, semester);
+        const stuSem = (semList && semList.length === 1) ? semList[0] : semester;
+        if (usn && stuSem) {
+          rows = await filterStudentSubjectsByElective(rows, usn, stuSem);
         }
       }
       if (resolvedFacId) {
@@ -120,19 +145,24 @@ async function getTimetable(options = {}) {
   }
 
   let filtered = [...fallbackTimetable];
-  if (semester) filtered = filtered.filter(t => String(t.semester) === String(semester));
-  if (section) filtered = filtered.filter(t => t.section === section);
-  if (day_of_week) filtered = filtered.filter(t => t.day_of_week.toLowerCase() === day_of_week.toLowerCase());
-  if (resolvedFacId) filtered = filtered.filter(t => String(t.faculty_id) === String(resolvedFacId) || String(t.assistant_faculty_id) === String(resolvedFacId));
+  if (semList) filtered = filtered.filter(t => semList.includes(Number(t.semester)));
+  if (cleanSection) filtered = filtered.filter(t => String(t.section || 'A').toUpperCase() === cleanSection);
+  if (normAY) filtered = filtered.filter(t => (normalizeAcademicYear(t.academic_year) || '2026-2027') === normAY);
+  if (day_of_week && String(day_of_week).toLowerCase() !== 'all') filtered = filtered.filter(t => t.day_of_week.toLowerCase() === day_of_week.toLowerCase());
+  if (resolvedFacId) {
+    filtered = filtered.filter(t => String(t.faculty_id) === String(resolvedFacId) || String(t.assistant_faculty_id) === String(resolvedFacId));
+  } else if (cleanFacName) {
+    filtered = filtered.filter(t => String(t.faculty_name || '').toLowerCase().includes(cleanFacName) || String(t.assistant_name || '').toLowerCase().includes(cleanFacName));
+  }
   return filtered;
 }
 
-async function getSchedule(semester, section) {
-  return getTimetable({ semester, section });
+async function getSchedule(semester, section, academic_year = null) {
+  return getTimetable({ semester, section, academic_year });
 }
 
-async function getFacultySchedule(facultyId) {
-  return getTimetable({ faculty_id: facultyId });
+async function getFacultySchedule(facultyId, options = {}) {
+  return getTimetable({ faculty_id: facultyId, ...options });
 }
 
 async function resolveFacultyFields(facultyId, facultyName) {
@@ -179,6 +209,7 @@ function isElectiveCourse(courseType, code) {
 
 async function checkConflict(entry, excludeId = null) {
   const { day_of_week, start_time, end_time, time_slot, room_number, faculty_id, faculty_name, semester, section, batch, subject_id } = entry;
+  const academicYear = normalizeAcademicYear(entry.academic_year) || '2026-2027';
   const sTime = start_time || (time_slot ? time_slot.split(' - ')[0]?.trim() : null);
   const eTime = end_time || (time_slot ? time_slot.split(' - ')[1]?.trim() : null);
   const cleanExcludeId = excludeId ? parseInt(excludeId, 10) : null;
@@ -205,11 +236,12 @@ async function checkConflict(entry, excludeId = null) {
            AND te.semester = $2 
            AND te.section = $3 
            AND te.subject_id = $4
-           AND (te.end_time = $5 OR te.start_time = $6)
-           ${cleanExcludeId ? 'AND te.entry_id <> $7' : ''}`,
+           AND COALESCE(te.academic_year, '2026-2027') = $5
+           AND (te.end_time = $6 OR te.start_time = $7)
+           ${cleanExcludeId ? 'AND te.entry_id <> $8' : ''}`,
         cleanExcludeId 
-          ? [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime, cleanExcludeId]
-          : [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), sTime, eTime]
+          ? [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), academicYear, sTime, eTime, cleanExcludeId]
+          : [day_of_week, parseInt(semester, 10), section.toUpperCase(), parseInt(subject_id, 10), academicYear, sTime, eTime]
       );
       if (prevClass.rows.length > 0) {
         const row = prevClass.rows[0];
@@ -234,8 +266,9 @@ async function checkConflict(entry, excludeId = null) {
            JOIN subjects s ON te.subject_id = s.subject_id
            LEFT JOIN faculty f ON te.faculty_id = f.faculty_id
            WHERE te.day_of_week = $1 AND te.time_slot = $2 AND te.semester = $3 AND te.section = $4
-           ${cleanExcludeId ? 'AND te.entry_id <> $5' : ''}`,
-          cleanExcludeId ? [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase(), cleanExcludeId] : [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase()]
+             AND COALESCE(te.academic_year, '2026-2027') = $5
+           ${cleanExcludeId ? 'AND te.entry_id <> $6' : ''}`,
+          cleanExcludeId ? [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase(), academicYear, cleanExcludeId] : [day_of_week, time_slot, parseInt(semester, 10), section.toUpperCase(), academicYear]
         );
         if (secRes.rows.length > 0) {
           const entryBatch = batch || 'All';
@@ -260,7 +293,8 @@ async function checkConflict(entry, excludeId = null) {
            FROM timetable_entries te
            JOIN subjects s ON te.subject_id = s.subject_id
            LEFT JOIN faculty f ON te.faculty_id = f.faculty_id
-           WHERE te.day_of_week = $1 AND te.time_slot = $2 
+           WHERE te.day_of_week = $1 AND te.time_slot = $2
+             AND COALESCE(te.academic_year, '2026-2027') = $5
              AND (
                ($3::varchar IS NOT NULL AND (te.faculty_id = $3 OR te.assistant_faculty_id = $3))
                OR ($4::varchar IS NOT NULL AND (
@@ -268,10 +302,10 @@ async function checkConflict(entry, excludeId = null) {
                     OR (te.assistant_name IS NOT NULL AND LOWER(TRIM(te.assistant_name)) = LOWER(TRIM($4)))
                   ))
              )
-           ${cleanExcludeId ? 'AND te.entry_id <> $5' : ''}`,
+           ${cleanExcludeId ? 'AND te.entry_id <> $6' : ''}`,
           cleanExcludeId 
-            ? [day_of_week, time_slot, faculty_id || null, faculty_name || null, cleanExcludeId] 
-            : [day_of_week, time_slot, faculty_id || null, faculty_name || null]
+            ? [day_of_week, time_slot, faculty_id || null, faculty_name || null, academicYear, cleanExcludeId] 
+            : [day_of_week, time_slot, faculty_id || null, faculty_name || null, academicYear]
         );
         if (facRes.rows.length > 0) {
           const clash = facRes.rows[0];
@@ -285,6 +319,7 @@ async function checkConflict(entry, excludeId = null) {
         SELECT entry_id, room_number, faculty_id, assistant_faculty_id, faculty_name, assistant_name, day_of_week, start_time, end_time, batch
         FROM timetable_entries
         WHERE day_of_week = $1
+          AND COALESCE(academic_year, '2026-2027') = $7
           AND (
             (start_time <= $2 AND end_time > $2) OR
             (start_time < $3 AND end_time >= $3) OR
@@ -299,7 +334,7 @@ async function checkConflict(entry, excludeId = null) {
                ))
           )
       `;
-      const params = [day_of_week, start_time, end_time, room_number, faculty_id || null, faculty_name || null];
+      const params = [day_of_week, start_time, end_time, room_number, faculty_id || null, faculty_name || null, academicYear];
       if (cleanExcludeId) {
         params.push(cleanExcludeId);
         query += ` AND entry_id <> $${params.length}`;
@@ -332,7 +367,9 @@ async function createTimetableEntry(data) {
   const conflict = await checkConflict(data);
   if (conflict) throw new Error(conflict);
 
-  const { semester, section = 'A', subject_id, batch = 'All', day_of_week, start_time, end_time, time_slot, room_number, academic_year = '2026-2027', is_published = true } = data;
+  const { semester, section = 'A', subject_id, batch = 'All', day_of_week, start_time, end_time, time_slot, room_number, is_published = true } = data;
+  const academic_year = normalizeAcademicYear(data.academic_year) || '2026-2027';
+  data.academic_year = academic_year;
   try {
     const slot = time_slot || (start_time && end_time ? `${start_time} - ${end_time}` : null);
     const sTime = start_time || (slot ? slot.split(' - ')[0]?.trim() : null);
@@ -495,20 +532,22 @@ async function deleteEntry(entryId, userIdentifier = 'HOD') {
   return { message: 'Timetable slot removed successfully' };
 }
 
-async function publishTimetable(semester, section, academic_year = '2026-2027') {
+async function publishTimetable(semester, section, academic_year = null) {
+  const normAY = normalizeAcademicYear(academic_year);
   try {
-    let query;
-    let params;
-    if (!semester || semester === 'all' || semester === 'All') {
-      query = `UPDATE timetable_entries SET is_published = true WHERE 1=1`;
-      params = [];
-    } else {
-      query = `UPDATE timetable_entries SET is_published = true WHERE semester = $1`;
-      params = [parseInt(semester, 10)];
-      if (section && section !== 'all' && section !== 'All') {
-        params.push(section.toUpperCase());
-        query += ` AND section = $${params.length}`;
-      }
+    let query = `UPDATE timetable_entries SET is_published = true WHERE 1=1`;
+    const params = [];
+    if (semester && semester !== 'all' && semester !== 'All') {
+      params.push(parseInt(semester, 10));
+      query += ` AND semester = $${params.length}`;
+    }
+    if (section && section !== 'all' && section !== 'All') {
+      params.push(section.toUpperCase());
+      query += ` AND section = $${params.length}`;
+    }
+    if (normAY) {
+      params.push(normAY);
+      query += ` AND COALESCE(academic_year, '2026-2027') = $${params.length}`;
     }
     const updateRes = await db.query(query, params);
     console.log(`[Timetable Service] Published slots count: ${updateRes.rowCount}`);
@@ -516,7 +555,9 @@ async function publishTimetable(semester, section, academic_year = '2026-2027') 
     console.warn('[Timetable Service] DB publish failed:', err.message);
   }
   fallbackTimetable.forEach(t => {
-    if (!semester || semester === 'all' || String(t.semester) === String(semester)) {
+    const semMatch = !semester || semester === 'all' || String(t.semester) === String(semester);
+    const ayMatch = !normAY || (normalizeAcademicYear(t.academic_year) || '2026-2027') === normAY;
+    if (semMatch && ayMatch) {
       t.is_published = true;
     }
   });
@@ -609,49 +650,49 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
 
   // ========================== SEMESTER 3 (Hall No: 30) ==========================
   // Monday: Engineering Maths-III at 08:00 - 09:00 (non-continuous)
-  { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 30' },
+  { sem: 3, code: '22UMAC300', fac: null, facName: 'Dr. Basavaraj S Hoogar', asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC301', fac: 'ISDT09', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
-  { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
+  { sem: 3, code: '22UPISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC302', fac: 'ISDT24', asst: null, batch: 'All', day: 'Monday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC300', fac: 'ISDT28', asst: null, batch: 'All', day: 'Monday', slot: '12:30 - 13:30', start: '12:30', end: '13:30', room: 'Hall 30' },
   // Monday Labs (2:30 to 4:30 PM - 2 Hours Merged Block)
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DS Lab (B1)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B2', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DC Lab (B2)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B3', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'IWP Lab (B3)' },
+  { sem: 3, code: '22UISL304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DS Lab (B1)', isLab: true },
+  { sem: 3, code: '22UISL303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B2', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DC Lab (B2)', isLab: true },
+  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B3', day: 'Monday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'IWP Lab (B3)', isLab: true },
 
   // Tuesday
-  { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
+  { sem: 3, code: '22UMAC300', fac: null, facName: 'Dr. Basavaraj S Hoogar', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC302', fac: 'ISDT24', asst: null, batch: 'All', day: 'Tuesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC300', fac: 'ISDT28', asst: null, batch: 'All', day: 'Tuesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
   // Tuesday Labs (2:30 to 4:30 PM - 2 Hours Merged Block)
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B2', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DS Lab (B2)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B3', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DC Lab (B3)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B1', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'IWP Lab (B1)' },
+  { sem: 3, code: '22UISL304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B2', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DS Lab (B2)', isLab: true },
+  { sem: 3, code: '22UISL303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B3', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'DC Lab (B3)', isLab: true },
+  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B1', day: 'Tuesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'IWP Lab (B1)', isLab: true },
 
   // Wednesday
-  { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
+  { sem: 3, code: '22UPISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
   // Wednesday Labs (10:30 to 12:30 PM - 2 Hours Merged Block)
-  { sem: 3, code: '22UISC304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B3', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DS Lab (B3)' },
-  { sem: 3, code: '22UISC303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B1', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DC Lab (B1)' },
-  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B2', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'IWP Lab (B2)' },
-  { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Wednesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
+  { sem: 3, code: '22UISL304', fac: 'ISDT15', asst: 'ISDT09', batch: 'B3', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DS Lab (B3)', isLab: true },
+  { sem: 3, code: '22UISL303', fac: 'ISDT28', asst: 'ISDT33', batch: 'B1', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DC Lab (B1)', isLab: true },
+  { sem: 3, code: '22UISE321', fac: 'ISDT32', asst: 'ISDT24', batch: 'B2', day: 'Wednesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'IWP Lab (B2)', isLab: true },
+  { sem: 3, code: '22UMAC300', fac: null, facName: 'Dr. Basavaraj S Hoogar', asst: null, batch: 'All', day: 'Wednesday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
 
   // Thursday
-  { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
+  { sem: 3, code: '22UPISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC300', fac: 'ISDT28', asst: null, batch: 'All', day: 'Thursday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
-  { sem: 3, code: '22UMAC300', fac: null, asst: null, batch: 'All', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
-  { sem: 3, code: '22UMBA301', fac: null, asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
+  { sem: 3, code: '22UMAC300', fac: null, facName: 'Dr. Basavaraj S Hoogar', asst: null, batch: 'All', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
+  { sem: 3, code: '22UMBA301', fac: null, facName: 'Maths Dept', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
   { sem: 3, code: '22UNSK307', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '15:30 - 16:30', start: '15:30', end: '16:30', room: 'Hall 30' },
 
   // Friday
   { sem: 3, code: '22UISC301', fac: 'ISDT09', asst: null, batch: 'All', day: 'Friday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
   { sem: 3, code: '22UISC302', fac: 'ISDT24', asst: null, batch: 'All', day: 'Friday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC300', fac: 'ISDT28', asst: null, batch: 'All', day: 'Friday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
-  { sem: 3, code: '22UMBA301', fac: null, asst: null, batch: 'All', day: 'Friday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
+  { sem: 3, code: '22UMBA301', fac: null, facName: 'Maths Dept', asst: null, batch: 'All', day: 'Friday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 30' },
 
   // Saturday
-  { sem: 3, code: '22UISC507', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
-  { sem: 3, code: '22UISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
+  { sem: 3, code: '22USVK306', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 30' },
+  { sem: 3, code: '22UPISC305', fac: 'ISDT15', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 30' },
   { sem: 3, code: '22UISC301', fac: 'ISDT09', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 30' },
 
   // ========================== SEMESTER 5 (Hall No: 32) ==========================
@@ -659,8 +700,8 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   { sem: 5, code: '22UISC500', fac: 'ISDT37', asst: null, batch: 'All', day: 'Monday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
   { sem: 5, code: '22UISC501', fac: 'ISDT42', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32' },
   // Monday Labs (10:30 - 12:30 - 2 Hours Merged Block)
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B1)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B2', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B2)' },
+  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B1', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B1)', isLab: true },
+  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B2', day: 'Monday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B2)', isLab: true },
 
   // Tuesday (Parallel Elective Slot: ADS by Arati Nayak & HCI by Dr. Varsha)
   { sem: 5, code: '22URMK506', fac: 'ISDT33', asst: null, batch: 'All', day: 'Tuesday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
@@ -681,16 +722,16 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   { sem: 5, code: '22UISE521', fac: 'ISDT32', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (ADS)' },
   { sem: 5, code: '22UISE522', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 31 (HCI)' },
   // Thursday Labs (10:30 - 12:30 - 2 Hours Merged Block)
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B2', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B2)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B3', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B3)' },
-  { sem: 5, code: '22UPYS509', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 32 (YOGA)' },
+  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B2', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B2)', isLab: true },
+  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B3', day: 'Thursday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B3)', isLab: true },
+  { sem: 5, code: '22UPYK509', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 15:30', start: '14:30', end: '15:30', room: 'Hall 32 (YOGA)' },
 
   // Friday
-  { sem: 5, code: '22UIES507', fac: 'ISDT16', asst: null, batch: 'All', day: 'Friday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
+  { sem: 5, code: '22UESK507', fac: 'ISDT16', asst: null, batch: 'All', day: 'Friday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32' },
   { sem: 5, code: '22UISC502', fac: 'ISDT31', asst: null, batch: 'All', day: 'Friday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32' },
   // Friday Labs (10:30 - 12:30 - 2 Hours Merged Block)
-  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B3', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B3)' },
-  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B1', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B1)' },
+  { sem: 5, code: '22UISL503', fac: 'ISDT31', asst: 'ISDT09', batch: 'B3', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'DBMS Lab (B3)', isLab: true },
+  { sem: 5, code: '22UISL504', fac: 'ISDT42', asst: 'ISDT37', batch: 'B1', day: 'Friday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'Java Lab (B1)', isLab: true },
 
   // Saturday (Parallel Elective Slot: ADS & HCI)
   { sem: 5, code: '22UISE521', fac: 'ISDT32', asst: null, batch: 'All', day: 'Saturday', slot: '08:00 - 09:00', start: '08:00', end: '09:00', room: 'Hall 32 (ADS)' },
@@ -701,30 +742,30 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
 
   // ========================== SEMESTER 7 (Hall No: 32) ==========================
   // Monday
-  { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM INT)' },
+  { sem: 7, code: '22UISO742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Monday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM)' },
   { sem: 7, code: '22UISE732', fac: 'ISDT34', asst: null, batch: 'All', day: 'Monday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (CC)' },
   // Monday Lab (11:30 - 13:30 - 2 Hours Merged Block)
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B1', day: 'Monday', slot: '11:30 - 13:30', start: '11:30', end: '13:30', room: 'ML Lab (B1)' },
+  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B1', day: 'Monday', slot: '11:30 - 13:30', start: '11:30', end: '13:30', room: 'ML Lab (B1)', isLab: true },
 
   // Tuesday
-  { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM OP)' },
+  { sem: 7, code: '22UISO742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Tuesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM)' },
   // Tuesday Lab (10:30 - 12:30 - 2 Hours Merged Block)
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B2', day: 'Tuesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'ML Lab (B2)' },
+  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B2', day: 'Tuesday', slot: '10:30 - 12:30', start: '10:30', end: '12:30', room: 'ML Lab (B2)', isLab: true },
 
   // Wednesday
-  { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM OP)' },
+  { sem: 7, code: '22UISO742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (SCM)' },
   { sem: 7, code: '22UISE722', fac: 'ISDT33', asst: null, batch: 'All', day: 'Wednesday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (EC)' },
-  { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM INT)' },
+  { sem: 7, code: '22UISO742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Wednesday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM)' },
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Wednesday', slot: '12:30 - 13:30', start: '12:30', end: '13:30', room: 'Hall 32 (CSC)' },
   // Wednesday Lab (2:30 - 4:30 PM - 2 Hours Merged Block)
-  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT32', batch: 'B3', day: 'Wednesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'ML Lab (B3)' },
+  { sem: 7, code: '22UISL701', fac: 'ISDT33', asst: 'ISDT34', batch: 'B3', day: 'Wednesday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'ML Lab (B3)', isLab: true },
 
   // Thursday
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Thursday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (CSC)' },
   { sem: 7, code: '22UISE722', fac: 'ISDT33', asst: null, batch: 'All', day: 'Thursday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (EC)' },
-  { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM OP)' },
+  { sem: 7, code: '22UISO742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Thursday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM)' },
   // Thursday Major Project-I (2:30 - 4:30 PM - 2 Hours Merged Block)
-  { sem: 7, code: '22UISL702', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'Project Lab' },
+  { sem: 7, code: '22UISL702', fac: 'ISDT24', asst: null, batch: 'All', day: 'Thursday', slot: '14:30 - 16:30', start: '14:30', end: '16:30', room: 'Project Lab', isLab: true },
 
   // Friday
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Friday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (CSC)' },
@@ -734,84 +775,146 @@ const OFFICIAL_SDMCET_TIMETABLE_TEMPLATES = [
   // Saturday
   { sem: 7, code: '22UISE732', fac: 'ISDT34', asst: null, batch: 'All', day: 'Saturday', slot: '09:00 - 10:00', start: '09:00', end: '10:00', room: 'Hall 32 (CC)' },
   { sem: 7, code: '22UISC700', fac: 'ISDT28', asst: null, batch: 'All', day: 'Saturday', slot: '10:30 - 11:30', start: '10:30', end: '11:30', room: 'Hall 32 (CSC)' },
-  { sem: 7, code: '22UIS0742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM INT)' }
+  { sem: 7, code: '22UISO742', fac: 'ISDT16', asst: null, batch: 'All', day: 'Saturday', slot: '11:30 - 12:30', start: '11:30', end: '12:30', room: 'Hall 32 (SCM)' }
 ];
 
 const FALLBACK_SUBJECTS_MAP = {
+  // Sem 1 (2026-27)
+  '26UMATCS11': 'Mathematics-I for CS Stream',
+  '26UCHECS12': 'Chemistry for CS Stream',
+  '26UPCP13': 'Principles of C Programming',
+  '26UESC141': 'Introduction to Electrical Engineering',
+  '26UETC151': 'Introduction to AI and its application',
+  '26UPWS16': 'Professional Writing Skills in English',
+  '26UICO17': 'Indian Constitution',
+  '26UBEC18': 'Biology for Engineers',
+  // Sem 2 (2025-26)
+  '22MATS21': 'Mathematics-II for CSE Stream',
+  '22PHYS22': 'Physics for CSE Stream',
+  '22CED23': 'Computer Aided Engineering Drawing',
+  '22ESC243': 'Introduction to Electronics Engineering',
+  '22ETC25E': 'Advanced C Programming',
+  '22ENG26': 'Communicative English',
+  '22KSK27/22KBK27': 'Samskrutika Kannada / Balake Kannada',
+  '22IDT28': 'Innovation and Design Thinking',
+  // Sem 3
   '22UMAC300': 'Engineering Mathematics-III',
-  '22UISC300': 'Data Structures & Applications',
-  '22UISC301': 'Digital Design & Computer Organization',
-  '22UISC302': 'Operating Systems',
-  '22UISC303': 'Data Communications',
-  '22UISC304': 'Data Structures Laboratory',
-  '22UISC305': 'Unix Shell Programming',
-  '22UISE321': 'Internet & Web Programming',
-  '22UMBA301': 'Management & Entrepreneurship',
-  '22UNSK307': 'NSS / Physical Education',
-  '22UISC507': 'Environmental Studies',
-  '22UISC500': 'Computer Networks',
-  '22UISC501': 'Software Engineering',
-  '22UISC502': 'Database Management Systems',
-  '22UISE522': 'Advanced Data Structures / HCI',
-  '22UISL503': 'DBMS Laboratory',
-  '22UISL504': 'Java & Web Technology Laboratory',
-  '22URMK506': 'Research Methodology & IPR',
-  '22UIES507': 'Environmental Studies',
-  '22UPYS509': 'Physical Education / Yoga',
-  '22UIS0742': 'Software Configuration Management',
-  '22UISE732': 'Cloud Computing',
-  '22UISL701': 'Machine Learning Laboratory',
+  '22UISC300': 'Logic Design and Computer Organization (LDCO)',
+  '22UISC301': 'Finite Automata and Formal Language',
+  '22UISC302': 'Software Engineering',
+  '22UISL303': 'Digital Circuits Laboratory',
+  '22UISL304': 'Data Structures Laboratory',
+  '22UPISC305': 'Data Structures',
+  '22USVK306': 'Universal Human Values-I',
+  '22UISE321': 'Introduction to Web Programming (IWP)',
+  '22UMBA301': 'Mathematics',
+  '22UNSK307': 'National Service Scheme (NSS)',
+  // Sem 4
+  '22UMAC400': 'Engineering Mathematics-IV',
+  '22UISC400': 'Microcontroller',
+  '22UISC401': 'Design and Analysis of Algorithms',
+  '22UISC402': 'Operating System',
+  '22UISL403': 'Object Oriented Programming System Laboratory',
+  '22UISL404': 'Microcontroller Laboratory',
+  '22UPISC405': 'Object Oriented Programming System with C++',
+  '22UHVK406': 'Universal Human Values-II',
+  '22UISE421': 'Introduction to Web Content Management System Tools',
+  '22UBEK407': 'Biology for Engineers',
+  '22UMBA401': 'Mathematics',
+  '22UNSK408': 'National Service Scheme (NSS)',
+  // Sem 5
+  '22UISC500': 'Project Management and Economics (PME)',
+  '22UISC501': 'Programming with Java',
+  '22UISC502': 'Database Management System (DBMS)',
+  '22UISE521': 'Advanced Data Structures (ADS)',
+  '22UISE522': 'Human Computer Interface (HCI)',
+  '22UISL503': 'Database Management System Laboratory',
+  '22UISL504': 'Java Laboratory',
+  '22UISL505': 'Minor Project-I',
+  '22URMK506': 'Research Methodology & IPR (RM and IPR)',
+  '22UESK507': 'Environmental Studies (ES)',
+  '22USSK508': 'Soft Skills-I',
+  '22UPYK509': 'Physical Education and Yoga (PE & Y)',
+  // Sem 6
+  '22UISC600': 'Machine Learning',
+  '22UISC601': 'Computer Networks',
+  '22UISC602': 'Big Data Analytics',
+  '22UISE622': 'Advanced Database Management System',
+  '22UISE631': 'Storage Management',
+  '22UISO641': 'Agile Methodologies',
+  '22UISL603': 'Web Technology Laboratory',
+  '22UISL604': 'Computer Networks Laboratory',
+  '22UISL605': 'Minor Project-II',
+  '22USSK606': 'Soft Skills-II',
+  '22UPYK607': 'Physical Education and Yoga (PE & Y)',
+  // Sem 7
   '22UISC700': 'Cyber Security & Cryptography',
-  '22UISE722': 'Embedded Systems & IoT',
-  '22UISL702': 'Major Project-I'
+  '22UISE722': 'Edge Computing',
+  '22UISE732': 'Cloud Computing',
+  '22UISO742': 'Supply Chain Management',
+  '22UISL701': 'Machine Learning Laboratory',
+  '22UISL702': 'Major Project-I',
+  // Sem 8
+  '22UISL800': 'Technical Seminar / Independent Study',
+  '22UISL801': 'Major Project-II / Internship',
+  '22UISL802': 'Summer Internship'
 };
 
 const FALLBACK_FACULTY_MAP = {
-  'ISDT37': 'Prof. Geeta S.',
-  'ISDT42': 'Dr. Jagadeesh B.',
-  'ISDT31': 'Prof. Shridevi S.',
-  'ISDT09': 'Prof. Priya K.',
-  'ISDT24': 'Dr. Varsha P.',
-  'ISDT32': 'Prof. Arun K.',
-  'ISDT33': 'Prof. Shrinivas A.',
-  'ISDT16': 'Prof. Ramesh N.',
-  'ISDT15': 'Dr. Suresh M.',
-  'ISDT28': 'Prof. Rekha B.',
-  'ISDT34': 'Prof. Deepa H.'
+  'ISDT09': 'Dr. Pushpalatha S Nikkam',
+  'ISDT15': 'Dr. Jagadeesh D. Pujari',
+  'ISDT16': 'Prof. Tanweer Ahmed',
+  'ISDT17': 'Prof. Vasudev K Parvati',
+  'ISDT24': 'Dr. Varsha S Jadhav',
+  'ISDT28': 'Dr. Deepa M Kalasad',
+  'ISDT31': 'Dr. Anita Dixit',
+  'ISDT32': 'Prof. Arati S Nayak',
+  'ISDT33': 'Dr. Sachidanand S. Joshi',
+  'ISDT34': 'Dr. Rajashekarappa',
+  'ISDT37': 'Dr. Sangappa R. Biradar',
+  'ISDT42': 'Prof. Pratibha A Nadiger'
 };
 
-fallbackTimetable = OFFICIAL_SDMCET_TIMETABLE_TEMPLATES.map((entry, idx) => ({
-  entry_id: idx + 1,
-  semester: entry.sem,
-  section: 'A',
-  subject_id: idx + 1,
-  subject_code: entry.code,
-  subject_name: FALLBACK_SUBJECTS_MAP[entry.code] || entry.code,
-  course_type: entry.code.includes('L') ? 'Laboratory' : 'Core',
-  faculty_id: entry.fac,
-  faculty_name: FALLBACK_FACULTY_MAP[entry.fac] || 'Department Faculty',
-  assistant_faculty_id: entry.asst,
-  assistant_name: entry.asst ? (FALLBACK_FACULTY_MAP[entry.asst] || 'Assistant Faculty') : null,
-  day_of_week: entry.day,
-  time_slot: entry.slot,
-  batch: entry.batch || 'All',
-  start_time: entry.start,
-  end_time: entry.end,
-  room_number: entry.room || 'Hall 32',
-  academic_year: '2026-2027',
-  is_published: true
-}));
+const { TIMETABLE_2025_26_SEED } = require('../data/spreadsheetSeeds');
+
+fallbackTimetable = [
+  ...OFFICIAL_SDMCET_TIMETABLE_TEMPLATES.map((entry, idx) => ({
+    entry_id: idx + 1,
+    semester: entry.sem,
+    section: 'A',
+    subject_id: idx + 1,
+    subject_code: entry.code,
+    subject_name: FALLBACK_SUBJECTS_MAP[entry.code] || entry.code,
+    course_type: entry.isLab ? 'Laboratory' : (entry.code.includes('UISE') ? 'Program Elective' : (entry.code.includes('UISO') ? 'Open Elective' : 'Core')),
+    faculty_id: entry.fac,
+    faculty_name: entry.facName || FALLBACK_FACULTY_MAP[entry.fac] || 'Department Faculty',
+    assistant_faculty_id: entry.asst,
+    assistant_name: entry.asst ? (FALLBACK_FACULTY_MAP[entry.asst] || 'Assistant Faculty') : null,
+    day_of_week: entry.day,
+    time_slot: entry.slot,
+    batch: entry.batch || 'All',
+    start_time: entry.start,
+    end_time: entry.end,
+    room_number: entry.room || 'Hall 32',
+    academic_year: '2026-2027',
+    is_published: true
+  })),
+  ...TIMETABLE_2025_26_SEED.map((entry, idx) => ({
+    ...entry,
+    subject_id: 2000 + idx
+  }))
+];
 
 /**
  * Generate Conflict-Free Timetable
- * Generates verified institutional conflict-free schedules for Semesters 3, 5, and 7,
+ * Generates verified institutional conflict-free schedules for Semesters 1, 3, 5, and 7,
  * and dynamically allocates any additional courses with zero clashes.
  */
 async function generateConflictFreeTimetable(options = {}) {
   const targetSemesters = options.semesters && options.semesters.length > 0 
     ? options.semesters.map(s => parseInt(s, 10)) 
     : [1, 3, 5, 7];
-  const academicYear = options.academic_year || '2026-2027';
+  const academicYear = normalizeAcademicYear(options.academic_year) || '2026-2027';
   const autoPublish = options.is_published !== undefined ? options.is_published : true;
   const userIdentifier = options.userIdentifier || 'HOD';
 
@@ -819,11 +922,18 @@ async function generateConflictFreeTimetable(options = {}) {
   try {
     await client.query('BEGIN');
 
-    // 1. Fetch available subjects for target semesters
-    const subRes = await client.query(
-      `SELECT subject_id, code, name, semester, COALESCE(course_type, 'Core') AS course_type FROM subjects WHERE semester = ANY($1)`,
-      [targetSemesters]
+    // 1. Fetch available subjects for target semesters & academic year
+    let subRes = await client.query(
+      `SELECT subject_id, code, name, semester, COALESCE(course_type, 'Core') AS course_type
+       FROM subjects WHERE semester = ANY($1) AND COALESCE(academic_year, '2026-2027') = $2`,
+      [targetSemesters, academicYear]
     );
+    if (subRes.rows.length === 0) {
+      subRes = await client.query(
+        `SELECT subject_id, code, name, semester, COALESCE(course_type, 'Core') AS course_type FROM subjects WHERE semester = ANY($1)`,
+        [targetSemesters]
+      );
+    }
     const subMap = {};
     const subLabMap = {};
     subRes.rows.forEach(r => {

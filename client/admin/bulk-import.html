@@ -97,6 +97,11 @@
             </button>
           </li>
           <li class="nav-item">
+            <button class="nav-link" id="career-tab" data-bs-toggle="pill" data-bs-target="#career-pane">
+              <i class="bi bi-briefcase me-2 text-primary"></i>Career Timeline &amp; Promotions
+            </button>
+          </li>
+          <li class="nav-item">
             <button class="nav-link" id="results-tab" data-bs-toggle="pill" data-bs-target="#results-pane">
               <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i>Results PDF &amp; CGPA Sync
             </button>
@@ -289,13 +294,18 @@
                       <span class="text-muted small"><strong>Hours per week</strong> will automatically be set equal to <strong>credits</strong>. Select default semester & section below if not present in file columns.</span>
                     </div>
                     <div class="d-flex flex-wrap gap-2 align-items-center">
-                      <select id="subjectTargetSemester" class="form-select form-select-sm" style="width: 230px;" onchange="recalculateSubjectPreview()">
-                        <option value="">Auto-Detect from Course Code</option>
+                      <select id="subjectTargetYear" class="form-select form-select-sm" style="width: 170px;" onchange="recalculateSubjectPreview()">
+                        <option value="" selected>Year: Auto-Detect</option>
+                        <option value="2026-2027">AY: 2026-2027</option>
+                        <option value="2025-2026">AY: 2025-2026</option>
+                      </select>
+                      <select id="subjectTargetSemester" class="form-select form-select-sm" style="width: 210px;" onchange="recalculateSubjectPreview()">
+                        <option value="" selected>Auto-Detect Semester</option>
                         <option value="1">Semester 1 (1st Year)</option>
                         <option value="2">Semester 2 (1st Year)</option>
                         <option value="3">Semester 3 (2nd Year)</option>
                         <option value="4">Semester 4 (2nd Year)</option>
-                        <option value="5" selected>Semester 5 (3rd Year)</option>
+                        <option value="5">Semester 5 (3rd Year)</option>
                         <option value="6">Semester 6 (3rd Year)</option>
                         <option value="7">Semester 7 (4th Year)</option>
                         <option value="8">Semester 8 (4th Year)</option>
@@ -370,6 +380,52 @@
 
                 <!-- Result Summary Alert -->
                 <div id="subjectResultArea" class="mt-4 d-none"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Career Timeline & Promotions Tab (#4 Bulk Career History Import) -->
+          <div class="tab-pane fade" id="career-pane">
+            <div class="ws-card mb-4">
+              <div class="ws-card-body p-4">
+                <div class="p-3 bg-light rounded border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <div>
+                    <strong class="text-dark small d-block mb-1"><i class="bi bi-briefcase-fill text-primary me-1"></i>Bulk Faculty Career Timeline &amp; Promotions Import:</strong>
+                    <span class="text-muted small">Upload Excel/CSV with columns: <code>Faculty ID</code>, <code>Role / Designation</code>, <code>Organization</code>, <code>Start Month</code>, <code>Start Year</code>, <code>End Month</code>, <code>End Year</code>, <code>Current</code>, <code>Location</code>, <code>Work Mode</code>, <code>Description</code>, <code>Skills</code>. Total experience &amp; current designation auto-sync!</span>
+                  </div>
+                  <button type="button" class="btn btn-outline-success btn-sm" onclick="downloadCareerSampleExcel()">
+                    <i class="bi bi-file-earmark-excel me-1"></i> Sample Promotions (.xlsx)
+                  </button>
+                </div>
+                <div class="upload-zone" onclick="document.getElementById('careerFileInput').click()">
+                  <i class="bi bi-cloud-arrow-up text-primary fs-1 d-block mb-2"></i>
+                  <h6 class="fw-bold text-dark mb-1">Click to upload Faculty Promotions / Career History (.xlsx, .xls, .csv)</h6>
+                  <div class="badge bg-light text-secondary border px-3 py-1.5 mt-1" id="careerFileBadge">No file chosen yet</div>
+                  <input type="file" id="careerFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleCareerFile(this.files[0])">
+                </div>
+                <div id="careerPreviewArea" class="mt-4 d-none">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Parsed Career Milestones (<span id="careerCount">0</span> rows)</h6>
+                    <button type="button" class="btn btn-primary btn-sm" id="confirmCareerImportBtn" onclick="commitCareerImport()">
+                      <i class="bi bi-check2-circle me-1"></i> Commit Career Timeline
+                    </button>
+                  </div>
+                  <div class="table-responsive" style="max-height:340px; overflow-y:auto;">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead class="table-light small sticky-top">
+                        <tr>
+                          <th>Faculty ID</th>
+                          <th>Role / Designation</th>
+                          <th>Organization</th>
+                          <th>Period</th>
+                          <th>Location &amp; Skills</th>
+                        </tr>
+                      </thead>
+                      <tbody id="careerPreviewTbody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div id="careerResultArea" class="mt-3 d-none"></div>
               </div>
             </div>
           </div>
@@ -612,21 +668,28 @@
       ) return 'joining_date';
 
       if (cleaned.includes('usn') || cleaned.includes('rollno') || cleaned.includes('rollnumber') || cleaned.includes('regno') || cleaned.includes('registrationno') || cleaned.includes('seatno') || cleaned.includes('studentid')) return 'usn';
-      if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+      if (cleaned.includes('facid') || cleaned.includes('facultyid') || cleaned.includes('empid') || cleaned.includes('empcode') || cleaned.includes('employeecode') || cleaned.includes('employeeid') || cleaned.includes('teacherid') || cleaned === 'fid') return 'faculty_id';
+      if (cleaned.includes('facultydept')) return 'faculty_dept';
+      if (cleaned.includes('courseinstructorname') || cleaned.includes('instructorname') || cleaned.includes('nameoffaculty') || cleaned.includes('facultyhandling') || cleaned.includes('facultyname')) return 'faculty_name';
+      if (cleaned.includes('professionalcore') || cleaned.includes('coursetype') || cleaned.includes('subjecttype') || cleaned.includes('category')) return 'course_type';
+      if (cleaned === 'ug/pg' || cleaned === 'ugpg' || cleaned.includes('programlevel')) return 'program_level';
+      if (cleaned.includes('seeduration')) return 'see_duration_hrs';
+      if (cleaned.includes('seemaxmarks') || cleaned.includes('maxmarks')) return 'see_max_marks';
+      if (cleaned.includes('studentsregistered') || cleaned.includes('noofstudents')) return 'registered_students_count';
       if (cleaned.includes('coursecode') || cleaned.includes('subjectcode') || cleaned === 'subcode' || cleaned === 'code') return 'code';
-      if (cleaned.includes('title') || cleaned.includes('coursetitle') || cleaned.includes('subjecttitle') || cleaned.includes('coursename') || cleaned.includes('subjectname')) return 'name';
+      if (cleaned.includes('coursetitle') || cleaned.includes('subjecttitle') || cleaned.includes('coursename') || cleaned.includes('subjectname') || cleaned === 'title') return 'name';
       if (cleaned.includes('credit')) return 'credits';
       if (cleaned.includes('hour') || cleaned.includes('weeklyhour') || cleaned.includes('hoursperweek') || cleaned === 'hpw') return 'hours_per_week';
-      if (cleaned.includes('name')) return 'name';
+      if (cleaned === 'name' || cleaned.includes('studentname')) return 'name';
       if (cleaned.includes('email') || cleaned.includes('mail')) return 'email';
       if (cleaned.includes('phone') || cleaned.includes('mobile') || cleaned.includes('contact') || cleaned.includes('cell')) return 'phone';
       if (cleaned.includes('academicyear') || cleaned.includes('batch') || cleaned.includes('session') || cleaned === 'ay') return 'academic_year';
       if (cleaned.includes('sem') || cleaned.includes('term')) return 'semester';
       if (cleaned.includes('year') || cleaned === 'yr') return 'year';
-      if (cleaned.includes('sec') || cleaned.includes('div')) return 'section';
+      if (cleaned === 'sec' || cleaned === 'section' || cleaned === 'div' || cleaned === 'division') return 'section';
       if (cleaned.includes('dept') || cleaned.includes('branch') || cleaned.includes('stream') || cleaned.includes('program') || cleaned.includes('department')) return 'department';
       if (cleaned.includes('capacity') || cleaned.includes('menteecapacity')) return 'mentee_capacity';
-      if (cleaned.includes('desig') || cleaned.includes('post') || cleaned.includes('role') || cleaned.includes('title')) return 'designation';
+      if (cleaned.includes('desig') || cleaned.includes('post') || cleaned.includes('role')) return 'designation';
       if (cleaned.includes('qualif') || cleaned.includes('degree')) return 'qualification';
       if (cleaned.includes('exp')) return 'experience_years';
 
@@ -815,6 +878,7 @@
             const res = await apiRequest('/admin/import/subjects', 'POST', {
               records: parsedSubjectRecords,
               filename: currentSubjectFilename,
+              academicYear: document.getElementById('subjectTargetYear')?.value || null,
               target_semester: document.getElementById('subjectTargetSemester').value || null,
               target_section: document.getElementById('subjectTargetSection').value || 'A'
             });
@@ -1104,8 +1168,26 @@
       document.getElementById('facultyResultArea').classList.add('d-none');
     }
 
+    function normalizePreviewAY(raw) {
+      if (!raw) return null;
+      const compact = String(raw).trim().replace(/\s+/g, '');
+      const m = compact.match(/^(\d{4})[-/](\d{2})$/);
+      if (m) return `${m[1]}-${m[1].slice(0, 2)}${m[2]}`;
+      const m2 = compact.match(/^(\d{4})[-/](\d{4})$/);
+      if (m2) return `${m2[1]}-${m2[2]}`;
+      return compact || null;
+    }
+
+    function parsePreviewSem(raw) {
+      const roman = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
+      const s = String(raw || '').trim().toUpperCase();
+      if (roman[s]) return roman[s];
+      const n = parseInt(s, 10);
+      return (!isNaN(n) && n >= 1 && n <= 8) ? n : null;
+    }
+
     /**
-     * Read and process Subject File (Excel or CSV)
+     * Read and process Subject File (Excel or CSV, supports top banner rows)
      */
     function handleSubjectFile(file) {
       currentSubjectFilename = file.name;
@@ -1116,11 +1198,46 @@
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
 
-          if (!rawRows || rawRows.length === 0) {
+          if (!matrix || matrix.length === 0) {
             showToast('warning', 'The selected file is empty or has no recognizable data rows.', 'Empty File');
             return;
+          }
+
+          let bannerAY = null;
+          for (let i = 0; i < Math.min(matrix.length, 8); i++) {
+            const line = (matrix[i] || []).map(c => String(c || '')).join(' ');
+            const m = line.match(/academic\s*year\s*[:\-]?\s*(\d{4}\s*[-/]\s*\d{2,4})/i);
+            if (m && m[1]) { bannerAY = normalizePreviewAY(m[1]); break; }
+          }
+
+          let headerIdx = 0;
+          const kws = ['coursecode', 'subjectcode', 'coursetitle', 'empcode', 'slno'];
+          for (let i = 0; i < Math.min(matrix.length, 12); i++) {
+            const cells = (matrix[i] || []).map(c => String(c || '').toLowerCase().replace(/[\s\-_.]+/g, ''));
+            if (cells.filter(c => kws.some(kw => c.includes(kw))).length >= 2) {
+              headerIdx = i;
+              break;
+            }
+          }
+
+          const headers = matrix[headerIdx] || [];
+          const rawRows = [];
+          for (let r = headerIdx + 1; r < matrix.length; r++) {
+            const rowArr = matrix[r] || [];
+            const nonEmpty = rowArr.filter(c => String(c || '').trim() !== '').length;
+            if (nonEmpty === 0) continue;
+            const joined = rowArr.map(c => String(c || '').trim()).join(' ').toLowerCase();
+            if (nonEmpty <= 2 && (joined.includes('hod signature') || joined.includes('hod ise'))) continue;
+
+            const obj = {};
+            headers.forEach((h, idx) => {
+              const key = String(h || '').trim();
+              if (key) obj[key] = rowArr[idx] !== undefined ? rowArr[idx] : '';
+            });
+            if (bannerAY && !obj['Academic Year']) obj['Academic Year'] = bannerAY;
+            rawRows.push(obj);
           }
 
           rawSubjectRows = rawRows;
@@ -1137,10 +1254,11 @@
     function recalculateSubjectPreview() {
       if (!rawSubjectRows || rawSubjectRows.length === 0) return;
 
+      const targetYear = document.getElementById('subjectTargetYear')?.value || '';
       const targetSemester = document.getElementById('subjectTargetSemester').value;
       const targetSection = document.getElementById('subjectTargetSection').value || 'A';
 
-      parsedSubjectRecords = rawSubjectRows.map((row, idx) => {
+      parsedSubjectRecords = rawSubjectRows.map((row) => {
         const cleaned = {};
         for (const [k, v] of Object.entries(row)) {
           const normKey = normalizeHeaderKey(k);
@@ -1150,21 +1268,22 @@
           }
         }
 
-        const code = String(cleaned.code || cleaned.course_code || cleaned.subject_code || '').toUpperCase().trim();
-        const name = String(cleaned.name || cleaned.title || cleaned.course_title || cleaned.subject_name || '').trim();
+        const code = String(cleaned.code || cleaned.course_code || cleaned.subject_code || '').toUpperCase().replace(/\s+/g, ' ').trim();
+        const name = String(cleaned.name || cleaned.title || cleaned.course_title || cleaned.subject_name || '').replace(/\s+/g, ' ').trim();
 
-        // Credits
-        const parsedCred = parseInt(cleaned.credits !== undefined && cleaned.credits !== '' ? cleaned.credits : cleaned.credit, 10);
-        const credits = isNaN(parsedCred) ? 4 : parsedCred;
+        const rawCred = String(cleaned.credits !== undefined ? cleaned.credits : (cleaned.credit || '')).trim();
+        const isAudit = /audit/i.test(rawCred);
+        const hasWeeks = /week/i.test(rawCred);
+        const parsedCred = parseInt(rawCred, 10);
+        const credits = (isAudit || hasWeeks) ? 0 : (!isNaN(parsedCred) ? parsedCred : 0);
+        const creditsDisplay = rawCred || String(credits);
 
-        // Hours per week: same as credits per requirement
         const rawHrs = cleaned.hours_per_week !== undefined && cleaned.hours_per_week !== '' ? cleaned.hours_per_week : cleaned.weekly_hours;
         const parsedHrs = parseInt(rawHrs, 10);
-        const hours_per_week = isNaN(parsedHrs) ? credits : parsedHrs;
+        const hours_per_week = !isNaN(parsedHrs) ? parsedHrs : (credits > 0 ? credits : 1);
 
-        // Semester: from file, target option, or auto-detect from course code
-        let semester = parseInt(cleaned.semester || cleaned.sem, 10);
-        if (!semester || isNaN(semester) || semester < 1 || semester > 8) {
+        let semester = parsePreviewSem(cleaned.semester || cleaned.sem);
+        if (!semester) {
           if (targetSemester) {
             semester = parseInt(targetSemester, 10);
           } else {
@@ -1172,26 +1291,35 @@
             semester = (match && match[1]) ? parseInt(match[1], 10) : 5;
           }
         }
+        if (semester === 7 && /UISL?80\d/i.test(code)) semester = 8;
 
         const section = String(cleaned.section || targetSection).toUpperCase().trim().slice(0, 1) || 'A';
-        const academic_year = String(cleaned.academic_year || '2026-2027').trim();
+        const academic_year = normalizePreviewAY(targetYear) || normalizePreviewAY(cleaned.academic_year) || '2026-2027';
         const course_type = String(cleaned.course_type || cleaned.type || '').trim();
 
         return {
           code,
           name,
-          credits,
+          credits: rawCred || credits,
+          credits_display: creditsDisplay,
           hours_per_week,
           semester,
           section,
           academic_year,
           course_type,
+          program_level: cleaned.program_level || 'UG',
+          see_duration_hrs: cleaned.see_duration_hrs || '',
+          see_max_marks: cleaned.see_max_marks || '',
+          faculty_dept: cleaned.faculty_dept || '',
+          faculty_id: cleaned.faculty_id || '',
+          faculty_name: cleaned.faculty_name || '',
+          registered_students_count: cleaned.registered_students_count || '',
           isValid: Boolean(code && name)
         };
-      });
+      }).filter(r => r.code || r.name);
 
       document.getElementById('subjectRecordCount').textContent = parsedSubjectRecords.length;
-      document.getElementById('subjectFileLoadedBadge').textContent = `File: ${currentSubjectFilename} | Default: Sem ${targetSemester || 'Auto'} - Sec ${targetSection}`;
+      document.getElementById('subjectFileLoadedBadge').textContent = `File: ${currentSubjectFilename} | Year: ${targetYear || 'Auto'} | Sem ${targetSemester || 'Auto'} - Sec ${targetSection}`;
       document.getElementById('subjectPreviewArea').classList.remove('d-none');
 
       const tbody = document.getElementById('subjectPreviewTbody');
@@ -1199,11 +1327,14 @@
         <tr>
           <td>${idx + 1}</td>
           <td><span class="badge bg-light text-primary font-monospace fw-bold border">${s.code || '<span class="text-danger">Missing</span>'}</span></td>
-          <td><strong>${s.name || '<span class="text-danger">Missing</span>'}</strong></td>
-          <td class="text-center fw-bold text-success">${s.credits}</td>
+          <td>
+            <strong>${s.name || '<span class="text-danger">Missing</span>'}</strong>
+            ${s.faculty_id || s.faculty_name ? `<div class="small text-muted">${s.faculty_id ? `<span class="font-monospace">${s.faculty_id}</span> ` : ''}${s.faculty_name}</div>` : ''}
+          </td>
+          <td class="text-center fw-bold text-success">${s.credits_display}</td>
           <td class="text-center"><span class="badge bg-primary-subtle text-primary font-monospace fw-bold">${s.hours_per_week} hrs/wk</span></td>
           <td class="text-center"><span class="badge bg-light text-dark border">Sem ${s.semester} - Sec ${s.section}</span></td>
-          <td><span class="small text-muted">${s.academic_year}</span></td>
+          <td><span class="small text-muted font-monospace">${s.academic_year}</span></td>
           <td class="text-center">
             <span class="badge ${s.isValid ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}">
               ${s.isValid ? 'Valid' : 'Incomplete'}
@@ -1445,6 +1576,87 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="bi bi-cpu me-1"></i> Extract USNs &amp; Commit CGPA`;
+      }
+    }
+
+    let parsedCareerRecords = [];
+    let currentCareerFilename = '';
+
+    function downloadCareerSampleExcel() {
+      const rows = [
+        ['Faculty ID', 'Designation', 'Organization', 'Start Month', 'Start Year', 'End Month', 'End Year', 'Current', 'Location', 'Work Mode', 'Description', 'Skills'],
+        ['ISDT24', 'Assistant Professor', 'SDM College of Engg & Tech, Dharwad', 9, 2007, '', '', 'Yes', 'Dharwad, Karnataka', 'On-site', 'Teaching Computer Networks, AI & Cloud Computing.', 'University Teaching, Artificial Intelligence'],
+        ['ISDT37', 'Associate Professor', 'SDM College of Engg & Tech, Dharwad', 8, 2008, 5, 2016, 'No', 'Dharwad, Karnataka', 'On-site', 'Associate Professor in ISE', 'Distributed Systems'],
+        ['ISDT37', 'Professor', 'SDM College of Engg & Tech, Dharwad', 6, 2016, '', '', 'Yes', 'Dharwad, Karnataka', 'On-site', 'Professor in ISE', 'Machine Learning, Cloud Computing']
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'CareerTimeline');
+      XLSX.writeFile(wb, 'WorkSphere_Faculty_Career_Sample.xlsx');
+    }
+
+    function handleCareerFile(file) {
+      if (!file) return;
+      currentCareerFilename = file.name;
+      document.getElementById('careerFileBadge').textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const raw = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        parsedCareerRecords = raw.map(r => {
+          const norm = {};
+          Object.keys(r).forEach(k => { norm[k.toLowerCase().replace(/[\s\-_.]+/g, '')] = r[k]; });
+          return {
+            faculty_id: String(norm.facultyid || norm.empcode || norm.employeeid || norm.code || '').trim(),
+            title: String(norm.designation || norm.roledesignation || norm.role || norm.title || '').trim(),
+            organization: String(norm.organization || norm.college || norm.institution || 'SDM College of Engg & Tech, Dharwad').trim(),
+            start_month: parseInt(norm.startmonth || norm.frommonth || 8, 10) || 8,
+            start_year: parseInt(norm.startyear || norm.fromyear || 0, 10),
+            end_month: norm.endmonth ? parseInt(norm.endmonth, 10) : null,
+            end_year: norm.endyear ? parseInt(norm.endyear, 10) : null,
+            is_current: /^(yes|true|1|present)$/i.test(String(norm.current || norm.iscurrent || '')) || !norm.endyear,
+            location: String(norm.location || 'Dharwad, Karnataka, India').trim(),
+            work_mode: String(norm.workmode || norm.mode || 'On-site').trim(),
+            description: String(norm.description || '').trim(),
+            skills: String(norm.skills || '').trim()
+          };
+        }).filter(x => x.faculty_id && x.title && x.start_year);
+
+        document.getElementById('careerCount').textContent = parsedCareerRecords.length;
+        document.getElementById('careerPreviewTbody').innerHTML = parsedCareerRecords.map(c => `
+          <tr>
+            <td class="font-monospace fw-bold text-primary">${escapeHtml(c.faculty_id)}</td>
+            <td class="fw-semibold">${escapeHtml(c.title)}</td>
+            <td>${escapeHtml(c.organization)}</td>
+            <td class="small">${c.start_month}/${c.start_year} - ${c.is_current ? '<span class="badge bg-success-subtle text-success">Present</span>' : `${c.end_month || ''}/${c.end_year || ''}`}</td>
+            <td class="small text-muted">${escapeHtml(c.location)}${c.skills ? ` &bull; ${escapeHtml(c.skills)}` : ''}</td>
+          </tr>
+        `).join('');
+        document.getElementById('careerPreviewArea').classList.remove('d-none');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function commitCareerImport() {
+      if (parsedCareerRecords.length === 0) return;
+      const btn = document.getElementById('confirmCareerImportBtn');
+      const resultEl = document.getElementById('careerResultArea');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Importing...';
+      try {
+        const res = await apiRequest('/admin/import/career', 'POST', {
+          records: parsedCareerRecords,
+          filename: currentCareerFilename
+        });
+        resultEl.innerHTML = `<div class="alert alert-success py-2 small">${escapeHtml(res.message || 'Career milestones imported successfully!')}</div>`;
+        resultEl.classList.remove('d-none');
+        showToast('success', res.message || 'Career timeline imported!', 'Import Complete');
+      } catch (err) {
+        resultEl.innerHTML = `<div class="alert alert-danger py-2 small">${escapeHtml(err.message)}</div>`;
+        resultEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Commit Career Timeline';
       }
     }
     </script>

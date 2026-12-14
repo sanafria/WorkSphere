@@ -47,6 +47,7 @@ router.post('/boe/scrutinies', auth, controller.createBoeScrutiny);
 router.put('/boe/scrutinies/:id', auth, controller.updateBoeScrutiny);
 
 // PBSA Routes
+router.get('/pbsa/evidence/:facultyId', optionalAuth, controller.getPbsaEvidence);
 router.get('/pbsa/appraisals', optionalAuth, controller.getPbsaAppraisals);
 router.get('/pbsa/appraisals/:id', optionalAuth, controller.getPbsaById);
 router.post('/pbsa/appraisals', auth, controller.createPbsa);

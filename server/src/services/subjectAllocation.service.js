@@ -5,12 +5,14 @@
 
 const db = require('../config/db');
 const adminConfigService = require('./adminConfig.service');
+const { normalizeAcademicYear } = require('../utils/academicYear');
 
 // In-memory fallback allocations
 let fallbackAllocations = [];
 
 async function getAllAllocations(options = {}) {
   const { academic_year, semester, section } = options;
+  const normAY = normalizeAcademicYear(academic_year);
   try {
     let query = `
       SELECT 
@@ -20,7 +22,7 @@ async function getAllAllocations(options = {}) {
         s.name AS subject_name,
         COALESCE(s.course_type, 'Core') AS course_type,
         sa.faculty_id,
-        f.name AS faculty_name,
+        COALESCE(f.name, sa.faculty_name, 'Faculty Member') AS faculty_name,
         sa.assistant_faculty_id,
         f2.name AS assistant_faculty_name,
         COALESCE(sa.role, 'Course Incharge') AS role,
@@ -28,31 +30,33 @@ async function getAllAllocations(options = {}) {
         sa.semester,
         sa.section,
         COALESCE(s.credits, 4) AS credits,
+        s.credits_display,
+        COALESCE(s.is_audit, FALSE) AS is_audit,
         COALESCE(sa.created_at, NOW()) AS allocated_at
       FROM subject_allocations sa
       JOIN subjects s ON sa.subject_id = s.subject_id
-      JOIN faculty f ON sa.faculty_id = f.faculty_id
+      LEFT JOIN faculty f ON sa.faculty_id = f.faculty_id
       LEFT JOIN faculty f2 ON sa.assistant_faculty_id = f2.faculty_id
       WHERE 1=1
     `;
     const params = [];
-    if (academic_year) {
-      params.push(academic_year);
+    if (normAY) {
+      params.push(normAY);
       query += ` AND sa.academic_year = $${params.length}`;
     }
-    if (semester) {
+    if (semester && String(semester).toUpperCase() !== 'ALL') {
       params.push(parseInt(semester, 10));
       query += ` AND sa.semester = $${params.length}`;
-    } else {
+    } else if (!normAY && String(semester || '').toUpperCase() !== 'ALL') {
       const termInfo = await adminConfigService.getActiveSemesterTermInfo();
       params.push(termInfo.semesters);
       query += ` AND sa.semester = ANY($${params.length}::int[])`;
     }
-    if (section) {
+    if (section && String(section).toUpperCase() !== 'ALL') {
       params.push(section);
       query += ` AND sa.section = $${params.length}`;
     }
-    query += ` ORDER BY sa.semester, sa.section, s.code`;
+    query += ` ORDER BY sa.academic_year DESC, sa.semester, sa.section, s.code`;
 
     const res = await db.query(query, params);
     if (res && res.rows) return res.rows;
@@ -61,9 +65,9 @@ async function getAllAllocations(options = {}) {
   }
 
   let filtered = [...fallbackAllocations];
-  if (academic_year) filtered = filtered.filter(a => a.academic_year === academic_year);
-  if (semester) filtered = filtered.filter(a => String(a.semester) === String(semester));
-  if (section) filtered = filtered.filter(a => a.section === section);
+  if (normAY) filtered = filtered.filter(a => normalizeAcademicYear(a.academic_year) === normAY);
+  if (semester && String(semester).toUpperCase() !== 'ALL') filtered = filtered.filter(a => String(a.semester) === String(semester));
+  if (section && String(section).toUpperCase() !== 'ALL') filtered = filtered.filter(a => a.section === section);
   return filtered;
 }
 
@@ -74,10 +78,10 @@ async function createAllocation(data) {
     assistant_faculty_id = null, 
     additional_faculty_ids = [],
     role = 'Course Incharge', 
-    academic_year = '2026-2027', 
     semester, 
     section 
   } = data;
+  const academic_year = normalizeAcademicYear(data.academic_year) || '2026-2027';
   if (!subject_id || !faculty_id || !semester || !section) {
     throw new Error('subject_id, faculty_id, semester, and section are required');
   }

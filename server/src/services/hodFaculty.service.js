@@ -4,6 +4,9 @@
  */
 
 const db = require('../config/db');
+const adminConfigService = require('./adminConfig.service');
+const { normalizeAcademicYear } = require('../utils/academicYear');
+const facultyTimelineService = require('./facultyTimeline.service');
 
 // Fallback faculty data if DB is unavailable
 const FALLBACK_FACULTY = [];
@@ -11,7 +14,8 @@ const FALLBACK_FACULTY = [];
 const FALLBACK_SUBJECTS = {};
 
 async function getDepartmentFaculty(options = {}) {
-  const { search = '', department = 'Information Science & Engineering' } = options;
+  const { search = '', department = 'Information Science & Engineering', skill = '' } = options;
+  let rows = [];
   try {
     const query = `
       WITH all_fac_subjects AS (
@@ -30,6 +34,8 @@ async function getDepartmentFaculty(options = {}) {
         f.name,
         f.email,
         f.department,
+        f.joining_date,
+        f.headline,
         COALESCE(f.designation, 'Assistant Professor') AS designation,
         COALESCE(f.qualification, 'M.Tech') AS qualification,
         COALESCE(f.experience_years, 5) AS experience_years,
@@ -41,18 +47,40 @@ async function getDepartmentFaculty(options = {}) {
       LEFT JOIN students s ON f.faculty_id = s.mentor_id
       WHERE (f.department ILIKE $1 OR $1 = '')
         AND (f.name ILIKE $2 OR f.email ILIKE $2)
-      GROUP BY f.faculty_id, f.name, f.email, f.department, f.designation, f.qualification, f.experience_years, f.status
+      GROUP BY f.faculty_id, f.name, f.email, f.department, f.joining_date, f.headline, f.designation, f.qualification, f.experience_years, f.status
       ORDER BY f.name ASC
     `;
     const res = await db.query(query, [department ? `%${department}%` : '%%', `%${search}%`]);
-    if (res && res.rows) return res.rows;
+    if (res && res.rows) rows = res.rows;
   } catch (err) {
     console.warn('[HOD Faculty Service] Live DB query failed, falling back:', err.message);
+    rows = FALLBACK_FACULTY.filter(f =>
+      (!search || f.name.toLowerCase().includes(search.toLowerCase()) || f.email.toLowerCase().includes(search.toLowerCase()))
+    );
   }
 
-  return FALLBACK_FACULTY.filter(f => 
-    (!search || f.name.toLowerCase().includes(search.toLowerCase()) || f.email.toLowerCase().includes(search.toLowerCase()))
-  );
+  const skillsMap = await facultyTimelineService.getSkillsIndexByFaculty();
+  const enriched = rows.map(r => {
+    const seed = facultyTimelineService.SEEDED_TIMELINES[r.faculty_id];
+    const skills = (skillsMap[r.faculty_id] && skillsMap[r.faculty_id].length > 0)
+      ? skillsMap[r.faculty_id]
+      : (seed ? seed.skills.map(s => s.skill_name) : ['University Teaching', 'Research']);
+    return {
+      ...r,
+      headline: r.headline || (seed ? seed.headline : `${r.designation} at SDMCET`),
+      skills
+    };
+  });
+
+  if (skill && String(skill).trim()) {
+    const skLow = String(skill).trim().toLowerCase();
+    return enriched.filter(f =>
+      (f.skills || []).some(s => String(s).toLowerCase().includes(skLow)) ||
+      String(f.qualification || '').toLowerCase().includes(skLow) ||
+      String(f.designation || '').toLowerCase().includes(skLow)
+    );
+  }
+  return enriched;
 }
 
 async function getFacultyById(facultyId) {
@@ -83,6 +111,13 @@ async function getFacultyById(facultyId) {
       fac.allocated_subjects = subjects;
       fac.assigned_subjects = subjects;
       fac.allocated_subjects_count = subjects.length;
+      const timeline = await facultyTimelineService.getFacultyTimeline(facultyId, fac);
+      fac.headline = timeline.headline;
+      fac.about = timeline.about;
+      fac.location = timeline.location;
+      fac.cover_theme = timeline.cover_theme;
+      fac.total_experience_label = timeline.total_experience_label;
+      fac.timeline = timeline;
       return fac;
     }
     return null;
@@ -92,7 +127,8 @@ async function getFacultyById(facultyId) {
   }
 }
 
-async function getFacultySubjects(facultyId) {
+async function getFacultySubjects(facultyId, options = {}) {
+  const normAY = normalizeAcademicYear(options.academic_year);
   try {
     const query = `
       WITH combined AS (
@@ -133,14 +169,15 @@ async function getFacultySubjects(facultyId) {
         WHERE te.faculty_id = $1 OR te.assistant_faculty_id = $1
       ),
       deduped AS (
-        SELECT DISTINCT ON (subject_id)
+        SELECT DISTINCT ON (subject_id, academic_year, semester, section)
           subject_id,
           semester,
           section,
           academic_year,
           role_type
         FROM combined
-        ORDER BY subject_id,
+        WHERE ($2::varchar IS NULL OR academic_year = $2)
+        ORDER BY subject_id, academic_year DESC, semester, section,
           CASE WHEN role_type = 'Primary' THEN 0 ELSE 1 END,
           priority ASC
       )
@@ -152,6 +189,8 @@ async function getFacultySubjects(facultyId) {
         d.semester,
         d.section,
         COALESCE(s.credits, 3) AS credits,
+        s.credits_display,
+        COALESCE(s.is_audit, FALSE) AS is_audit,
         CASE
           WHEN (COALESCE(s.course_type, '') = 'Laboratory' OR LOWER(s.name) LIKE '%lab%')
                AND LOWER(s.name) NOT LIKE '%minor project%'
@@ -164,9 +203,9 @@ async function getFacultySubjects(facultyId) {
         d.role_type AS assigned_role
       FROM deduped d
       JOIN subjects s ON d.subject_id = s.subject_id
-      ORDER BY d.semester ASC, s.code ASC
+      ORDER BY d.academic_year DESC, d.semester ASC, s.code ASC
     `;
-    const res = await db.query(query, [facultyId]);
+    const res = await db.query(query, [facultyId, normAY || null]);
     return res.rows || [];
   } catch (err) {
     console.error('[HOD Faculty Service] getFacultySubjects error:', err.message);
@@ -174,14 +213,16 @@ async function getFacultySubjects(facultyId) {
   }
 }
 
-async function getFacultyWorkload(facultyId) {
-  const subjects = await getFacultySubjects(facultyId);
+async function getFacultyWorkload(facultyId, options = {}) {
+  const activeAY = normalizeAcademicYear(options.academic_year) || normalizeAcademicYear(adminConfigService.getActiveConfigSync().academic_year) || '2026-2027';
+  const subjects = await getFacultySubjects(facultyId, { academic_year: activeAY });
   const faculty = await getFacultyById(facultyId);
   const totalWeeklyHours = subjects.reduce((sum, s) => sum + (Number(s.weekly_hours) || 0), 0);
   const totalCredits = subjects.reduce((sum, s) => sum + (Number(s.credits) || 0), 0);
 
   return {
     faculty_id: facultyId,
+    academic_year: activeAY,
     name: faculty ? faculty.name : 'Faculty Member',
     designation: faculty ? faculty.designation : 'Assistant Professor',
     total_subjects: subjects.length,

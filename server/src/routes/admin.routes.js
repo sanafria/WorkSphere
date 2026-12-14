@@ -5,8 +5,9 @@
  */
 
 const express = require('express');
-const router = express.Router();
 const multer = require('multer');
+const router = express.Router();
+const uploadMem = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 const auth = require('../middleware/auth');
 const roleCheck = require('../middleware/roleCheck');
 
@@ -73,6 +74,8 @@ router.delete('/students/:usn', adminStudentController.deleteStudent);
 // --- Graduated Students Archive (Alumni Directory) ---
 router.get('/graduated-students', graduatedStudentController.getGraduatedStudents);
 router.get('/graduated-students/stats', graduatedStudentController.getGraduationStats);
+router.post('/graduated-students/import/preview', uploadMem.single('file'), graduatedStudentController.previewGraduationImport);
+router.post('/graduated-students/import', uploadMem.single('file'), graduatedStudentController.importGraduationList);
 router.get('/graduated-students/progression-preview', graduatedStudentController.getProgressionPreview);
 router.post('/graduated-students/progress-academic-year', graduatedStudentController.progressAcademicYear);
 router.get('/graduated-students/:usn', graduatedStudentController.getGraduatedStudentByUsn);
@@ -95,6 +98,7 @@ router.delete('/faculty/:facultyId', adminFacultyController.deleteFaculty);
 router.post('/import/students', adminImportController.importStudents);
 router.post('/import/faculty', adminImportController.importFaculty);
 router.post('/import/subjects', adminImportController.importSubjects);
+router.post('/import/career', adminImportController.importCareerHistory);
 router.get('/import/history', adminImportController.getImportHistory);
 router.get('/import/:importId', adminImportController.getImportById);
 

@@ -1,0 +1,777 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSphere - HOD Document & Research Vault</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <style>
+    .drop-zone {
+      border: 2px dashed #c9b396;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      background-color: #f6efe4;
+      transition: all 0.2s ease-in-out;
+      cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #5a2f42;
+      background-color: #f8eff3;
+    }
+
+    /* Windows Explorer / Drive Style Compact File Icon Grid */
+    .file-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px;
+      padding: 14px;
+    }
+    .file-icon-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 12px 8px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      text-decoration: none !important;
+      color: inherit !important;
+      position: relative;
+      min-height: 145px;
+    }
+    .file-icon-card:hover {
+      background: #F8FAFC;
+      border-color: #94A3B8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+    .file-preview-box {
+      width: 54px;
+      height: 64px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 6px;
+      transition: transform 0.15s ease;
+    }
+    .file-icon-card:hover .file-preview-box {
+      transform: scale(1.05);
+    }
+    .file-ext-tag {
+      position: absolute;
+      top: 3px;
+      right: -3px;
+      color: #FFFFFF;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+    }
+    .file-card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1E293B;
+      margin-bottom: 3px;
+      max-height: 2.5em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .file-card-meta {
+      font-size: 0.72rem;
+      color: #64748B;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarSlot"></div>
+
+    <div class="ws-main-wrapper">
+      <div id="headerSlot"></div>
+
+      <main class="ws-content">
+        <!-- Page Header -->
+        <div class="ws-card mb-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h5 class="ws-card-title mb-1">
+                <i class="bi bi-folder2-open text-primary me-2"></i>My Documents &amp; Research Repository
+              </h5>
+              <div class="text-muted small">Manage Google Scholar research citations alongside your encrypted private document vault</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" onclick="openUploadDocModal()">
+                <i class="bi bi-cloud-arrow-up-fill me-1"></i> Upload Document
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="refreshAllDocsView()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs: Research & Articles (Google Scholar) vs My Files -->
+        <ul class="nav nav-tabs mb-3" id="docsMainTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold" id="tab-research" data-bs-toggle="tab" data-bs-target="#pane-research" type="button" role="tab">
+              <i class="bi bi-journal-richtext me-1 text-primary"></i> Research &amp; Articles <span class="badge bg-primary-subtle text-primary ms-1" id="pubCountPill">0</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="tab-files" data-bs-toggle="tab" data-bs-target="#pane-files" type="button" role="tab">
+              <i class="bi bi-folder2-open me-1 text-success"></i> My Files <span class="badge bg-success-subtle text-success ms-1" id="fileCountPill">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="docsMainTabContent">
+          <!-- TAB 1: Google Scholar Citations & Articles -->
+          <div class="tab-pane fade show active" id="pane-research" role="tabpanel">
+            <div id="facultyScholarContainer">
+              <div class="ws-card text-center py-5 text-muted">
+                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                Loading Google Scholar publications &amp; citation metrics...
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: My Files Repository -->
+          <div class="tab-pane fade" id="pane-files" role="tabpanel">
+            <div class="ws-card">
+              <div class="ws-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">Stored Repository Files</h6>
+                  <div class="text-muted small" id="docCountBadge">Loading...</div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <div class="input-group input-group-sm" style="width: 220px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="searchDoc" class="form-control border-start-0" placeholder="Search by file name or title..." oninput="filterDocuments()">
+                  </div>
+                  <select id="categoryFilter" class="form-select form-select-sm" onchange="filterDocuments()" style="width: 140px;">
+                    <option value="ALL">All Categories</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Research">Research</option>
+                    <option value="Administrative">Administrative</option>
+                    <option value="Certificates">Certificates</option>
+                    <option value="MoU">MoUs &amp; Agreements</option>
+                  </select>
+                  <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" id="btnDocIconView" onclick="setDocView('icons')" title="Icon Grid">
+                      <i class="bi bi-grid-fill"></i> Icons
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnDocTableView" onclick="setDocView('table')" title="List Table">
+                      <i class="bi bi-list-ul"></i> Table
+                    </button>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-primary fw-semibold" onclick="openUploadDocModal()">
+                    <i class="bi bi-cloud-arrow-up me-1"></i> Upload Document
+                  </button>
+                </div>
+              </div>
+
+              <!-- Compact Windows File Explorer Icon Grid (Default) -->
+              <div id="documentsIconGrid" class="file-icon-grid">
+                <div class="text-center py-5 text-muted w-100" style="grid-column: 1 / -1;">
+                  <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                  Loading documents...
+                </div>
+              </div>
+
+              <!-- Table View -->
+              <div id="documentsTableWrap" class="table-responsive d-none">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light small text-uppercase">
+                    <tr>
+                      <th>Document Title</th>
+                      <th style="width: 130px;">Category</th>
+                      <th style="width: 100px;">Size</th>
+                      <th style="width: 130px;">Upload Date</th>
+                      <th style="width: 130px;" class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="documentsTableBody">
+                    <tr>
+                      <td colspan="5" class="text-center py-5 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                        Loading documents...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Separate Upload Document Modal (Exact Vault Design) -->
+  <div class="modal fade" id="uploadDocModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <div>
+            <h5 class="modal-title fw-bold text-dark mb-0">
+              <i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload Document
+            </h5>
+            <div class="text-muted small">Store confidential academic &amp; research files (all file types, no size limit)</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <form id="docUploadForm" onsubmit="handleDocUpload(event)" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Document Title <span class="text-danger">*</span></label>
+              <input type="text" id="docTitle" name="title" class="form-control" placeholder="e.g. 18CS51 Lesson Plan or Scopus Paper" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+              <select id="docCategory" name="category" class="form-select" required>
+                <option value="Academic">Academic (Lesson Plans, Syllabus)</option>
+                <option value="Research">Research (Papers, Patents, Grants)</option>
+                <option value="Administrative">Administrative (Committees, Minutes)</option>
+                <option value="Certificates">Certificates (FDPs, Workshops)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">File Attachment <span class="text-danger">*</span></label>
+              <div class="drop-zone mb-2" id="dropZone" onclick="document.getElementById('docFile').click()">
+                <i class="bi bi-file-earmark-arrow-up text-primary fs-2"></i>
+                <div class="fw-semibold text-dark mt-1" id="dropZoneText">Click or Drag &amp; Drop File</div>
+                <div class="text-muted small">All file types supported &bull; No size limit</div>
+              </div>
+              <input type="file" id="docFile" name="document" class="d-none" onchange="onFileSelected(this)" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnUploadDoc">
+              <i class="bi bi-lock-fill me-1"></i> Store in Private Vault
+            </button>
+          </form>
+
+          <div class="mt-3 p-3 bg-light rounded border small text-muted">
+            <i class="bi bi-shield-check text-success me-1"></i>
+            <strong>Privacy Policy:</strong> Documents deposited here are strictly isolated to your faculty identifier. Peer faculty members cannot view, search, or download your private files.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap & Shell Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/shell.js"></script>
+  <script src="../js/linkedinProfile.js"></script>
+
+  <script>
+    let myDocuments = [];
+    let currentFacultyPubId = 'me';
+
+    function openUploadDocModal(defaultCategory = null) {
+      if (defaultCategory) {
+        const catEl = document.getElementById('docCategory');
+        if (catEl) catEl.value = defaultCategory;
+      }
+      const modalEl = document.getElementById('uploadDocModal');
+      if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+
+    function switchDocsTab(tabName) {
+      const targetId = tabName === 'files' ? 'tab-files' : 'tab-research';
+      const btn = document.getElementById(targetId);
+      if (btn) bootstrap.Tab.getOrCreateInstance(btn).show();
+    }
+
+    async function loadScholarPublications() {
+      const container = document.getElementById('facultyScholarContainer');
+      if (!container || typeof WorkSphereLinkedInProfile === 'undefined') return;
+      try {
+        const res = await apiFetch('/faculty/me/publications');
+        const pd = res.data || {};
+        currentFacultyPubId = pd.faculty_id || 'me';
+        const pill = document.getElementById('pubCountPill');
+        if (pill) pill.textContent = (pd.publications || []).length;
+        await WorkSphereLinkedInProfile.renderPublicationsSection(container, currentFacultyPubId, {
+          editable: true,
+          pubData: pd
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="ws-card text-danger small">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function refreshAllDocsView() {
+      await Promise.all([loadScholarPublications(), loadDocuments()]);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await WorkSphereShell.init({
+        title: 'My Documents & Publications',
+        subtitle: 'Google Scholar Research Index & Private Document Vault',
+        activeMenu: 'documents',
+        allowedRoles: ['hod', 'admin']
+      });
+
+      setupDragAndDrop();
+      await Promise.all([loadScholarPublications(), loadDocuments()]);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'files') {
+        switchDocsTab('files');
+      }
+      if (params.get('action') === 'upload') {
+        switchDocsTab('files');
+        openUploadDocModal(params.get('category') || null);
+      }
+    });
+
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('dropZone');
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('dragover');
+        }, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('dragover');
+        }, false);
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+          const fileInput = document.getElementById('docFile');
+          fileInput.files = files;
+          onFileSelected(fileInput);
+        }
+      });
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes || isNaN(bytes) || bytes <= 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function getFileIconHtml(filePath, title) {
+      const target = (filePath || title || '').toLowerCase();
+      if (target.endsWith('.pdf')) {
+        return '<i class="bi bi-file-earmark-pdf-fill text-danger me-2 fs-5"></i>';
+      }
+      if (target.endsWith('.doc') || target.endsWith('.docx')) {
+        return '<i class="bi bi-file-earmark-word-fill text-primary me-2 fs-5"></i>';
+      }
+      if (target.endsWith('.xls') || target.endsWith('.xlsx') || target.endsWith('.csv')) {
+        return '<i class="bi bi-file-earmark-excel-fill text-success me-2 fs-5"></i>';
+      }
+      if (target.endsWith('.ppt') || target.endsWith('.pptx')) {
+        return '<i class="bi bi-file-earmark-ppt-fill text-warning me-2 fs-5"></i>';
+      }
+      if (/\.(png|jpe?g|gif|svg|webp|bmp|ico)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-image-fill text-info me-2 fs-5"></i>';
+      }
+      if (/\.(zip|rar|7z|tar|gz|bz2)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-zip-fill text-secondary me-2 fs-5"></i>';
+      }
+      if (/\.(mp4|mkv|mov|avi|webm)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-play-fill text-danger me-2 fs-5"></i>';
+      }
+      if (/\.(mp3|wav|ogg|m4a|flac)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-music-fill text-info me-2 fs-5"></i>';
+      }
+      if (/\.(js|jsx|ts|tsx|py|java|c|cpp|cs|php|html|css|json|sql)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-code-fill text-dark me-2 fs-5"></i>';
+      }
+      if (/\.(txt|md|rtf)$/.test(target)) {
+        return '<i class="bi bi-file-earmark-text-fill text-secondary me-2 fs-5"></i>';
+      }
+      return '<i class="bi bi-file-earmark-fill text-primary me-2 fs-5"></i>';
+    }
+
+    function onFileSelected(input) {
+      if (input.files && input.files.length > 0) {
+        const file = input.files[0];
+        const formattedSize = formatFileSize(file.size);
+        document.getElementById('dropZoneText').innerHTML = `
+          <span class="text-success"><i class="bi bi-check2-circle me-1"></i>${escapeHtml(file.name)}</span>
+          <div class="text-muted small">${formattedSize}</div>
+        `;
+      }
+    }
+
+    async function loadDocuments() {
+      try {
+        let res;
+        try {
+          res = await apiFetch('/faculty/me/documents');
+        } catch (_) {
+          res = await apiFetch('/documents');
+        }
+        myDocuments = res.data || [];
+        // Ensure official Department MoU is available in the repository view unless dismissed/deleted
+        const mouDismissed = localStorage.getItem('ws_hidden_mou_als_2024') === '1';
+        const hasMou = myDocuments.some(d => (d.title || '').includes('Advanced Electronic') || (d.title || '').includes('ALS') || (d.file_path || '').includes('MoU'));
+        if (!hasMou && !mouDismissed) {
+          myDocuments.unshift({
+            document_id: 'mou-als-2024',
+            title: 'SDMCET ISE - Advanced Electronic Systems & Solutions (ALS) MoU File',
+            category: 'MoU',
+            file_path: '/uploads/mous/SDMCET_ISE_MoU_Advanced_Electronic_Systems.pdf',
+            file_size_bytes: 1301503,
+            upload_date: '2024-11-26T00:00:00.000Z',
+            is_static: true
+          });
+        }
+        filterDocuments();
+      } catch (err) {
+        document.getElementById('documentsTableBody').innerHTML = `
+          <tr><td colspan="5" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>
+        `;
+      }
+    }
+
+    function filterDocuments() {
+      const q = (document.getElementById('searchDoc').value || '').toLowerCase().trim();
+      const cat = document.getElementById('categoryFilter').value;
+
+      const filtered = myDocuments.filter(d => {
+        if (cat !== 'ALL' && (d.category || '').toLowerCase() !== cat.toLowerCase()) return false;
+        if (q && !(d.title || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      renderDocuments(filtered);
+    }
+
+    let docViewMode = 'icons';
+
+    function setDocView(mode) {
+      docViewMode = mode;
+      const btnIcon = document.getElementById('btnDocIconView');
+      const btnTable = document.getElementById('btnDocTableView');
+      const iconGrid = document.getElementById('documentsIconGrid');
+      const tableWrap = document.getElementById('documentsTableWrap');
+
+      if (mode === 'icons') {
+        btnIcon.classList.add('active');
+        btnTable.classList.remove('active');
+        iconGrid.classList.remove('d-none');
+        tableWrap.classList.add('d-none');
+      } else {
+        btnTable.classList.add('active');
+        btnIcon.classList.remove('active');
+        tableWrap.classList.remove('d-none');
+        iconGrid.classList.add('d-none');
+      }
+    }
+
+    function renderDocuments(docs) {
+      const tbody = document.getElementById('documentsTableBody');
+      const iconGrid = document.getElementById('documentsIconGrid');
+      document.getElementById('docCountBadge').textContent = `Showing ${docs.length} of ${myDocuments.length} files`;
+      const fPill = document.getElementById('fileCountPill');
+      if (fPill) fPill.textContent = myDocuments.length;
+
+      if (docs.length === 0) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">No documents found matching criteria.</td></tr>`;
+        if (iconGrid) iconGrid.innerHTML = `<div class="text-center py-5 text-muted w-100" style="grid-column: 1 / -1;">No documents found matching criteria.</div>`;
+        return;
+      }
+
+      // 1. Compact Windows File Explorer Icon Grid
+      if (iconGrid) {
+        iconGrid.innerHTML = docs.map(d => {
+          const sizeFormatted = formatFileSize(d.file_size_bytes);
+          const downloadUrl = `${API_BASE_URL}/faculty/me/documents/${d.document_id}/download`;
+          const target = (d.file_path || d.title || '').toLowerCase();
+          
+          let iconClass = 'bi-file-earmark-fill text-secondary';
+          let tagText = 'FILE';
+          let tagBg = '#64748B';
+
+          if (/\.pdf$/.test(target)) {
+            iconClass = 'bi-file-earmark-pdf-fill text-danger';
+            tagText = 'PDF';
+            tagBg = '#EF4444';
+          } else if (/\.(doc|docx)$/.test(target)) {
+            iconClass = 'bi-file-earmark-word-fill text-primary';
+            tagText = 'DOC';
+            tagBg = '#2563EB';
+          } else if (/\.(xls|xlsx|csv)$/.test(target)) {
+            iconClass = 'bi-file-earmark-excel-fill text-success';
+            tagText = 'XLS';
+            tagBg = '#059669';
+          } else if (/\.(ppt|pptx)$/.test(target)) {
+            iconClass = 'bi-file-earmark-ppt-fill text-warning';
+            tagText = 'PPT';
+            tagBg = '#D97706';
+          } else if (/\.(png|jpe?g|gif|webp|svg)$/.test(target)) {
+            iconClass = 'bi-file-earmark-image-fill text-info';
+            tagText = 'IMG';
+            tagBg = '#7C3AED';
+          } else if (/\.(zip|rar|7z|tar|gz)$/.test(target)) {
+            iconClass = 'bi-file-earmark-zip-fill text-warning';
+            tagText = 'ZIP';
+            tagBg = '#CA8A04';
+          } else if (/\.(js|ts|py|java|cpp|c|html|css|json|sql)$/.test(target)) {
+            iconClass = 'bi-file-earmark-code-fill text-dark';
+            tagText = 'CODE';
+            tagBg = '#1E293B';
+          }
+
+          const safeId = escapeHtml(String(d.document_id));
+          const safeTitleJs = escapeHtml(d.title || '').replace(/'/g, '&#39;');
+          return `
+            <div class="file-icon-card shadow-sm" style="position: relative;">
+              <a href="javascript:void(0)" onclick="openDocument('${safeId}', false)" class="text-decoration-none text-dark w-100 d-flex flex-column align-items-center" title="${escapeHtml(d.title)} (${sizeFormatted})">
+                <div class="file-preview-box">
+                  <i class="bi ${iconClass}" style="font-size: 26px;"></i>
+                  <span class="file-ext-tag" style="background: ${tagBg};">${tagText}</span>
+                </div>
+                <div class="file-card-title text-truncate-2" title="${escapeHtml(d.title)}">
+                  ${escapeHtml(d.title)}
+                </div>
+                <div class="file-card-meta mb-1 text-muted">
+                  ${escapeHtml(d.category)}
+                </div>
+                <div class="text-muted" style="font-size: 0.68rem;">
+                  ${sizeFormatted} &bull; ${formatDate(d.upload_date)}
+                </div>
+              </a>
+              <div class="d-flex align-items-center gap-1 mt-2">
+                <button type="button" onclick="openDocument('${safeId}', true)" class="btn btn-sm btn-outline-primary py-0 px-1.5" title="Download Document" style="font-size: 0.72rem;">
+                  <i class="bi bi-download"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1.5" title="Delete Document" onclick="deleteDocument('${safeId}', '${safeTitleJs}')" style="font-size: 0.72rem;">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Table View
+      if (tbody) {
+        tbody.innerHTML = docs.map(d => {
+          const sizeFormatted = formatFileSize(d.file_size_bytes);
+          const downloadUrl = `${API_BASE_URL}/faculty/me/documents/${d.document_id}/download`;
+          const iconHtml = getFileIconHtml(d.file_path, d.title);
+
+          const safeId = escapeHtml(String(d.document_id));
+          const safeTitleJs = escapeHtml(d.title || '').replace(/'/g, '&#39;');
+          return `
+            <tr>
+              <td>
+                <a href="javascript:void(0)" onclick="openDocument('${safeId}', false)" class="fw-bold text-dark text-decoration-none d-flex align-items-center">
+                  ${iconHtml}
+                  <span>${escapeHtml(d.title)}</span>
+                </a>
+              </td>
+              <td><span class="badge ${getCategoryBadgeClass(d.category)}">${escapeHtml(d.category)}</span></td>
+              <td class="small font-monospace text-muted">${sizeFormatted}</td>
+              <td class="small text-muted font-monospace">${formatDate(d.upload_date)}</td>
+              <td class="text-end">
+                <button type="button" onclick="openDocument('${safeId}', true)" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Download Document">
+                  <i class="bi bi-download"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Document" onclick="deleteDocument('${safeId}', '${safeTitleJs}')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function getCategoryBadgeClass(category) {
+      if (category === 'Academic') return 'bg-primary-subtle text-primary border';
+      if (category === 'Research') return 'bg-success-subtle text-success border';
+      if (category === 'Administrative') return 'bg-warning-subtle text-warning border';
+      return 'bg-info-subtle text-info border';
+    }
+
+    async function handleDocUpload(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('docFile');
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert('Please select a file to upload.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('title', document.getElementById('docTitle').value.trim());
+      formData.append('category', document.getElementById('docCategory').value);
+      formData.append('document', fileInput.files[0]);
+
+      const btn = document.getElementById('btnUploadDoc');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Uploading...`;
+      btn.disabled = true;
+
+      try {
+        const token = getToken();
+        let res = await fetch(`${API_BASE_URL}/faculty/me/documents`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+
+        if (!res.ok) {
+          // Fallback to legacy person 2 route
+          res = await fetch(`${API_BASE_URL}/documents/upload`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+          });
+        }
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Upload failed');
+
+        alert('Document uploaded successfully to your private vault.');
+        document.getElementById('docUploadForm').reset();
+        document.getElementById('dropZoneText').innerHTML = `Click or Drag & Drop File`;
+        bootstrap.Modal.getInstance(document.getElementById('uploadDocModal'))?.hide();
+        switchDocsTab('files');
+        await loadDocuments();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function openDocument(docId, forceDownload = false) {
+      const doc = myDocuments.find(d => String(d.document_id) === String(docId));
+      if (!doc) {
+        alert('Document not found.');
+        return;
+      }
+
+      // Static uploaded files (like the official Department MoU PDF)
+      if (doc.is_static || (doc.file_path && String(doc.file_path).startsWith('/uploads/'))) {
+        const staticUrl = doc.file_path;
+        if (forceDownload) {
+          const a = document.createElement('a');
+          a.href = staticUrl;
+          a.download = (doc.title || 'document').replace(/[^\w\-. ]+/g, '_') + '.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        } else {
+          window.open(staticUrl, '_blank', 'noopener');
+        }
+        return;
+      }
+
+      // Authenticated private vault documents â€” fetch with JWT Bearer token
+      try {
+        const token = getToken();
+        const url = `${API_BASE_URL}/faculty/me/documents/${encodeURIComponent(docId)}/download${forceDownload ? '' : '?inline=1'}`;
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.message || `Failed to open document (HTTP ${res.status})`);
+        }
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        if (forceDownload) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          const extMatch = String(doc.file_path || '').match(/(\.[a-z0-9]{1,8})$/i);
+          const ext = extMatch ? extMatch[1] : '';
+          const safeName = (doc.title || 'document').replace(/[^\w\-. ]+/g, '_');
+          a.download = safeName.toLowerCase().endsWith(ext.toLowerCase()) ? safeName : `${safeName}${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        } else {
+          window.open(blobUrl, '_blank', 'noopener');
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        }
+      } catch (err) {
+        alert('Could not open document: ' + err.message);
+      }
+    }
+
+    async function deleteDocument(docId, title) {
+      if (!confirm(`Are you sure you want to permanently delete "${title}"?`)) return;
+
+      if (String(docId) === 'mou-als-2024') {
+        localStorage.setItem('ws_hidden_mou_als_2024', '1');
+        myDocuments = myDocuments.filter(d => String(d.document_id) !== 'mou-als-2024');
+        filterDocuments();
+        return;
+      }
+
+      try {
+        try {
+          await apiFetch(`/faculty/me/documents/${encodeURIComponent(docId)}`, { method: 'DELETE' });
+        } catch (_) {
+          await apiFetch(`/documents/${encodeURIComponent(docId)}`, { method: 'DELETE' });
+        }
+        await loadDocuments();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function formatDate(d) {
+      if (!d) return '-';
+      const dt = new Date(d);
+      return `${String(dt.getDate()).padStart(2, '0')}-${String(dt.getMonth() + 1).padStart(2, '0')}-${dt.getFullYear()}`;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
+

@@ -486,6 +486,29 @@ const getUserProfile = async (authUser) => {
         profile.experience_years = f.experience_years;
         profile.mentee_capacity = f.mentee_capacity;
       }
+
+      try {
+        const facultyTimelineService = require('./facultyTimeline.service');
+        const scholarSyncService = require('./scholarSync.service');
+        const tlId = profile.faculty_id || (role === 'hod' ? 'ISDT15' : (identifier || 'ISDT24'));
+        profile.faculty_id = profile.faculty_id || tlId;
+        const [timeline, pubPayload] = await Promise.all([
+          facultyTimelineService.getFacultyTimeline(tlId, profile, identifier || userId),
+          scholarSyncService.getFacultyPublications(tlId, profile)
+        ]);
+        profile.headline = timeline.headline;
+        profile.about = timeline.about;
+        profile.location = timeline.location;
+        profile.cover_theme = timeline.cover_theme;
+        profile.total_experience_label = timeline.total_experience_label;
+        profile.timeline = timeline;
+        profile.scholar_url = pubPayload.scholar_url;
+        profile.ad_scientific_url = pubPayload.ad_scientific_url;
+        profile.citations_all = pubPayload.citations_all;
+        profile.h_index = pubPayload.h_index;
+        profile.i10_index = pubPayload.i10_index;
+        profile.publications = pubPayload.publications;
+      } catch (_) {}
     }
   } catch (err) {
     console.warn('[auth.service] getUserProfile details query warning:', err.message);

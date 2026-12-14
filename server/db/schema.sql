@@ -61,6 +61,10 @@ CREATE TABLE faculty (
     additional_roles JSONB DEFAULT '[]'::jsonb,
     qualification VARCHAR(100) DEFAULT 'M.Tech / Ph.D',
     experience_years INT DEFAULT 5,
+    headline VARCHAR(255),
+    about TEXT,
+    location VARCHAR(150) DEFAULT 'Dharwad, Karnataka, India',
+    cover_theme VARCHAR(50) DEFAULT 'emerald',
     mentee_capacity INT DEFAULT 15 CHECK (mentee_capacity > 0),
     status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive'))
 );
@@ -93,13 +97,23 @@ CREATE TABLE students (
 -- ==============================================================================
 CREATE TABLE subjects (
     subject_id SERIAL PRIMARY KEY,
-    code VARCHAR(20) NOT NULL,
+    code VARCHAR(30) NOT NULL,
     name VARCHAR(150) NOT NULL,
     semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
-    section CHAR(1) NOT NULL,
+    section CHAR(1) NOT NULL DEFAULT 'A',
     assigned_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
     course_type VARCHAR(50) DEFAULT 'Core',
-    UNIQUE(code, semester, section, course_type)
+    credits INT DEFAULT 4 CHECK (credits >= 0),
+    hours_per_week INT DEFAULT 4,
+    academic_year VARCHAR(20) DEFAULT '2026-2027',
+    program_level VARCHAR(20) DEFAULT 'UG',
+    see_duration_hrs NUMERIC(4,1),
+    see_max_marks INT,
+    faculty_dept VARCHAR(100) DEFAULT 'Information Science & Engineering',
+    registered_students_count INT,
+    is_audit BOOLEAN DEFAULT FALSE,
+    credits_display VARCHAR(30),
+    UNIQUE(code, semester, section, course_type, academic_year)
 );
 
 -- ==============================================================================
@@ -286,11 +300,9 @@ CREATE TABLE timetable_entries (
     batch VARCHAR(20) DEFAULT 'All',
     start_time VARCHAR(20),
     end_time VARCHAR(20),
-    room_number VARCHAR(20),
+    room_number VARCHAR(50),
     academic_year VARCHAR(30) DEFAULT '2026-2027',
-    is_published BOOLEAN DEFAULT false,
-    UNIQUE(day_of_week, time_slot, faculty_id),
-    UNIQUE(day_of_week, time_slot, semester, section)
+    is_published BOOLEAN DEFAULT false
 );
 
 -- ==============================================================================
@@ -389,6 +401,10 @@ CREATE TABLE IF NOT EXISTS subject_allocations (
     allocation_id SERIAL PRIMARY KEY,
     subject_id INT NOT NULL REFERENCES subjects(subject_id) ON DELETE CASCADE,
     faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    assistant_faculty_id VARCHAR(50) REFERENCES faculty(faculty_id) ON DELETE SET NULL,
+    role VARCHAR(50) DEFAULT 'Course Incharge',
+    faculty_name VARCHAR(150),
+    faculty_dept VARCHAR(100),
     academic_year VARCHAR(20) DEFAULT '2026-2027',
     semester INT NOT NULL CHECK (semester BETWEEN 1 AND 8),
     section CHAR(1) NOT NULL,
@@ -625,10 +641,114 @@ CREATE TABLE IF NOT EXISTS parent_messages (
     parent_reply TEXT,
     replied_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);-- ==============================================================================
+-- FACULTY LINKEDIN-STYLE CAREER TIMELINE, EDUCATION & SKILLS
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS faculty_experiences (
+    exp_id SERIAL PRIMARY KEY,
+    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    organization VARCHAR(200) NOT NULL,
+    employment_type VARCHAR(80) DEFAULT 'Full-time',
+    location VARCHAR(150),
+    work_mode VARCHAR(50),
+    start_month INT CHECK (start_month BETWEEN 1 AND 12),
+    start_year INT NOT NULL,
+    end_month INT CHECK (end_month BETWEEN 1 AND 12),
+    end_year INT,
+    is_current BOOLEAN DEFAULT FALSE,
+    description TEXT,
+    skills JSONB DEFAULT '[]'::jsonb,
+    display_order INT DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS faculty_education (
+    edu_id SERIAL PRIMARY KEY,
+    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    institution VARCHAR(200) NOT NULL,
+    degree VARCHAR(180) NOT NULL,
+    field_of_study VARCHAR(180),
+    start_year INT,
+    end_year INT,
+    description TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
 
+CREATE TABLE IF NOT EXISTS faculty_skills (
+    skill_id SERIAL PRIMARY KEY,
+    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    skill_name VARCHAR(120) NOT NULL,
+    endorsements INT DEFAULT 0,
+    endorsed_by JSONB DEFAULT '[]'::jsonb,
+    UNIQUE (faculty_id, skill_name)
+);
 
+CREATE INDEX IF NOT EXISTS idx_faculty_exp_fac ON faculty_experiences(faculty_id);
+CREATE INDEX IF NOT EXISTS idx_faculty_edu_fac ON faculty_education(faculty_id);
+CREATE INDEX IF NOT EXISTS idx_faculty_skills_fac ON faculty_skills(faculty_id);
 
+-- ==============================================================================
+-- GRADUATED STUDENTS & ALUMNI ARCHIVE (UG / M.Tech / MBA)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS graduated_students (
+    id SERIAL PRIMARY KEY,
+    sl_no INT,
+    usn VARCHAR(50) UNIQUE NOT NULL,
+    name VARCHAR(150) NOT NULL,
+    email VARCHAR(150),
+    phone VARCHAR(50),
+    dob VARCHAR(50),
+    department VARCHAR(180) DEFAULT 'Information Science & Engineering',
+    branch VARCHAR(180),
+    program_level VARCHAR(20) DEFAULT 'UG',
+    graduation_year INT NOT NULL,
+    academic_year VARCHAR(50) DEFAULT '2025-2026',
+    section VARCHAR(10) DEFAULT 'A',
+    final_cgpa NUMERIC(4,2) DEFAULT 8.25,
+    overall_attendance NUMERIC(5,2) DEFAULT 85.0,
+    mentor_id VARCHAR(50),
+    mentor_name VARCHAR(150),
+    graduated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_graduated_year ON graduated_students(graduation_year);
+CREATE INDEX IF NOT EXISTS idx_graduated_prog_branch ON graduated_students(program_level, branch);
+
+-- ==============================================================================
+-- FACULTY GOOGLE SCHOLAR PROFILE & PUBLICATIONS / CITATIONS TABLE
+-- ==============================================================================
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS scholar_user_id VARCHAR(64);
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS scholar_url TEXT;
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS orcid_id VARCHAR(64);
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS ad_scientific_url TEXT;
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS auto_sync_scholar BOOLEAN DEFAULT FALSE;
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS last_scholar_sync TIMESTAMPTZ;
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS citations_all INT DEFAULT 0;
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS h_index INT DEFAULT 0;
+ALTER TABLE faculty ADD COLUMN IF NOT EXISTS i10_index INT DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS faculty_publications (
+    pub_id SERIAL PRIMARY KEY,
+    faculty_id VARCHAR(50) NOT NULL REFERENCES faculty(faculty_id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    authors TEXT,
+    venue VARCHAR(350),
+    pub_type VARCHAR(40) DEFAULT 'Article',
+    cited_by INT DEFAULT 0,
+    year INT,
+    article_url TEXT,
+    scholar_citation_url TEXT,
+    doi VARCHAR(150),
+    source VARCHAR(50) DEFAULT 'Google Scholar',
+    external_id VARCHAR(200),
+    display_order INT DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (faculty_id, title)
+);
+CREATE INDEX IF NOT EXISTS idx_faculty_pub_fac ON faculty_publications(faculty_id);
+CREATE INDEX IF NOT EXISTS idx_faculty_pub_year ON faculty_publications(year DESC);
 
 

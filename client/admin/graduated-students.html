@@ -51,6 +51,9 @@
             <a href="students.html" class="btn btn-outline-secondary btn-sm">
               <i class="bi bi-people me-1"></i> Current Students Directory
             </a>
+            <button class="btn btn-outline-success btn-sm" onclick="openGradImportModal()">
+              <i class="bi bi-file-earmark-excel me-1"></i> Import Graduation Excel
+            </button>
             <button class="btn btn-outline-primary btn-sm" onclick="exportAlumniCsv()">
               <i class="bi bi-download me-1"></i> Export Alumni CSV
             </button>
@@ -118,25 +121,32 @@
         <div class="ws-card mb-4">
           <div class="ws-card-body p-3">
             <div class="row g-2 align-items-center">
-              <div class="col-lg-4 col-md-6">
+              <div class="col-lg-3 col-md-6">
                 <div class="input-group input-group-sm">
                   <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
                   <input type="text" id="searchInput" class="form-control" placeholder="Search USN, Student Name, or Email...">
                 </div>
               </div>
-              <div class="col-lg-3 col-md-3">
-                <select id="filterGradYear" class="form-select form-select-sm">
+              <div class="col-lg-2 col-md-3">
+                <select id="filterGradYear" class="form-select form-select-sm" onchange="loadGraduatedStudents()">
                   <option value="" selected>All Graduating Years</option>
-                  <!-- Populated dynamically via JS -->
                 </select>
               </div>
-              <div class="col-lg-3 col-md-3">
-                <select id="filterDepartment" class="form-select form-select-sm">
-                  <option value="">All Departments</option>
+              <div class="col-lg-2 col-md-3">
+                <select id="filterProgram" class="form-select form-select-sm" onchange="loadGraduatedStudents()">
+                  <option value="ALL" selected>All Programs</option>
+                  <option value="UG">UG (B.E.)</option>
+                  <option value="M.Tech">M.Tech</option>
+                  <option value="MBA">MBA</option>
+                </select>
+              </div>
+              <div class="col-lg-3 col-md-6">
+                <select id="filterDepartment" class="form-select form-select-sm" onchange="loadGraduatedStudents()">
+                  <option value="ALL">All Branches / Departments</option>
                   <option value="Information Science & Engineering" selected>Information Science & Engineering</option>
                 </select>
               </div>
-              <div class="col-lg-2 col-md-12 d-flex gap-2">
+              <div class="col-lg-2 col-md-6 d-flex gap-2">
                 <button class="btn btn-outline-secondary btn-sm w-100" id="resetFiltersBtn">Reset</button>
                 <button class="btn btn-primary btn-sm w-100" id="applyFiltersBtn">Apply</button>
               </div>
@@ -272,6 +282,62 @@
     </div>
   </div>
 
+  <!-- MODAL: IMPORT GRADUATION WORKBOOK (.xlsx / .csv) -->
+  <div class="modal fade" id="gradImportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-excel text-success me-2"></i>Import Graduation List (UG / M.Tech / MBA)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Graduation Workbook (.xlsx/.csv) *</label>
+              <input type="file" id="gradImportFile" class="form-control form-control-sm" accept=".xlsx,.xls,.csv">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold">Grad Year</label>
+              <input type="number" id="gradImportYear" class="form-control form-control-sm" value="2026">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Academic Year</label>
+              <input type="text" id="gradImportAY" class="form-control form-control-sm" value="2025-2026">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Branch Scope</label>
+              <select id="gradImportBranchFilter" class="form-select form-select-sm">
+                <option value="">All Branches (UG + M.Tech + MBA)</option>
+                <option value="Information Science">ISE Only</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="btnPreviewGradImport" onclick="previewGradImport()">
+            <i class="bi bi-eye me-1"></i> Preview Workbook
+          </button>
+          <div id="gradImportAlert" class="alert alert-danger py-2 small d-none"></div>
+          <div id="gradImportPreviewBox" class="d-none">
+            <div id="gradImportStats" class="d-flex flex-wrap gap-2 mb-2"></div>
+            <div class="table-responsive border rounded" style="max-height:260px; overflow-y:auto;">
+              <table class="table table-sm table-hover mb-0" style="font-size:0.78rem;">
+                <thead class="table-light sticky-top">
+                  <tr><th>USN</th><th>Name</th><th>Program</th><th>Branch</th><th class="text-center">CGPA</th></tr>
+                </thead>
+                <tbody id="gradImportPreviewTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-success btn-sm d-none" id="btnCommitGradImport" onclick="commitGradImport()">
+            <i class="bi bi-check2-circle me-1"></i> Commit Graduation List
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: VIEW GRADUATED STUDENT PROFILE -->
   <div class="modal fade" id="viewGradModal" tabindex="-1" aria-labelledby="viewGradModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -322,7 +388,8 @@
       document.getElementById('resetFiltersBtn').addEventListener('click', () => {
         document.getElementById('searchInput').value = '';
         document.getElementById('filterGradYear').value = '';
-        document.getElementById('filterDepartment').value = '';
+        document.getElementById('filterProgram').value = 'ALL';
+        document.getElementById('filterDepartment').value = 'ALL';
         loadGraduatedStudents();
       });
 
@@ -394,11 +461,13 @@
     async function loadGraduatedStudents() {
       const search = document.getElementById('searchInput').value.trim();
       const graduation_year = document.getElementById('filterGradYear').value;
+      const program_level = document.getElementById('filterProgram')?.value || 'ALL';
       const department = document.getElementById('filterDepartment').value;
 
       const params = new URLSearchParams();
       if (search) params.append('search', search);
       if (graduation_year) params.append('graduation_year', graduation_year);
+      if (program_level && program_level !== 'ALL') params.append('program_level', program_level);
       if (department) params.append('department', department);
 
       const tbody = document.getElementById('graduatedTableBody');
@@ -424,6 +493,12 @@
           });
           select.innerHTML = html;
         }
+        if (res.availableBranches && Array.isArray(res.availableBranches)) {
+          const bSel = document.getElementById('filterDepartment');
+          const curB = bSel.value;
+          bSel.innerHTML = '<option value="ALL">All Branches / Departments</option>' +
+            res.availableBranches.map(b => `<option value="${escapeHtml(b)}" ${b === curB ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
+        }
 
         if (allGraduated.length === 0) {
           tbody.innerHTML = `
@@ -446,7 +521,10 @@
               </td>
               <td>
                 <div class="fw-semibold text-dark">${escapeHtml(g.name)}</div>
-                <div class="text-muted small">${escapeHtml(g.department || 'Information Science & Engineering')}</div>
+                <div class="text-muted small">
+                  <span class="badge bg-info-subtle text-info-emphasis border me-1">${escapeHtml(g.program_level || 'UG')}</span>
+                  ${escapeHtml(g.branch || g.department || 'Information Science & Engineering')}
+                </div>
               </td>
               <td class="text-center">
                 <span class="badge badge-grad-year px-2 py-1">
@@ -517,6 +595,96 @@
         }
       } catch (err) {
         console.warn('Failed to load preview:', err);
+      }
+    }
+
+    let pendingGradImportRows = [];
+
+    function openGradImportModal() {
+      pendingGradImportRows = [];
+      const f = document.getElementById('gradImportFile');
+      if (f) f.value = '';
+      document.getElementById('gradImportPreviewBox')?.classList.add('d-none');
+      document.getElementById('btnCommitGradImport')?.classList.add('d-none');
+      document.getElementById('gradImportAlert')?.classList.add('d-none');
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('gradImportModal')).show();
+    }
+
+    async function previewGradImport() {
+      const file = document.getElementById('gradImportFile')?.files?.[0];
+      const alertEl = document.getElementById('gradImportAlert');
+      alertEl?.classList.add('d-none');
+      if (!file) {
+        alertEl.textContent = 'Please select a Graduation List Excel/CSV file first.';
+        alertEl.classList.remove('d-none');
+        return;
+      }
+      const btn = document.getElementById('btnPreviewGradImport');
+      btn.disabled = true;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('graduation_year', document.getElementById('gradImportYear')?.value || '2026');
+        fd.append('academic_year', document.getElementById('gradImportAY')?.value || '2025-2026');
+        fd.append('branch_filter', document.getElementById('gradImportBranchFilter')?.value || '');
+        const token = typeof getToken === 'function' ? getToken() : (localStorage.getItem('token') || '');
+        const resp = await fetch('/api/admin/graduated-students/import/preview', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.success) throw new Error(data.message || 'Preview failed');
+        pendingGradImportRows = data.rows || [];
+        const sum = data.summary || {};
+        document.getElementById('gradImportStats').innerHTML = `
+          <span class="badge bg-primary-subtle text-primary border">${pendingGradImportRows.length} Total Rows</span>
+          <span class="badge bg-success-subtle text-success border">UG: ${sum.UG || 0}</span>
+          <span class="badge bg-info-subtle text-info-emphasis border">M.Tech: ${sum['M.Tech'] || 0}</span>
+          <span class="badge bg-warning-subtle text-dark border">MBA: ${sum.MBA || 0}</span>
+        `;
+        document.getElementById('gradImportPreviewTbody').innerHTML = pendingGradImportRows.slice(0, 120).map(r => `
+          <tr>
+            <td class="font-monospace fw-bold">${escapeHtml(r.usn)}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(r.program_level)}</span></td>
+            <td>${escapeHtml(r.branch)}</td>
+            <td class="text-center fw-bold">${escapeHtml(String(r.final_cgpa))}</td>
+          </tr>
+        `).join('');
+        document.getElementById('gradImportPreviewBox')?.classList.remove('d-none');
+        document.getElementById('btnCommitGradImport')?.classList.toggle('d-none', pendingGradImportRows.length === 0);
+      } catch (err) {
+        alertEl.textContent = err.message;
+        alertEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function commitGradImport() {
+      if (pendingGradImportRows.length === 0) return;
+      const btn = document.getElementById('btnCommitGradImport');
+      btn.disabled = true;
+      try {
+        const res = await apiRequest('/admin/graduated-students/import', 'POST', {
+          rows: pendingGradImportRows,
+          filename: document.getElementById('gradImportFile')?.files?.[0]?.name || 'graduation.xlsx'
+        });
+        if (res && res.success) {
+          bootstrap.Modal.getInstance(document.getElementById('gradImportModal'))?.hide();
+          showToast('success', res.message || 'Graduation list imported cleanly!', 'Import Complete');
+          loadStats();
+          loadGraduatedStudents();
+        } else {
+          throw new Error(res?.message || 'Commit failed');
+        }
+      } catch (err) {
+        const alertEl = document.getElementById('gradImportAlert');
+        alertEl.textContent = err.message;
+        alertEl.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
       }
     }
 

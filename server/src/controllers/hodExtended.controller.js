@@ -11,6 +11,7 @@ const facultyWorkloadService = require('../services/facultyWorkload.service');
 const academicMonitoringService = require('../services/academicMonitoring.service');
 const concessionApprovalService = require('../services/concessionApproval.service');
 const timetableService = require('../services/timetable.service');
+const timetableImportExportService = require('../services/timetableImportExport.service');
 const hodTaskService = require('../services/hodTask.service');
 const meetingService = require('../services/meeting.service');
 const announcementService = require('../services/announcement.service');
@@ -109,8 +110,8 @@ const getAtRiskStudents = async (req, res, next) => {
 // ==================== Faculty ====================
 const getDepartmentFaculty = async (req, res, next) => {
   try {
-    const { search, department } = req.query;
-    const data = await hodFacultyService.getDepartmentFaculty({ search, department });
+    const { search, department, skill } = req.query;
+    const data = await hodFacultyService.getDepartmentFaculty({ search, department, skill });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);
@@ -130,7 +131,8 @@ const getFacultyById = async (req, res, next) => {
 const getFacultySubjects = async (req, res, next) => {
   try {
     const { facultyId } = req.params;
-    const data = await hodFacultyService.getFacultySubjects(facultyId);
+    const { academic_year } = req.query;
+    const data = await hodFacultyService.getFacultySubjects(facultyId, { academic_year });
     return res.status(200).json({ success: true, count: data.length, data });
   } catch (error) {
     next(error);
@@ -140,7 +142,8 @@ const getFacultySubjects = async (req, res, next) => {
 const getFacultyWorkloadById = async (req, res, next) => {
   try {
     const { facultyId } = req.params;
-    const data = await hodFacultyService.getFacultyWorkload(facultyId);
+    const { academic_year } = req.query;
+    const data = await hodFacultyService.getFacultyWorkload(facultyId, { academic_year });
     return res.status(200).json({ success: true, data });
   } catch (error) {
     next(error);
@@ -232,7 +235,8 @@ const getDepartmentFacultyWorkload = async (req, res, next) => {
   try {
     const adminConfigService = require('../services/adminConfig.service');
     const termInfo = await adminConfigService.getActiveSemesterTermInfo();
-    const data = await facultyWorkloadService.getDepartmentWorkload();
+    const { academic_year } = req.query;
+    const data = await facultyWorkloadService.getDepartmentWorkload({ academic_year });
     const norms = facultyWorkloadService.getNormsConfig();
     return res.status(200).json({
       success: true,
@@ -366,9 +370,56 @@ const grantConcession = async (req, res, next) => {
 // ==================== Timetable ====================
 const getTimetable = async (req, res, next) => {
   try {
-    const { semester, section, day_of_week, faculty_id } = req.query;
-    const data = await timetableService.getTimetable({ semester, section, day_of_week, faculty_id });
+    const { semester, section, day_of_week, faculty_id, faculty_name, academic_year } = req.query;
+    const data = await timetableService.getTimetable({ semester, section, day_of_week, faculty_id, faculty_name, academic_year });
     return res.status(200).json({ success: true, count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const previewTimetableImport = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'Please upload a PDF, Excel (.xlsx/.xls/.csv), or Word (.docx/.doc) file.' });
+    }
+    const defaults = {
+      academic_year: req.body.academic_year || req.query.academic_year,
+      semester: req.body.semester || req.query.semester,
+      section: req.body.section || req.query.section
+    };
+    const result = await timetableImportExportService.parseTimetableFile(req.file.buffer, req.file.originalname, defaults);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const commitTimetableImport = async (req, res, next) => {
+  try {
+    const userIdentifier = req.user ? req.user.identifier || req.user.email : 'HOD';
+    const { rows, entries, replaceExisting, is_published, skipConflicts, academic_year } = req.body;
+    const result = await timetableImportExportService.commitImportedTimetable(
+      rows || entries,
+      { replaceExisting, is_published, skipConflicts, academic_year },
+      userIdentifier
+    );
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const exportTimetable = async (req, res, next) => {
+  try {
+    const { format = 'pdf', semester, section, day_of_week, faculty_id, faculty_name, academic_year } = req.query;
+    const result = await timetableImportExportService.exportTimetable(
+      { semester, section, day_of_week, faculty_id, faculty_name, academic_year },
+      format
+    );
+    res.setHeader('Content-Type', result.contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
+    return res.status(200).send(result.buffer);
   } catch (error) {
     next(error);
   }
@@ -729,6 +780,9 @@ module.exports = {
   rejectConcession,
   grantConcession,
   getTimetable,
+  previewTimetableImport,
+  commitTimetableImport,
+  exportTimetable,
   createTimetableEntry,
   updateTimetableEntry,
   deleteTimetableEntry,

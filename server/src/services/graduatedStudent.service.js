@@ -8,7 +8,10 @@
  * 5. Reversal / Restoration capability: Reversible restoration in case of accidental progression.
  */
 
+const XLSX = require('xlsx');
 const db = require('../config/db');
+const { normalizeAcademicYear } = require('../utils/academicYear');
+const { GRADUATED_2025_26 } = require('../data/spreadsheetSeeds');
 
 let logAuditEvent;
 try {
@@ -17,8 +20,8 @@ try {
   logAuditEvent = async () => {};
 }
 
-// In-memory fallback if database query fails
-let fallbackGraduated = [];
+// Pre-seeded offline archive from AY 2025-26 BE / M.Tech / MBA Graduation Workbook
+let fallbackGraduated = GRADUATED_2025_26.map((g, idx) => ({ id: idx + 1, ...g }));
 
 /**
  * Helper: Derive next academic year string from current (e.g. '2026-2027' -> '2027-2028')
@@ -42,18 +45,22 @@ const getNextAcademicYear = (currentAY) => {
  * List all graduated students with filtering & search
  */
 const getGraduatedStudents = async (filters = {}) => {
-  const { search, graduation_year, department } = filters;
+  const { search, graduation_year, department, program_level, branch } = filters;
+  const targetDept = branch || department;
 
   try {
     let queryStr = `
       SELECT 
         g.id,
+        g.sl_no,
         g.usn,
         g.name,
         g.email,
         g.phone,
         g.dob,
+        COALESCE(g.branch, g.department) AS branch,
         g.department,
+        COALESCE(g.program_level, 'UG') AS program_level,
         g.graduation_year,
         g.academic_year,
         g.section,
@@ -68,7 +75,7 @@ const getGraduatedStudents = async (filters = {}) => {
 
     if (search) {
       params.push(`%${search}%`);
-      queryStr += ` AND (g.name ILIKE $${params.length} OR g.usn ILIKE $${params.length} OR g.email ILIKE $${params.length})`;
+      queryStr += ` AND (g.name ILIKE $${params.length} OR g.usn ILIKE $${params.length} OR COALESCE(g.email, '') ILIKE $${params.length})`;
     }
 
     if (graduation_year) {
@@ -76,23 +83,30 @@ const getGraduatedStudents = async (filters = {}) => {
       queryStr += ` AND g.graduation_year = $${params.length}`;
     }
 
-    if (department && department !== 'ALL') {
-      params.push(`%${department}%`);
-      queryStr += ` AND g.department ILIKE $${params.length}`;
+    if (program_level && String(program_level).toUpperCase() !== 'ALL') {
+      params.push(String(program_level).trim());
+      queryStr += ` AND COALESCE(g.program_level, 'UG') ILIKE $${params.length}`;
     }
 
-    queryStr += ` ORDER BY g.graduation_year DESC, g.name ASC`;
+    if (targetDept && String(targetDept).toUpperCase() !== 'ALL') {
+      params.push(`%${targetDept}%`);
+      queryStr += ` AND (g.department ILIKE $${params.length} OR COALESCE(g.branch, '') ILIKE $${params.length})`;
+    }
+
+    queryStr += ` ORDER BY g.graduation_year DESC, COALESCE(g.sl_no, 99999) ASC, g.name ASC`;
 
     const res = await db.query(queryStr, params);
 
-    // Also get all distinct graduation years for UI dropdown
     const yearsRes = await db.query(`SELECT DISTINCT graduation_year FROM graduated_students ORDER BY graduation_year DESC`);
     const availableYears = yearsRes.rows.map(r => r.graduation_year);
+    const branchesRes = await db.query(`SELECT DISTINCT COALESCE(branch, department) AS branch FROM graduated_students WHERE COALESCE(branch, department) IS NOT NULL ORDER BY 1 ASC`);
+    const availableBranches = branchesRes.rows.map(r => r.branch);
 
     return {
       count: res.rows.length,
       data: res.rows,
-      availableYears
+      availableYears,
+      availableBranches
     };
   } catch (err) {
     console.warn('[graduatedStudent.service] DB query failed, using fallback:', err.message);
@@ -102,12 +116,21 @@ const getGraduatedStudents = async (filters = {}) => {
       list = list.filter(g => g.name.toLowerCase().includes(s) || g.usn.toLowerCase().includes(s));
     }
     if (graduation_year) {
-      list = list.filter(g => String(g.graduation_year) === String(graduation_year));
+      list = list.filter(g => Number(g.graduation_year) === parseInt(graduation_year, 10));
+    }
+    if (program_level && String(program_level).toUpperCase() !== 'ALL') {
+      const pl = String(program_level).trim().toLowerCase();
+      list = list.filter(g => String(g.program_level || 'UG').toLowerCase() === pl);
+    }
+    if (targetDept && String(targetDept).toUpperCase() !== 'ALL') {
+      const dLow = targetDept.toLowerCase();
+      list = list.filter(g => String(g.branch || g.department || '').toLowerCase().includes(dLow));
     }
     return {
       count: list.length,
       data: list,
-      availableYears: [...new Set(fallbackGraduated.map(g => g.graduation_year))].sort((a,b) => b-a)
+      availableYears: [...new Set(fallbackGraduated.map(g => g.graduation_year))].sort((a, b) => b - a),
+      availableBranches: [...new Set(fallbackGraduated.map(g => g.branch || g.department).filter(Boolean))].sort()
     };
   }
 };
@@ -128,19 +151,36 @@ const getGraduationStats = async () => {
       SELECT ROUND(AVG(final_cgpa), 2) AS avg_cgpa 
       FROM graduated_students
     `);
+    const progRes = await db.query(`
+      SELECT COALESCE(program_level, 'UG') AS program_level, COUNT(*)::int AS count
+      FROM graduated_students
+      GROUP BY 1 ORDER BY 2 DESC
+    `);
 
     return {
       total_graduated: totalRes.rows[0]?.total || 0,
       years_breakdown: yearsRes.rows || [],
+      programs_breakdown: progRes.rows || [],
       average_cgpa: avgCgpaRes.rows[0]?.avg_cgpa || '8.25',
       latest_year: yearsRes.rows[0]?.graduation_year || new Date().getFullYear()
     };
   } catch (err) {
+    const cgpas = fallbackGraduated.map(g => parseFloat(g.final_cgpa)).filter(n => !Number.isNaN(n));
+    const avg = cgpas.length > 0 ? (cgpas.reduce((a, b) => a + b, 0) / cgpas.length).toFixed(2) : '8.25';
+    const yearMap = {};
+    const progMap = {};
+    fallbackGraduated.forEach(g => {
+      yearMap[g.graduation_year] = (yearMap[g.graduation_year] || 0) + 1;
+      const p = g.program_level || 'UG';
+      progMap[p] = (progMap[p] || 0) + 1;
+    });
+    const years = Object.keys(yearMap).map(y => ({ graduation_year: Number(y), count: yearMap[y] })).sort((a, b) => b.graduation_year - a.graduation_year);
     return {
       total_graduated: fallbackGraduated.length,
-      years_breakdown: [],
-      average_cgpa: '8.25',
-      latest_year: new Date().getFullYear()
+      years_breakdown: years,
+      programs_breakdown: Object.keys(progMap).map(p => ({ program_level: p, count: progMap[p] })),
+      average_cgpa: avg,
+      latest_year: years[0]?.graduation_year || 2026
     };
   }
 };
@@ -460,6 +500,167 @@ const deleteGraduatedStudent = async (usn, actor = 'admin') => {
   };
 };
 
+/**
+ * Parse multi-sheet Graduation List Excel/CSV workbook (supports UG, MTECH, MBA sheets)
+ */
+const parseGraduationWorkbook = (buffer, originalName = 'graduation.xlsx', options = {}) => {
+  const wb = XLSX.read(buffer, { type: 'buffer' });
+  const gradYear = parseInt(options.graduation_year, 10) || 2026;
+  const academicYear = normalizeAcademicYear(options.academic_year) || '2025-2026';
+  const branchFilter = options.branch_filter ? String(options.branch_filter).trim().toLowerCase() : '';
+
+  const rows = [];
+  for (const sheetName of wb.SheetNames) {
+    const prog = /mtech|m\.tech/i.test(sheetName) ? 'M.Tech' : (/mba/i.test(sheetName) ? 'MBA' : 'UG');
+    const matrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+    if (!matrix || matrix.length === 0) continue;
+
+    let sheetGradYear = gradYear;
+    let sheetAY = academicYear;
+    const hdrIdx = matrix.findIndex(r => r.some(c => /^usn$/i.test(String(c).trim())) && r.some(c => /name/i.test(String(c))));
+    if (hdrIdx === -1) continue;
+
+    for (let i = 0; i < hdrIdx; i++) {
+      const line = matrix[i].map(c => String(c || '')).join(' ');
+      const ayM = line.match(/(\d{4})\s*[-/]\s*(\d{2,4})/);
+      if (ayM) {
+        sheetAY = normalizeAcademicYear(`${ayM[1]}-${ayM[2]}`) || sheetAY;
+        const endNum = ayM[2].length === 2 ? parseInt(ayM[1].slice(0, 2) + ayM[2], 10) : parseInt(ayM[2], 10);
+        if (!options.graduation_year && endNum >= 2000) sheetGradYear = endNum;
+      }
+    }
+
+    const hdrs = matrix[hdrIdx].map(c => String(c || '').toLowerCase().replace(/[^a-z]/g, ''));
+    const iSl = hdrs.findIndex(h => h.includes('sl'));
+    const iUsn = hdrs.findIndex(h => h === 'usn');
+    const iName = hdrs.findIndex(h => h.includes('name'));
+    const iCgpa = hdrs.findIndex(h => h.includes('cgpa'));
+    const iBranch = hdrs.findIndex(h => h.includes('branch') || h.includes('dept') || h.includes('department'));
+
+    for (let r = hdrIdx + 1; r < matrix.length; r++) {
+      const row = matrix[r];
+      const usn = String(row[iUsn] || '').trim().toUpperCase();
+      const name = String(row[iName] || '').trim();
+      if (!usn || !name) continue;
+
+      const branch = String((iBranch >= 0 ? row[iBranch] : '') || (prog === 'MBA' ? 'Master of Business Administration' : 'Information Science & Engineering'))
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (branchFilter && !branch.toLowerCase().includes(branchFilter)) continue;
+
+      const cgpaRaw = iCgpa >= 0 ? parseFloat(row[iCgpa]) : NaN;
+      rows.push({
+        sl_no: iSl >= 0 ? (parseInt(row[iSl], 10) || null) : null,
+        usn,
+        name,
+        final_cgpa: !Number.isNaN(cgpaRaw) ? Number(cgpaRaw.toFixed(2)) : 8.0,
+        branch,
+        department: branch,
+        program_level: prog,
+        graduation_year: sheetGradYear,
+        academic_year: sheetAY,
+        section: 'A',
+        email: `${usn.toLowerCase()}@sdmcet.ac.in`
+      });
+    }
+  }
+
+  return {
+    success: true,
+    filename: originalName,
+    count: rows.length,
+    summary: {
+      UG: rows.filter(r => r.program_level === 'UG').length,
+      'M.Tech': rows.filter(r => r.program_level === 'M.Tech').length,
+      MBA: rows.filter(r => r.program_level === 'MBA').length
+    },
+    rows
+  };
+};
+
+/**
+ * Commit parsed/uploaded Graduated Students workbook into DB + archive matching active students
+ */
+const importGraduatedWorkbook = async (inputOrRows, filename = 'graduation.xlsx', options = {}, actor = 'admin') => {
+  const rows = Array.isArray(inputOrRows)
+    ? inputOrRows
+    : parseGraduationWorkbook(inputOrRows, filename, options).rows;
+
+  if (!rows || rows.length === 0) {
+    throw new Error('No valid graduated student rows found to import.');
+  }
+
+  let dbSaved = 0;
+  try {
+    const client = await db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      for (const g of rows) {
+        await client.query(
+          `INSERT INTO graduated_students (
+            sl_no, usn, name, email, department, branch, program_level,
+            graduation_year, academic_year, section, final_cgpa, overall_attendance
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+          ON CONFLICT (usn) DO UPDATE SET
+            sl_no = COALESCE(EXCLUDED.sl_no, graduated_students.sl_no),
+            name = EXCLUDED.name,
+            department = EXCLUDED.department,
+            branch = EXCLUDED.branch,
+            program_level = EXCLUDED.program_level,
+            graduation_year = EXCLUDED.graduation_year,
+            academic_year = EXCLUDED.academic_year,
+            final_cgpa = EXCLUDED.final_cgpa,
+            graduated_at = CURRENT_TIMESTAMP`,
+          [
+            g.sl_no || null,
+            g.usn,
+            g.name,
+            g.email || `${g.usn.toLowerCase()}@sdmcet.ac.in`,
+            g.department || g.branch || 'Information Science & Engineering',
+            g.branch || g.department || 'Information Science & Engineering',
+            g.program_level || 'UG',
+            parseInt(g.graduation_year, 10) || 2026,
+            g.academic_year || '2025-2026',
+            g.section || 'A',
+            g.final_cgpa || 8.0,
+            g.overall_attendance || 85.0
+          ]
+        );
+        await client.query(`UPDATE users SET is_active = FALSE WHERE UPPER(identifier) = UPPER($1) AND role = 'student'`, [g.usn]);
+        await client.query(`DELETE FROM students WHERE UPPER(usn) = UPPER($1)`, [g.usn]);
+        dbSaved++;
+      }
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+  } catch (err) {
+    console.warn('[graduatedStudent.service] import fallback:', err.message);
+  }
+
+  for (const g of rows) {
+    const idx = fallbackGraduated.findIndex(x => String(x.usn).toUpperCase() === String(g.usn).toUpperCase());
+    if (idx >= 0) {
+      fallbackGraduated[idx] = { ...fallbackGraduated[idx], ...g };
+    } else {
+      fallbackGraduated.push({ id: fallbackGraduated.length + 1, ...g });
+    }
+  }
+
+  try {
+    await logAuditEvent(String(actor || 'admin'), 'IMPORT_GRADUATED_STUDENTS', 'graduated_students', null, { count: rows.length, filename });
+  } catch (_) {}
+
+  return {
+    success: true,
+    importedCount: dbSaved || rows.length,
+    message: `Imported ${dbSaved || rows.length} graduated student record(s) into Alumni Archive.`
+  };
+};
+
 module.exports = {
   getGraduatedStudents,
   getGraduationStats,
@@ -467,5 +668,7 @@ module.exports = {
   getProgressionPreview,
   progressAcademicYear,
   restoreGraduatedStudent,
-  deleteGraduatedStudent
+  deleteGraduatedStudent,
+  parseGraduationWorkbook,
+  importGraduatedWorkbook
 };

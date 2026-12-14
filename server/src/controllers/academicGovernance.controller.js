@@ -217,3 +217,14 @@ exports.deleteSupportingDocument = async (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to delete document.', error: error.message });
   }
 };
+
+exports.getPbsaEvidence = async (req, res) => {
+  try {
+    const { facultyId } = req.params;
+    const { academic_year } = req.query;
+    const evidence = await AcademicGovernanceService.getPbsaAutoEvidence(facultyId, academic_year || 'ALL');
+    res.status(200).json({ success: true, data: evidence });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Failed to aggregate PBSA teaching & timeline evidence.', error: error.message });
+  }
+};

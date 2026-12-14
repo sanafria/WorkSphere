@@ -4,6 +4,8 @@
  */
 
 const db = require('../config/db');
+const { normalizeAcademicYear } = require('../utils/academicYear');
+const { SUBJECT_ALLOTMENTS_SEED } = require('../data/spreadsheetSeeds');
 
 // In-memory persistent state (keeps UI & Dashboard in sync even without full DB)
 let inMemoryConfig = {
@@ -17,13 +19,33 @@ let inMemoryConfig = {
   max_cta_score: 10.00
 };
 
-let inMemorySubjects = [];
+let inMemorySubjects = SUBJECT_ALLOTMENTS_SEED.map((s, idx) => ({
+  subject_id: idx + 1,
+  code: s.code,
+  name: s.name,
+  semester: s.semester,
+  section: s.section || 'A',
+  credits: s.credits,
+  credits_display: s.credits_display,
+  is_audit: Boolean(s.is_audit),
+  hours_per_week: s.hours_per_week,
+  academic_year: s.academic_year,
+  course_type: s.course_type || 'Core',
+  program_level: s.program_level || 'UG',
+  see_duration_hrs: s.see_duration_hrs,
+  see_max_marks: s.see_max_marks,
+  faculty_dept: s.faculty_dept,
+  registered_students_count: s.registered_students_count,
+  assigned_faculty_id: s.assigned_faculty_id,
+  assigned_faculty_name: s.primary_faculty_name
+}));
 
 /**
  * List all subjects with assigned faculty and credits
  */
 const getSubjects = async (filters = {}) => {
-  const { semester, section, search, course_type } = filters;
+  const { semester, section, search, course_type, academic_year } = filters;
+  const normAY = normalizeAcademicYear(academic_year);
   let queryStr = `
     SELECT 
       sub.subject_id,
@@ -32,9 +54,16 @@ const getSubjects = async (filters = {}) => {
       sub.semester,
       sub.section,
       COALESCE(sub.credits, 4) AS credits,
+      sub.credits_display,
+      COALESCE(sub.is_audit, FALSE) AS is_audit,
       COALESCE(sub.hours_per_week, sub.credits, 4) AS hours_per_week,
       COALESCE(sub.academic_year, '2026-2027') AS academic_year,
       COALESCE(sub.course_type, 'Core') AS course_type,
+      COALESCE(sub.program_level, 'UG') AS program_level,
+      sub.see_duration_hrs,
+      sub.see_max_marks,
+      sub.faculty_dept,
+      sub.registered_students_count,
       sub.assigned_faculty_id,
       f.name AS assigned_faculty_name
     FROM subjects sub
@@ -43,14 +72,19 @@ const getSubjects = async (filters = {}) => {
   `;
   const params = [];
 
-  if (semester) {
+  if (semester && String(semester).toUpperCase() !== 'ALL') {
     params.push(parseInt(semester, 10));
     queryStr += ` AND sub.semester = $${params.length}`;
   }
 
-  if (section) {
+  if (section && String(section).toUpperCase() !== 'ALL') {
     params.push(section.toUpperCase());
     queryStr += ` AND sub.section = $${params.length}`;
+  }
+
+  if (normAY) {
+    params.push(normAY);
+    queryStr += ` AND COALESCE(sub.academic_year, '2026-2027') = $${params.length}`;
   }
 
   if (course_type) {
@@ -63,7 +97,7 @@ const getSubjects = async (filters = {}) => {
     queryStr += ` AND (sub.code ILIKE $${params.length} OR sub.name ILIKE $${params.length})`;
   }
 
-  queryStr += ` ORDER BY sub.semester ASC, sub.code ASC, sub.section ASC`;
+  queryStr += ` ORDER BY COALESCE(sub.academic_year, '2026-2027') DESC, sub.semester ASC, sub.code ASC, sub.section ASC`;
 
   try {
     const res = await db.query(queryStr, params);
@@ -74,8 +108,9 @@ const getSubjects = async (filters = {}) => {
 
   // Filter in-memory fallback
   let list = [...inMemorySubjects];
-  if (semester) list = list.filter(s => Number(s.semester) === Number(semester));
-  if (section) list = list.filter(s => s.section.toUpperCase() === section.toUpperCase());
+  if (semester && String(semester).toUpperCase() !== 'ALL') list = list.filter(s => Number(s.semester) === Number(semester));
+  if (section && String(section).toUpperCase() !== 'ALL') list = list.filter(s => s.section.toUpperCase() === section.toUpperCase());
+  if (normAY) list = list.filter(s => (normalizeAcademicYear(s.academic_year) || '2026-2027') === normAY);
   if (search) {
     const sLow = search.toLowerCase();
     list = list.filter(s => s.code.toLowerCase().includes(sLow) || s.name.toLowerCase().includes(sLow));
@@ -87,7 +122,8 @@ const getSubjects = async (filters = {}) => {
  * Create a new subject
  */
 const createSubject = async (data, adminIdentifier = 'admin') => {
-  const { code, name, semester, section = 'A', credits = 4, academic_year = inMemoryConfig.academic_year || '2026-2027' } = data;
+  const { code, name, semester, section = 'A', credits = 4 } = data;
+  const academic_year = normalizeAcademicYear(data.academic_year) || normalizeAcademicYear(inMemoryConfig.academic_year) || '2026-2027';
 
   if (!code || !name || !semester || !section) {
     const err = new Error('Subject code, name, semester, and section are required.');
@@ -99,11 +135,12 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   const cleanName = name.trim();
   const semNum = parseInt(semester, 10);
   const cleanSec = section.trim().toUpperCase();
-  const parsedCred = parseInt(credits, 10);
+  const isAudit = String(credits).toLowerCase() === 'audit' || Boolean(data.is_audit);
+  const parsedCred = isAudit ? 0 : parseInt(credits, 10);
   const credNum = isNaN(parsedCred) ? 4 : parsedCred;
   const parsedHrs = parseInt(data.weekly_hours !== undefined ? data.weekly_hours : data.hours_per_week, 10);
   const hoursNum = isNaN(parsedHrs) ? credNum : parsedHrs;
-  const courseType = data.course_type || (cleanCode.includes('UISL') ? 'Laboratory' : (cleanCode.includes('UISE') ? 'Program Elective' : (cleanCode.includes('UIS0') ? 'Open Elective' : 'Core')));
+  const courseType = data.course_type || (cleanCode.includes('UISL') ? 'Laboratory' : (cleanCode.includes('UISE') ? 'Program Elective' : ((cleanCode.includes('UISO') || cleanCode.includes('UIS0')) ? 'Open Elective' : 'Core')));
 
   const newSub = {
     subject_id: inMemorySubjects.length + 1,
@@ -112,6 +149,8 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
     semester: semNum,
     section: cleanSec,
     credits: credNum,
+    is_audit: isAudit,
+    credits_display: data.credits_display || (isAudit ? 'Audit' : String(credNum)),
     hours_per_week: hoursNum,
     academic_year,
     course_type: courseType,
@@ -120,24 +159,22 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   };
 
   try {
-    // Allow 1st year (Sem 1 & 2) Laboratory courses to share the same subject code as their Core theory counterpart
-    const isFirstYearLab = (semNum === 1 || semNum === 2) && courseType === 'Laboratory';
-    const checkQuery = isFirstYearLab
-      ? `SELECT subject_id FROM subjects WHERE code = $1 AND semester = $2 AND section = $3 AND course_type = 'Laboratory'`
-      : `SELECT subject_id FROM subjects WHERE code = $1 AND semester = $2 AND section = $3`;
-
-    const check = await db.query(checkQuery, [cleanCode, semNum, cleanSec]);
+    const check = await db.query(
+      `SELECT subject_id FROM subjects
+       WHERE code = $1 AND semester = $2 AND section = $3 AND COALESCE(course_type, 'Core') = $4 AND COALESCE(academic_year, '2026-2027') = $5`,
+      [cleanCode, semNum, cleanSec, courseType, academic_year]
+    );
     if (check.rows.length > 0) {
-      const err = new Error(`Subject '${cleanCode}' for Semester ${semNum} Section ${cleanSec} already exists.`);
+      const err = new Error(`Subject '${cleanCode}' (${courseType}) for Semester ${semNum} Section ${cleanSec} in ${academic_year} already exists.`);
       err.status = 409;
       throw err;
     }
 
     const res = await db.query(
-      `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year, course_type)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      `INSERT INTO subjects (code, name, semester, section, credits, hours_per_week, academic_year, course_type, is_audit, credits_display)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING *`,
-      [cleanCode, cleanName, semNum, cleanSec, credNum, hoursNum, academic_year, courseType]
+      [cleanCode, cleanName, semNum, cleanSec, credNum, hoursNum, academic_year, courseType, isAudit, newSub.credits_display]
     );
 
     if (res && res.rows && res.rows[0]) {
@@ -145,7 +182,7 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
     }
   } catch (err) {
     if (err.status === 409 || err.code === '23505') {
-      const dupErr = new Error(err.message || `Subject '${cleanCode}' for Semester ${semNum} Section ${cleanSec} already exists.`);
+      const dupErr = new Error(err.message || `Subject '${cleanCode}' for Semester ${semNum} Section ${cleanSec} in ${academic_year} already exists.`);
       dupErr.status = 409;
       throw dupErr;
     }
@@ -153,7 +190,7 @@ const createSubject = async (data, adminIdentifier = 'admin') => {
   }
 
   // Always keep inMemorySubjects updated so main dashboard reflects it immediately
-  const existingIdx = inMemorySubjects.findIndex(s => s.code === cleanCode && Number(s.semester) === semNum && s.section === cleanSec);
+  const existingIdx = inMemorySubjects.findIndex(s => s.code === cleanCode && Number(s.semester) === semNum && s.section === cleanSec && (s.academic_year || '2026-2027') === academic_year);
   if (existingIdx >= 0) {
     inMemorySubjects[existingIdx] = newSub;
   } else {
@@ -177,8 +214,8 @@ const updateSubject = async (subjectId, data, adminIdentifier = 'admin') => {
   const section = (data.section || current.section).trim().toUpperCase();
   const credits = data.credits ? parseInt(data.credits, 10) : (current.credits || 4);
   const hours_per_week = data.hours_per_week ? parseInt(data.hours_per_week, 10) : (data.weekly_hours ? parseInt(data.weekly_hours, 10) : (data.credits ? parseInt(data.credits, 10) : (current.hours_per_week || credits)));
-  const academic_year = data.academic_year || current.academic_year || inMemoryConfig.academic_year || '2026-2027';
-  const course_type = data.course_type || current.course_type || (code.includes('UISL') ? 'Laboratory' : (code.includes('UISE') ? 'Program Elective' : (code.includes('UIS0') ? 'Open Elective' : 'Core')));
+  const academic_year = normalizeAcademicYear(data.academic_year) || normalizeAcademicYear(current.academic_year) || normalizeAcademicYear(inMemoryConfig.academic_year) || '2026-2027';
+  const course_type = data.course_type || current.course_type || (code.includes('UISL') ? 'Laboratory' : (code.includes('UISE') ? 'Program Elective' : ((code.includes('UISO') || code.includes('UIS0')) ? 'Open Elective' : 'Core')));
 
   const updatedObj = {
     ...current,

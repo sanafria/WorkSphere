@@ -25,9 +25,19 @@ class FacultyDocumentService {
    * Resolve faculty_id from JWT user
    */
   async resolveFacultyId(user) {
-    if (!user) return 'FAC-01';
+    if (!user) return 'ISDT24';
     const userId = user.id || user.user_id;
     const identifier = user.identifier;
+    const upper = String(identifier || '').trim().toUpperCase();
+    if (upper === 'HOD-ISE' || upper === 'HOD' || upper === 'HOD-01' || String(user.role || '').toLowerCase() === 'hod') {
+      try {
+        const res = await db.query(
+          `SELECT faculty_id FROM faculty WHERE faculty_id = 'ISDT15' OR LOWER(designation) LIKE '%head of department%' LIMIT 1`
+        );
+        if (res && res.rows && res.rows.length > 0) return res.rows[0].faculty_id;
+      } catch (_) {}
+      return 'ISDT15';
+    }
 
     try {
       const res = await db.query(

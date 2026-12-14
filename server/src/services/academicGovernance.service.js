@@ -1040,6 +1040,12 @@ const AcademicGovernanceService = {
                (q.includes('deepa') && fname.includes('deepa'));
       });
     }
+    try {
+      const scholarSyncService = require('./scholarSync.service');
+      for (const a of appraisals) {
+        await scholarSyncService.getFacultyPublications(a.faculty_id);
+      }
+    } catch (_) {}
     return appraisals;
   },
 
@@ -1282,7 +1288,116 @@ const AcademicGovernanceService = {
     appraisal.supporting_documents = appraisal.supporting_documents.filter(d => d.id !== dId);
     liveStore.lastUpdated = new Date().toISOString();
     return appraisal.supporting_documents.length < initialLen;
-  }
+  },
+
+  /**
+   * Auto-aggregate PBSA Appraisal Evidence from Multi-Year Subjects & LinkedIn Career Timeline
+   */
+  getPbsaAutoEvidence: async function (facultyId, academicYear = 'ALL') {
+    const timetableService = require('./timetable.service');
+    const facultyTimelineService = require('./facultyTimeline.service');
+    const { SUBJECT_ALLOTMENTS_SEED } = require('../data/spreadsheetSeeds');
+    const { normalizeAcademicYear } = require('../utils/academicYear');
+
+    const resolvedId = await timetableService.resolveFacultyId(facultyId) || String(facultyId || '').trim();
+    const upperId = String(resolvedId).toUpperCase();
+    const normAY = normalizeAcademicYear(academicYear);
+
+    let courses = [];
+    try {
+      const subRes = await db.query(
+        `SELECT s.subject_id, s.code, s.name, COALESCE(sa.semester, s.semester) AS semester,
+                COALESCE(sa.section, s.section, 'A') AS section,
+                COALESCE(sa.academic_year, s.academic_year, '2026-2027') AS academic_year,
+                COALESCE(s.credits, 0) AS credits,
+                s.credits_display,
+                COALESCE(s.is_audit, FALSE) AS is_audit,
+                COALESCE(s.hours_per_week, s.credits, 3) AS weekly_hours,
+                s.registered_students_count,
+                s.see_max_marks,
+                CASE WHEN sa.faculty_id = $1 THEN COALESCE(sa.role, 'Course Incharge') ELSE 'Co-Instructor' END AS role
+         FROM subject_allocations sa
+         JOIN subjects s ON sa.subject_id = s.subject_id
+         WHERE (UPPER(sa.faculty_id) = UPPER($1) OR UPPER(sa.assistant_faculty_id) = UPPER($1))
+           AND ($2::varchar IS NULL OR COALESCE(sa.academic_year, s.academic_year, '2026-2027') = $2)
+         ORDER BY academic_year DESC, semester ASC, s.code ASC`,
+        [resolvedId, normAY || null]
+      );
+      courses = subRes.rows || [];
+    } catch (_) {}
+
+    if (courses.length === 0) {
+      courses = SUBJECT_ALLOTMENTS_SEED
+        .filter(c => {
+          const ids = (c.faculty_ids || []).map(x => String(x).toUpperCase());
+          const matchesFac = ids.includes(upperId) || (upperId === 'FAC-01' && ids.includes('ISDT24'));
+          const matchesAY = !normAY || c.academic_year === normAY;
+          return matchesFac && matchesAY;
+        })
+        .map((c, idx) => ({
+          subject_id: 9000 + idx,
+          code: c.code,
+          name: c.name,
+          semester: c.semester,
+          section: c.section,
+          academic_year: c.academic_year,
+          credits: c.credits,
+          credits_display: c.credits_display,
+          is_audit: c.is_audit,
+          weekly_hours: c.hours_per_week,
+          registered_students_count: c.registered_students_count,
+          see_max_marks: c.see_max_marks,
+          role: (c.faculty_ids && String(c.faculty_ids[0]).toUpperCase() === upperId) ? 'Course Incharge' : 'Co-Instructor'
+        }));
+    }
+
+    const scholarSyncService = require('./scholarSync.service');
+    const timeline = await facultyTimelineService.getFacultyTimeline(resolvedId);
+    const pubData = await scholarSyncService.getFacultyPublications(resolvedId);
+    const scholarPubs = pubData.publications || [];
+    const totalWeeklyHours = courses.reduce((sum, c) => sum + (Number(c.weekly_hours) || 0), 0);
+    const totalStudents = courses.reduce((sum, c) => sum + (Number(c.registered_students_count) || 0), 0);
+    const seeEvaluatedCount = courses.filter(c => c.see_max_marks && Number(c.see_max_marks) > 0).length;
+    const endorsedTotal = (timeline.skills || []).reduce((sum, s) => sum + (Number(s.endorsements) || 0), 0);
+
+    return {
+      faculty_id: timeline.faculty_id || resolvedId,
+      academic_year: normAY || 'ALL',
+      courses,
+      publications: scholarPubs,
+      scholar_metrics: {
+        scholar_url: pubData.scholar_url,
+        citations_all: pubData.citations_all || 0,
+        h_index: pubData.h_index || 0,
+        i10_index: pubData.i10_index || 0
+      },
+      timeline: {
+        headline: timeline.headline,
+        total_experience_label: timeline.total_experience_label,
+        experiences: timeline.experiences || [],
+        education: timeline.education || [],
+        skills: timeline.skills || []
+      },
+      metrics: {
+        courses_taught_count: courses.length,
+        total_weekly_hours: totalWeeklyHours,
+        students_taught_total: totalStudents,
+        see_courses_count: seeEvaluatedCount,
+        career_roles_count: (timeline.experiences || []).length,
+        skill_endorsements_total: endorsedTotal,
+        publications_count: scholarPubs.length,
+        citations_all: pubData.citations_all || 0
+      },
+      suggested_scores: {
+        lectures_contact_hours: Math.min(50, Math.max(30, 32 + Math.round(totalWeeklyHours * 0.6))),
+        exam_duties: Math.min(20, Math.max(12, 12 + seeEvaluatedCount)),
+        conferences_patents: Math.min(25, Math.max(10, 10 + scholarPubs.filter(p => p.pub_type === 'Conference').length * 3)),
+        journal_publications: Math.min(25, Math.max(0, scholarPubs.length * 4)),
+        dept_responsibilities: Math.min(35, Math.max(18, 18 + Math.round(courses.length * 1.5)))
+      }
+    };
+  },
+  _liveStore: liveStore
 };
 
 module.exports = AcademicGovernanceService;

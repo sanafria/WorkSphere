@@ -63,6 +63,23 @@
       font-size: 0.7rem;
       color: #64748b;
     }
+    .sem-band-1 { border-left: 4px solid #2563eb !important; background: #eff6ff !important; }
+    .sem-band-2 { border-left: 4px solid #0284c7 !important; background: #f0f9ff !important; }
+    .sem-band-3 { border-left: 4px solid #059669 !important; background: #ecfdf5 !important; }
+    .sem-band-4 { border-left: 4px solid #0d9488 !important; background: #f0fdfa !important; }
+    .sem-band-5 { border-left: 4px solid #d97706 !important; background: #fffbeb !important; }
+    .sem-band-6 { border-left: 4px solid #ea580c !important; background: #fff7ed !important; }
+    .sem-band-7 { border-left: 4px solid #7c3aed !important; background: #f5f3ff !important; }
+    .sem-band-8 { border-left: 4px solid #db2777 !important; background: #fdf2f8 !important; }
+    .tt-compact-chip {
+      padding: 0.18rem 0.3rem;
+      border-radius: 4px;
+      margin-bottom: 0.2rem;
+      font-size: 0.65rem;
+      line-height: 1.2;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -80,7 +97,17 @@
               <h5 class="ws-card-title mb-0">Weekly Timetable Schedule & Conflict Matrix</h5>
               <div class="text-muted small">Real-time clash detection: prevents room, section, and faculty double-booking</div>
             </div>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                  <i class="bi bi-download me-1"></i> Export
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="javascript:void(0)" onclick="exportAdminTimetable('pdf')"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Export PDF</a></li>
+                  <li><a class="dropdown-item" href="javascript:void(0)" onclick="exportAdminTimetable('excel')"><i class="bi bi-file-earmark-excel text-success me-2"></i>Export Excel (.xlsx)</a></li>
+                  <li><a class="dropdown-item" href="javascript:void(0)" onclick="exportAdminTimetable('word')"><i class="bi bi-file-earmark-word text-primary me-2"></i>Export Word (.doc)</a></li>
+                </ul>
+              </div>
               <button class="btn btn-outline-primary" onclick="openAdminGenerateModal()">
                 <i class="bi bi-magic me-1"></i> Auto-Generate Timetable
               </button>
@@ -94,10 +121,21 @@
           </div>
 
           <!-- Selector Ribbon -->
-          <div class="row g-2 mt-2 align-items-center">
+          <div class="row g-2 mt-2 align-items-end">
+            <div class="col-md-2">
+              <label class="form-label small text-muted fw-semibold mb-1">Academic Year</label>
+              <select id="selAcademicYear" class="form-select form-select-sm" onchange="loadTimetable()">
+                <option value="ALL">All Academic Years</option>
+                <option value="2026-2027" selected>2026-2027</option>
+                <option value="2025-2026">2025-2026</option>
+              </select>
+            </div>
             <div class="col-md-3">
               <label class="form-label small text-muted fw-semibold mb-1">Select Semester</label>
               <select id="selSemester" class="form-select form-select-sm" onchange="loadTimetable()">
+                <option value="all">All Semesters (Compact)</option>
+                <option value="odd">Odd Semesters (1,3,5,7)</option>
+                <option value="even">Even Semesters (2,4,6,8)</option>
                 <option value="1">Semester 1</option>
                 <option value="2">Semester 2</option>
                 <option value="3">Semester 3</option>
@@ -108,17 +146,24 @@
                 <option value="8">Semester 8</option>
               </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
               <label class="form-label small text-muted fw-semibold mb-1">Select Section</label>
               <select id="selSection" class="form-select form-select-sm" onchange="loadTimetable()">
+                <option value="all">All Sections</option>
                 <option value="A" selected>Section A</option>
                 <option value="B">Section B</option>
                 <option value="C">Section C</option>
               </select>
             </div>
-            <div class="col-md-6 text-end pt-3">
-              <span class="badge bg-primary-subtle text-primary px-3 py-2 fw-semibold" id="activeScheduleBadge">
-                Viewing Semester 5 - Section A
+            <div class="col-md-3">
+              <label class="form-label small text-muted fw-semibold mb-1">Filter Faculty</label>
+              <select id="selFaculty" class="form-select form-select-sm" onchange="loadTimetable()">
+                <option value="all" selected>All Faculty</option>
+              </select>
+            </div>
+            <div class="col-md-2 text-end">
+              <span class="badge bg-primary-subtle text-primary px-2 py-2 fw-semibold d-block text-truncate" id="activeScheduleBadge">
+                Sem 5 - Sec A
               </span>
             </div>
           </div>
@@ -350,6 +395,12 @@
           '<option value="__CUSTOM__">✍️ + Type Custom Faculty Name...</option>' +
           facultyList.map(f => `<option value="${f.faculty_id}" data-name="${escapeHtml(f.name)}">${escapeHtml(f.name)} (${f.faculty_id})</option>`).join('');
 
+        const filterFacSelect = document.getElementById('selFaculty');
+        if (filterFacSelect) {
+          filterFacSelect.innerHTML = '<option value="all">All Faculty</option>' +
+            facultyList.map(f => `<option value="${f.faculty_id || ''}">${escapeHtml(f.name)}</option>`).join('');
+        }
+
         const datalistEl = document.getElementById('adminFacultyDatalist');
         if (datalistEl) {
           datalistEl.innerHTML = facultyList.map(f => `<option value="${escapeHtml(f.name)}">`).join('');
@@ -360,19 +411,58 @@
     }
 
     async function loadTimetable() {
+      const year = document.getElementById('selAcademicYear')?.value || 'ALL';
       const sem = document.getElementById('selSemester').value;
       const sec = document.getElementById('selSection').value;
-      document.getElementById('activeScheduleBadge').textContent = `Viewing Semester ${sem} - Section ${sec}`;
+      const fac = document.getElementById('selFaculty')?.value || 'all';
+      document.getElementById('activeScheduleBadge').textContent = `${year === 'ALL' ? 'All AY' : year} • Sem ${sem} • Sec ${sec}`;
 
       const wrapper = document.getElementById('timetableGridWrapper');
       wrapper.innerHTML = `<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading timetable...</div>`;
 
+      const params = new URLSearchParams();
+      if (year && year !== 'ALL') params.append('academic_year', year);
+      if (sem) params.append('semester', sem);
+      if (sec && sec !== 'all') params.append('section', sec);
+      if (fac && fac !== 'all') params.append('faculty_id', fac);
+
       try {
-        const res = await apiFetch(`/timetable?semester=${sem}&section=${sec}`);
+        const res = await apiFetch(`/timetable?${params.toString()}`);
         currentEntries = res.data || [];
         renderGrid();
       } catch (err) {
         wrapper.innerHTML = `<div class="text-center text-danger py-4">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function exportAdminTimetable(format) {
+      try {
+        const year = document.getElementById('selAcademicYear')?.value || 'ALL';
+        const sem = document.getElementById('selSemester').value;
+        const sec = document.getElementById('selSection').value;
+        const fac = document.getElementById('selFaculty')?.value || 'all';
+        const params = new URLSearchParams({ format });
+        if (year && year !== 'ALL') params.append('academic_year', year);
+        if (sem) params.append('semester', sem);
+        if (sec && sec !== 'all') params.append('section', sec);
+        if (fac && fac !== 'all') params.append('faculty_id', fac);
+        const token = typeof getToken === 'function' ? getToken() : (localStorage.getItem('token') || '');
+        const resp = await fetch(`/api/timetable/export?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!resp.ok) throw new Error('Export failed');
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const ext = format === 'excel' ? 'xlsx' : (format === 'word' ? 'doc' : 'pdf');
+        a.href = url;
+        a.download = `Admin_Timetable_${year}_${sem}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert('Export failed: ' + err.message);
       }
     }
 
@@ -408,26 +498,43 @@
             return;
           }
 
-          const entry = currentEntries.find(e => e.day_of_week === day && (e.time_slot === slot.label || (e.start_time && e.start_time.startsWith(slot.label.slice(0, 5)))));
+          const matches = currentEntries.filter(e => e.day_of_week === day && (e.time_slot === slot.label || (e.start_time && e.start_time.startsWith(slot.label.slice(0, 5)))));
 
-          if (entry) {
-            html += `
-              <div class="tt-slot tt-slot-filled">
-                <div class="d-flex justify-content-between align-items-start">
-                  <div class="tt-entry-code">${escapeHtml(entry.subject_code)}</div>
-                  <div class="d-flex align-items-center">
-                    <button class="btn btn-sm text-primary p-0 border-0 me-1.5" onclick="editSlot(${entry.entry_id})" title="Edit Slot">
-                      <i class="bi bi-pencil"></i>
-                    </button>
-                    <button class="btn btn-sm text-danger p-0 border-0" onclick="deleteSlot(${entry.entry_id})" title="Remove Slot">
-                      <i class="bi bi-x"></i>
-                    </button>
+          if (matches.length > 0) {
+            const semVal = document.getElementById('selSemester').value;
+            const secVal = document.getElementById('selSection').value;
+            const useCompact = matches.length > 1 || !/^\d+$/.test(semVal) || secVal === 'all';
+            if (useCompact) {
+              const chips = matches.map(entry => `
+                <div class="tt-compact-chip sem-band-${Number(entry.semester) || 5}" onclick="editSlot(${entry.entry_id})" title="${escapeHtml(entry.subject_name || '')} (${escapeHtml(entry.faculty_name || 'TBA')})">
+                  <div class="d-flex justify-content-between gap-1 fw-bold">
+                    <span>S${entry.semester}-${escapeHtml(entry.section || 'A')} ${escapeHtml(entry.subject_code)}</span>
+                    <span class="font-monospace">${escapeHtml(entry.room_number || 'TBA')}</span>
                   </div>
+                  <div class="text-truncate opacity-75">${escapeHtml(entry.faculty_name || 'TBA')}</div>
                 </div>
-                <div class="tt-entry-fac">${escapeHtml(entry.faculty_name)}</div>
-                <div class="tt-entry-room"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(entry.room_number || 'TBA')}</div>
-              </div>
-            `;
+              `).join('');
+              html += `<div class="tt-slot p-1" style="max-height:140px; overflow-y:auto;">${chips}</div>`;
+            } else {
+              const entry = matches[0];
+              html += `
+                <div class="tt-slot tt-slot-filled sem-band-${Number(entry.semester) || 5}">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div class="tt-entry-code">${escapeHtml(entry.subject_code)}</div>
+                    <div class="d-flex align-items-center">
+                      <button class="btn btn-sm text-primary p-0 border-0 me-1.5" onclick="editSlot(${entry.entry_id})" title="Edit Slot">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button class="btn btn-sm text-danger p-0 border-0" onclick="deleteSlot(${entry.entry_id})" title="Remove Slot">
+                        <i class="bi bi-x"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="tt-entry-fac">${escapeHtml(entry.faculty_name)}</div>
+                  <div class="tt-entry-room"><i class="bi bi-geo-alt me-1"></i>${escapeHtml(entry.room_number || 'TBA')}</div>
+                </div>
+              `;
+            }
           } else {
             html += `
               <div class="tt-slot text-center d-flex align-items-center justify-content-center" onclick="quickAddSlot('${day}', '${slot.label}')" style="cursor: pointer;" title="Click to schedule slot">
@@ -443,8 +550,10 @@
     }
 
     function openAddSlotModal(resetFields = true) {
-      const sem = document.getElementById('selSemester').value;
-      const sec = document.getElementById('selSection').value;
+      const rawSem = document.getElementById('selSemester').value;
+      const sem = /^\d+$/.test(rawSem) ? rawSem : '5';
+      const rawSec = document.getElementById('selSection').value;
+      const sec = (rawSec === 'all' || !rawSec) ? 'A' : rawSec;
 
       if (resetFields) {
         document.getElementById('editSlotId').value = '';

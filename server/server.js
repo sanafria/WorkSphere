@@ -21,4 +21,9 @@ app.listen(PORT, HOST, () => {
 
   // Warm up PostgreSQL connection pool in the background so first login is fast
   db.query('SELECT 1').catch(() => { });
+
+  // Start optional 24-hour Scholar / OpenAlex auto-sync scheduler
+  try {
+    require('./src/services/scholarSync.service').startScholarAutoSyncScheduler();
+  } catch (_) {}
 });
