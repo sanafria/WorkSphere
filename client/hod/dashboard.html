@@ -265,17 +265,36 @@
                   </div>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
-                  <select id="cgpaTrendYearFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.76rem; font-weight: 600;" onchange="loadCgpaTrend(this.value, 'ALL')" aria-label="Filter CGPA Trend by Academic Year">
+                  <select id="cgpaTrendYearFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.75rem; font-weight: 600;" onchange="loadCgpaTrend(this.value, 'ALL')" aria-label="Filter CGPA Trend by Academic Year">
                     <option value="2026-2027">AY 2026-2027</option>
                     <option value="2025-2026">AY 2025-2026</option>
                     <option value="2024-2025">AY 2024-2025</option>
                     <option value="2023-2024">AY 2023-2024</option>
                     <option value="ALL">All Academic Years</option>
                   </select>
-                  <select id="cgpaTrendStudentFilter" class="form-select form-select-sm" style="width: auto; max-width: 210px; font-size: 0.76rem; font-weight: 600;" onchange="loadCgpaTrend(document.getElementById('cgpaTrendYearFilter').value, this.value)" aria-label="Filter CGPA Trend by Student">
-                    <option value="ALL">All Students</option>
+                  <select id="cgpaTrendSemFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.75rem; font-weight: 600;" onchange="applyCgpaStudentSubFilters()" aria-label="Filter Students by Semester">
+                    <option value="ALL">All Sems</option>
+                    <option value="1">Sem 1</option>
+                    <option value="3">Sem 3</option>
+                    <option value="5">Sem 5</option>
+                    <option value="7">Sem 7</option>
                   </select>
                 </div>
+              </div>
+
+              <!-- Student & USN Sub-Filter Bar -->
+              <div class="px-3 pt-2 pb-1 d-flex flex-wrap align-items-center gap-2 border-bottom" style="background: #FAF9F6;">
+                <div class="input-group input-group-sm" style="flex: 1 1 180px; max-width: 240px;">
+                  <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
+                  <input type="text" id="cgpaTrendUsnInput" list="cgpaUsnDatalist" class="form-control" placeholder="Enter USN or student name..." oninput="onCgpaUsnInput(this.value)" style="font-size: 0.75rem;" />
+                  <datalist id="cgpaUsnDatalist"></datalist>
+                </div>
+                <select id="cgpaTrendStudentFilter" class="form-select form-select-sm" style="flex: 1 1 200px; font-size: 0.75rem; font-weight: 600;" onchange="onCgpaStudentSelect(this.value)" aria-label="Select Particular Student by USN">
+                  <option value="ALL">All Students (Department Trend)</option>
+                </select>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.72rem; height: 28px;" onclick="resetCgpaStudentFilter()" title="Reset to Department Trend">
+                  <i class="bi bi-arrow-counterclockwise"></i> All
+                </button>
               </div>
 
               <div class="ws-panel-body d-flex flex-column justify-content-between flex-grow-1">
@@ -1399,6 +1418,60 @@
       }
     }
 
+    let cgpaAllStudentsCache = [];
+
+    function applyCgpaStudentSubFilters() {
+      const semVal = document.getElementById('cgpaTrendSemFilter')?.value || 'ALL';
+      const query = (document.getElementById('cgpaTrendUsnInput')?.value || '').trim().toLowerCase();
+      const stSel = document.getElementById('cgpaTrendStudentFilter');
+      const dl = document.getElementById('cgpaUsnDatalist');
+      if (!stSel) return;
+
+      const curVal = stSel.value || 'ALL';
+      const filtered = cgpaAllStudentsCache.filter(s => {
+        if (semVal !== 'ALL' && String(s.semester) !== String(semVal)) return false;
+        if (query && !(`${s.usn} ${s.name}`.toLowerCase().includes(query))) return false;
+        return true;
+      });
+
+      stSel.innerHTML = `<option value="ALL" ${curVal === 'ALL' ? 'selected' : ''}>All Students (${filtered.length})</option>`
+        + filtered.map(s => `<option value="${s.usn}" ${s.usn === curVal ? 'selected' : ''}>${s.usn} — ${s.name} (Sem ${s.semester}${s.cgpa > 0 ? ', ' + s.cgpa.toFixed(2) : ''})</option>`).join('');
+
+      if (dl) {
+        dl.innerHTML = filtered.slice(0, 60).map(s => `<option value="${s.usn}">${s.name} (Sem ${s.semester})</option>`).join('');
+      }
+    }
+
+    function onCgpaUsnInput(val) {
+      applyCgpaStudentSubFilters();
+      const clean = String(val || '').trim().toUpperCase();
+      const exact = cgpaAllStudentsCache.find(s => String(s.usn).toUpperCase() === clean);
+      if (exact) {
+        const stSel = document.getElementById('cgpaTrendStudentFilter');
+        if (stSel) stSel.value = exact.usn;
+        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '2026-2027', exact.usn);
+      } else if (!clean) {
+        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '2026-2027', 'ALL');
+      }
+    }
+
+    function onCgpaStudentSelect(usn) {
+      const inp = document.getElementById('cgpaTrendUsnInput');
+      if (inp) inp.value = usn === 'ALL' ? '' : usn;
+      loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '2026-2027', usn);
+    }
+
+    function resetCgpaStudentFilter() {
+      const semSel = document.getElementById('cgpaTrendSemFilter');
+      const inp = document.getElementById('cgpaTrendUsnInput');
+      const stSel = document.getElementById('cgpaTrendStudentFilter');
+      if (semSel) semSel.value = 'ALL';
+      if (inp) inp.value = '';
+      if (stSel) stSel.value = 'ALL';
+      applyCgpaStudentSubFilters();
+      loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '2026-2027', 'ALL');
+    }
+
     async function loadCgpaTrend(academicYear, selectedUsn) {
       const wrap = document.getElementById('cgpaTrendChartWrap');
       const axisEl = document.getElementById('cgpaTrendAxisLabels');
@@ -1423,12 +1496,12 @@
           sel.innerHTML = opts;
         }
 
-        // Populate Student filter dropdown cleanly while preserving selection
-        if (stSel && Array.isArray(data.students_list)) {
-          const curUsn = data.selected_usn || 'ALL';
-          const stOpts = `<option value="ALL" ${curUsn === 'ALL' ? 'selected' : ''}>All Students (${data.students_list.length})</option>`
-            + data.students_list.map(s => `<option value="${s.usn}" ${s.usn === curUsn ? 'selected' : ''}>${s.usn} — ${s.name} (Sem ${s.semester}${s.cgpa > 0 ? ', ' + s.cgpa.toFixed(2) : ''})</option>`).join('');
-          stSel.innerHTML = stOpts;
+        // Update cached student list & apply Semester + USN sub-filters
+        if (Array.isArray(data.students_list)) {
+          cgpaAllStudentsCache = data.students_list;
+          if (stSel) stSel.value = data.selected_usn || 'ALL';
+          applyCgpaStudentSubFilters();
+          if (stSel && data.selected_usn) stSel.value = data.selected_usn;
         }
 
         if (subEl) {
