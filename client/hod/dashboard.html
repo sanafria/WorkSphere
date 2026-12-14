@@ -264,10 +264,16 @@
                     <p class="ws-panel-subtitle" id="cgpaTrendSubtitle">Live Semester-Wise Academic Trend</p>
                   </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                  <select id="cgpaTrendYearFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.78rem; font-weight: 600;" onchange="loadCgpaTrend(this.value)" aria-label="Filter CGPA Trend by Academic Year">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <select id="cgpaTrendYearFilter" class="form-select form-select-sm" style="width: auto; font-size: 0.76rem; font-weight: 600;" onchange="loadCgpaTrend(this.value, 'ALL')" aria-label="Filter CGPA Trend by Academic Year">
                     <option value="2026-2027">AY 2026-2027</option>
+                    <option value="2025-2026">AY 2025-2026</option>
+                    <option value="2024-2025">AY 2024-2025</option>
+                    <option value="2023-2024">AY 2023-2024</option>
                     <option value="ALL">All Academic Years</option>
+                  </select>
+                  <select id="cgpaTrendStudentFilter" class="form-select form-select-sm" style="width: auto; max-width: 210px; font-size: 0.76rem; font-weight: 600;" onchange="loadCgpaTrend(document.getElementById('cgpaTrendYearFilter').value, this.value)" aria-label="Filter CGPA Trend by Student">
+                    <option value="ALL">All Students</option>
                   </select>
                 </div>
               </div>
@@ -1393,30 +1399,46 @@
       }
     }
 
-    async function loadCgpaTrend(academicYear) {
+    async function loadCgpaTrend(academicYear, selectedUsn) {
       const wrap = document.getElementById('cgpaTrendChartWrap');
       const axisEl = document.getElementById('cgpaTrendAxisLabels');
       const sel = document.getElementById('cgpaTrendYearFilter');
+      const stSel = document.getElementById('cgpaTrendStudentFilter');
       const subEl = document.getElementById('cgpaTrendSubtitle');
       if (!wrap || !axisEl) return;
 
       const yearParam = academicYear || (sel ? sel.value : '2026-2027') || '2026-2027';
+      const usnParam = selectedUsn !== undefined ? selectedUsn : (stSel ? stSel.value : 'ALL');
       try {
-        const res = await apiRequest(`/hod/cgpa-trend?academic_year=${encodeURIComponent(yearParam)}`);
-        const data = res && res.data ? res.data : { points: [], available_years: ['2026-2027'], selected_year: yearParam };
+        const qs = new URLSearchParams({ academic_year: yearParam });
+        if (usnParam && usnParam !== 'ALL') qs.set('usn', usnParam);
+        const res = await apiRequest(`/hod/cgpa-trend?${qs.toString()}`);
+        const data = res && res.data ? res.data : { points: [], available_years: ['2026-2027', '2025-2026', '2024-2025', '2023-2024'], selected_year: yearParam, students_list: [] };
         const points = Array.isArray(data.points) ? data.points : [];
 
         // Populate Academic Year filter dropdown cleanly while preserving selection
         if (sel && Array.isArray(data.available_years) && data.available_years.length > 0) {
-          const opts = data.available_years.map(y => `<option value="${y}" ${y === data.selected_year ? 'selected' : ''}>AY ${y}</option>`).join('')
+          const opts = data.available_years.map(y => `<option value="${y}" ${y === data.selected_year ? 'selected' : ''}>AY ${y}${y === data.active_year ? ' (Current)' : ''}</option>`).join('')
             + `<option value="ALL" ${data.selected_year === 'ALL' ? 'selected' : ''}>All Academic Years</option>`;
           sel.innerHTML = opts;
         }
 
+        // Populate Student filter dropdown cleanly while preserving selection
+        if (stSel && Array.isArray(data.students_list)) {
+          const curUsn = data.selected_usn || 'ALL';
+          const stOpts = `<option value="ALL" ${curUsn === 'ALL' ? 'selected' : ''}>All Students (${data.students_list.length})</option>`
+            + data.students_list.map(s => `<option value="${s.usn}" ${s.usn === curUsn ? 'selected' : ''}>${s.usn} — ${s.name} (Sem ${s.semester}${s.cgpa > 0 ? ', ' + s.cgpa.toFixed(2) : ''})</option>`).join('');
+          stSel.innerHTML = stOpts;
+        }
+
         if (subEl) {
-          subEl.textContent = data.selected_year === 'ALL'
-            ? 'Live Semester-Wise Trend Across All Academic Years'
-            : `Live Semester-Wise Trend for Academic Year ${data.selected_year}`;
+          if (data.student) {
+            subEl.textContent = `${data.student.name} (${data.student.usn}) • Sem ${data.student.semester} • CGPA: ${data.student.cgpa > 0 ? data.student.cgpa.toFixed(2) : 'Pending'}`;
+          } else {
+            subEl.textContent = data.selected_year === 'ALL'
+              ? 'Live Semester-Wise Trend Across All Academic Years'
+              : `Live Semester-Wise Trend for Academic Year ${data.selected_year}`;
+          }
         }
 
         if (points.length === 0) {
