@@ -272,7 +272,6 @@
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2">
                   <select id="cgpaTrendYearFilter" class="form-select form-select-sm" style="width: auto; min-width: 155px; padding-right: 2rem; font-size: 0.76rem; font-weight: 600;" onchange="loadCgpaTrend(this.value, 'ALL')" aria-label="Filter CGPA Trend by Year">
-                    <option value="ALL">All Years</option>
                     <option value="3RD">3rd Year (Sem 1–4)</option>
                     <option value="4TH">4th Year (Sem 6)</option>
                     <option value="GRAD2026">Graduated (2026)</option>
@@ -1445,26 +1444,26 @@
       if (exact || /^2SD\d{2}IS\d{3}$/i.test(clean)) {
         const stSel = document.getElementById('cgpaTrendStudentFilter');
         if (stSel && exact) stSel.value = exact.usn;
-        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || 'ALL', clean);
+        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '3RD', clean);
       } else if (!clean) {
-        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || 'ALL', 'ALL');
+        loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '3RD', 'ALL');
       }
     }
 
     function onCgpaStudentSelect(usn) {
       const inp = document.getElementById('cgpaTrendUsnInput');
       if (inp) inp.value = usn === 'ALL' ? '' : usn;
-      loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || 'ALL', usn);
+      loadCgpaTrend(document.getElementById('cgpaTrendYearFilter')?.value || '3RD', usn);
     }
 
     function resetCgpaStudentFilter() {
       const yrSel = document.getElementById('cgpaTrendYearFilter');
       const inp = document.getElementById('cgpaTrendUsnInput');
       const stSel = document.getElementById('cgpaTrendStudentFilter');
-      if (yrSel) yrSel.value = 'ALL';
+      const curYr = yrSel ? (yrSel.value || '3RD') : '3RD';
       if (inp) inp.value = '';
       if (stSel) stSel.value = 'ALL';
-      loadCgpaTrend('ALL', 'ALL');
+      loadCgpaTrend(curYr, 'ALL');
     }
 
     async function loadCgpaTrend(yearCohort, selectedUsn) {
@@ -1475,13 +1474,13 @@
       const subEl = document.getElementById('cgpaTrendSubtitle');
       if (!wrap || !axisEl) return;
 
-      const yearParam = yearCohort !== undefined && yearCohort !== '' ? yearCohort : (sel ? sel.value : 'ALL');
+      const yearParam = yearCohort !== undefined && yearCohort !== '' ? yearCohort : (sel ? sel.value : '3RD');
       const usnParam = selectedUsn !== undefined ? selectedUsn : (stSel ? stSel.value : 'ALL');
       try {
-        const qs = new URLSearchParams({ year: yearParam || 'ALL' });
+        const qs = new URLSearchParams({ year: yearParam || '3RD' });
         if (usnParam && usnParam !== 'ALL') qs.set('usn', usnParam);
         const res = await apiRequest(`/hod/cgpa-trend?${qs.toString()}`);
-        const data = res && res.data ? res.data : { points: [], available_years: [], selected_year: 'ALL', students_list: [] };
+        const data = res && res.data ? res.data : { points: [], available_years: [], selected_year: '3RD', students_list: [] };
         const points = Array.isArray(data.points) ? data.points : [];
 
         // Populate Year filter cleanly

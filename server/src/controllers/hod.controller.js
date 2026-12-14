@@ -330,18 +330,17 @@ const getOverview = async (req, res, next) => {
  */
 const getCgpaTrend = async (req, res, next) => {
   try {
-    const requestedYear = String(req.query.year || req.query.academic_year || 'ALL').trim().toUpperCase();
+    const requestedYear = String(req.query.year || req.query.academic_year || '3RD').trim().toUpperCase();
     const requestedUsn = String(req.query.usn || '').trim().toUpperCase();
 
     // Available year cohorts that have real declared results in student_semester_results
     const yearGroups = [
-      { value: 'ALL', label: 'All Years' },
       { value: '3RD', label: '3rd Year (Sem 1–4)' },
       { value: '4TH', label: '4th Year (Sem 6)' },
       { value: 'GRAD2026', label: 'Graduated (2026)' }
     ];
 
-    const selectedYear = yearGroups.some(g => g.value === requestedYear) ? requestedYear : 'ALL';
+    const selectedYear = yearGroups.some(g => g.value === requestedYear) ? requestedYear : '3RD';
 
     // Helper SQL filter by cohort year
     function cohortWhere(alias) {
