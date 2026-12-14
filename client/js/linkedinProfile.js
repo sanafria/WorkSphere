@@ -634,7 +634,7 @@
                 </div>
                 <div class="mb-2">
                   <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label class="form-label small fw-semibold mb-0">Or Paste BibTeX (`.bib`) / Google Scholar CSV Export</label>
+                    <label class="form-label small fw-semibold mb-0">Or Paste BibTeX (<code>.bib</code>) / Google Scholar CSV Export</label>
                     <input type="file" id="wsImpFile" accept=".bib,.csv,.txt" class="form-control form-control-sm w-auto" onchange="WorkSphereLinkedInProfile._loadImportFile(this)">
                   </div>
                   <textarea id="wsImpText" class="form-control form-control-sm font-monospace" rows="7" placeholder="@article{pujari2015image,&#10;  title={Image processing based detection of fungal diseases in plants},&#10;  author={Pujari, JD and Yakkundimath, R and Byadgi, AS},&#10;  journal={Procedia Computer Science},&#10;  year={2015}&#10;}"></textarea>
