@@ -4,7 +4,7 @@ import { Badge, Card, H, Muted, Screen, Section, StateView } from '@/src/compone
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-export function TimetableList({ entries }: { entries: any[] }) {
+export function TimetableList({ entries, onPress }: { entries: any[]; onPress?: (e: any) => void }) {
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   return (
     <>
@@ -15,12 +15,13 @@ export function TimetableList({ entries }: { entries: any[] }) {
           <View key={d} style={{ gap: 12 }}>
             <Section title={d} action={d === today ? <Badge label="Today" tone="brand" /> : undefined} />
             {list.map((e, i) => (
-              <Card key={e.entry_id ?? `${d}-${i}`} index={i} testID={`timetable-entry-${e.entry_id ?? i}`}>
+              <Card key={e.entry_id ?? `${d}-${i}`} index={i} testID={`timetable-entry-${e.entry_id ?? i}`} onPress={onPress ? () => onPress(e) : undefined}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                   <H style={{ fontSize: 15, flex: 1 }}>{e.subject_name || e.subject_code}</H>
                   <Badge label={e.time_slot || `${e.start_time} - ${e.end_time}`} tone="neutral" />
                 </View>
                 <Muted>{[e.subject_code, e.room_number, e.batch, e.faculty_name, e.semester ? `Sem ${e.semester}${e.section ? ` ${e.section}` : ''}` : null].filter(Boolean).join(' · ')}</Muted>
+                {onPress && e.is_published === false && <Badge label="Draft · not published" tone="warn" />}
               </Card>
             ))}
           </View>

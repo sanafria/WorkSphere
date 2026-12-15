@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useApi } from '@/src/api';
 import { uploadForm, PickedFile } from '@/src/utils/upload';
 import { FilePick } from '@/src/components/FilePick';
+import { DateField } from '@/src/components/DateField';
 import { useStudentOverview } from '@/src/hooks';
 import { Badge, Body, Button, Card, Field, fmtDate, H, IconButton, Muted, Screen, StateView, styles as ui } from '@/src/components/ui';
 import { Sheet } from '@/src/components/Sheet';
@@ -64,9 +65,9 @@ export default function Concessions() {
               </Pressable>
             ))}
         </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <View style={{ flex: 1 }}><Field label="From (YYYY-MM-DD)" value={from} onChangeText={setFrom} placeholder="2026-12-01" testID="concession-from-input" /></View>
-          <View style={{ flex: 1 }}><Field label="To (YYYY-MM-DD)" value={to} onChangeText={setTo} placeholder="2026-12-03" testID="concession-to-input" /></View>
+        <View style={{ gap: 12 }}>
+          <DateField label="From" value={from} onChange={(v) => { setFrom(v); if (to && v > to) setTo(v); }} testID="concession-from-input" />
+          <DateField label="To" value={to} onChange={setTo} min={from || undefined} testID="concession-to-input" />
         </View>
         <Field label="Reason" value={reason} onChangeText={setReason} multiline placeholder="Medical reason" testID="concession-reason-input" />
         <FilePick pdfOnly label="Medical certificate (required)" value={cert} onChange={setCert} testID="concession-certificate" />

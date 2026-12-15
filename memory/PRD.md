@@ -28,6 +28,11 @@ User choices: use existing LIVE API (https://worksphere-wy8n.onrender.com/api), 
 - PDF reports (faculty/HOD/admin): attendance shortage, CIE summary, eligibility register, mentor directory — preview + download & share
 - HOD allocation editing: subject allocations (add/change faculty/remove), mentor allocation (multi-select assign, remove)
 
+## Iteration 4 (Dec 2026)
+- Certificate viewer for HOD/admin on concession cards and inside approve/reject sheet
+- Inline tap-to-pick calendar (DateField) for concession from/to, attendance date, task deadline, expense date
+- Department timetable editing: add class (draft), edit/move (day, slot, room, batch, faculty), remove, publish per semester/section; sems 1-8
+
 ## Backlog
 - P1: Date pickers instead of typed dates; PDF report download/share; medical certificate upload for concessions
 - P1: Bulk student import, subject/mentor allocation, timetable editing (HOD/Admin)

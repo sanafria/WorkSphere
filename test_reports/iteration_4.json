@@ -1,0 +1,38 @@
+{
+  "summary": "Frontend-only test on the LIVE API using a mobile viewport (375x667). Nothing was written to production: Playwright route guards blocked every timetable/concession write and no writes were seen. 1) DateField works in all 4 places. The calendar expands inline, prev/next month and day buttons work, selecting a day closes it and shows the formatted date, and the Today button works. Days outside min/max are aria-disabled and cannot be clicked. Concession From/To: days before From are disabled in To, and picking a From later than To moves To up to match. Attendance 'Class date': future days are disabled, and picking 2026-11-20 sent a new daily-attendance GET with date=2026-11-20 and reloaded the roster (63 students). Task Deadline: past days are disabled. Expense date defaults to today (Tue, Dec 1, 2026) and future days are disabled. 2) Certificate viewer: live /hod/concessions returns count 0 for every filter, including 'All'. To test the UI I faked a concession list in the browser only (Playwright route.fulfill). view-certificate-<id> on the card and approval-view-certificate in the approve sheet both call GET /concessions/<id>/certificate with a Bearer token. A 404 shows the toast 'Certificate not found'. A faked PDF response opens a blob URL in a new tab. Approved cards show View certificate but no Approve/Reject. 3) Department timetable (HOD and admin): sem chips work (Sem 1 has no classes, so the empty state shows and the Publish footer is hidden). The + button opens the add sheet with subject list (12 for Sem 5), day chips, 13 slot chips, room/batch inputs and faculty picker. Tapping a class (entry 702) opens 'Edit / move class' filled in correctly: Mon, 08:00-09:00, Hall 32, All, ISDT37 highlighted. Remove opens a confirm sheet and Cancel returns to the edit sheet. 'Publish timetable' opens 'Publish Sem 5 A?' (22 classes) and Cancel closes it. 4) Regression: student, faculty, HOD and admin logins work and all role tabs load with no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DateField", "issue": "The calendar month (view state) is set only once, on mount, and never follows the value. Concession 'To' opens on the current month (Dec 2026) even when From is Jan 2027, and it also ignores value changes made from outside, like the To clamp. Reset the view to the selected/min month every time it opens.", "testID": "concession-to-input", "priority": "low"},
+      {"component": "Department timetable", "issue": "SEMS is hardcoded to ['1','3','5','7'], but /hod/subjects returns subjects for Sems 2, 4, 6 and 8. The HOD cannot build even-semester timetables, which are due when the next term starts (~Jan/Feb 2027). Reference: app/dept-timetable.tsx:14", "testID": "tt-sem-*", "priority": "medium"},
+      {"component": "Department timetable", "issue": "Section chips come only from existing timetable entries, so a section with no classes yet can never be picked (it falls back to 'A'). Reference: app/dept-timetable.tsx:36-37", "testID": "tt-sec-*", "priority": "low"},
+      {"component": "Edit / move class sheet", "issue": "The faculty picker is highlighted correctly but does not scroll to the selected faculty. Slot/day chips do not scroll the selected chip into view either (e.g. a 15:30 slot is off-screen). The HOD cannot see the current assignment without scrolling.", "testID": "timetable-faculty", "priority": "low"}
+    ],
+    "integration_issues": [
+      {"flow": "HOD approvals: certificate viewer", "issue": "No live concessions exist (count 0 in every filter, including 'All'), so the viewer was only checked against a faked list plus the real certificate endpoint (404, no live data). View certificate shows on every card with no check that a certificate exists, so cards without one just get a 404 toast.", "affected_testIDs": ["view-certificate-<id>", "approval-view-certificate"]}
+    ],
+    "design_issues": [
+      {"screen": "DateField", "issues": ["Today button is 36px tall (below 44pt)", "Disabled days use colors.border text; this is low contrast, which is acceptable for disabled items, but there is no other cue"]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/test_reports/iteration_4.json"],
+  "action_items": [
+    "Add even semesters (2,4,6,8) to SEMS in dept-timetable.tsx, or build the list from /hod/subjects",
+    "DateField: when it opens, set the view month to the selected value, else min, else today",
+    "Optional: hide or disable 'View certificate' when the concession has no certificate (if the API exposes a flag); scroll the selected faculty/slot into view in the edit sheet; make the Today button at least 44px tall",
+    "Optional: check for clashes before saving a move (same faculty or room already booked in that day/slot) if the backend does not already block it"
+  ],
+  "critical_code_review_comments": [
+    "dept-timetable.tsx:57,73 hardcodes the academic_year fallback '2026-2027'; derive it from subjects/entries or from config",
+    "download.ts:18 inline web path: the blob URL is never revoked when window.open succeeds (small leak). Mobile Safari may block window.open after an await (popup blocker), but the code falls back to a download, which is fine",
+    "download.ts native path forces the mime type and com.adobe.pdf UTI to PDF. Certificates uploaded before pdfOnly was enforced may be images",
+    "No deprecated Expo packages (expo-av, expo-barcode-scanner, expo-background-fetch) found in package.json"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100% of requested flows pass; certificate viewer checked only against a faked concession list (0 live concessions)"},
+  "seed_data_creation": "None. The approval card was faked in the browser only (Playwright route.fulfill), so no data was created on the server",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Live API, keep tests read-only. Today in the test env is Tue 2026-12-01. Faked a concession list via page.route('**/api/hod/concessions') with route.fulfill to test the certificate UI (live list is empty), and used page.route guards to abort non-GET calls to /hod/timetable** and /hod/concessions/**. Timetable entry 702 = Sem 5 A, Monday 08:00-09:00, Hall 32. DateField testIDs: <id>, <id>-calendar, <id>-prev-month, <id>-next-month, <id>-day-YYYY-MM-DD, <id>-today. Student concession sheet opens with apply-concession-button. HOD More item: more-item-dept-timetable. Faculty classes: class-attendance-button-<subject_id>."
+}

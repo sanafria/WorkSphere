@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, useApi } from '@/src/api';
 import { list } from '@/src/hooks';
 import { inr } from '@/src/components/ListScreen';
-import { Badge, Button, Card, Chips, Field, fmtDate, H, IconButton, Kpi, KpiGrid, Muted, Screen, Section, StateView } from '@/src/components/ui';
+import { Badge, Button, Card, Chips, Field, fmtDate, H, IconButton, Kpi, KpiGrid, localDate, Muted, Screen, Section, StateView } from '@/src/components/ui';
+import { DateField } from '@/src/components/DateField';
 import { Sheet } from '@/src/components/Sheet';
 import { useToast } from '@/src/components/Toast';
 import { colors, radius } from '@/src/theme';
@@ -21,6 +22,7 @@ export default function Budget() {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [vendor, setVendor] = useState('');
+  const [date, setDate] = useState(localDate());
   const [saving, setSaving] = useState(false);
   const refresh = () => { qc.invalidateQueries({ queryKey: ['/hod/budget/overview'] }); qc.invalidateQueries({ queryKey: ['/hod/budget/expenses'] }); };
 
@@ -28,8 +30,7 @@ export default function Budget() {
     if (!cat || !title.trim() || !(parseFloat(amount) > 0)) { toast('Category, title and amount are required', 'error'); return; }
     setSaving(true);
     try {
-      const d = new Date();
-      await api('/hod/budget/expenses', { method: 'POST', body: { category: cat, title: title.trim(), amount: parseFloat(amount), vendor: vendor.trim(), expense_date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` } });
+      await api('/hod/budget/expenses', { method: 'POST', body: { category: cat, title: title.trim(), amount: parseFloat(amount), vendor: vendor.trim(), expense_date: date } });
       refresh(); setOpen(false); setTitle(''); setAmount(''); setVendor('');
       toast('Expense recorded');
     } catch (err: any) { toast(err.message, 'error'); } finally { setSaving(false); }
@@ -75,6 +76,7 @@ export default function Budget() {
         <Field label="Title" value={title} onChangeText={setTitle} testID="expense-title-input" />
         <Field label="Amount (₹)" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" testID="expense-amount-input" />
         <Field label="Vendor (optional)" value={vendor} onChangeText={setVendor} testID="expense-vendor-input" />
+        <DateField label="Expense date" value={date} onChange={setDate} max={localDate()} testID="expense-date-input" />
         <Button title="Save expense" onPress={add} loading={saving} testID="expense-save-button" />
       </Sheet>
     </Screen>

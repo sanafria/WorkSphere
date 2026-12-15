@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, useApi } from '@/src/api';
 import { useAuth } from '@/src/auth';
 import { list } from '@/src/hooks';
-import { Badge, Body, Button, Card, Chips, Field, fmtDate, H, IconButton, Muted, Screen, StateView } from '@/src/components/ui';
+import { Badge, Body, Button, Card, Chips, Field, fmtDate, H, IconButton, localDate, Muted, Screen, StateView } from '@/src/components/ui';
+import { DateField } from '@/src/components/DateField';
 import { Sheet } from '@/src/components/Sheet';
 import { useToast } from '@/src/components/Toast';
 import { colors, radius } from '@/src/theme';
@@ -66,7 +67,7 @@ export default function Tasks() {
       <Sheet visible={open} onClose={() => setOpen(false)} title="Assign a task" testID="task-sheet">
         <Field label="Title" value={title} onChangeText={setTitle} testID="task-title-input" />
         <Field label="Description" value={desc} onChangeText={setDesc} multiline testID="task-desc-input" />
-        <Field label="Deadline (YYYY-MM-DD)" value={deadline} onChangeText={setDeadline} placeholder="2026-12-15" testID="task-deadline-input" />
+        <DateField label="Deadline" value={deadline} onChange={setDeadline} min={localDate()} testID="task-deadline-input" />
         <Chips flush value={priority} onChange={setPriority} testIDPrefix="task-priority" options={PRIORITIES.map((p) => ({ key: p, label: p }))} />
         <Muted>Assign to</Muted>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

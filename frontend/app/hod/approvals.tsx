@@ -7,6 +7,7 @@ import { list } from '@/src/hooks';
 import { Badge, Body, Button, Card, Chips, Field, fmtDate, H, Muted, Screen, StateView } from '@/src/components/ui';
 import { Sheet } from '@/src/components/Sheet';
 import { useToast } from '@/src/components/Toast';
+import { downloadAndShare } from '@/src/utils/download';
 
 type F = 'Pending' | 'Approved' | 'Rejected' | 'all';
 
@@ -20,6 +21,13 @@ export default function Approvals() {
   const [classes, setClasses] = useState('4');
   const [remarks, setRemarks] = useState('');
   const [saving, setSaving] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
+  const viewCert = async (c: any) => {
+    const id = c.request_id || c.id;
+    setViewing(id);
+    try { await downloadAndShare(`/concessions/${id}/certificate`, `certificate_${c.usn}_${id}.pdf`, 'application/pdf', true); }
+    catch (e: any) { toast(e.message || 'Certificate not available', 'error'); } finally { setViewing(null); }
+  };
   const all = list(q.data);
   const items = all.filter((c) => f === 'all' || String(c.status).toLowerCase().startsWith(f.toLowerCase()));
 
@@ -51,6 +59,7 @@ export default function Approvals() {
             </View>
             <Muted>{fmtDate(c.from_date)} → {fmtDate(c.to_date)}</Muted>
             {!!c.reason && <Body>{c.reason}</Body>}
+            {c.certificate_path !== null && <Button title="View certificate" icon="document-attach-outline" variant="secondary" loading={viewing === id} onPress={() => viewCert(c)} testID={`view-certificate-${id}`} />}
             {/pending/i.test(c.status) && (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Button title="Reject" variant="secondary" style={{ flex: 1 }} onPress={() => setSel({ c, mode: 'reject' })} testID={`reject-${id}`} />
@@ -62,6 +71,7 @@ export default function Approvals() {
       })}
       <Sheet visible={!!sel} onClose={() => setSel(null)} title={sel?.mode === 'approve' ? 'Approve concession' : 'Reject concession'} testID="approval-sheet">
         <Muted>{sel?.c.student_name} · {sel?.c.subject_name || sel?.c.subject_code}</Muted>
+        {sel && <Button title="View medical certificate" icon="eye-outline" variant="secondary" loading={viewing === (sel.c.request_id || sel.c.id)} onPress={() => viewCert(sel.c)} testID="approval-view-certificate" />}
         {sel?.mode === 'approve' && <Field label="Classes to add" value={classes} onChangeText={setClasses} keyboardType="number-pad" testID="approval-classes-input" />}
         <Field label={sel?.mode === 'approve' ? 'Remarks (optional)' : 'Reason (required)'} value={remarks} onChangeText={setRemarks} multiline testID="approval-remarks-input" />
         <Button title={sel?.mode === 'approve' ? 'Approve' : 'Reject'} variant={sel?.mode === 'approve' ? 'primary' : 'danger'} onPress={decide} loading={saving} testID="approval-confirm-button" />

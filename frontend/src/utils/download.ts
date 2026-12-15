@@ -4,7 +4,7 @@ import { File, Paths } from 'expo-file-system';
 import { API_BASE, ApiError, getToken } from '../api';
 
 /** Downloads an authenticated file from the API and opens the share sheet (native) or a download (web). */
-export async function downloadAndShare(path: string, filename: string, mimeType = 'application/pdf') {
+export async function downloadAndShare(path: string, filename: string, mimeType = 'application/pdf', inline = false) {
   const headers: Record<string, string> = getToken() ? { Authorization: `Bearer ${getToken()}` } : {};
   const url = `${API_BASE}${path}`;
   const safe = filename.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -15,6 +15,7 @@ export async function downloadAndShare(path: string, filename: string, mimeType 
       throw new ApiError(j.message || `Download failed (${res.status})`, res.status);
     }
     const blobUrl = URL.createObjectURL(await res.blob());
+    if (inline && window.open(blobUrl, '_blank')) { setTimeout(() => URL.revokeObjectURL(blobUrl), 60000); return; }
     const a = document.createElement('a');
     a.href = blobUrl; a.download = safe; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);

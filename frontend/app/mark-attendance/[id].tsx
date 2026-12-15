@@ -4,7 +4,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { api, useApi } from '@/src/api';
-import { Badge, Button, Chips, Field, localDate, Muted, Screen, StateView } from '@/src/components/ui';
+import { Badge, Button, Chips, localDate, Muted, Screen, StateView } from '@/src/components/ui';
+import { DateField } from '@/src/components/DateField';
 import { useToast } from '@/src/components/Toast';
 import { colors, fonts, radius, spacing } from '@/src/theme';
 
@@ -59,7 +60,7 @@ export default function MarkAttendance() {
           <Button title={q.data?.is_recorded ? 'Update attendance' : 'Submit attendance'} onPress={save} loading={saving} testID="attendance-submit-button" />
         </View>
       ) : undefined}>
-      <Field label="Date (YYYY-MM-DD)" value={date} onChangeText={setDate} testID="attendance-date-input" />
+      <DateField label="Class date" value={date} onChange={setDate} max={localDate()} testID="attendance-date-input" />
       {q.data?.is_recorded && <Badge label={`Already recorded${q.data.marked_by ? ` by ${q.data.marked_by}` : ''} — you can edit`} tone="good" testID="attendance-recorded-badge" />}
       <StateView loading={q.isLoading} error={q.error} onRetry={q.refetch} empty={!!q.data && !students.length} emptyText="No students enrolled." />
       {students.length > 0 && (
